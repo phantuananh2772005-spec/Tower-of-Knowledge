@@ -30,14 +30,14 @@ html[data-ui-theme="winter"].dark {
   --ut-side: linear-gradient(180deg, #13223a, #0f1c2f); --ut-top: linear-gradient(90deg, #0c1724f2, #142844f2);
 }
 html[data-ui-theme="ocean"] {
-  --ut-bg: #ecf8f7; --ut-card: #f9fffee6; --ut-fg: #0f3a44; --ut-border: #c1e6e3; --ut-muted: #4d7c84;
+  --ut-bg: #ecf8f7; --ut-card: #f9fffe; --ut-fg: #0f3a44; --ut-border: #c1e6e3; --ut-muted: #4d7c84;
   --ut-accent: #0fa3a3; --ut-accent-2: #6fd8cc; --ut-ink: #0b7f86; --ut-btn-ink: #fff;
   --ut-page: radial-gradient(900px 500px at 15% -10%, #d3f4ef 0, transparent 60%), linear-gradient(180deg, #ecf8f7 0, #dcf0f3 100%);
   --ut-side: linear-gradient(180deg, #f4fffd 0, #d9f1ef 100%);
   --ut-top: linear-gradient(90deg, #f1fdfbf2, #d6f0f1f2);
 }
 html[data-ui-theme="ocean"].dark {
-  --ut-bg: #061c2a; --ut-card: #0b2a3bd9; --ut-fg: #dff7f7; --ut-border: #154a5c; --ut-muted: #86b9c2;
+  --ut-bg: #061c2a; --ut-card: #0b2a3b; --ut-fg: #dff7f7; --ut-border: #154a5c; --ut-muted: #86b9c2;
   --ut-accent: #2fd1c5; --ut-accent-2: #11697a; --ut-ink: #5fe6da; --ut-btn-ink: #032127;
   --ut-page: radial-gradient(900px 500px at 15% -10%, #0d3a4d 0, transparent 60%), linear-gradient(180deg, #072233, #04121c);
   --ut-side: linear-gradient(180deg, #0b2a3b, #071f2d); --ut-top: linear-gradient(90deg, #061c2af2, #0b3044f2);
@@ -69,14 +69,14 @@ html[data-ui-theme="tet"].dark {
   --ut-side: linear-gradient(180deg, #2c1010, #220c0c); --ut-top: linear-gradient(90deg, #7a0d12f2, #a3161cf2);
 }
 html[data-ui-theme="galaxy"] {
-  --ut-bg: #f2f0ff; --ut-card: #fcfbffe0; --ut-fg: #231b4d; --ut-border: #dbd5fb; --ut-muted: #6e66a0;
+  --ut-bg: #f2f0ff; --ut-card: #fcfbff; --ut-fg: #231b4d; --ut-border: #dbd5fb; --ut-muted: #6e66a0;
   --ut-accent: #6a4cf0; --ut-accent-2: #2ec5f0; --ut-ink: #5236d6; --ut-btn-ink: #fff;
   --ut-page: radial-gradient(900px 500px at 90% 0, #e2dcff 0, transparent 60%), radial-gradient(700px 500px at 0 100%, #d9f4ff 0, transparent 55%), #f2f0ff;
   --ut-side: linear-gradient(180deg, #fcfbff 0, #ebe7ff 100%);
   --ut-top: linear-gradient(90deg, #f2f0fff2, #e4defff2);
 }
 html[data-ui-theme="galaxy"].dark {
-  --ut-bg: #0b0a1f; --ut-card: #141233d1; --ut-fg: #ece9ff; --ut-border: #2b2760; --ut-muted: #a49fd6;
+  --ut-bg: #0b0a1f; --ut-card: #141233; --ut-fg: #ece9ff; --ut-border: #2b2760; --ut-muted: #a49fd6;
   --ut-accent: #8b74ff; --ut-accent-2: #3fd6ff; --ut-ink: #b3a5ff; --ut-btn-ink: #fff;
   --ut-page: radial-gradient(900px 520px at 90% 0, #241c5e 0, transparent 60%), radial-gradient(800px 500px at 0 100%, #0f2c4f 0, transparent 60%), #0b0a1f;
   --ut-side: linear-gradient(180deg, #16133a, #100e2a); --ut-top: linear-gradient(90deg, #0b0a1ff2, #1a1646f2);
@@ -93,7 +93,7 @@ html.ui-themed, html.ui-themed.dark {
 html.ui-themed body { background: transparent !important; }
 #ut-bg { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; contain: strict; }
 #ut-bg svg { display: block; overflow: visible; }
-html.ut-quiet #ut-bg .ut-fall { display: none; }
+html.ut-quiet #ut-bg :is(.ut-fall, .ut-actor) { display: none; }
 html.ui-themed ::selection { background: color-mix(in srgb, var(--ut-accent) 30%, transparent); }
 html.ui-themed #app-sidebar { background: var(--ut-side) !important; border-color: var(--ut-border) !important;
   box-shadow: 0 14px 34px -20px color-mix(in srgb, var(--ut-accent) 55%, transparent) !important; }
@@ -127,7 +127,7 @@ html[data-ui-theme="winter"] .app-page :is(.rounded-2xl, .rounded-3xl).border { 
 /* ---------- Decoration layer ---------- */
 #ut-fx { position: fixed; inset: 0; z-index: 31; pointer-events: none; overflow: hidden; contain: strict; }
 #ut-fx * { pointer-events: none; }
-#ut-fx .ut-abs { position: absolute; left: 0; top: 0; }
+:is(#ut-fx, #ut-bg) .ut-abs { position: absolute; left: 0; top: 0; }
 #ut-fx svg { overflow: visible; display: block; }
 html.ut-quiet #ut-fx .ut-actor, html.ut-quiet #ut-fx .ut-fall { display: none; }
 html.ut-modal #ut-fx { z-index: 0; }
@@ -256,14 +256,14 @@ html.ui-themed.dark { --ut-web: #d9c8f566; --ut-flake: #ffffff; --ut-star: #ffff
 .dark .ut-bat { fill: #0d0816; stroke: #b59be0; stroke-width: .8; }
 .ut-shoot i { filter: drop-shadow(0 0 4px var(--ut-star)); }
 
-/* Themed illustration in the home welcome card (replaces the seasonal scene art). */
-html.ui-themed #hub-welcome-card { position: relative; isolation: isolate; }
-.ut-hero { position: absolute; right: 22px; bottom: 64px; width: 190px; height: 190px; z-index: 0; pointer-events: none; }
-.ut-hero svg { width: 100%; height: 100%; }
-.ut-hero.ut-anim svg { animation: ut-bob 5s ease-in-out infinite alternate; }
-@media (max-width: 767px) { .ut-hero { width: 104px; height: 104px; right: 12px; bottom: 132px; } }
-@media (prefers-reduced-motion: reduce) { .ut-hero.ut-anim svg { animation: none; } }
 .ut-snowcap { filter: drop-shadow(0 2px 2px #7fb1d8aa); }
 
 .dark .ut-spider-drop g[fill] { fill: #1a1226; stroke: #cdb6f0; stroke-width: .6; }
 .dark .ut-spider-drop g[stroke] { stroke: #cdb6f0; }
+
+/* Pet page, wardrobe and tour accents follow the theme too. */
+html.ui-themed :is(#wardrobe-count, .pet-side-tabs [role="tab"] span) { color: var(--ut-ink); background: var(--ut-tint); }
+html.ui-themed :is(.wardrobe-tile.is-worn, .owned-pet-tile.is-current) { border-color: var(--ut-accent); background: var(--ut-tint); box-shadow: inset 0 0 0 1px var(--ut-accent); }
+html.ui-themed :is(.wardrobe-tile.is-worn small, .wardrobe-tile.is-worn::after, .owned-pet-tile.is-current .owned-pet-name) { color: var(--ut-ink); }
+html.ui-themed .wardrobe-chip[aria-pressed="true"] { background: var(--ut-accent); border-color: var(--ut-accent); color: var(--ut-btn-ink); }
+html.ui-themed .owned-pet-check { background: var(--ut-accent); }

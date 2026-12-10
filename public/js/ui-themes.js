@@ -210,9 +210,9 @@
   }
 
   // Fly an element along waypoints [x, y, scaleX, rotate?] then remove it.
-  function fly(markup, cls, points, duration, easing = 'ease-in-out') {
+  function fly(markup, cls, points, duration, easing = 'ease-in-out', behind = false) {
     const el = html('div', 'ut-actor ut-abs ' + cls, markup);
-    fx.layer.appendChild(el);
+    (behind ? fx.back : fx.layer).appendChild(el);
     const frames = points.map(([x, y, s = 1, r = 0], i) => ({
       transform: `translate(${f1(x)}px, ${f1(y)}px) scaleX(${s}) rotate(${r}deg)`, offset: i / (points.length - 1)
     }));
@@ -227,10 +227,14 @@
         const x0 = r.mainLeft - (r.side ? 6 : 0), y0 = r.topBottom - 3;
         const lenH = Math.max(120, r.W - x0 - 16);
         const h = html('div', 'ut-abs', svg(lenH, 40, vine({
-          len: lenH, map: (a, c) => [a, 12 + c], dur: 11, pumpkins: narrow() ? [.45, .85] : [.22, .52, .84], jack: 1, sides: [1, -1, 1]
+          len: lenH, map: (a, c) => [a, 12 + c], dur: 11, pumpkins: narrow() ? [.45, .85] : [.22, .52, .84], jack: 1, sides: [-1, 1, -1]
         }), '', `0 0 ${lenH} 40`));
         h.style.transform = `translate(${f1(x0)}px, ${f1(y0 - 12)}px)`;
         box.appendChild(h);
+      });
+      // Behind the content: the vine down the menu edge and the corner web with its spider.
+      placed((box, r) => {
+        const y0 = r.topBottom - 3;
         if (r.side) {
           const lenV = Math.max(100, (r.side.bottom - r.topBottom) * .62);
           const v = html('div', 'ut-abs', svg(40, lenV, vine({ len: lenV, map: (a, c) => [14 + c, a], dur: 9, sides: [1, 1, -1], pumpkins: [.7], amp: 4 }), '', `0 0 40 ${lenV}`));
@@ -247,33 +251,34 @@
           <circle cx="-1.2" cy="-3.4" r=".8" fill="#fff"/><circle cx="1.2" cy="-3.4" r=".8" fill="#fff"/></g></g>`, '', '0 0 130 130'));
         web.style.transform = `translate(${f1(r.W - 130)}px, ${f1(r.topBottom)}px)`;
         if (!narrow()) box.appendChild(web);
-      });
+      }, true);
       // A bat flies in, swoops, turns around, flies back and leaves.
       every(16000, 28000, () => {
-        const { W, H, topBottom } = rects();
-        const y = topBottom + rand(40, H * .28), dir = Math.random() < .5 ? 1 : -1;
-        const X = p => dir > 0 ? p * W : W - p * W;
-        fly(svg(64, 40, ART.bat, 'ut-bat'), 'ut-bat-wrap', [
-          [X(-.06), y, dir], [X(.28), y + 46, dir, 6 * dir], [X(.6), y - 8, dir, -4 * dir], [X(.7), y + 18, -dir],
-          [X(.48), y + 60, -dir, -6 * dir], [X(.32), y + 14, -dir], [X(.4), -70, dir, -10 * dir]
+        // Stays in the header band so it never covers buttons or text below.
+        const { W, mainLeft, topBottom } = rects();
+        const y = Math.max(2, topBottom / 2 - 18), dir = Math.random() < .5 ? 1 : -1;
+        const span = W - mainLeft, X = p => dir > 0 ? mainLeft + p * span : W - p * span;
+        fly(svg(46, 29, ART.bat, 'ut-bat', '0 0 64 40'), 'ut-bat-wrap', [
+          [X(-.08), y - 6, dir], [X(.25), y + 8, dir, 6 * dir], [X(.5), y - 6, dir, -4 * dir], [X(.62), y + 4, -dir],
+          [X(.45), y + 10, -dir, -6 * dir], [X(.3), y - 4, -dir], [X(.36), -50, dir, -10 * dir]
         ], 9500);
       }, 2500);
       // A shy ghost peeks up from the bottom of the page, waves, and sinks back.
       every(34000, 52000, () => {
         const { mainLeft, H } = rects();
         const x = mainLeft + rand(30, 220);
-        fly(svg(46, 56, ART.ghost), 'ut-ghost', [[x, H + 10], [x, H - 64, 1, -4], [x + 6, H - 70, 1, 5], [x - 4, H - 66, 1, -5], [x, H - 64], [x, H + 10]], 6200);
+        fly(svg(46, 56, ART.ghost), 'ut-ghost', [[x, H + 10], [x, H - 64, 1, -4], [x + 6, H - 70, 1, 5], [x - 4, H - 66, 1, -5], [x, H - 64], [x, H + 10]], 6200, 'ease-in-out', true);
       }, 9000);
     },
 
     tet(layer) {
       placed((box, r) => {
         // Two lanterns hanging over the header's lower edge.
-        [[.56, 1.45, 3.2], [.65, 1.15, 2.7]].forEach(([p, s, sd], i) => {
+        [[.56, 1.15, 3.2], [.65, .95, 2.7]].forEach(([p, s, sd], i) => {
           if (narrow() && i) return;
           const x = r.mainLeft + (r.W - r.mainLeft) * (narrow() ? .55 : p);
           const l = html('div', 'ut-abs ut-lantern-glow', `<div class="ut-lantern" style="--sd:${sd}s;--a:${3 + i}deg">${svg(40 * s, 70 * s, ART.lantern('l' + i), '', '0 0 40 70')}</div>`);
-          l.style.transform = `translate(${f1(x)}px, ${f1(r.topBottom - 26 * s)}px)`;
+          l.style.transform = `translate(${f1(x)}px, ${f1(r.topBottom - 52 * s)}px)`;
           box.appendChild(l);
         });
         // A string of firecrackers hanging by the menu.
@@ -284,10 +289,14 @@
             crackers += `<g transform="translate(12 ${y}) rotate(${s * 28})"><rect x="-2.5" y="-11" width="5" height="12" rx="1" fill="#d62828" stroke="#8f0c12" stroke-width=".6"/><rect x="-2.5" y="-11" width="5" height="2" fill="#f2b705"/></g>`;
           }
           crackers += '<g transform="translate(12 132)"><path d="M-6 0h12l-6 9z" fill="#f2b705"/><circle r="4" fill="#d62828" stroke="#f2b705"/></g>';
-          const f = html('div', 'ut-abs', `<div class="ut-lantern" style="--sd:4s;--a:2deg">${svg(34, 204, crackers, '', '0 0 24 144')}</div>`);
-          f.style.transform = `translate(${f1(r.mainLeft + 14)}px, ${f1(r.topBottom - 4)}px)`;
+          // In the narrow gap between the menu and the page, so it covers nothing.
+          const f = html('div', 'ut-abs', `<div class="ut-lantern" style="--sd:4s;--a:2deg">${svg(24, 144, crackers)}</div>`);
+          f.style.transform = `translate(${f1(r.mainLeft)}px, ${f1(r.topBottom - 4)}px)`;
           box.appendChild(f);
         }
+      });
+      // Behind the content: the mai branch in the corner.
+      placed((box, r) => {
         // Mai branch from the bottom-right corner, flowers opening one by one.
         const s = narrow() ? .7 : 1.05;
         const b = html('div', 'ut-abs', svg(260 * s, 220 * s, branch({
@@ -296,13 +305,13 @@
         }), '', '0 0 260 220'));
         b.style.transform = `translate(${f1(r.W - 260 * s)}px, ${f1(r.H - 220 * s)}px)`;
         box.appendChild(b);
-      });
+      }, true);
       particles(layer, 10, i => svg(12, 12, `<g transform="translate(6 6) rotate(${i * 40})"><ellipse rx="3.4" ry="5.4" fill="${i % 3 ? '#ffd43b' : '#ff8787'}" opacity=".9"/></g>`), { min: 13, max: 22 });
       // Now and then a lì xì envelope drifts up from the bottom.
       every(26000, 40000, () => {
         const { W, H } = rects(), x = rand(W * .35, W * .8);
         fly(svg(26, 34, '<rect x="1" y="1" width="24" height="32" rx="3" fill="#d62828" stroke="#8f0c12"/><path d="M1 9l12 8 12-8" fill="none" stroke="#f2b705" stroke-width="1.2"/><circle cx="13" cy="21" r="5" fill="#f2b705"/><text x="13" y="24" font-size="7" text-anchor="middle" fill="#b3141b" font-weight="700">福</text>'),
-          'ut-lixi', [[x, H + 10, 1, -8], [x + 30, H * .6, 1, 8], [x - 10, H * .3, 1, -6], [x + 20, -60, 1, 10]], 9000, 'linear');
+          'ut-lixi', [[x, H + 10, 1, -8], [x + 30, H * .6, 1, 8], [x - 10, H * .3, 1, -6], [x + 20, -60, 1, 10]], 9000, 'linear', true);
       }, 7000);
     },
 
@@ -322,6 +331,9 @@
         const i = html('div', 'ut-abs', svg(len, 40, ice));
         i.style.transform = `translate(${f1(r.mainLeft + 4)}px, ${f1(r.topBottom - 1)}px)`;
         box.appendChild(i);
+      });
+      // Behind the menu card: snow resting on its top.
+      placed((box, r) => {
         // Snow resting on top of the menu card.
         if (r.side) {
           const w = r.side.width;
@@ -329,7 +341,7 @@
           cap.style.transform = `translate(${f1(r.side.left)}px, ${f1(r.side.top - 12)}px)`;
           box.appendChild(cap);
         }
-      });
+      }, true);
       particles(layer, 26, i => i % 3 ? `<i style="display:block;width:${4 + (i % 4)}px;height:${4 + (i % 4)}px;border-radius:50%;background:currentColor;opacity:.85;box-shadow:0 0 4px #ffffffaa"></i>` : svg(12, 12, ART.snowflake, '', '0 0 14 14'), { min: 11, max: 20 });
       // A snowman peeks in from the bottom-right corner and waves.
       every(28000, 42000, () => {
@@ -338,7 +350,7 @@
           <path d="M16 17h28l-4-15H20z" fill="#2f4b6b"/><rect x="13" y="15" width="34" height="5" rx="2.5" fill="#d6336c"/>
           <circle cx="25" cy="27" r="2" fill="#17324a"/><circle cx="35" cy="27" r="2" fill="#17324a"/><path d="M30 31l11 3-11 1z" fill="#f08c00"/>
           <path d="M16 41c9 5 19 5 28 0l2 5c-10 6-22 6-32 0z" fill="#3b8fd9"/><path d="M48 52l16-14m-5 4 4 4" stroke="#7a4b12" stroke-width="2.4" stroke-linecap="round" fill="none"/>`;
-        fly(svg(70, 86, man), 'ut-snowman', [[x, H + 10], [x, H - 80, 1, -3], [x, H - 80, 1, 5], [x, H - 80, 1, -5], [x, H - 80, 1, 4], [x, H + 10]], 6500);
+        fly(svg(70, 86, man), 'ut-snowman', [[x, H + 10], [x, H - 80, 1, -3], [x, H - 80, 1, 5], [x, H - 80, 1, -5], [x, H - 80, 1, 4], [x, H + 10]], 6500, 'ease-in-out', true);
       }, 5000);
     },
 
@@ -358,13 +370,13 @@
           t.style.transform = `translate(${f1(r.W - 150)}px, ${f1(r.topBottom - 16)}px)`;
           box.appendChild(t);
         }
-      });
+      }, true);
       particles(layer, 14, i => svg(14, 14, `<path transform="translate(7 7) rotate(${i * 33})" d="M0-6C4-4 5 2 0 6-5 2-4-4 0-6z" fill="${i % 4 ? '#ffc4d6' : '#ff9ebb'}" stroke="#f29bb6" stroke-width=".5"/>`), { min: 12, max: 20 });
       // A butterfly flutters across now and then.
       every(24000, 38000, () => {
         const { W, H } = rects(), y = rand(H * .3, H * .7);
         fly(svg(26, 22, '<g class="ut-bfly"><path d="M13 11C8 0 0 2 2 9c1 4 6 4 11 2zM13 11c5-11 13-9 11-2-1 4-6 4-11 2zM13 12c-4 2-8 7-5 9 3 1 5-4 5-9zm0 0c4 2 8 7 5 9-3 1-5-4-5-9z" fill="#f7a8c1" stroke="#c2416c" stroke-width=".7"/></g><path d="M13 7v10" stroke="#4a2b36" stroke-width="1.4"/>'),
-          'ut-butterfly', [[-30, y], [W * .25, y - 60, 1, 10], [W * .5, y + 20, 1, -8], [W * .75, y - 40, 1, 6], [W + 30, y - 10]], 14000, 'linear');
+          'ut-butterfly', [[-30, y], [W * .25, y - 60, 1, 10], [W * .5, y + 20, 1, -8], [W * .75, y - 40, 1, 6], [W + 30, y - 10]], 14000, 'linear', true);
       }, 6000);
     },
 
@@ -383,7 +395,7 @@
         };
         weed(r.mainLeft + 4, false);
         if (!narrow()) weed(r.W - 76, true);
-      });
+      }, true);
       particles(back, 18, i => `<i style="display:block;width:${6 + (i % 5) * 3}px;height:${6 + (i % 5) * 3}px;border-radius:50%;border:1.5px solid #ffffffcc;background:radial-gradient(circle at 30% 30%,#ffffffcc 0 18%,#9ff0ea33 40%,transparent 70%)"></i>`, { rise: true, min: 9, max: 17 });
       // A little school of fish swims across.
       every(14000, 24000, () => {
@@ -393,7 +405,7 @@
         for (let k = 0; k < n; k++) {
           const dy = (k % 2 ? 1 : -1) * k * 9, lag = k * 22;
           const xa = dir > 0 ? -60 - lag : W + 60 + lag, xb = dir > 0 ? W + 80 - lag : -80 + lag;
-          fly(svg(28, 16, ART.fish(...colors)), 'ut-fish', [[xa, y + dy, -dir], [(xa + xb) / 2, y + dy - 24, -dir, 3], [xb, y + dy + 8, -dir]], 12000 + k * 300, 'linear');
+          fly(svg(28, 16, ART.fish(...colors)), 'ut-fish', [[xa, y + dy, -dir], [(xa + xb) / 2, y + dy - 24, -dir, 3], [xb, y + dy + 8, -dir]], 12000 + k * 300, 'linear', true);
         }
       }, 3000);
     },
@@ -418,19 +430,19 @@
           <circle cx="18" cy="24" r="6" fill="#ffd8a8"/><circle cx="16" cy="22" r="1.5" fill="#f0b77a"/>`)}</div>`);
         p.style.transform = `translate(${f1(r.W - (narrow() ? 100 : 150))}px, ${f1(r.H - (narrow() ? 150 : 170))}px)`;
         box.appendChild(p);
-      });
+      }, true);
       // Shooting stars.
       every(7000, 13000, () => {
         const { W, topBottom, H } = rects();
         const x = rand(W * .35, W * .95), y = rand(topBottom, H * .35);
         fly('<i style="display:block;width:120px;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--ut-star))"></i>', 'ut-shoot',
-          [[x, y, 1, -28], [x - 240, y + 130, 1, -28]], 1100, 'ease-in').animate([{ opacity: 0 }, { opacity: 1, offset: .2 }, { opacity: 0 }], { duration: 1100 });
+          [[x, y, 1, -28], [x - 240, y + 130, 1, -28]], 1100, 'ease-in', true).animate([{ opacity: 0 }, { opacity: 1, offset: .2 }, { opacity: 0 }], { duration: 1100 });
       }, 2000);
       // A tiny rocket crosses the sky.
       every(30000, 46000, () => {
         const { W, H } = rects(), y = rand(H * .25, H * .6);
         fly(svg(46, 22, '<path d="M8 11C14 3 30 2 42 11 30 20 14 19 8 11z" fill="#eef1ff" stroke="#6a4cf0" stroke-width="1.2"/><circle cx="28" cy="11" r="3.4" fill="#3fd6ff" stroke="#6a4cf0"/><path d="M14 6l-6-5 2 8zm0 10-6 5 2-8z" fill="#ff6b6b"/><path d="M8 11 0 8l3 3-3 3z" fill="#ffb347"/>'),
-          'ut-rocket', [[-60, y, 1, -6], [W * .5, y - 50, 1, -4], [W + 60, y - 110, 1, -8]], 11000, 'linear');
+          'ut-rocket', [[-60, y, 1, -6], [W * .5, y - 50, 1, -4], [W + 60, y - 110, 1, -8]], 11000, 'linear', true);
       }, 12000);
     }
   };
@@ -486,11 +498,7 @@
     }
     const box = document.getElementById('scenic-skin-enabled');
     if (box) box.disabled = !!key;
-    const card = document.getElementById('hub-welcome-card');
-    if (card) {
-      card.querySelector(':scope > .ut-hero')?.remove();
-      if (key) card.appendChild(html('div', 'ut-hero' + (still() ? '' : ' ut-anim'), MINI_ART[key]));
-    }
+
     if (document.body && (before !== key || !!fx.layer !== !!key)) { fx.grown = before === key && fx.grown; mountFx(key); }
   }
 
