@@ -7,7 +7,7 @@
   --sg-line: #4a3866;
   position: fixed;
   left: 0;
-  top: 112px;
+  top: 12px;                      /* in the topbar row, clear of the content cards */
   z-index: 35;
   width: 140px;
   height: 40px;
@@ -157,6 +157,10 @@
   #sidebar-grabber .sg-fingers,
   #sidebar-grabber .sg-back,
   #sidebar-grabber .sg-hand { transition: none; }
+}
+/* The paw sits in the topbar row; keep the page title clear of it. */
+@media (min-width: 768px) {
+  #app-topbar > div:first-child { padding-left: 22px; }
 }
 @media (max-width: 767px) {
   #sidebar-grabber { display: none; }

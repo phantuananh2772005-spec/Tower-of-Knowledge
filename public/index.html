@@ -428,7 +428,6 @@
     <!-- ================= THANH BỐ CỤC CHUNG TRÊN CÙNG (KHÓA LẠI KHÔNG BỊ CUỘN) ================= -->
     <header id="app-topbar" class="shrink-0 z-20 bg-[var(--background)]/95 backdrop-blur-md border-b border-[var(--border)] px-3 sm:px-8 h-14 sm:h-16 flex items-center justify-between">
       <div class="min-w-0 flex-1 pr-2 sm:pr-4 flex items-center gap-2.5">
-        <button id="sidebar-toggle-btn" type="button" onclick="toggleSidebar()" title="Ẩn menu" aria-label="Ẩn menu" aria-controls="app-sidebar" aria-expanded="true"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16m6-12-3 4 3 4"/></svg></button>
         <img src="/assets/logo_transparent.png" alt="Logo" class="w-8 h-8 object-contain shrink-0 drop-shadow-sm select-none md:hidden" />
         <div class="min-w-0 flex-1">
           <!-- Contextual page actions -->
@@ -2962,11 +2961,8 @@
       // Collapsed is an icon rail (css/sidebar-shape.css): it stays usable, so no inert/aria-hidden.
       sidebar.inert=false;
       sidebar.removeAttribute('aria-hidden');
-      const button=document.getElementById('sidebar-toggle-btn');
-      button.setAttribute('aria-expanded',String(!collapsed));
-      button.setAttribute('aria-label',collapsed?'Mở menu':'Ẩn menu');
-      button.title=collapsed?'Mở menu':'Ẩn menu';
-      button.classList.toggle('is-collapsed',collapsed);
+      // The topbar collapse button is gone: Sparky's paw on the sidebar edge (js/sidebar-grabber.js)
+      // is the toggle and keeps its own aria-expanded/label in sync.
       window.AppMotion?.sidebar();
     }
     const TOPBAR_CONFIG = {

@@ -49,12 +49,7 @@
 #sidebar-brand .sidebar-text > span { font-size:16px; line-height:1.25; }
 #app-sidebar .sidebar-header { margin:16px 12px; }
 #app-sidebar nav { margin-inline:12px; }
-#sidebar-toggle-btn { display:none; width:36px; height:36px; flex-shrink:0; border:0; border-radius:10px; background:transparent; color:var(--muted-foreground); align-items:center; justify-content:center; cursor:pointer; }
-#sidebar-toggle-btn:hover { background:var(--border); color:var(--foreground); }
-#sidebar-toggle-btn:focus-visible { outline:2px solid #10b981; outline-offset:3px; }
-#sidebar-toggle-btn.is-collapsed svg { transform:scaleX(-1); }
 #app-topbar > div > img { width:40px; height:40px; }
-@media(min-width:768px){ #sidebar-toggle-btn { display:inline-flex; } }
 @media(prefers-reduced-motion:reduce){ #app-sidebar { transition:none; } }
 /* One breadcrumb treatment on every navigation page. */
 #topbar-breadcrumb{display:flex;align-items:center;gap:6px;min-width:0;height:16px;margin-bottom:2px;color:var(--muted-foreground);font-size:11px;font-weight:500;white-space:nowrap;overflow:hidden}
