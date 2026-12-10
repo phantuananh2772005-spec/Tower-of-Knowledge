@@ -43,7 +43,7 @@
         <g class="sg-hand">
           <!-- Open: round paw on a forearm about as wide as the paw, palm up, toes toward the fish. -->
           <g class="sg-palm">
-            <path d="M-46 9.5 H10 C14 9 18 6.6 26 6.8 C29 6.9 31 7.2 32.5 7.5 C38.5 7 40.2 15 36.4 16 C40.8 16.6 40.8 23.4 36.4 24 C40.2 25 38.5 33 32.5 32.5 C31 32.8 29 33.1 26 33.2 C18 33.4 14 31 10 30.5 H-46Z" class="sg-paw"/>
+            <path d="M-46 12 C-20 12 0 10.5 10 9.5 C14 9 18 6.6 26 6.8 C29 6.9 31 7.2 32.5 7.5 C38.5 7 40.2 15 36.4 16 C40.8 16.6 40.8 23.4 36.4 24 C40.2 25 38.5 33 32.5 32.5 C31 32.8 29 33.1 26 33.2 C18 33.4 14 31 10 30.5 C0 29.5 -20 28 -46 28Z" class="sg-paw"/>
             <path d="M0 3 C-4 0 -5 -3 -3 -4.5 C-1.5 -5.5 0 -4.5 0 -3 C0 -4.5 1.5 -5.5 3 -4.5 C5 -3 4 0 0 3Z" transform="translate(26 20) rotate(90) scale(1.2)" class="sg-pad"/>
             <ellipse cx="34.6" cy="12" rx="1.8" ry="1.5" class="sg-pad"/>
             <ellipse cx="36" cy="20" rx="1.8" ry="1.5" class="sg-pad"/>
@@ -51,10 +51,10 @@
           </g>
           <!-- Caught: forearm behind, then the resting paw's back, the fish, the curled fingers on top. -->
           <g class="sg-catch">
-            <rect x="-46" y="9.5" width="${CATCH_DX + 18 + 46}" height="21" class="sg-fill"/>
-            <path d="M-46 9.5 H${CATCH_DX + 18} M-46 30.5 H${CATCH_DX + 18}" class="sg-line"/>
+            <path d="M-46 12 C10 12 40 9.5 66 8.5 V31.5 C40 30.5 10 28 -46 28Z" class="sg-fill"/>
+            <path d="M-46 12 C10 12 40 9.5 66 8.5 M-46 28 C10 28 40 30.5 66 31.5" class="sg-line"/>
             <g transform="translate(${CATCH_DX} 0)"><path d="${GRIP_BACK}" class="sg-paw"/></g>
-            <g transform="translate(${FISH_DX} ${FISH_DY})">${FISH_PATHS}</g>
+            <g transform="translate(${FISH_DX} ${FISH_DY})"><g class="sf-wiggle">${FISH_PATHS}</g></g>
             <g transform="translate(${CATCH_DX} 0)"><g class="sg-fingers-c">${GRIP_FINGERS}</g></g>
           </g>
         </g>

@@ -104,7 +104,12 @@
 /* Grabs it the way it holds the notebook: the resting paw's drawing, fish under the fingers. */
 #sidebar-grabber.is-catch .sg-hand { transform: none; transition: none; }
 #sidebar-grabber.is-catch .sg-catch { opacity: 1; }
-#sidebar-grabber .sg-fingers-c { transform-box: view-box; transform-origin: 108px 20px; }
+#sidebar-grabber.is-catch .sg-palm { transition: none; }   /* no ghost of the open paw */
+/* The fish wriggles in the paw, head swinging about its tail under the fingers. */
+#sidebar-grabber .sf-wiggle { transform-box: fill-box; transform-origin: 74% 50%; }
+#sidebar-grabber.is-catch .sf-wiggle { animation: sg-wriggle 520ms ease-in-out 120ms 2; }
+@keyframes sg-wriggle { 25% { transform: rotate(-9deg); } 75% { transform: rotate(7deg); } }
+#sidebar-grabber .sg-fingers-c { transform-box: fill-box; transform-origin: 100% 50%; }
 #sidebar-grabber.is-catch .sg-fingers-c { animation: sg-settle 260ms cubic-bezier(.2, .7, .2, 1); }
 /* Pulls the fish in under the notebook, which springs out over both. */
 #sidebar-grabber.is-under { z-index: 25; }
