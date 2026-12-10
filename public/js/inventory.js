@@ -37,11 +37,12 @@ function wornOnCurrentPet(){
 function itemFitsCurrentPet(item){return !item.pet_id||item.pet_id===currentPetServerId();}
 function createAccessoryIcon(item){
   if(item.id===sparkyWitchHatId)return createWitchHatIcon();
+  if(window.PetGear?.has(item.id)){const hat=document.createElement('img');hat.className='acc-gear-icon';hat.src=PetGear.src(item.id);hat.alt='';hat.setAttribute('aria-hidden','true');return hat;}
   const swatch=document.createElement('span');
   swatch.className='acc-swatch';swatch.setAttribute('aria-hidden','true');
   if(item.slot==='AURA'){swatch.appendChild(createAuraLayer(item));}
   const dot=document.createElement('span');dot.className='acc-swatch-pet';
-  dot.textContent=item.slot==='BADGE'?(item.icon||'🏅'):'🐾';if(item.slot==='BADGE')swatch.classList.add('is-badge');
+  dot.textContent='🐾';
   swatch.appendChild(dot);
   return swatch;
 }
@@ -97,9 +98,9 @@ function applyAccessoryVisuals(){
   applyingVisuals=true;
   try{
     const worn=wornOnCurrentPet().filter(item=>item.status==='ACTIVE');
-    const bySlot={HEAD:worn.find(item=>item.slot==='HEAD')||null,AURA:worn.find(item=>item.slot==='AURA')||null,BADGE:worn.find(item=>item.slot==='BADGE')||null};
+    const bySlot={HEAD:worn.find(item=>item.slot==='HEAD')||null,AURA:worn.find(item=>item.slot==='AURA')||null};
     if(accessoryPreview&&itemFitsCurrentPet(accessoryPreview))bySlot[accessoryPreview.slot]=accessoryPreview;
-    const head=bySlot.HEAD,aura=bySlot.AURA,badgeItem=bySlot.BADGE;
+    const head=bySlot.HEAD,aura=bySlot.AURA;
     const currentIsSparky=currentEquippedPet?.id==='dragon';
     const currentHat=currentIsSparky&&head?.id===sparkyWitchHatId;
     // Lists that show every pet (owned list, shop) show what Sparky has on, without the hover preview.
@@ -112,25 +113,16 @@ function applyAccessoryVisuals(){
       else if(img.closest('#owned-pets-list, #shop-pets-grid'))setSparkyHat(img,sparkyHatSaved);
     });
     for(const host of hosts){
-      host.querySelectorAll(':scope > .pet-accessory-badge, :scope > .pet-aura-layer, :scope > .pet-badge').forEach(el=>el.remove());
+      host.querySelectorAll(':scope > .pet-accessory-badge, :scope > .pet-aura-layer, :scope > .pet-badge, :scope > .pet-gear').forEach(el=>el.remove());
       host.classList.toggle('has-pet-aura',Boolean(aura));
       if(aura){
         if(getComputedStyle(host).position==='static')host.style.position='relative';
         host.prepend(createAuraLayer(aura));
       }
-      if(badgeItem){
+      // Shared hats are drawn on top of the pet's head (see pet-gear.js).
+      if(head&&head.id!==sparkyWitchHatId&&window.PetGear?.has(head.id)){
         if(getComputedStyle(host).position==='static')host.style.position='relative';
-        const pin=document.createElement('span');pin.className='pet-badge';pin.textContent=badgeItem.icon||'🏅';
-        pin.title=badgeItem.name;pin.setAttribute('aria-label','Huy hiệu: '+badgeItem.name);
-        const base=Math.min(host.clientWidth||40,host.clientHeight||host.clientWidth||40);
-        pin.style.setProperty('--badge-size',Math.min(34,Math.max(12,Math.round(base*0.3)))+'px');
-        host.appendChild(pin);
-      }
-      // Other hats have no drawn version yet: mark them with a small badge.
-      if(head&&head.id!==sparkyWitchHatId){
-        if(getComputedStyle(host).position==='static')host.style.position='relative';
-        const badge=document.createElement('span');badge.className='pet-accessory-badge';badge.textContent='✨';
-        badge.title='Phụ kiện: '+head.name;badge.setAttribute('aria-label','Phụ kiện: '+head.name);host.appendChild(badge);
+        PetGear.place(host,host.querySelector('img:not(.pet-gear)'),head.id);
       }
     }
   }finally{applyingVisuals=false;}
@@ -140,9 +132,13 @@ if(typeof MutationObserver==='function'){
   let queued=false;
   new MutationObserver(records=>{
     if(applyingVisuals||queued)return;
-    if(!records.some(r=>r.type==='attributes'||[...r.addedNodes].some(n=>n.nodeType===1&&(n.tagName==='IMG'||n.querySelector?.('img')))))return;
+    // Our own drawings (hats, icons) are images too: ignore them or every redraw would trigger another.
+    const ours=n=>n.classList?.contains('pet-gear')||n.classList?.contains('acc-gear-icon')||n.classList?.contains('collection-gear');
+    if(!records.some(r=>(r.type==='attributes'&&!ours(r.target))||[...r.addedNodes].some(n=>n.nodeType===1&&!ours(n)&&(n.tagName==='IMG'||n.querySelector?.('img')))))return;
     queued=true;requestAnimationFrame(()=>{queued=false;applyAccessoryVisuals();});
   }).observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['src']});
+  let resizeTimer=0;
+  addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(applyAccessoryVisuals,120);});
 }
 
 function itemState(item){
@@ -219,7 +215,7 @@ function renderWardrobe(){
 let wardrobeFilter='ALL';
 function renderWardrobeFilters(items){
   const bar=document.getElementById('pet-wardrobe-filters');if(!bar)return;
-  const slots=[['ALL','Tất cả'],['HEAD','Mũ'],['AURA','Hào quang'],['BADGE','Huy hiệu']];
+  const slots=[['ALL','Tất cả'],['HEAD','Mũ'],['AURA','Hào quang']];
   bar.replaceChildren(...slots.filter(([slot])=>slot==='ALL'||items.some(item=>item.slot===slot)).map(([slot,label])=>{
     const chip=document.createElement('button');chip.type='button';chip.className='wardrobe-chip';
     chip.setAttribute('aria-pressed',String(wardrobeFilter===slot));

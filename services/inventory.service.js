@@ -121,7 +121,7 @@ async function equipItem(userId, accessoryId, { petId = null, slot = null } = {}
     if (!hasPet) throw new Error('Bạn chưa sở hữu linh vật này.');
 
     if (accessoryId === null) {
-      if (slot !== null && !['HEAD', 'AURA', 'BADGE'].includes(slot)) throw new Error('Ô phụ kiện không hợp lệ.');
+      if (slot !== null && !['HEAD', 'AURA'].includes(slot)) throw new Error('Ô phụ kiện không hợp lệ.');
       await tx.execute(
         'DELETE FROM user_pet_accessories WHERE user_id = $1 AND pet_id = $2 AND ($3::text IS NULL OR slot = $3)',
         [userId, pet, slot]

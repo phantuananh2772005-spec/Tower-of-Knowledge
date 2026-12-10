@@ -5,7 +5,7 @@
 (function () {
   const KIND_LABEL = { shop: 'Cửa hàng', event: 'Sự kiện', special: 'Đặc biệt', hidden: 'Ẩn',
     achievement: 'Thành tựu', level: 'Cấp độ', season: 'Mùa giải' };
-  const SLOT_LABEL = { HEAD: 'Mũ', AURA: 'Hào quang', BADGE: 'Huy hiệu' };
+  const SLOT_LABEL = { HEAD: 'Mũ', AURA: 'Hào quang' };
   let data = null;
   let tab = 'pets';
   let pinned = null;
@@ -33,6 +33,9 @@
       box.appendChild(img);
     } else if (kind === 'items' && entry.id === 'sparky_witch_hat') {
       const img = el('img'); img.src = '/assets/accessories/sparky-witch-v7/witch-hat-v7.png'; img.alt = '';
+      box.appendChild(img);
+    } else if (kind === 'items' && window.PetGear?.has(entry.id)) {
+      const img = el('img'); img.src = PetGear.src(entry.id); img.alt = ''; img.className = 'collection-gear';
       box.appendChild(img);
     } else if (kind === 'items' && entry.slot === 'AURA' && typeof createAuraLayer === 'function') {
       box.appendChild(createAuraLayer(entry));

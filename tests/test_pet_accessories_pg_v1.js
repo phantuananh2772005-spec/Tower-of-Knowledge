@@ -149,32 +149,32 @@ test('Cosmetics progression: achievement and level rewards are granted once, eve
       let library = assertSuccess(await send('GET', '/collection'));
       assert.deepEqual(library.new_rewards, []);
       assert.ok(library.sets.length >= 5, 'Themed sets are listed');
-      const paw = library.items.find(item => item.id === 'badge_paw');
+      const paw = library.items.find(item => item.id === 'head_bear_ears');
       assert.equal(paw.owned, false);
       assert.match(paw.how, /Người sưu tầm/);
-      assert.deepEqual(library.achievements.find(a => a.id === 'pets_3').rewards.map(r => r.id), ['badge_paw']);
+      assert.deepEqual(library.achievements.find(a => a.id === 'pets_3').rewards.map(r => r.id), ['head_bear_ears']);
 
-      assertRejected(await send('POST', '/items/badge_paw/buy'));
+      assertRejected(await send('POST', '/items/head_bear_ears/buy'));
       assertSuccess(await send('POST', '/pets/pet_kitsune/buy'));
       assertSuccess(await send('POST', '/pets/pet_spike_hedgehog/buy'));
       library = assertSuccess(await send('GET', '/collection'));
-      assert.ok(library.new_rewards.includes('badge_paw'), 'Owning 3 pets grants the paw badge');
+      assert.ok(library.new_rewards.includes('head_bear_ears'), 'Owning 3 pets grants the bear ears');
       assert.deepEqual(assertSuccess(await send('GET', '/collection')).new_rewards, [], 'Granted only once');
 
       await tx.execute('UPDATE users SET xp = 100000 WHERE id = $1', [user.id]);
       library = assertSuccess(await send('GET', '/collection'));
-      for (const id of ['badge_star_bronze', 'badge_star_silver', 'badge_star_gold']) assert.ok(library.new_rewards.includes(id), id);
+      for (const id of ['head_circlet_bronze', 'head_circlet_silver', 'head_circlet_gold']) assert.ok(library.new_rewards.includes(id), id);
 
-      const worn = assertSuccess(await send('PUT', '/items/equipped', { accessory_id: 'badge_paw', pet_id: 'pet_kitsune' }));
-      assert.deepEqual(worn.equipped_accessories.map(item => item.slot), ['BADGE']);
-      assertSuccess(await send('PUT', '/items/equipped', { accessory_id: 'badge_star_gold', pet_id: 'pet_kitsune' }));
-      const swap = assertSuccess(await send('PUT', '/items/equipped', { accessory_id: null, slot: 'BADGE', pet_id: 'pet_kitsune' }));
+      const worn = assertSuccess(await send('PUT', '/items/equipped', { accessory_id: 'head_bear_ears', pet_id: 'pet_kitsune' }));
+      assert.deepEqual(worn.equipped_accessories.map(item => item.slot), ['HEAD']);
+      assertSuccess(await send('PUT', '/items/equipped', { accessory_id: 'head_circlet_gold', pet_id: 'pet_kitsune' }));
+      const swap = assertSuccess(await send('PUT', '/items/equipped', { accessory_id: null, slot: 'HEAD', pet_id: 'pet_kitsune' }));
       assert.deepEqual(swap.equipped_accessories, []);
 
       await tx.execute(`UPDATE accessories SET event_starts_at = now() - interval '1 day', event_ends_at = now() + interval '1 day' WHERE unlock_ref = 'tet_2027'`);
       await tx.execute(`UPDATE accessories SET event_starts_at = now() - interval '3 day', event_ends_at = now() - interval '1 day' WHERE unlock_ref = 'halloween_2026'`);
       const claimed = assertSuccess(await send('POST', '/collection/events/tet_2027/claim'));
-      assert.deepEqual(claimed.claimed.sort(), ['aura_lixi', 'badge_lantern']);
+      assert.deepEqual(claimed.claimed.sort(), ['aura_lixi', 'head_mai']);
       assert.deepEqual(assertSuccess(await send('POST', '/collection/events/tet_2027/claim')).claimed, []);
       assertRejected(await send('POST', '/collection/events/halloween_2026/claim'));
       assertRejected(await send('POST', '/collection/events/bad ref/claim'));

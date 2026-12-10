@@ -1,4 +1,4 @@
--- Cosmetics progression: themed sets shared by every pet, a BADGE slot, and unlock sources other
+-- Cosmetics progression: themed sets, hats shared by every pet, and unlock sources other
 -- than the shop (achievements, levels, season ranks, timed events). Safe to run more than once.
 BEGIN;
 SET LOCAL search_path = app_v1, pg_catalog;
@@ -19,8 +19,9 @@ ALTER TABLE accessories
     ADD COLUMN IF NOT EXISTS event_starts_at timestamptz,
     ADD COLUMN IF NOT EXISTS event_ends_at timestamptz;
 
-ALTER TABLE accessories DROP CONSTRAINT IF EXISTS accessories_slot_check;
-ALTER TABLE accessories ADD CONSTRAINT accessories_slot_check CHECK (slot IN ('HEAD', 'AURA', 'BADGE'));
+-- Hats may now be shared by every pet (pet_id NULL); auras are always shared.
+ALTER TABLE accessories DROP CONSTRAINT IF EXISTS accessories_slot_scope;
+ALTER TABLE accessories ADD CONSTRAINT accessories_slot_scope CHECK (slot = 'HEAD' OR pet_id IS NULL);
 ALTER TABLE accessories DROP CONSTRAINT IF EXISTS accessories_unlock_source_check;
 ALTER TABLE accessories ADD CONSTRAINT accessories_unlock_source_check
     CHECK (unlock_source IN ('SHOP', 'ACHIEVEMENT', 'LEVEL', 'SEASON', 'EVENT'));
@@ -33,8 +34,6 @@ ALTER TABLE accessories ADD CONSTRAINT accessories_event_window_check CHECK (
     AND (event_starts_at IS NULL) = (event_ends_at IS NULL)
     AND (event_ends_at IS NULL OR event_ends_at > event_starts_at));
 
-ALTER TABLE user_pet_accessories DROP CONSTRAINT IF EXISTS user_pet_accessories_slot_check;
-ALTER TABLE user_pet_accessories ADD CONSTRAINT user_pet_accessories_slot_check CHECK (slot IN ('HEAD', 'AURA', 'BADGE'));
 
 -- When and how an item reached the user, so the app can say "new".
 ALTER TABLE user_accessories
@@ -64,32 +63,33 @@ UPDATE accessories SET set_id = 'set_starter', icon = '🌈' WHERE id = 'aura_ra
 
 INSERT INTO accessories (id, name, description, price_coins, minimum_level, status, pet_id, slot, icon, set_id,
                          unlock_source, unlock_ref, event_starts_at, event_ends_at) VALUES
-    ('badge_sprout', 'Huy hiệu Mầm Non', 'Chiếc lá non gắn bên linh vật.', 30, 1, 'ACTIVE', NULL, 'BADGE', '🌱', 'set_starter', 'SHOP', NULL, NULL, NULL),
+    ('head_sprout', 'Mầm Non Trên Đầu', 'Hai chiếc lá non mọc trên đầu linh vật.', 30, 1, 'ACTIVE', NULL, 'HEAD', '🌱', 'set_starter', 'SHOP', NULL, NULL, NULL),
+    ('head_beanie', 'Mũ Len Sọc', 'Mũ len sọc ấm áp có quả bông.', 80, 2, 'ACTIVE', NULL, 'HEAD', '🧶', 'set_starter', 'SHOP', NULL, NULL, NULL),
     ('aura_bubbles', 'Bong bóng xà phòng', 'Những bong bóng nhỏ lơ lửng quanh linh vật.', 90, 2, 'ACTIVE', NULL, 'AURA', '🫧', 'set_starter', 'SHOP', NULL, NULL, NULL),
-    ('badge_scroll', 'Huy hiệu Cuộn Giấy', 'Nhận khi hoàn thành mốc học đầu tiên.', 0, 1, 'ACTIVE', NULL, 'BADGE', '📜', 'set_scholar', 'ACHIEVEMENT', 'first_step', NULL, NULL),
+    ('head_gradcap', 'Mũ Tốt Nghiệp', 'Nhận khi hoàn thành mốc học đầu tiên.', 0, 1, 'ACTIVE', NULL, 'HEAD', '🎓', 'set_scholar', 'ACHIEVEMENT', 'first_step', NULL, NULL),
     ('aura_books', 'Vòng Sách Bay', 'Những trang sách xoay quanh linh vật.', 0, 1, 'ACTIVE', NULL, 'AURA', '📖', 'set_scholar', 'ACHIEVEMENT', 'climber', NULL, NULL),
     ('aura_tower', 'Hào Quang Tháp', 'Ánh sáng đỉnh tháp tỏa sau lưng.', 0, 1, 'ACTIVE', NULL, 'AURA', '🏯', 'set_scholar', 'ACHIEVEMENT', 'tower_master', NULL, NULL),
-    ('badge_flame', 'Huy hiệu Ngọn Lửa', 'Ngọn lửa của chuỗi học 7 ngày.', 0, 1, 'ACTIVE', NULL, 'BADGE', '🔥', 'set_flame', 'ACHIEVEMENT', 'streak_7', NULL, NULL),
+    ('head_headband', 'Băng Đô Ngọn Lửa', 'Băng đô đỏ của chuỗi học 7 ngày.', 0, 1, 'ACTIVE', NULL, 'HEAD', '🔥', 'set_flame', 'ACHIEVEMENT', 'streak_7', NULL, NULL),
     ('aura_flame', 'Vầng Lửa Bất Diệt', 'Vòng lửa cho chuỗi học 30 ngày.', 0, 1, 'ACTIVE', NULL, 'AURA', '☄️', 'set_flame', 'ACHIEVEMENT', 'streak_30', NULL, NULL),
-    ('badge_sword', 'Huy hiệu Thanh Kiếm', 'Kỷ niệm trận thắng Đấu hạng đầu tiên.', 0, 1, 'ACTIVE', NULL, 'BADGE', '🗡️', 'set_warrior', 'ACHIEVEMENT', 'first_win', NULL, NULL),
+    ('head_helmet', 'Mũ Giáp Hiệp Sĩ', 'Kỷ niệm trận thắng Đấu hạng đầu tiên.', 0, 1, 'ACTIVE', NULL, 'HEAD', '⚔️', 'set_warrior', 'ACHIEVEMENT', 'first_win', NULL, NULL),
     ('aura_thunder', 'Sấm Sét Vô Địch', 'Tia sét lóe quanh nhà vô địch.', 0, 1, 'ACTIVE', NULL, 'AURA', '⚡', 'set_warrior', 'ACHIEVEMENT', 'champion', NULL, NULL),
     ('aura_extreme', 'Hào Quang Cực Hạn', 'Vầng đỏ rực của người vượt giới hạn.', 0, 1, 'ACTIVE', NULL, 'AURA', '💥', 'set_warrior', 'ACHIEVEMENT', 'extreme', NULL, NULL),
-    ('badge_paw', 'Huy hiệu Dấu Chân', 'Cho người sở hữu 3 linh vật.', 0, 1, 'ACTIVE', NULL, 'BADGE', '🐾', 'set_keeper', 'ACHIEVEMENT', 'pets_3', NULL, NULL),
+    ('head_bear_ears', 'Tai Gấu Bông', 'Cho người sở hữu 3 linh vật.', 0, 1, 'ACTIVE', NULL, 'HEAD', '🐻', 'set_keeper', 'ACHIEVEMENT', 'pets_3', NULL, NULL),
     ('aura_hearts', 'Trái Tim Bay', 'Những trái tim nhỏ bay lên quanh linh vật.', 0, 1, 'ACTIVE', NULL, 'AURA', '💕', 'set_keeper', 'ACHIEVEMENT', 'care_10', NULL, NULL),
-    ('badge_gem', 'Huy hiệu Đá Quý', 'Cho nhà tạo mẫu có 5 món đồ.', 0, 1, 'ACTIVE', NULL, 'BADGE', '💎', 'set_keeper', 'ACHIEVEMENT', 'items_5', NULL, NULL),
-    ('badge_star_bronze', 'Sao Đồng', 'Tự mở khi đạt Cấp 2 (Tập sự).', 0, 1, 'ACTIVE', NULL, 'BADGE', '🥉', 'set_rank', 'LEVEL', '2', NULL, NULL),
-    ('badge_star_silver', 'Sao Bạc', 'Tự mở khi đạt Cấp 4 (Thông thái II).', 0, 1, 'ACTIVE', NULL, 'BADGE', '🥈', 'set_rank', 'LEVEL', '4', NULL, NULL),
-    ('badge_star_gold', 'Sao Vàng', 'Tự mở khi đạt Cấp 6 (Đại sư).', 0, 1, 'ACTIVE', NULL, 'BADGE', '🥇', 'set_rank', 'LEVEL', '6', NULL, NULL),
-    ('badge_season', 'Huy hiệu Mùa Giải', 'Có tên trên bảng xếp hạng khi mùa giải kết thúc.', 0, 1, 'ACTIVE', NULL, 'BADGE', '🎖️', 'set_season', 'SEASON', '100', NULL, NULL),
-    ('badge_laurel', 'Vòng Nguyệt Quế', 'Lọt top 10 một mùa giải.', 0, 1, 'ACTIVE', NULL, 'BADGE', '🌿', 'set_season', 'SEASON', '10', NULL, NULL),
+    ('head_tiara', 'Vương Miện Đá Quý', 'Cho nhà tạo mẫu có 5 món đồ.', 0, 1, 'ACTIVE', NULL, 'HEAD', '💎', 'set_keeper', 'ACHIEVEMENT', 'items_5', NULL, NULL),
+    ('head_circlet_bronze', 'Vòng Sao Đồng', 'Tự mở khi đạt Cấp 2 (Tập sự).', 0, 1, 'ACTIVE', NULL, 'HEAD', '🥉', 'set_rank', 'LEVEL', '2', NULL, NULL),
+    ('head_circlet_silver', 'Vòng Sao Bạc', 'Tự mở khi đạt Cấp 4 (Thông thái II).', 0, 1, 'ACTIVE', NULL, 'HEAD', '🥈', 'set_rank', 'LEVEL', '4', NULL, NULL),
+    ('head_circlet_gold', 'Vòng Sao Vàng', 'Tự mở khi đạt Cấp 6 (Đại sư).', 0, 1, 'ACTIVE', NULL, 'HEAD', '🥇', 'set_rank', 'LEVEL', '6', NULL, NULL),
+    ('head_season_cap', 'Mũ Lưỡi Trai Mùa Giải', 'Có tên trên bảng xếp hạng khi mùa giải kết thúc.', 0, 1, 'ACTIVE', NULL, 'HEAD', '🧢', 'set_season', 'SEASON', '100', NULL, NULL),
+    ('head_laurel', 'Vòng Nguyệt Quế', 'Lọt top 10 một mùa giải.', 0, 1, 'ACTIVE', NULL, 'HEAD', '🌿', 'set_season', 'SEASON', '10', NULL, NULL),
     ('aura_podium', 'Hào Quang Bục Vinh Quang', 'Lọt top 3 một mùa giải.', 0, 1, 'ACTIVE', NULL, 'AURA', '🏅', 'set_season', 'SEASON', '3', NULL, NULL),
     ('aura_crown', 'Vương Miện Mùa Giải', 'Hạng 1 một mùa giải.', 0, 1, 'ACTIVE', NULL, 'AURA', '👑', 'set_season', 'SEASON', '1', NULL, NULL),
     ('aura_snow', 'Tuyết Rơi', 'Những bông tuyết nhẹ rơi quanh linh vật.', 0, 1, 'ACTIVE', NULL, 'AURA', '🌨️', 'set_winter', 'EVENT', 'winter_2026', '2026-12-01 00:00+07', '2027-01-01 00:00+07'),
-    ('badge_snowflake', 'Bông Tuyết', 'Bông tuyết pha lê mùa đông 2026.', 0, 1, 'ACTIVE', NULL, 'BADGE', '❄️', 'set_winter', 'EVENT', 'winter_2026', '2026-12-01 00:00+07', '2027-01-01 00:00+07'),
+    ('head_santa', 'Mũ Ông Già Noel', 'Mũ đỏ viền bông trắng mùa đông 2026.', 0, 1, 'ACTIVE', NULL, 'HEAD', '🎅', 'set_winter', 'EVENT', 'winter_2026', '2026-12-01 00:00+07', '2027-01-01 00:00+07'),
     ('aura_lixi', 'Mưa Lì Xì', 'Bao lì xì đỏ rơi quanh linh vật.', 0, 1, 'ACTIVE', NULL, 'AURA', '🧧', 'set_tet', 'EVENT', 'tet_2027', '2027-01-29 00:00+07', '2027-02-21 00:00+07'),
-    ('badge_lantern', 'Đèn Lồng Đỏ', 'Đèn lồng may mắn ngày Tết.', 0, 1, 'ACTIVE', NULL, 'BADGE', '🏮', 'set_tet', 'EVENT', 'tet_2027', '2027-01-29 00:00+07', '2027-02-21 00:00+07'),
+    ('head_mai', 'Hoa Mai Cài Đầu', 'Cành mai vàng may mắn ngày Tết.', 0, 1, 'ACTIVE', NULL, 'HEAD', '🌼', 'set_tet', 'EVENT', 'tet_2027', '2027-01-29 00:00+07', '2027-02-21 00:00+07'),
     ('aura_pumpkin', 'Ánh Bí Ngô', 'Ánh cam ma mị đêm Halloween.', 0, 1, 'ACTIVE', NULL, 'AURA', '🎃', 'set_halloween', 'EVENT', 'halloween_2026', '2026-10-25 00:00+07', '2026-11-03 00:00+07'),
-    ('badge_bat', 'Chú Dơi Nhỏ', 'Chú dơi tinh nghịch đêm Halloween.', 0, 1, 'ACTIVE', NULL, 'BADGE', '🦇', 'set_halloween', 'EVENT', 'halloween_2026', '2026-10-25 00:00+07', '2026-11-03 00:00+07')
+    ('head_pumpkin', 'Mũ Bí Ngô', 'Quả bí ngô khoét rỗng đội trên đầu.', 0, 1, 'ACTIVE', NULL, 'HEAD', '🎃', 'set_halloween', 'EVENT', 'halloween_2026', '2026-10-25 00:00+07', '2026-11-03 00:00+07')
 ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name, description = EXCLUDED.description, icon = EXCLUDED.icon,
     set_id = EXCLUDED.set_id, slot = EXCLUDED.slot, unlock_source = EXCLUDED.unlock_source, unlock_ref = EXCLUDED.unlock_ref,
     event_starts_at = EXCLUDED.event_starts_at, event_ends_at = EXCLUDED.event_ends_at;
