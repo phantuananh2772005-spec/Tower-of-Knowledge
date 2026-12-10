@@ -121,16 +121,18 @@
   // Pets whose shape fools the head finder. `at` gives the head by hand, as shares of the image:
   // x = centre of the head, y = top of the head, w = head width. dx/dy/scale nudge a found head.
   // Birds and side-on animals (phoenix, turtle, stag) wear the hat on the head, not on the crest,
-  // shell or antlers; Gloop already has a cap, so the hat sits on its body beside it.
+  // shell or antlers. (The same heads are in tools/build_pet_gear_frames.py.)
   const TWEAKS = {
     pyra_phoenix: { at: { x: 0.56, y: 0.35, w: 0.25 } },
     kim_quy_turtle: { at: { x: 0.83, y: 0.665, w: 0.19 } },
     astra_stag: { at: { x: 0.625, y: 0.38, w: 0.18 } },
-    bot_gloop: { at: { x: 0.57, y: 0.585, w: 0.34 } },
     kylin_qilin: { dx: 0.07, dy: 0.04 },
     stone_golem: { dy: 0.04, scale: 0.5 }
   };
   const tweakFor = img => Object.entries(TWEAKS).find(([key]) => (img.currentSrc || img.src).includes(key))?.[1] || {};
+  // Pets that never wear a hat: Gloop the slime already has its own cap.
+  const NO_HAT = ['bot_gloop'];
+  const takesHat = pet => !NO_HAT.some(key => String(pet || '').includes(key));
 
   const svgCache = {};
   function src(id) {
@@ -150,18 +152,33 @@
     return gear.rows.length / Math.max(...gear.rows.map(row => row.length));
   }
 
-  // Where the head is, in the image's own pixels: top edge, centre and width of the top part.
+  // Animated pets. A GIF does not tell the page which frame it shows, so a hat on top of it stays put
+  // while the head bobs, dips or lunges. While a hat is worn the pet is played from a strip of the
+  // same frames instead (pet-gear-frames.js), and the hat moves with the head frame by frame.
+  const pathOf = img => { try { return new URL(img.currentSrc || img.src, location.href).pathname; } catch { return ''; } };
+  const animOf = img => window.PetGearFrames?.[pathOf(img)] || null;
+  const strips = new Map();
+  function stripFor(anim) {
+    let strip = strips.get(anim.strip);
+    if (!strip) {
+      strip = new Image();
+      strip.addEventListener('load', () => window.applyAccessoryVisuals?.(), { once: true });
+      strip.src = anim.strip;
+      strips.set(anim.strip, strip);
+    }
+    return strip.complete && strip.naturalWidth ? strip : null;
+  }
+
+  // Where the head is in frame 0, in the image's own pixels: top edge, centre and width of the top part.
   const anchors = new Map();
-  function headOf(img) {
-    const key = img.currentSrc || img.src;
+  function headOf(source, key, nw, nh) {
     if (anchors.has(key)) return anchors.get(key);
-    const nw = img.naturalWidth, nh = img.naturalHeight;
     let anchor = { top: 0, cx: nw / 2, width: nw * 0.5 };
     try {
       const canvas = document.createElement('canvas');
       canvas.width = nw; canvas.height = nh;
       const ctx = canvas.getContext('2d', { willReadFrequently: true });
-      ctx.drawImage(img, 0, 0);
+      ctx.drawImage(source, 0, 0, nw, nh, 0, 0, nw, nh);
       const data = ctx.getImageData(0, 0, nw, nh).data;
       const opaque = (x, y) => data[(y * nw + x) * 4 + 3] > 60;
       const counts = new Array(nh).fill(0);
@@ -192,26 +209,47 @@
     return anchor;
   }
 
+  // One clock drives every animated pet that wears a hat, so the strip and the hat always show the same frame.
+  const playing = new Set();
+  let ticking = false;
+  function tick(now) {
+    for (const p of playing) {
+      if (!p.sprite.isConnected) { playing.delete(p); continue; }
+      let t = now % p.total, frame = 0;
+      while (t >= p.anim.ms[frame]) t -= p.anim.ms[frame++];
+      if (frame === p.frame) continue;
+      p.frame = frame;
+      p.sprite.style.backgroundPositionX = (p.ox - frame * p.anim.w * p.scale) + 'px';
+      p.hat.style.translate = `${p.anim.d[frame * 2] * p.scale}px ${p.anim.d[frame * 2 + 1] * p.scale}px`;
+    }
+    ticking = playing.size > 0;
+    if (ticking) requestAnimationFrame(tick);
+  }
+
   function place(host, img, id) {
     const gear = GEAR[id];
-    if (!gear || !img) return;
+    if (!gear || !img || !takesHat(img.currentSrc || img.src)) return;
     if (!img.complete || !img.naturalWidth) {
       img.addEventListener('load', () => window.applyAccessoryVisuals?.(), { once: true });
       return;
     }
+    const anim = animOf(img);
+    const strip = anim && stripFor(anim);
+    if (anim && !strip) return; // Drawn again once the strip has loaded.
     const cw = img.clientWidth, ch = img.clientHeight;
     if (!cw || !ch) return;
-    const scale = Math.min(cw / img.naturalWidth, ch / img.naturalHeight);
-    const ox = (cw - img.naturalWidth * scale) / 2, oy = (ch - img.naturalHeight * scale) / 2;
+    const nw = img.naturalWidth, nh = img.naturalHeight;
+    const scale = Math.min(cw / nw, ch / nh);
+    const ox = (cw - nw * scale) / 2, oy = (ch - nh * scale) / 2;
     // Offsets ignore transforms, so a bobbing or scaled host does not shift the hat.
     let ix = 0, iy = 0, node = img;
     while (node && node !== host) { ix += node.offsetLeft; iy += node.offsetTop; node = node.offsetParent; }
     if (node !== host) { const h = host.getBoundingClientRect(), b = img.getBoundingClientRect(); ix = b.left - h.left; iy = b.top - h.top; }
     const tweak = tweakFor(img);
     const head = tweak.at
-      ? { top: tweak.at.y * img.naturalHeight, cx: tweak.at.x * img.naturalWidth, width: tweak.at.w * img.naturalWidth }
-      : headOf(img);
-    const drawnW = img.naturalWidth * scale, drawnH = img.naturalHeight * scale;
+      ? { top: tweak.at.y * nh, cx: tweak.at.x * nw, width: tweak.at.w * nw }
+      : anim ? headOf(strip, anim.strip, anim.w, anim.h) : headOf(img, img.currentSrc || img.src, nw, nh);
+    const drawnW = nw * scale, drawnH = nh * scale;
     const width = Math.max(8, head.width * scale * gear.fit * (tweak.scale || 1));
     const height = width * ratio(id);
     const hat = document.createElement('img');
@@ -221,8 +259,32 @@
     hat.style.height = height + 'px';
     hat.style.left = (ix + ox + head.cx * scale + (tweak.dx || 0) * drawnW - width / 2) + 'px';
     hat.style.top = (iy + oy + head.top * scale + (tweak.dy || 0) * drawnH - height * (1 - gear.sink)) + 'px';
+    if (anim) {
+      // The strip takes the GIF's place (same box, same look); the GIF stays in the page, unseen.
+      const look = getComputedStyle(img);
+      const sprite = document.createElement('div');
+      sprite.className = 'pet-gear-sprite';
+      sprite.setAttribute('aria-hidden', 'true');
+      Object.assign(sprite.style, {
+        left: ix + 'px', top: iy + 'px', width: cw + 'px', height: ch + 'px',
+        backgroundImage: `url("${anim.strip}")`,
+        backgroundSize: `${strip.naturalWidth * scale}px ${strip.naturalHeight * scale}px`,
+        backgroundPosition: `${ox}px ${oy}px`,
+        filter: look.filter, transform: look.transform, transformOrigin: look.transformOrigin
+      });
+      img.classList.add('pet-gear-hidden');
+      host.appendChild(sprite);
+      playing.add({ sprite, hat, anim, scale, ox, frame: -1, total: anim.ms.reduce((a, b) => a + b, 0) });
+      if (!ticking) { ticking = true; requestAnimationFrame(tick); }
+    }
     host.appendChild(hat);
   }
 
-  window.PetGear = { has: id => Boolean(GEAR[id]), src, place };
+  // Takes away what place() added to a host: hats, strips, and the hidden GIF.
+  function clear(host) {
+    host.querySelectorAll(':scope > .pet-gear, :scope > .pet-gear-sprite').forEach(el => el.remove());
+    host.querySelectorAll('img.pet-gear-hidden').forEach(img => img.classList.remove('pet-gear-hidden'));
+  }
+
+  window.PetGear = { has: id => Boolean(GEAR[id]), src, place, clear, takesHat };
 })();

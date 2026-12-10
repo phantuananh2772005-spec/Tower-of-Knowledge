@@ -148,5 +148,8 @@ img[data-idle-src] { min-width: 0; min-height: 0; }
 
 /* ---------- Shared hats drawn on the pet (pet-gear.js) ---------- */
 .pet-gear { position: absolute; z-index: 3; max-width: none; image-rendering: pixelated; pointer-events: none; filter: drop-shadow(0 1px 1px rgb(15 23 42 / .25)); }
+/* An animated pet wearing a hat is played from its frame strip (see pet-gear.js); its GIF stays in place, unseen. */
+.pet-gear-sprite { position: absolute; z-index: 2; background-repeat: no-repeat; image-rendering: pixelated; pointer-events: none; }
+.pet-gear-hidden { opacity: 0 !important; }
 .acc-gear-icon { width: 40px; height: 40px; object-fit: contain; image-rendering: pixelated; }
 .collection-icon .collection-gear { width: 70%; height: 70%; object-fit: contain; image-rendering: pixelated; }

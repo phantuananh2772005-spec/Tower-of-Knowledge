@@ -34,7 +34,11 @@ function wornOnCurrentPet(){
   if(accessoryCatalog.length&&serverId)return accessoryCatalog.filter(item=>(item.worn_by||[]).includes(serverId));
   return currentUserAccount?.accessories||[];
 }
-function itemFitsCurrentPet(item){return !item.pet_id||item.pet_id===currentPetServerId();}
+// Gloop the slime has its own cap, so hats are not offered to it (see NO_HAT in pet-gear.js).
+function itemFitsCurrentPet(item){
+  if(item.slot==='HEAD'&&window.PetGear&&!PetGear.takesHat(currentPetServerId()||currentEquippedPet?.image))return false;
+  return !item.pet_id||item.pet_id===currentPetServerId();
+}
 function createAccessoryIcon(item){
   if(item.id===sparkyWitchHatId)return createWitchHatIcon();
   if(window.PetGear?.has(item.id)){const hat=document.createElement('img');hat.className='acc-gear-icon';hat.src=PetGear.src(item.id);hat.alt='';hat.setAttribute('aria-hidden','true');return hat;}
@@ -113,7 +117,8 @@ function applyAccessoryVisuals(){
       else if(img.closest('#owned-pets-list, #shop-pets-grid'))setSparkyHat(img,sparkyHatSaved);
     });
     for(const host of hosts){
-      host.querySelectorAll(':scope > .pet-accessory-badge, :scope > .pet-aura-layer, :scope > .pet-badge, :scope > .pet-gear').forEach(el=>el.remove());
+      host.querySelectorAll(':scope > .pet-accessory-badge, :scope > .pet-aura-layer, :scope > .pet-badge').forEach(el=>el.remove());
+      window.PetGear?.clear(host);
       host.classList.toggle('has-pet-aura',Boolean(aura));
       if(aura){
         if(getComputedStyle(host).position==='static')host.style.position='relative';
