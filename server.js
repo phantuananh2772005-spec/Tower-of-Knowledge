@@ -71,6 +71,7 @@ app.use('/api/admin', adminRoutes);
 app.use('/api/extreme', extremeRoutes);
 app.use('/api/pet-studio', petStudioRoutes);
 app.use('/api/items', require('./routes/inventory.routes'));
+app.use('/api/collection', require('./routes/collection.routes'));
 // Local only: one-click sign-in for the test account (the file is not in git, so this never deploys).
 const devAccountFile = path.join(__dirname, '.dev-account.local');
 if (require('fs').existsSync(devAccountFile)) {

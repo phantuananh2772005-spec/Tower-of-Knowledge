@@ -208,6 +208,7 @@
 <script src="/js/arena-rules.js"></script>
   <script src="/js/account-state.js"></script>
   <script src="/js/inventory.js"></script>
+  <script src="/js/collection.js"></script>
   <script src="/js/dev-quick-login.js" defer></script>
   <script src="/js/google-signin.js"></script>
 <link rel="stylesheet" href="/css/battle-reactions.css">  <link rel="stylesheet" href="/css/personal-journey.css">
@@ -288,6 +289,7 @@
 <link rel="stylesheet" href="/css/sidebar-grabber.css">
 <link rel="stylesheet" href="/css/ui-polish.css">
 <link rel="stylesheet" href="/css/pet-accessories.css">
+<link rel="stylesheet" href="/css/collection.css">
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen flex font-sans">
 
@@ -1613,6 +1615,21 @@
                 <span>→</span>
               </div>
             </div>
+
+            <!-- Mục 4: Thư viện linh vật, vật phẩm và thành tựu -->
+            <div id="settings-open-collection" role="button" tabindex="0" onclick="openCollection()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openCollection()}" class="p-3.5 rounded-2xl bg-[var(--background)] border border-[var(--border)] hover:border-violet-500/50 hover:bg-[var(--card)] transition cursor-pointer flex items-center justify-between group shadow-2xs">
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-violet-500/10 text-violet-600 flex items-center justify-center text-base shrink-0 group-hover:scale-105 transition">📚</div>
+                <div>
+                  <span class="text-xs font-bold text-[var(--foreground)] group-hover:text-violet-600 transition block">Thư viện</span>
+                  <span id="settings-collection-summary" class="text-[11px] text-[var(--muted-foreground)]">Linh vật, vật phẩm và thành tựu</span>
+                </div>
+              </div>
+              <div class="flex items-center gap-1 text-[var(--muted-foreground)] group-hover:text-violet-600 text-xs font-semibold transition">
+                <span>Xem</span>
+                <span>→</span>
+              </div>
+            </div>
           </div>
 
           <!-- DƯỚI CÙNG CARD CÀI ĐẶT: NÚT ĐĂNG XUẤT CĂN GIỮA -->
@@ -2432,6 +2449,25 @@
       </div>
     </div>
 
+
+    <!-- ================= THƯ VIỆN: LINH VẬT, VẬT PHẨM, THÀNH TỰU ================= -->
+    <dialog id="collection-dialog" aria-labelledby="collection-title" class="collection-dialog">
+      <div class="collection-head">
+        <div>
+          <h2 id="collection-title">📚 Thư viện</h2>
+          <p id="collection-progress">Đang tải...</p>
+        </div>
+        <button type="button" class="collection-close" onclick="closeCollection()" aria-label="Đóng thư viện">✕</button>
+      </div>
+      <div class="collection-tabs" role="tablist">
+        <button type="button" role="tab" data-tab="pets" aria-selected="true">Linh vật <span></span></button>
+        <button type="button" role="tab" data-tab="items" aria-selected="false">Vật phẩm <span></span></button>
+        <button type="button" role="tab" data-tab="achievements" aria-selected="false">Thành tựu <span></span></button>
+      </div>
+      <div id="collection-grid" class="collection-grid" role="tabpanel"></div>
+      <div id="collection-detail" class="collection-detail" role="status" hidden></div>
+      <p class="collection-hint">Rê chuột hoặc bấm vào biểu tượng để xem chi tiết. Món đã mở sẽ sáng lên.</p>
+    </dialog>
     <!-- ================= MODAL HƯỚNG DẪN TÂN THỦ CÙNG LINH THÚ (PET ONBOARDING SPOTLIGHT TOUR) ================= -->
     <!-- ================= NÚT HỎI TRỢ GIÚP / PET TOUR NẰM GÓC DƯỚI BÊN PHẢI (CHỈ HIỆN TRÊN DESKTOP, TRÊN MOBILE ĐƯA VÀO MENU THÊM) ================= -->
     <button id="btn_floating_help_tour" onclick="startPetOnboardingTour()" title="Hướng dẫn cùng Pet" class="hidden md:flex fixed bottom-6 right-6 z-40 w-10 h-10 rounded-full bg-linear-to-tr from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-white shadow-xl hover:shadow-2xl items-center justify-center font-black text-sm transition-all duration-200 transform hover:scale-110 active:scale-95 cursor-pointer border border-white/30 backdrop-blur-xs group">
