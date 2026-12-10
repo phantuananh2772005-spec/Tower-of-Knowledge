@@ -118,9 +118,18 @@
   GEAR.head_circlet_silver = circlet('#c8d0da');
   GEAR.head_circlet_gold = circlet('#f5c542');
 
-  // Pets whose shape fools the head finder (antlers, a mane, a head set between shoulders).
-  // dx/dy move the hat by a share of the drawn pet; scale resizes it.
-  const TWEAKS = { astra_stag: { dy: 0.1, scale: 0.9 }, kylin_qilin: { dx: 0.07, dy: 0.04 }, stone_golem: { dy: 0.04, scale: 0.5 } };
+  // Pets whose shape fools the head finder. `at` gives the head by hand, as shares of the image:
+  // x = centre of the head, y = top of the head, w = head width. dx/dy/scale nudge a found head.
+  // Birds and side-on animals (phoenix, turtle, stag) wear the hat on the head, not on the crest,
+  // shell or antlers; Gloop already has a cap, so the hat sits on its body beside it.
+  const TWEAKS = {
+    pyra_phoenix: { at: { x: 0.56, y: 0.35, w: 0.25 } },
+    kim_quy_turtle: { at: { x: 0.83, y: 0.665, w: 0.19 } },
+    astra_stag: { at: { x: 0.625, y: 0.38, w: 0.18 } },
+    bot_gloop: { at: { x: 0.57, y: 0.585, w: 0.34 } },
+    kylin_qilin: { dx: 0.07, dy: 0.04 },
+    stone_golem: { dy: 0.04, scale: 0.5 }
+  };
   const tweakFor = img => Object.entries(TWEAKS).find(([key]) => (img.currentSrc || img.src).includes(key))?.[1] || {};
 
   const svgCache = {};
@@ -192,7 +201,6 @@
     }
     const cw = img.clientWidth, ch = img.clientHeight;
     if (!cw || !ch) return;
-    const head = headOf(img);
     const scale = Math.min(cw / img.naturalWidth, ch / img.naturalHeight);
     const ox = (cw - img.naturalWidth * scale) / 2, oy = (ch - img.naturalHeight * scale) / 2;
     // Offsets ignore transforms, so a bobbing or scaled host does not shift the hat.
@@ -200,6 +208,9 @@
     while (node && node !== host) { ix += node.offsetLeft; iy += node.offsetTop; node = node.offsetParent; }
     if (node !== host) { const h = host.getBoundingClientRect(), b = img.getBoundingClientRect(); ix = b.left - h.left; iy = b.top - h.top; }
     const tweak = tweakFor(img);
+    const head = tweak.at
+      ? { top: tweak.at.y * img.naturalHeight, cx: tweak.at.x * img.naturalWidth, width: tweak.at.w * img.naturalWidth }
+      : headOf(img);
     const drawnW = img.naturalWidth * scale, drawnH = img.naturalHeight * scale;
     const width = Math.max(8, head.width * scale * gear.fit * (tweak.scale || 1));
     const height = width * ratio(id);
