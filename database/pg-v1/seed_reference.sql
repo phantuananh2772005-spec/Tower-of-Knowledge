@@ -24,10 +24,12 @@ VALUES
     ('pet_admin_nguyet', 'Thỏ Nguyệt Thẩm Phán 👑', 'Quyền trượng Công lý Pháp đình · Dành riêng Quản trị viên', '/assets/pets/admin_nguyet/03_spritesheet/admin_nguyet_idle.gif', 9999, 1, 'ADMIN', 'ACTIVE')
 ON CONFLICT (id) DO NOTHING;
 
--- The accessory in config/accessories.json starts locked. No level is specified there.
-INSERT INTO accessories (id, name, description, price_coins, minimum_level, status)
+-- Pet accessories. HEAD items belong to one pet; AURA items fit every pet.
+INSERT INTO accessories (id, name, description, price_coins, minimum_level, status, pet_id, slot)
 VALUES
-    ('sparky_witch_hat', 'Mũ Phù Thủy Sparky', 'Mũ pixel có chuyển động dành riêng cho Sparky.', 50, 1, 'ARCHIVED')
+    ('sparky_witch_hat', 'Mũ Phù Thủy Sparky', 'Mũ pixel có chuyển động dành riêng cho Sparky.', 50, 1, 'ACTIVE', 'pet_sparky', 'HEAD'),
+    ('aura_sparkle', 'Hào quang lấp lánh', 'Những đốm sáng nhỏ bay quanh linh vật. Dùng được cho mọi linh vật.', 60, 1, 'ACTIVE', NULL, 'AURA'),
+    ('aura_rainbow', 'Vầng sáng cầu vồng', 'Một vòng sáng ngũ sắc tỏa sau lưng linh vật. Dùng được cho mọi linh vật.', 120, 3, 'ACTIVE', NULL, 'AURA')
 ON CONFLICT (id) DO NOTHING;
 
 -- Subject titles, slugs, descriptions and ordering come from database/seed_postgres*.sql.

@@ -22,7 +22,10 @@ router.post('/:id/buy', async (req, res) => {
 
 router.put('/equipped', async (req, res) => {
   try {
-    return res.apiSuccess(await inventory.equipItem(req.user.id, req.body?.accessory_id));
+    return res.apiSuccess(await inventory.equipItem(req.user.id, req.body?.accessory_id ?? null, {
+      petId: req.body?.pet_id ?? null,
+      slot: req.body?.slot ?? null
+    }));
   } catch (error) {
     return res.apiError(error.message, 'EQUIP_ITEM_FAILED', 400);
   }

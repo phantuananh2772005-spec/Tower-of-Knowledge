@@ -1,0 +1,69 @@
+/* Pet accessories: aura effects, the wardrobe on the Linh vật page, and shop item cards. */
+
+/* ---------- Aura layers (shared items, drawn behind the pet) ---------- */
+.has-pet-aura { isolation: isolate; }
+.pet-aura-layer { position: absolute; inset: -16%; z-index: -1; pointer-events: none; border-radius: 50%; }
+.pet-aura--aura_sparkle {
+  background:
+    radial-gradient(circle at 18% 30%, #ffe27a 0 2.5px, transparent 3.5px),
+    radial-gradient(circle at 82% 22%, #fff3b0 0 2px, transparent 3px),
+    radial-gradient(circle at 70% 80%, #ffd54a 0 3px, transparent 4px),
+    radial-gradient(circle at 26% 76%, #fff6c8 0 2px, transparent 3px),
+    radial-gradient(circle at 50% 8%, #ffe9a0 0 2px, transparent 3px),
+    radial-gradient(circle, rgb(255 226 122 / .28), transparent 62%);
+  animation: pet-aura-spin 9s linear infinite, pet-aura-twinkle 1.6s ease-in-out infinite alternate;
+}
+.pet-aura--aura_rainbow {
+  background: conic-gradient(from 0deg, #ff7b7b, #ffd36b, #7be08f, #6bb8ff, #c58bff, #ff7b7b);
+  -webkit-mask: radial-gradient(circle, transparent 46%, #000 52%, #000 64%, transparent 70%);
+          mask: radial-gradient(circle, transparent 46%, #000 52%, #000 64%, transparent 70%);
+  filter: blur(3px); opacity: .8;
+  animation: pet-aura-spin 6s linear infinite;
+}
+@keyframes pet-aura-spin { to { transform: rotate(360deg); } }
+@keyframes pet-aura-twinkle { from { opacity: .55; } to { opacity: 1; } }
+
+/* Swatch used as the icon of an item without artwork. */
+.acc-swatch { position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; flex-shrink: 0; }
+.acc-swatch .pet-aura-layer { inset: 0; }
+.acc-swatch-pet { font-size: 18px; line-height: 1; }
+.sparky-witch-item-icon { flex-shrink: 0; }
+
+/* ---------- Shop cards ---------- */
+.acc-scope { display: inline-block; margin-top: 3px; padding: 1px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 600;
+  color: var(--muted-foreground); background: color-mix(in srgb, var(--foreground) 6%, transparent); }
+.acc-scope.is-pet { color: #7c4dce; background: rgb(124 77 206 / .1); }
+.shop-item-card[data-state="worn"] { border-color: rgb(16 185 129 / .55); }
+.acc-action[data-state="buy"] { background: #d97706; border-color: #d97706; color: #fff; }
+.acc-action[data-state="owned"] { background: rgb(16 185 129 / .1); }
+.acc-action:disabled { opacity: .75; }
+.acc-action[data-state="worn"] { opacity: 1; background: rgb(16 185 129 / .12); }
+@keyframes acc-spotlight { 0%, 100% { box-shadow: 0 0 0 0 rgb(16 185 129 / 0); } 30% { box-shadow: 0 0 0 4px rgb(16 185 129 / .45); } }
+.shop-item-card.is-spotlit { animation: acc-spotlight 1.4s ease 2; }
+
+/* ---------- Wardrobe (Linh vật page) ---------- */
+.pet-wardrobe { padding: 16px; border: 1px solid var(--border); border-radius: 16px; background: var(--background); }
+.pet-wardrobe-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+.pet-wardrobe-head h3 { font-size: 13px; font-weight: 700; }
+#wardrobe-count { font-size: 11.5px; font-weight: 700; color: #059669; background: rgb(16 185 129 / .1); padding: 2px 9px; border-radius: 999px; white-space: nowrap; }
+.pet-wardrobe-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 10px; }
+.pet-wardrobe-grid > .tt-skel { height: 104px; border-radius: 14px; }
+.wardrobe-tile { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 8px 10px;
+  border: 1px solid var(--border); border-radius: 14px; background: var(--card); text-align: center; cursor: pointer; }
+.wardrobe-tile > img, .wardrobe-tile > .acc-swatch { width: 44px; height: 44px; object-fit: contain; image-rendering: pixelated; }
+.wardrobe-tile strong { font-size: 12px; line-height: 1.25; }
+.wardrobe-tile small { font-size: 10.5px; color: var(--muted-foreground); }
+.wardrobe-tile.is-worn { border-color: #10b981; background: rgb(16 185 129 / .08); box-shadow: inset 0 0 0 1px #10b981; }
+.wardrobe-tile.is-worn small { color: #059669; font-weight: 700; }
+.wardrobe-tile.is-worn::after { content: "✓"; position: absolute; top: 6px; right: 8px; font-size: 11px; font-weight: 800; color: #059669; }
+.wardrobe-tile:is(.is-buy, .is-level, .is-needs-pet, .is-locked) > :is(img, .acc-swatch) { opacity: .55; filter: grayscale(.6); }
+.wardrobe-tile:is(.is-buy, .is-level, .is-needs-pet, .is-locked) strong { color: var(--muted-foreground); }
+.wardrobe-tile:is(.is-buy, .is-level, .is-needs-pet, .is-locked)::after { content: "🔒"; position: absolute; top: 6px; right: 7px; font-size: 10px; opacity: .7; }
+.wardrobe-tile.is-buy small { color: #c2410c; font-weight: 700; }
+.wardrobe-tile:hover > :is(img, .acc-swatch) { opacity: 1; filter: none; }
+.wardrobe-empty, .pet-wardrobe-hint { font-size: 11.5px; color: var(--muted-foreground); }
+.pet-wardrobe-hint { margin-top: 10px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pet-aura-layer, .shop-item-card.is-spotlit { animation: none; }
+}

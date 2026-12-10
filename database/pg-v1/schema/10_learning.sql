@@ -300,9 +300,14 @@ CREATE TABLE accessories (
     description text NOT NULL,
     price_coins integer NOT NULL CHECK (price_coins >= 0),
     minimum_level smallint NOT NULL CHECK (minimum_level >= 1),
-    status text NOT NULL DEFAULT 'ACTIVE' CHECK (status IN ('ACTIVE', 'ARCHIVED'))
+    status text NOT NULL DEFAULT 'ACTIVE' CHECK (status IN ('ACTIVE', 'ARCHIVED')),
+    -- HEAD items are drawn for one pet; AURA items work on every pet.
+    pet_id text REFERENCES pets (id) ON DELETE RESTRICT,
+    slot text NOT NULL DEFAULT 'AURA' CONSTRAINT accessories_slot_check CHECK (slot IN ('HEAD', 'AURA')),
+    CONSTRAINT accessories_slot_scope CHECK ((slot = 'HEAD') = (pet_id IS NOT NULL))
 );
 
+CREATE UNIQUE INDEX accessories_id_slot_key ON accessories (id, slot);
 CREATE INDEX accessories_shop_idx ON accessories (status, price_coins, id);
 
 CREATE TABLE user_pets (
@@ -320,6 +325,20 @@ CREATE TABLE user_accessories (
 );
 
 CREATE INDEX user_accessories_accessory_idx ON user_accessories (accessory_id);
+
+-- What each owned pet wears: one item per slot.
+CREATE TABLE user_pet_accessories (
+    user_id uuid NOT NULL,
+    pet_id text NOT NULL,
+    slot text NOT NULL CHECK (slot IN ('HEAD', 'AURA')),
+    accessory_id text NOT NULL,
+    PRIMARY KEY (user_id, pet_id, slot),
+    FOREIGN KEY (user_id, pet_id) REFERENCES user_pets (user_id, pet_id) ON DELETE RESTRICT,
+    FOREIGN KEY (user_id, accessory_id) REFERENCES user_accessories (user_id, accessory_id) ON DELETE RESTRICT,
+    FOREIGN KEY (accessory_id, slot) REFERENCES accessories (id, slot) ON DELETE RESTRICT
+);
+
+CREATE INDEX user_pet_accessories_accessory_idx ON user_pet_accessories (user_id, accessory_id);
 
 ALTER TABLE users
     ADD CONSTRAINT users_equipped_pet_fk

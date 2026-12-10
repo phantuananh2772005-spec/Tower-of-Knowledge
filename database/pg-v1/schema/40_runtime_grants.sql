@@ -20,8 +20,10 @@ GRANT UPDATE (google_sub, code_hash, expires_at, attempts)
 GRANT INSERT ON pets, accessories, user_pets, user_accessories TO thaptrithuc_v1_runtime;
 GRANT UPDATE (name, description, image_path, price_coins, minimum_level, required_role, status)
     ON pets TO thaptrithuc_v1_runtime;
-GRANT UPDATE (name, description, price_coins, minimum_level, status)
+GRANT UPDATE (name, description, price_coins, minimum_level, status, pet_id, slot)
     ON accessories TO thaptrithuc_v1_runtime;
+GRANT INSERT, DELETE ON user_pet_accessories TO thaptrithuc_v1_runtime;
+GRANT UPDATE (accessory_id) ON user_pet_accessories TO thaptrithuc_v1_runtime;
 
 GRANT INSERT ON subjects, chapters, milestones, questions, question_options TO thaptrithuc_v1_runtime;
 GRANT UPDATE (slug, name, description, sort_order, status) ON subjects TO thaptrithuc_v1_runtime;

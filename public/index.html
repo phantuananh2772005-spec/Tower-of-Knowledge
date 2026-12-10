@@ -286,6 +286,7 @@
 <link rel="stylesheet" href="/css/auth-redesign.css">
 <link rel="stylesheet" href="/css/sidebar-grabber.css">
 <link rel="stylesheet" href="/css/ui-polish.css">
+<link rel="stylesheet" href="/css/pet-accessories.css">
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen flex font-sans">
 
@@ -1459,6 +1460,16 @@
               </button>
             </div>
           </div>
+
+          <!-- Tủ đồ: phụ kiện của linh vật đang đồng hành -->
+          <div id="pet-wardrobe" class="pet-wardrobe text-left">
+            <div class="pet-wardrobe-head">
+              <h3>Tủ đồ của <span id="wardrobe-pet-name">linh vật</span></h3>
+              <span id="wardrobe-count">0/0 đã mở</span>
+            </div>
+            <div id="pet-wardrobe-grid" class="pet-wardrobe-grid"><i class="tt-skel"></i><i class="tt-skel"></i><i class="tt-skel"></i></div>
+            <p class="pet-wardrobe-hint">Rê chuột vào món đồ để mặc thử. Bấm để mặc hoặc tháo, món chưa mở sẽ dẫn tới Cửa hàng.</p>
+          </div>
         </div>
 
         <!-- CỘT PHẢI (Lg: 5 cột): Danh sách Linh vật đã sở hữu -->
@@ -1473,10 +1484,6 @@
             </button>
           </div>
 
-          <div id="owned-accessories" hidden class="space-y-2 border-t border-[var(--border)] pt-3">
-            <h3 class="text-xs font-bold">Phụ kiện đã sở hữu</h3>
-            <div id="owned-accessories-list" class="space-y-2"></div>
-          </div>
           <div id="owned-pets-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2.5">
             <div class="p-3 min-h-[58px] rounded-2xl border-2 border-emerald-500 bg-emerald-500/10 flex items-center gap-3 select-none">
               <div class="w-9 h-9 flex items-center justify-center shrink-0">
@@ -6369,6 +6376,7 @@
       currentUserAccount.username = user.username;
       currentUserAccount.email = user.email || '';
       currentUserAccount.accessory = user.equipped_accessory || null;
+      currentUserAccount.accessories = user.equipped_accessories || (user.equipped_accessory ? [user.equipped_accessory] : []);
       currentUserAccount.userId = user.id;
       currentUserAccount.role = user.role;
       currentUserAccount.exp = user.xp || 0;

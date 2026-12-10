@@ -34,7 +34,13 @@ async function formatUserResponse(user, connection = db) {
       WHERE CURRENT_TIMESTAMP >= starts_at AND CURRENT_TIMESTAMP < ends_at
     )
     SELECT s.theme, s.sound_enabled, s.sound_config, s.tutorial_progress,
-      to_jsonb(p) AS equipped_pet, to_jsonb(a) AS equipped_accessory,
+      to_jsonb(p) AS equipped_pet,
+      COALESCE((
+        SELECT jsonb_agg(jsonb_build_object('id', a.id, 'name', a.name, 'description', a.description,
+                 'status', a.status, 'pet_id', a.pet_id, 'slot', a.slot) ORDER BY a.slot)
+        FROM user_pet_accessories AS upa JOIN accessories AS a ON a.id = upa.accessory_id
+        WHERE upa.user_id = u.id AND upa.pet_id = u.equipped_pet_id
+      ), '[]'::jsonb) AS equipped_accessories,
       COALESCE((
         SELECT jsonb_object_agg(r.subject_id, r.points)
         FROM rank_scores AS r JOIN current_season AS season USING (season_no)
@@ -49,7 +55,6 @@ async function formatUserResponse(user, connection = db) {
       ), '[]'::jsonb) AS ranked_results
     FROM users AS u LEFT JOIN user_settings AS s ON s.user_id = u.id
     LEFT JOIN pets AS p ON p.id = u.equipped_pet_id
-    LEFT JOIN accessories AS a ON a.id = u.equipped_accessory_id
     WHERE u.id = $1
   `, [user.id]);
 
@@ -83,7 +88,10 @@ async function formatUserResponse(user, connection = db) {
     rank_win_streak: winStreak,
     rank_best_win_streak: bestWinStreak,
     equipped_pet: formatPet(details?.equipped_pet),
-    equipped_accessory: details?.equipped_accessory ?? null,
+    equipped_accessories: details?.equipped_accessories ?? [],
+    // Older clients read one item: the hat-like one wins.
+    equipped_accessory: (details?.equipped_accessories ?? []).find(item => item.slot === 'HEAD')
+      ?? details?.equipped_accessories?.[0] ?? null,
     theme: details?.theme ?? 'LIGHT',
     sound_enabled: details?.sound_enabled ?? true,
     sound_config: details?.sound_config ?? null,
