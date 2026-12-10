@@ -277,6 +277,7 @@
 <link rel="stylesheet" href="/css/guided-tour.css?v=2">
 <link rel="stylesheet" href="/css/app-motion.css">
 <link rel="stylesheet" href="/css/sidebar-navigation.css">
+<link rel="stylesheet" href="/css/auth-redesign.css">
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen flex font-sans">
 
@@ -1849,99 +1850,111 @@
     </div>
 
     <!-- ================= MODAL ĐĂNG KÝ / ĐĂNG NHẬP SONG SONG (DUAL AUTH) ================= -->
-    <div id="modal-auth" class="hidden fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs transition-opacity duration-200" onclick="if(event.target===this)closeAuthModal()">
-      <div class="bg-[var(--card)] border border-[var(--border)] rounded-3xl max-w-md w-full h-[535px] max-h-[90vh] p-6 sm:p-7 shadow-2xl flex flex-col justify-between overflow-hidden relative animate-in fade-in zoom-in-95">
-        
-        <!-- Header -->
-        <div class="flex items-center justify-between pb-2 border-b border-[var(--border)] shrink-0">
-          <div class="flex items-center gap-2.5">
-            <img src="/assets/logo_transparent.png" alt="Logo" class="w-8 h-8 object-contain shrink-0 drop-shadow-sm select-none" />
-            <div>
-              <h3 id="auth-modal-title" class="font-bold text-base sm:text-lg tracking-tight">Tạo tài khoản</h3>
-            </div>
+    <div id="modal-auth" class="hidden fixed inset-0 z-[60] flex items-center justify-center p-4 backdrop-blur-xs transition-opacity duration-200" onclick="if(event.target===this)closeAuthModal()">
+      <div class="auth-shell animate-in fade-in zoom-in-95">
+
+        <!-- Panel minh họa: vườn màu nước, tháp và Sparky -->
+        <aside class="auth-art" aria-hidden="true">
+          <div class="auth-art-brand">
+            <img src="/assets/logo_transparent.png" alt="" class="select-none" />
+            <span>Tháp Tri Thức</span>
           </div>
-          <button id="btn_dong_modal_auth" onclick="closeAuthModal()" class="w-8 h-8 rounded-xl border border-[var(--border)] hover:bg-[var(--background)] flex items-center justify-center text-xs font-bold transition cursor-pointer shrink-0">
-            ✕
-          </button>
-        </div>
+          <div class="auth-art-copy">
+            <p class="auth-eyebrow">Tower of Knowledge</p>
+            <h2>Học từng bước,<br>chinh phục tri thức.</h2>
+          </div>
+          <div class="auth-art-stage">
+            <img src="/assets/navigation/saga.webp" alt="" class="auth-tower select-none" />
+            <img src="/assets/sparky_idle.gif" alt="" class="auth-sparky select-none" />
+          </div>
+          <ul class="auth-art-chips">
+            <li><img src="/assets/navigation/catalog.webp" alt="" />Lộ trình bài học</li>
+            <li><img src="/assets/functions/arena.webp" alt="" />Đấu trường 1v1</li>
+            <li><img src="/assets/navigation/pet.webp" alt="" />Pet đồng hành</li>
+          </ul>
+        </aside>
 
-        <!-- Mode Tab Switcher: Đăng ký vs Đăng nhập -->
-        <div class="flex items-center p-1 bg-[var(--background)] border border-[var(--border)] rounded-xl text-xs font-semibold shrink-0">
-          <button id="tab-auth-register" onclick="authTab('register')" class="flex-1 py-1.5 rounded-lg bg-[var(--foreground)] text-[var(--background)] font-semibold transition cursor-pointer text-center">
-            Tạo tài khoản mới
-          </button>
-          <button id="tab-auth-login" onclick="authTab('login')" class="flex-1 py-1.5 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-medium transition cursor-pointer text-center">
-            Đăng nhập
-          </button>
-        </div>
+        <!-- Panel biểu mẫu -->
+        <div class="auth-panel">
+          <div class="auth-head">
+            <div>
+              <h3 id="auth-modal-title">Tạo tài khoản</h3>
+              <p class="auth-sub">Lưu tiến độ học, EXP, Xu và Pet của bạn.</p>
+            </div>
+            <button id="btn_dong_modal_auth" onclick="closeAuthModal()" aria-label="Đóng">✕</button>
+          </div>
 
-        <!-- CÁCH 1: TIẾP TỤC VỚI GOOGLE (1 CHẠM) -->
-        <div class="space-y-2 shrink-0">
-          <button id="btn_auth_google_login" onclick="loginWithGoogle()" class="w-full py-2.5 px-4 rounded-2xl border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--card)] hover:border-emerald-500/40 text-xs font-semibold flex items-center justify-center gap-3 transition cursor-pointer shadow-2xs group">
+          <!-- Mode Tab Switcher: Đăng ký vs Đăng nhập -->
+          <div class="auth-tabs">
+            <button id="tab-auth-register" onclick="authTab('register')" class="flex-1 py-1.5 rounded-lg bg-[var(--foreground)] text-[var(--background)] font-semibold transition cursor-pointer text-center">
+              Tạo tài khoản mới
+            </button>
+            <button id="tab-auth-login" onclick="authTab('login')" class="flex-1 py-1.5 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-medium transition cursor-pointer text-center">
+              Đăng nhập
+            </button>
+          </div>
+
+          <!-- CÁCH 1: TIẾP TỤC VỚI GOOGLE (1 CHẠM) -->
+          <button id="btn_auth_google_login" onclick="loginWithGoogle()" class="group">
             <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24">
               <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.66-5.17 3.66-9.17z"/>
               <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.25v3.15C3.26 21.36 7.33 24 12 24z"/>
               <path fill="#FBBC05" d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.58H1.25C.45 8.18 0 9.99 0 12s.45 3.82 1.25 5.42l4.03-3.15z"/>
               <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.33 0 3.26 2.64 1.25 6.58l4.03 3.15c.95-2.83 3.6-4.98 6.72-4.98z"/>
             </svg>
-            <span id="auth-google-btn-text" class="text-[var(--foreground)] group-hover:text-emerald-600 transition">Tiếp tục bằng tài khoản Google</span>
+            <span id="auth-google-btn-text">Tiếp tục bằng tài khoản Google</span>
           </button>
-        </div>
 
-        <!-- PHÂN CÁCH HOẶC -->
-        <div class="relative flex items-center justify-center shrink-0">
-          <div class="border-t border-[var(--border)] w-full"></div>
-          <span class="bg-[var(--card)] px-3 text-[10px] font-bold text-[var(--muted-foreground)] uppercase tracking-wider relative shrink-0">
-            HOẶC
-          </span>
-        </div>
+          <!-- PHÂN CÁCH HOẶC -->
+          <div class="auth-divider">hoặc</div>
 
-        <!-- CÁCH 2: USERNAME + PASSWORD (KHÔNG CẦN GMAIL) -->
-        <form onsubmit="handleAuthSubmit(event)" class="space-y-3 flex-1 flex flex-col justify-between">
-          <div class="space-y-2.5">
-            <div class="space-y-1">
-              <label class="text-[11px] font-bold text-[var(--muted-foreground)]">Tên đăng nhập hoặc Email</label>
-              <input type="text" id="auth-username" required placeholder="Nhập tên đăng nhập hoặc email..." class="w-full px-3 py-2 bg-[var(--background)] border border-[var(--border)] rounded-xl text-xs font-mono focus:outline-none focus:border-emerald-500">
-            </div>
-
-            <div class="space-y-1">
-              <label class="text-[11px] font-bold text-[var(--muted-foreground)]">Mật khẩu</label>
-              <input type="password" id="auth-password" required placeholder="Nhập mật khẩu..." class="w-full px-3 py-2 bg-[var(--background)] border border-[var(--border)] rounded-xl text-xs focus:outline-none focus:border-emerald-500">
-            </div>
-
-            <!-- Trường Nhập lại mật khẩu (Tạo tài khoản mới) -->
-            <div id="auth-confirm-box" class="space-y-1">
-              <label class="text-[11px] font-bold text-[var(--muted-foreground)]">Nhập lại mật khẩu</label>
-              <input type="password" id="auth-password-confirm" placeholder="Nhập lại mật khẩu..." class="w-full px-3 py-2 bg-[var(--background)] border border-[var(--border)] rounded-xl text-xs focus:outline-none focus:border-emerald-500">
-            </div>
-
-            <!-- Khối tiện ích Đăng nhập (thay thế chỗ trống khi Đăng nhập, giúp chiều cao cố định không bị nhảy) -->
-            <div id="auth-login-helper" class="hidden space-y-1 pt-0.5">
-              <div class="flex items-center justify-between text-[11px] text-[var(--muted-foreground)]">
-                <label class="flex items-center gap-1.5 cursor-pointer select-none hover:text-[var(--foreground)] transition">
-                  <input type="checkbox" id="auth-remember-me" checked class="rounded accent-emerald-600 cursor-pointer">
-                  <span>Ghi nhớ đăng nhập</span>
-                </label>
-                <button type="button" id="btn_auth_forgot_pass" onclick="openPasswordRecovery()" class="text-emerald-500 hover:text-emerald-400 hover:underline cursor-pointer">
-                  Quên mật khẩu?
-                </button>
+          <!-- CÁCH 2: USERNAME + PASSWORD (KHÔNG CẦN GMAIL) -->
+          <form onsubmit="handleAuthSubmit(event)" class="auth-form">
+            <div class="auth-fields">
+              <div>
+                <label class="auth-label" for="auth-username">Tên đăng nhập hoặc Email</label>
+                <input type="text" id="auth-username" required placeholder="Nhập tên đăng nhập hoặc email..." autocomplete="username">
               </div>
-              <div class="text-[10px] text-[var(--muted-foreground)] flex items-center gap-1.5 bg-[var(--background)]/80 p-2 rounded-xl border border-[var(--border)]">
-                <span class="text-xs">🔒</span>
-                <span>Tiến độ học tập và Đấu trường đồng bộ thời gian thực.</span>
+
+              <div>
+                <label class="auth-label" for="auth-password">Mật khẩu</label>
+                <input type="password" id="auth-password" required placeholder="Nhập mật khẩu...">
+              </div>
+
+              <!-- Trường Nhập lại mật khẩu (Tạo tài khoản mới) -->
+              <div id="auth-confirm-box">
+                <label class="auth-label" for="auth-password-confirm">Nhập lại mật khẩu</label>
+                <input type="password" id="auth-password-confirm" placeholder="Nhập lại mật khẩu...">
+              </div>
+
+              <!-- Khối tiện ích Đăng nhập -->
+              <div id="auth-login-helper" class="hidden">
+                <div class="auth-helper-row">
+                  <label class="flex items-center gap-1.5 cursor-pointer select-none">
+                    <input type="checkbox" id="auth-remember-me" checked class="rounded accent-emerald-600 cursor-pointer">
+                    <span>Ghi nhớ đăng nhập</span>
+                  </label>
+                  <button type="button" id="btn_auth_forgot_pass" onclick="openPasswordRecovery()" class="hover:underline cursor-pointer">
+                    Quên mật khẩu?
+                  </button>
+                </div>
+                <div class="auth-note">
+                  <span>🔒</span>
+                  <span>Tiến độ học tập và Đấu trường đồng bộ thời gian thực.</span>
+                </div>
               </div>
             </div>
-          </div>
 
-          <button type="submit" id="auth-submit-btn" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-semibold transition cursor-pointer shadow-xs shrink-0">
-            Tạo tài khoản
-          </button>
-        </form>
-        <nav aria-label="Thông tin ứng dụng" class="flex flex-wrap justify-center gap-x-3 gap-y-1 text-[10px] text-[var(--muted-foreground)]">
-          <a href="/about.html" target="_blank" rel="noopener" class="hover:underline">Giới thiệu</a>
-          <a href="/privacy.html" target="_blank" rel="noopener" class="hover:underline">Quyền riêng tư</a>
-          <a href="/terms.html" target="_blank" rel="noopener" class="hover:underline">Điều kiện sử dụng</a>
-        </nav>
+            <button type="submit" id="auth-submit-btn" class="bg-emerald-600">
+              Tạo tài khoản
+            </button>
+          </form>
+          <nav aria-label="Thông tin ứng dụng" class="auth-legal">
+            <a href="/about.html" target="_blank" rel="noopener">Giới thiệu</a>
+            <a href="/privacy.html" target="_blank" rel="noopener">Quyền riêng tư</a>
+            <a href="/terms.html" target="_blank" rel="noopener">Điều kiện sử dụng</a>
+          </nav>
+        </div>
 
       </div>
     </div>
