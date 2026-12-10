@@ -2959,8 +2959,9 @@
     function toggleSidebar() {
       const sidebar=document.getElementById('app-sidebar');
       const collapsed=sidebar.classList.toggle('collapsed');
-      sidebar.inert=collapsed;
-      sidebar.setAttribute('aria-hidden',String(collapsed));
+      // Collapsed is an icon rail (css/sidebar-shape.css): it stays usable, so no inert/aria-hidden.
+      sidebar.inert=false;
+      sidebar.removeAttribute('aria-hidden');
       const button=document.getElementById('sidebar-toggle-btn');
       button.setAttribute('aria-expanded',String(!collapsed));
       button.setAttribute('aria-label',collapsed?'Mở menu':'Ẩn menu');

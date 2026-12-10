@@ -20,12 +20,15 @@
       document.getElementById(name==='courses'?'nav-catalog':'nav-shop').setAttribute('aria-expanded',String(opened));
     }
   }
+  const rail=()=>document.getElementById('app-sidebar').classList.contains('collapsed');
   function pillTarget(){
+    // In the collapsed icon rail the sub-menus are hidden, so the parent icon carries the pill.
+    const group=rail()?null:openGroup;
     if(activeView==='enrolled'||activeView==='catalog'){
-      if(openGroup==='courses')return document.getElementById(activeView==='catalog'?'nav-all-courses':courseFilter==='completed'?'nav-completed-courses':'nav-enrolled');
+      if(group==='courses')return document.getElementById(activeView==='catalog'?'nav-all-courses':courseFilter==='completed'?'nav-completed-courses':'nav-enrolled');
       return document.getElementById('nav-catalog');
     }
-    if(activeView==='shop')return document.getElementById(openGroup==='shop'?(shopSection==='shop-accessories'?'nav-shop-items':'nav-shop-pets'):'nav-shop');
+    if(activeView==='shop')return document.getElementById(group==='shop'?(shopSection==='shop-accessories'?'nav-shop-items':'nav-shop-pets'):'nav-shop');
     return document.getElementById('nav-'+(['battle','extreme'].includes(activeView)?'minigame':activeView));
   }
   function syncMenu(){
@@ -36,7 +39,8 @@
     });
   }
   function toggle(group){
-    if(document.getElementById('app-sidebar').classList.contains('collapsed'))return;
+    // Icon rail: the sub-menu cannot open, so go straight to the section's main page.
+    if(rail()){navTo(group==='courses'?'enrolled':'shop');return;}
     if(openGroup===group){setGroup(null);syncMenu();window.AppMotion?.movePill(true);return;}
     setGroup(group);
     if(group==='courses')openCourses('all');else openShop('shop-pets');

@@ -57,7 +57,8 @@ test('motion on the real app preserves navigation, geometry, data and reduced-mo
 
     const iconLeft=await page.$eval('#nav-hub .app-nav-art',el=>el.getBoundingClientRect().left);
     await page.evaluate(()=>toggleSidebar());await delay(450);
-    assert(await page.$eval('#app-sidebar',el=>el.getBoundingClientRect().width<1&&el.inert));
+    // Collapsed is an 80px icon rail that stays usable (css/sidebar-shape.css).
+    assert(await page.$eval('#app-sidebar',el=>Math.round(el.getBoundingClientRect().width)===80&&!el.inert));
     await page.evaluate(()=>toggleSidebar());await delay(500);
     assert.equal(await page.$eval('#app-sidebar',el=>Math.round(el.getBoundingClientRect().width)),256);
     assert(Math.abs(await page.$eval('#nav-hub .app-nav-art',el=>el.getBoundingClientRect().left)-iconLeft)<1);
