@@ -54,8 +54,95 @@
 
         <div class="hero-art" aria-hidden="true">
           <div class="scene">
-            <img class="scene-tower" src="/assets/navigation/saga.webp" alt="">
-            <img class="scene-sparky" src="/assets/sparky_idle.gif" alt="">
+            <svg class="tower-scene" viewBox="0 0 520 520" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+              <defs>
+                <linearGradient id="ts-sky" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" style="stop-color:var(--sc-sky-top)"/>
+                  <stop offset="1" style="stop-color:var(--sc-sky-bot)"/>
+                </linearGradient>
+                <radialGradient id="ts-glow" cx=".5" cy=".5" r=".5">
+                  <stop offset="0" style="stop-color:var(--sc-sun);stop-opacity:.55"/>
+                  <stop offset="1" style="stop-color:var(--sc-sun);stop-opacity:0"/>
+                </radialGradient>
+                <g id="ts-tree">
+                  <rect x="-2.5" y="0" width="5" height="16" rx="2" style="fill:var(--sc-trunk)"/>
+                  <circle cx="0" cy="-6" r="16" style="fill:var(--sc-tree)"/>
+                  <circle cx="-5" cy="-11" r="7" style="fill:var(--sc-tree-hi)"/>
+                </g>
+                <path id="ts-star" d="M0 -7 C1 -2 2 -1 7 0 C2 1 1 2 0 7 C-1 2 -2 1 -7 0 C-2 -1 -1 -2 0 -7Z"/>
+              </defs>
+            
+              <rect width="520" height="520" fill="url(#ts-sky)"/>
+            
+              <!-- sun and clouds -->
+              <circle cx="404" cy="112" r="96" fill="url(#ts-glow)"/>
+              <circle cx="404" cy="112" r="40" style="fill:var(--sc-sun)"/>
+              <g style="fill:var(--sc-cloud)">
+                <ellipse cx="108" cy="104" rx="52" ry="15"/>
+                <circle cx="92" cy="96" r="18"/><circle cx="120" cy="88" r="23"/>
+                <ellipse cx="318" cy="176" rx="40" ry="11"/>
+                <circle cx="306" cy="170" r="13"/><circle cx="328" cy="164" r="17"/>
+              </g>
+            
+              <!-- hills, far to near -->
+              <path d="M0 300 C60 252 112 244 170 268 C228 292 270 222 340 230 C410 238 452 282 520 262 V520 H0Z" style="fill:var(--sc-far)"/>
+              <path d="M0 384 C80 344 150 332 210 312 C240 302 280 302 310 312 C380 336 450 346 520 340 V520 H0Z" style="fill:var(--sc-mid)"/>
+            
+              <!-- trees on the middle hill -->
+              <use href="#ts-tree" transform="translate(98 338)"/>
+              <use href="#ts-tree" transform="translate(128 352) scale(.8)"/>
+              <use href="#ts-tree" transform="translate(168 326) scale(.7)"/>
+              <use href="#ts-tree" transform="translate(368 336) scale(.75)"/>
+              <use href="#ts-tree" transform="translate(410 346)"/>
+              <use href="#ts-tree" transform="translate(448 340) scale(.8)"/>
+            
+              <path d="M0 446 C90 414 170 422 260 432 C350 442 430 412 520 422 V520 H0Z" style="fill:var(--sc-front)"/>
+            
+              <!-- winding road with milestones -->
+              <path d="M210 520 C200 480 330 470 320 430 C310 395 200 400 215 365 C228 335 262 330 260 308" fill="none" style="stroke:var(--sc-path)" stroke-width="26" stroke-linecap="round"/>
+              <path d="M210 520 C200 480 330 470 320 430 C310 395 200 400 215 365 C228 335 262 330 260 308" fill="none" style="stroke:var(--sc-path-line)" stroke-width="2.5" stroke-dasharray="2 9" stroke-linecap="round"/>
+              <g stroke-width="3.5" style="stroke:var(--sc-node-ring)">
+                <circle cx="265" cy="475" r="11" style="fill:var(--sc-gold)"/>
+                <circle cx="320" cy="430" r="11" style="fill:var(--sc-gold)"/>
+                <circle cx="258" cy="397" r="10" style="fill:var(--sc-node-next)"/>
+                <circle cx="215" cy="365" r="9" style="fill:var(--sc-node-next)"/>
+              </g>
+            
+              <!-- tower -->
+              <ellipse cx="260" cy="309" rx="54" ry="9" style="fill:var(--sc-shadow)"/>
+              <g stroke-width="2" stroke-linejoin="round" style="stroke:var(--sc-wall-line)">
+                <path d="M226 307 L231 252 L289 252 L294 307Z" style="fill:var(--sc-wall)"/>
+                <path d="M237 234 L240 199 L280 199 L283 234Z" style="fill:var(--sc-wall)"/>
+                <path d="M247 182 L249 160 L271 160 L273 182Z" style="fill:var(--sc-wall)"/>
+              </g>
+              <path d="M250 307 V288 a10 10 0 0 1 20 0 V307Z" style="fill:var(--sc-roof)"/>
+              <circle cx="260" cy="216" r="7" style="fill:var(--sc-window)"/>
+              <rect x="256" y="166" width="8" height="10" rx="4" style="fill:var(--sc-window)"/>
+              <g style="fill:var(--sc-roof)">
+                <path d="M206 258 C230 254 240 240 260 233 C280 240 290 254 314 258 C300 262 220 262 206 258Z"/>
+                <path d="M220 203 C240 200 248 189 260 182 C272 189 280 200 300 203 C288 206 232 206 220 203Z"/>
+                <path d="M235 163 C248 160 254 149 260 142 C266 149 272 160 285 163 C275 166 245 166 235 163Z"/>
+              </g>
+              <line x1="260" y1="143" x2="260" y2="124" stroke-width="3" stroke-linecap="round" style="stroke:var(--sc-roof)"/>
+              <circle cx="260" cy="120" r="6" style="fill:var(--sc-gold)"/>
+            
+              <!-- sparkles -->
+              <g style="fill:var(--sc-gold)">
+                <use href="#ts-star" transform="translate(196 170)"/>
+                <use href="#ts-star" transform="translate(330 214) scale(.7)"/>
+                <use href="#ts-star" transform="translate(300 128) scale(.55)"/>
+              </g>
+            
+              <!-- flowers on the front hill -->
+              <g style="fill:var(--sc-flower)">
+                <circle cx="60" cy="470" r="3"/><circle cx="84" cy="486" r="2.5"/><circle cx="130" cy="462" r="3"/>
+                <circle cx="390" cy="468" r="3"/><circle cx="430" cy="490" r="2.5"/><circle cx="470" cy="458" r="3"/>
+              </g>
+              <g style="fill:var(--sc-flower-2)">
+                <circle cx="104" cy="476" r="2.5"/><circle cx="410" cy="452" r="2.5"/><circle cx="452" cy="476" r="3"/>
+              </g>
+            </svg>
+            <img class="scene-sparky" src="/assets/result-book/sparky-1.webp" alt="" width="234" height="250">
           </div>
           <div class="float float-a">
             <img src="/assets/rank/tan-thu.webp" alt="">
@@ -191,7 +278,7 @@
     <section class="section">
       <div class="wrap">
         <div class="cta">
-          <img class="cta-sparky" src="/assets/sparky_idle.gif" alt="" aria-hidden="true">
+          <img class="cta-sparky" src="/assets/result-book/sparky-1.webp" alt="" aria-hidden="true">
           <div>
             <h2>Sẵn sàng leo tầng đầu tiên?</h2>
             <p>Đăng ký bằng tên đăng nhập hoặc tài khoản Google. Đã có tài khoản? <a class="link-light" href="/?auth=login" data-guest-only>Đăng nhập</a></p>
