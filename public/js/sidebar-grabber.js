@@ -91,11 +91,16 @@
      Idle   - paw hooked on the edge, fingers drum now and then.
      Close  - tighten the grip (about to pull), then pull the notebook in to put it away;
               the paw stays hooked on the screen edge, still holding it.
-     Open   - a fish drops in beside the paw; Sparky lets go (palm spread) to snatch it and
-              the notebook springs out over the paw, which stays where it was, underneath,
-              with its fish. After a moment the paw reaches up to the new edge and holds on. */
+     Open   - a fish pops up beside the paw and flops about; Sparky notices, lets go (palm
+              spread), reaches over and snatches it. The notebook springs out over the paw,
+              which stays there underneath with its fish. After a moment the fish is gone
+              and the paw reaches up to the new edge and holds on. */
   const SLIDE_MS = 400;           // sidebar width transition (app-motion.css)
-  const FISH_FALL_MS = 200;       // the fish drop; the notebook opens right after
+  const FISH_POP_MS = 320;        // fish appears beside the paw
+  const FISH_FLOP_MS = 520;       // ...and flops about
+  const NOTICE_MS = 220;          // Sparky's fingers twitch: it has seen the fish
+  const PALM_MS = 200;            // lets go, palm spread
+  const SNATCH_MS = 260;          // reaches over and grabs the fish
   const FISH = `<svg viewBox="0 0 30 18" width="30" height="18" aria-hidden="true" focusable="false">
       <path d="M23 9 L29 3.5 V14.5Z" class="sf-body"/>
       <path d="M2 9 C5 2.5 15 1.5 23 9 C15 16.5 5 15.5 2 9Z" class="sf-body"/>
@@ -106,7 +111,7 @@
   const REACH_MS = 380;           // travel under the notebook to the new edge
   const SETTLE_MS = 220;
   const wait = ms => new Promise(r => setTimeout(r, ms));
-  const states = ['is-gripping', 'is-pulling', 'is-palm', 'is-under', 'is-reaching', 'is-settling'];
+  const states = ['is-gripping', 'is-pulling', 'is-noticing', 'is-palm', 'is-snatching', 'is-under', 'is-reaching', 'is-settling'];
   const setState = (...add) => { grabber.classList.remove(...states); grabber.classList.add(...add); };
   let run = 0;                    // bumps when a sequence is cancelled
 
@@ -127,14 +132,24 @@
       if (!live()) return;
       setState('is-settling');
     } else {
-      // A fish drops in next to the paw; Sparky lets go of the notebook to snatch it,
-      // and the notebook springs open at that very moment.
-      const fish = dropFish();
-      await wait(FISH_FALL_MS);
+      // A fish pops up beside the paw and flops about. Sparky notices, lets go of the
+      // notebook, reaches over and snatches it; only then does the notebook spring open.
+      holding = true;             // the paw moves on its own now, not with the edge
+      const fish = showFish();
+      await wait(FISH_POP_MS + FISH_FLOP_MS);
       if (!live()) return;
-      holding = true;             // stay put: do not ride the edge out
-      setState('is-palm', 'is-under');
+      setState('is-noticing');
+      await wait(NOTICE_MS);
+      if (!live()) return;
+      setState('is-palm');
+      await wait(PALM_MS);
+      if (!live()) return;
+      setState('is-palm', 'is-snatching');
+      grabber.style.transform = `translate3d(${+fish.dataset.x - 14}px,0,0)`;
       catchFish(fish);
+      await wait(SNATCH_MS);
+      if (!live()) return;
+      setState('is-palm', 'is-under');
       window.toggleSidebar();
       await wait(SLIDE_MS + WAIT_UNDER_MS);
       if (!live()) return;
@@ -150,29 +165,30 @@
     if (!live()) return;
     finish();
   }
-  function dropFish() {
+  function showFish() {
     const r = grabber.getBoundingClientRect();
     const fish = document.createElement('div');
     fish.id = 'sidebar-fish';
     fish.setAttribute('aria-hidden', 'true');
     fish.innerHTML = FISH;
     document.body.appendChild(fish);
-    const x = Math.max(4, r.left + 22), y = r.top + 6;
+    const x = Math.max(4, r.left) + 34, y = r.top + 14;
     fish.dataset.x = x; fish.dataset.y = y;
-    fish.animate([
-      { transform: `translate(${x}px, ${-30}px) rotate(-35deg)` },
-      { transform: `translate(${x}px, ${y}px) rotate(12deg)` }
-    ], { duration: FISH_FALL_MS, easing: 'cubic-bezier(.55, 0, 1, .6)', fill: 'forwards' });
+    const at = (dx, dy, rot, sc = 1) => ({ transform: `translate(${x + dx}px, ${y + dy}px) rotate(${rot}deg) scale(${sc})` });
+    fish.animate([at(0, 6, -20, 0), at(0, -4, 8, 1.15), at(0, 0, 0, 1)],
+      { duration: FISH_POP_MS, easing: 'cubic-bezier(.3, 1.3, .5, 1)', fill: 'forwards' });
+    fish.animate([at(0, 0, 0), at(1, -5, -18), at(0, 0, 0), at(-1, -4, 16), at(0, 0, 0), at(0, -2, -8), at(0, 0, 0)],
+      { duration: FISH_FLOP_MS, delay: FISH_POP_MS, easing: 'ease-in-out', fill: 'forwards' });
     return fish;
   }
   function catchFish(fish) {
-    const r = grabber.getBoundingClientRect();
     const x = +fish.dataset.x, y = +fish.dataset.y;
     fish.classList.add('is-caught');
+    fish.getAnimations().forEach(a => a.cancel());
     fish.animate([
-      { transform: `translate(${x}px, ${y}px) rotate(12deg)` },
-      { transform: `translate(${Math.max(0, r.left + 12)}px, ${r.top + 12}px) rotate(-8deg) scale(.85)` }
-    ], { duration: 110, easing: 'ease-out', fill: 'forwards' });
+      { transform: `translate(${x}px, ${y}px) rotate(0deg)` },
+      { transform: `translate(${x - 8}px, ${y - 2}px) rotate(-10deg) scale(.88)` }
+    ], { duration: SNATCH_MS, easing: 'ease-out', fill: 'forwards' });
   }
 
   function finish() {

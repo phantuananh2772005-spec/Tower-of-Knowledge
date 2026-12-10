@@ -68,6 +68,12 @@
 #sidebar-grabber.is-palm .sg-open { opacity: 1; transform: none; }
 #sidebar-grabber.is-palm .sg-fingers,
 #sidebar-grabber.is-palm .sg-paw:not(.sg-open *) { opacity: 0; transition: opacity 120ms ease; }
+/* Sparky notices the fish: a quick finger twitch. */
+#sidebar-grabber.is-noticing .sg-fingers { animation: sg-twitch 220ms ease-in-out; }
+@keyframes sg-twitch { 30% { transform: translateX(-1.5px); } 60% { transform: translateX(1px); } }
+/* Reaching over to grab the fish. */
+#sidebar-grabber.is-snatching { transition: transform 260ms cubic-bezier(.3, 0, .2, 1); }
+#sidebar-grabber.is-snatching .sg-open { transform: scale(.9) rotate(-6deg); }
 /* Beat 2: the notebook slides out over the paw, which stays put underneath (below the sidebar). */
 #sidebar-grabber.is-under { z-index: 25; pointer-events: none; }
 /* Beat 3: after a moment the paw travels under the notebook to its new edge... */
