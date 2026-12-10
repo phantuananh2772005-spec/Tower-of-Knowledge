@@ -144,7 +144,7 @@
     if (reduceMotion.matches) { window.toggleSidebar(); return; }
     const id = ++run;
     const live = () => id === run;
-    grabber.classList.remove('is-knocking');
+    grabber.classList.remove('is-knocking', 'is-idle-arm', 'is-idle-stretch', 'is-spread', 'is-spread-tilt', 'is-regrip');
     grabber.classList.add('is-busy');
     if (!opening) {
       setState('is-gripping');
@@ -214,22 +214,49 @@
     place();
   }
 
-  /* Waiting: every so often Sparky knocks twice on the notebook's edge ("knock knock"),
-     lifting the paw off and tapping it back down. Skipped while a story runs, while hovered,
-     when the tab is hidden, or with reduced motion. */
+  /* Waiting: every so often Sparky does something while it holds on. Either it knocks twice
+     on the notebook's edge ("knock knock"), or it lets go and stretches: the forearm comes
+     out from under the edge, the palm spreads wide, holds, then it takes hold again.
+     Skipped while a story runs, while hovered, when the tab is hidden, or with reduced motion. */
   const KNOCK_MS = 760;           // two knocks (sg-knock in the CSS)
-  const KNOCK_GAP = [6000, 11000]; // random wait between knocks
-  function scheduleKnock() {
-    const [lo, hi] = KNOCK_GAP;
-    setTimeout(knock, lo + Math.random() * (hi - lo));
+  const STRETCH_CHANCE = 0.4;     // share of idle beats that are a stretch rather than a knock
+  const IDLE_GAP = [6000, 11000]; // random wait between idle beats
+  function scheduleIdle() {
+    const [lo, hi] = IDLE_GAP;
+    setTimeout(idleBeat, lo + Math.random() * (hi - lo));
   }
-  function knock() {
+  function idleBeat() {
     const idle = !grabber.hidden && !grabber.classList.contains('is-busy') && !grabber.matches(':hover');
     if (idle && !reduceMotion.matches && !document.hidden) {
-      grabber.classList.add('is-knocking');
-      setTimeout(() => grabber.classList.remove('is-knocking'), KNOCK_MS);
+      if (Math.random() < STRETCH_CHANCE) stretchBeat();
+      else {
+        grabber.classList.add('is-knocking');
+        setTimeout(() => grabber.classList.remove('is-knocking'), KNOCK_MS);
+      }
     }
-    scheduleKnock();
+    scheduleIdle();
+  }
+  // Step classes rather than one keyframe animation: Chrome does not paint a keyframe-animated
+  // group inside the arm's clip path, while transitions render fine.
+  async function stretchBeat() {
+    const steps = [
+      ['is-idle-arm', 30],                                   // grip lets go, arm ready under the edge
+      ['is-idle-stretch', 380],                              // arm slides out, palm up
+      ['is-spread', 300],                                    // toes spread wide
+      ['is-spread-tilt', 380],                               // ...and a little stretch to one side
+      ['-is-spread-tilt', 320],
+      ['-is-spread', 240],                                   // relaxes
+      ['-is-idle-stretch', 320],                             // back under the edge
+      ['-is-idle-arm', 0],
+      ['is-regrip', SETTLE_MS],                              // fingers hook over the edge again
+      ['-is-regrip', 0]
+    ];
+    for (const [step, ms] of steps) {
+      if (grabber.classList.contains('is-busy')) return;    // a click took over (it clears the classes)
+      if (step[0] === '-') grabber.classList.remove(step.slice(1));
+      else grabber.classList.add(step);
+      if (ms) await wait(ms);
+    }
   }
 
   function init() {
@@ -248,7 +275,7 @@
     new MutationObserver(applyTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-scenic-theme'] });
     window.addEventListener('resize', place);
     new ResizeObserver(place).observe(sidebar);
-    scheduleKnock();
+    scheduleIdle();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

@@ -53,6 +53,19 @@
   #sidebar-grabber.is-knocking:not(.is-busy) svg { animation: sg-knock 760ms cubic-bezier(.3, 0, .3, 1); }
   #sidebar-grabber.is-knocking:not(.is-busy) .sg-fingers { animation: sg-knock-tap 760ms ease-out; }
 }
+@media (prefers-reduced-motion: no-preference) {
+  /* Waiting, other beat: Sparky lets go and stretches its arm, palm spread wide (JS classes). */
+  #sidebar-grabber.is-idle-arm:not(.is-busy) .sg-grip { opacity: 0; transition: opacity 100ms ease; }
+  #sidebar-grabber.is-idle-arm:not(.is-busy) .sg-arm { opacity: 1; transition: none; }
+  #sidebar-grabber.is-idle-arm:not(.is-busy) .sg-palm { opacity: 1; transition: transform 260ms cubic-bezier(.3, 1.4, .5, 1); }
+  #sidebar-grabber.is-idle-stretch:not(.is-busy) .sg-hand { transform: translateX(-10px); transition-duration: 380ms; }
+  #sidebar-grabber.is-spread:not(.is-busy) .sg-hand { transform: translateX(-7px); }
+  #sidebar-grabber.is-spread:not(.is-busy) .sg-palm { transform: scale(1.06, 1.18); }
+  #sidebar-grabber.is-spread-tilt:not(.is-busy) .sg-palm { transform: scale(1.06, 1.18) rotate(-4deg); }
+  #sidebar-grabber.is-regrip:not(.is-busy) .sg-fingers { animation: sg-settle 260ms cubic-bezier(.2, .7, .2, 1); }
+  #sidebar-grabber.is-regrip:not(.is-busy) .sg-back { animation: sg-peek 260ms cubic-bezier(.2, .7, .2, 1); }
+}
+#sidebar-grabber .sg-palm { transform-box: view-box; transform-origin: 50px 20px; }
 @keyframes sg-knock {
   0%, 100% { transform: none; }
   16% { transform: translateX(5px) rotate(9deg); }
