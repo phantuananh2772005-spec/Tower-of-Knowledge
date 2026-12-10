@@ -1,0 +1,269 @@
+/* Bộ giao diện (UI themes) bought in the Shop. html.ui-themed + html[data-ui-theme="<key>"]
+   restyle the whole app (palette, sidebar, topbar, cards, buttons) and #ut-fx holds the light
+   decorations built by public/js/ui-themes.js. Decorations never take pointer events. */
+
+/* ---------- Palettes ---------- */
+html[data-ui-theme="sakura"] {
+  --ut-bg: #fff6f8; --ut-card: #fffbfc; --ut-fg: #4a2b36; --ut-border: #f4d3dd; --ut-muted: #9a6f7d;
+  --ut-accent: #e0628a; --ut-accent-2: #f7a8c1; --ut-ink: #c2416c; --ut-btn-ink: #fff;
+  --ut-page: radial-gradient(1200px 500px at 100% 0, #ffe1ea 0, transparent 60%), radial-gradient(900px 600px at 0 100%, #fff0d9 0, transparent 55%), #fff6f8;
+  --ut-side: linear-gradient(180deg, #fffafc 0, #ffeef3 100%);
+  --ut-top: linear-gradient(90deg, #fff6f8f2, #ffe4ecf2);
+}
+html[data-ui-theme="sakura"].dark {
+  --ut-bg: #1f1418; --ut-card: #2a1b21; --ut-fg: #fbe9ef; --ut-border: #4d2e3a; --ut-muted: #c79aab;
+  --ut-accent: #f07aa0; --ut-accent-2: #a54a6a; --ut-ink: #ff9fbf; --ut-btn-ink: #2a0f19;
+  --ut-page: radial-gradient(1200px 500px at 100% 0, #3a1a27 0, transparent 60%), #1f1418;
+  --ut-side: linear-gradient(180deg, #2b1a21, #23151b); --ut-top: linear-gradient(90deg, #1f1418f2, #2f1a23f2);
+}
+html[data-ui-theme="winter"] {
+  --ut-bg: #f1f7fc; --ut-card: #fbfdff; --ut-fg: #17324a; --ut-border: #cfe1f0; --ut-muted: #5f7d96;
+  --ut-accent: #3b8fd9; --ut-accent-2: #9fd3f5; --ut-ink: #1f6fb5; --ut-btn-ink: #fff;
+  --ut-page: radial-gradient(1000px 520px at 85% -10%, #dcefff 0, transparent 60%), linear-gradient(180deg, #f1f7fc, #e9f2fa);
+  --ut-side: linear-gradient(180deg, #ffffff 0, #eaf4fc 100%);
+  --ut-top: linear-gradient(90deg, #f6fbfff2, #e2f0fbf2);
+}
+html[data-ui-theme="winter"].dark {
+  --ut-bg: #0c1724; --ut-card: #13223a; --ut-fg: #e6f2ff; --ut-border: #24405e; --ut-muted: #93b2cf;
+  --ut-accent: #6bb8f5; --ut-accent-2: #2b5d8a; --ut-ink: #8fd0ff; --ut-btn-ink: #06233b;
+  --ut-page: radial-gradient(1000px 520px at 85% -10%, #173253 0, transparent 60%), #0c1724;
+  --ut-side: linear-gradient(180deg, #13223a, #0f1c2f); --ut-top: linear-gradient(90deg, #0c1724f2, #142844f2);
+}
+html[data-ui-theme="ocean"] {
+  --ut-bg: #ecf8f7; --ut-card: #f9fffee6; --ut-fg: #0f3a44; --ut-border: #c1e6e3; --ut-muted: #4d7c84;
+  --ut-accent: #0fa3a3; --ut-accent-2: #6fd8cc; --ut-ink: #0b7f86; --ut-btn-ink: #fff;
+  --ut-page: radial-gradient(900px 500px at 15% -10%, #d3f4ef 0, transparent 60%), linear-gradient(180deg, #ecf8f7 0, #dcf0f3 100%);
+  --ut-side: linear-gradient(180deg, #f4fffd 0, #d9f1ef 100%);
+  --ut-top: linear-gradient(90deg, #f1fdfbf2, #d6f0f1f2);
+}
+html[data-ui-theme="ocean"].dark {
+  --ut-bg: #061c2a; --ut-card: #0b2a3bd9; --ut-fg: #dff7f7; --ut-border: #154a5c; --ut-muted: #86b9c2;
+  --ut-accent: #2fd1c5; --ut-accent-2: #11697a; --ut-ink: #5fe6da; --ut-btn-ink: #032127;
+  --ut-page: radial-gradient(900px 500px at 15% -10%, #0d3a4d 0, transparent 60%), linear-gradient(180deg, #072233, #04121c);
+  --ut-side: linear-gradient(180deg, #0b2a3b, #071f2d); --ut-top: linear-gradient(90deg, #061c2af2, #0b3044f2);
+}
+html[data-ui-theme="halloween"] {
+  --ut-bg: #fbf3e8; --ut-card: #fffaf2; --ut-fg: #2e1d3a; --ut-border: #ebd3b8; --ut-muted: #7c6584;
+  --ut-accent: #f07a1a; --ut-accent-2: #8b5cc7; --ut-ink: #c25406; --ut-btn-ink: #fff;
+  --ut-page: radial-gradient(900px 500px at 100% 0, #f3e2ff 0, transparent 55%), radial-gradient(800px 500px at 0 100%, #ffe2c4 0, transparent 55%), #fbf3e8;
+  --ut-side: linear-gradient(180deg, #fffaf2 0, #f4e6f6 100%);
+  --ut-top: linear-gradient(90deg, #fbf3e8f2, #f1e0f5f2);
+}
+html[data-ui-theme="halloween"].dark {
+  --ut-bg: #150f1f; --ut-card: #1f1730; --ut-fg: #f6e9ff; --ut-border: #3a2a52; --ut-muted: #b7a3cc;
+  --ut-accent: #ff8c2b; --ut-accent-2: #a173e6; --ut-ink: #ffa24f; --ut-btn-ink: #2a1300;
+  --ut-page: radial-gradient(900px 520px at 100% 0, #2d1a49 0, transparent 60%), radial-gradient(700px 400px at 0 100%, #3a1d0c 0, transparent 60%), #150f1f;
+  --ut-side: linear-gradient(180deg, #221934, #1a1328); --ut-top: linear-gradient(90deg, #150f1ff2, #24183af2);
+}
+html[data-ui-theme="tet"] {
+  --ut-bg: #fff5ec; --ut-card: #fffbf5; --ut-fg: #4a1212; --ut-border: #f0cfb2; --ut-muted: #8a5a4a;
+  --ut-accent: #d62828; --ut-accent-2: #f2b705; --ut-ink: #b3141b; --ut-btn-ink: #fff8e1;
+  --ut-page: radial-gradient(900px 480px at 100% 0, #ffe0c2 0, transparent 60%), radial-gradient(700px 500px at 0 100%, #fff0b8 0, transparent 55%), #fff5ec;
+  --ut-side: linear-gradient(180deg, #fffaf3 0, #ffe9d6 100%);
+  --ut-top: linear-gradient(90deg, #b3141bf2, #d62828f2 60%, #e0461ff2);
+}
+html[data-ui-theme="tet"].dark {
+  --ut-bg: #1f0b0b; --ut-card: #2c1010; --ut-fg: #fff0e0; --ut-border: #552020; --ut-muted: #d8a890;
+  --ut-accent: #ef3b3b; --ut-accent-2: #ffcc33; --ut-ink: #ffcc66; --ut-btn-ink: #fff8e1;
+  --ut-page: radial-gradient(900px 480px at 100% 0, #4a1414 0, transparent 60%), #1f0b0b;
+  --ut-side: linear-gradient(180deg, #2c1010, #220c0c); --ut-top: linear-gradient(90deg, #7a0d12f2, #a3161cf2);
+}
+html[data-ui-theme="galaxy"] {
+  --ut-bg: #f2f0ff; --ut-card: #fcfbffe0; --ut-fg: #231b4d; --ut-border: #dbd5fb; --ut-muted: #6e66a0;
+  --ut-accent: #6a4cf0; --ut-accent-2: #2ec5f0; --ut-ink: #5236d6; --ut-btn-ink: #fff;
+  --ut-page: radial-gradient(900px 500px at 90% 0, #e2dcff 0, transparent 60%), radial-gradient(700px 500px at 0 100%, #d9f4ff 0, transparent 55%), #f2f0ff;
+  --ut-side: linear-gradient(180deg, #fcfbff 0, #ebe7ff 100%);
+  --ut-top: linear-gradient(90deg, #f2f0fff2, #e4defff2);
+}
+html[data-ui-theme="galaxy"].dark {
+  --ut-bg: #0b0a1f; --ut-card: #141233d1; --ut-fg: #ece9ff; --ut-border: #2b2760; --ut-muted: #a49fd6;
+  --ut-accent: #8b74ff; --ut-accent-2: #3fd6ff; --ut-ink: #b3a5ff; --ut-btn-ink: #fff;
+  --ut-page: radial-gradient(900px 520px at 90% 0, #241c5e 0, transparent 60%), radial-gradient(800px 500px at 0 100%, #0f2c4f 0, transparent 60%), #0b0a1f;
+  --ut-side: linear-gradient(180deg, #16133a, #100e2a); --ut-top: linear-gradient(90deg, #0b0a1ff2, #1a1646f2);
+}
+
+/* ---------- Shared restyle ---------- */
+html.ui-themed, html.ui-themed.dark {
+  --background: var(--ut-bg); --card: var(--ut-card); --foreground: var(--ut-fg); --card-foreground: var(--ut-fg);
+  --border: var(--ut-border); --muted-foreground: var(--ut-muted);
+  --ut-btn: linear-gradient(135deg, var(--ut-accent), color-mix(in srgb, var(--ut-accent) 70%, var(--ut-accent-2)));
+  --ut-tint: color-mix(in srgb, var(--ut-accent) 12%, transparent);
+  background: var(--ut-page) fixed; accent-color: var(--ut-accent); scrollbar-color: color-mix(in srgb, var(--ut-accent) 45%, transparent) transparent;
+}
+html.ui-themed body { background: transparent !important; }
+#ut-bg { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; contain: strict; }
+#ut-bg svg { display: block; overflow: visible; }
+html.ut-quiet #ut-bg .ut-fall { display: none; }
+html.ui-themed ::selection { background: color-mix(in srgb, var(--ut-accent) 30%, transparent); }
+html.ui-themed #app-sidebar { background: var(--ut-side) !important; border-color: var(--ut-border) !important;
+  box-shadow: 0 14px 34px -20px color-mix(in srgb, var(--ut-accent) 55%, transparent) !important; }
+html.ui-themed #app-topbar { background: var(--ut-top) !important; border-color: var(--ut-border) !important; }
+html.ui-themed #tt-nav-pill { background: color-mix(in srgb, var(--ut-accent) 16%, var(--ut-card)) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ut-accent) 38%, transparent) !important; }
+html.ui-themed.tt-motion-ready #app-sidebar button.tt-sidebar-active { color: var(--ut-ink) !important; }
+html.ui-themed #app-sidebar nav button { color: var(--ut-fg); }
+html.ui-themed .app-page :is(.rounded-xl, .rounded-2xl, .rounded-3xl).border { border-color: var(--ut-border); }
+html.ui-themed .app-page :is(div, article, a)[onclick].border:hover { border-color: color-mix(in srgb, var(--ut-accent) 50%, var(--ut-border)) !important; }
+
+/* Accent colours: the app's emerald/teal greens become the theme's accent. */
+html.ui-themed :is(.text-emerald-500, .text-emerald-600, .text-emerald-700, .text-teal-600, .text-green-600) { color: var(--ut-ink) !important; }
+html.ui-themed :is([class*="bg-emerald-5"], [class*="bg-emerald-6"], [class*="bg-emerald-7"], [class*="bg-teal-6"], [class*="from-emerald"]) {
+  background: var(--ut-btn) !important; color: var(--ut-btn-ink); }
+html.ui-themed :is([class*="bg-emerald-500/"], [class~="bg-emerald-50"], [class~="bg-emerald-100"], [class*="bg-emerald-50/"]) { background: var(--ut-tint) !important; color: inherit; }
+html.ui-themed [class*="border-emerald"] { border-color: color-mix(in srgb, var(--ut-accent) 42%, transparent) !important; }
+html.ui-themed button:is([class*="bg-emerald-6"], [class*="bg-emerald-7"], [class*="from-emerald"]) {
+  color: var(--ut-btn-ink) !important; box-shadow: 0 8px 18px -10px var(--ut-accent); }
+html.ui-themed .app-page button:focus-visible, html.ui-themed .app-page [onclick]:focus-visible { outline-color: var(--ut-accent); }
+html.ui-themed .acc-action { border-color: color-mix(in srgb, var(--ut-accent) 40%, transparent) !important; color: var(--ut-ink) !important; }
+
+/* Tết: gold trim, white topbar title on the red band. */
+html[data-ui-theme="tet"] #app-topbar { border-bottom: 2px solid #f2b705 !important; }
+html[data-ui-theme="tet"] #app-topbar :is(#topbar-title, #topbar-breadcrumb, #sidebar-toggle-btn) { color: #fff6dc !important; }
+html[data-ui-theme="tet"] .app-page button:is([class*="bg-emerald-6"], [class*="bg-emerald-7"]) { box-shadow: inset 0 0 0 1px #f2b70599, 0 8px 18px -10px #d62828; }
+html[data-ui-theme="halloween"].dark .app-page button:is([class*="bg-emerald-6"], [class*="bg-emerald-7"]) { box-shadow: 0 0 18px -4px #ff8c2b; }
+html[data-ui-theme="galaxy"].dark .app-page :is(.rounded-2xl, .rounded-3xl).border { box-shadow: 0 0 0 1px #8b74ff22, 0 18px 40px -28px #3fd6ff66; }
+html[data-ui-theme="winter"] .app-page :is(.rounded-2xl, .rounded-3xl).border { backdrop-filter: saturate(1.1); }
+
+/* ---------- Decoration layer ---------- */
+#ut-fx { position: fixed; inset: 0; z-index: 31; pointer-events: none; overflow: hidden; contain: strict; }
+#ut-fx * { pointer-events: none; }
+#ut-fx .ut-abs { position: absolute; left: 0; top: 0; }
+#ut-fx svg { overflow: visible; display: block; }
+html.ut-quiet #ut-fx .ut-actor, html.ut-quiet #ut-fx .ut-fall { display: none; }
+html.ut-modal #ut-fx { z-index: 0; }
+
+/* Growth: vines, branches and flowers draw themselves once, then stay. */
+.ut-grow-path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: ut-draw var(--dur, 6s) var(--d, 0s) cubic-bezier(.35, .1, .3, 1) forwards; }
+.ut-pop { transform-box: fill-box; transform-origin: var(--o, 50% 50%); transform: scale(0); animation: ut-pop .7s var(--d, 0s) cubic-bezier(.3, 1.6, .5, 1) forwards; }
+.ut-grown .ut-grow-path, .ut-still .ut-grow-path { animation: none; stroke-dashoffset: 0; }
+.ut-grown .ut-pop, .ut-still .ut-pop { animation: none; transform: none; }
+@keyframes ut-draw { to { stroke-dashoffset: 0; } }
+@keyframes ut-pop { to { transform: scale(1); } }
+.ut-sway { transform-box: fill-box; transform-origin: var(--o, 50% 0); animation: ut-sway var(--sd, 4s) ease-in-out infinite alternate; }
+@keyframes ut-sway { from { transform: rotate(calc(var(--a, 4deg) * -1)); } to { transform: rotate(var(--a, 4deg)); } }
+.ut-still .ut-sway, .ut-still .ut-twinkle, .ut-still .ut-flicker { animation: none; }
+.ut-twinkle { animation: ut-twinkle var(--td, 3s) var(--d, 0s) ease-in-out infinite; }
+@keyframes ut-twinkle { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+.ut-flicker { animation: ut-flicker 2.6s ease-in-out infinite; }
+@keyframes ut-flicker { 0%, 100% { opacity: .9; } 40% { opacity: .55; } 45% { opacity: 1; } 70% { opacity: .75; } }
+
+/* Falling or rising particles (snow, petals, bubbles): transform-only, compositor friendly. */
+.ut-fall { position: absolute; top: -40px; left: var(--x); will-change: transform; animation: ut-fall var(--fd, 14s) var(--d, 0s) linear infinite; }
+.ut-fall > * { display: block; animation: ut-drift var(--dd, 3.5s) ease-in-out infinite alternate; }
+@keyframes ut-fall { from { transform: translate3d(0, 0, 0) rotate(0); } to { transform: translate3d(var(--dx, 60px), 110vh, 0) rotate(var(--r, 240deg)); } }
+@keyframes ut-drift { from { transform: translateX(-14px); } to { transform: translateX(14px); } }
+.ut-rise { top: auto; bottom: -30px; animation-name: ut-rise; }
+@keyframes ut-rise { from { transform: translate3d(0, 0, 0); opacity: 0; } 8% { opacity: .85; } 85% { opacity: .7; } to { transform: translate3d(var(--dx, 0), -105vh, 0); opacity: 0; } }
+
+/* Halloween */
+.ut-bat .ut-wing-l, .ut-bat .ut-wing-r { transform-box: view-box; transform-origin: 32px 20px; animation: ut-flap .16s ease-in-out infinite alternate; }
+.ut-bat .ut-wing-r { animation-delay: -.08s; }
+@keyframes ut-flap { from { transform: scaleY(1); } to { transform: scaleY(.35); } }
+.ut-spider-drop { animation: ut-spider 9s ease-in-out infinite; }
+@keyframes ut-spider { 0%, 100% { transform: translateY(0); } 30%, 60% { transform: translateY(var(--drop, 90px)); } 45% { transform: translateY(calc(var(--drop, 90px) - 10px)); } }
+.ut-spider-thread { transform-origin: top; animation: ut-thread 9s ease-in-out infinite; }
+@keyframes ut-thread { 0%, 100% { transform: scaleY(.02); } 30%, 60% { transform: scaleY(1); } 45% { transform: scaleY(calc(1 - 10 / var(--dropn, 90))); } }
+.ut-still .ut-spider-drop, .ut-still .ut-spider-thread { animation: none; }
+.ut-still .ut-spider-drop { transform: translateY(40px); }
+.ut-still .ut-spider-thread { transform: scaleY(calc(40 / var(--dropn, 90))); }
+.ut-pumpkin-face { fill: #ffd76a; }
+.dark .ut-pumpkin-face { fill: #ffe9a0; filter: drop-shadow(0 0 3px #ffb347); }
+
+/* Tết */
+.ut-lantern { transform-origin: 50% 0; animation: ut-sway var(--sd, 3.4s) ease-in-out infinite alternate; }
+.ut-still .ut-lantern { animation: none; }
+.ut-lantern-glow { filter: drop-shadow(0 6px 10px #ff5a3a66); }
+
+/* Winter icicles grow down once; snowman peeks. */
+.ut-icicle { transform-box: fill-box; transform-origin: 50% 0; transform: scaleY(0); animation: ut-icicle 2.2s var(--d, 0s) cubic-bezier(.3, .8, .4, 1) forwards; }
+@keyframes ut-icicle { to { transform: scaleY(1); } }
+.ut-grown .ut-icicle, .ut-still .ut-icicle { animation: none; transform: none; }
+.ut-drip { animation: ut-drip 5s var(--d, 0s) ease-in infinite; opacity: 0; }
+@keyframes ut-drip { 0%, 70% { transform: translateY(0); opacity: 0; } 72% { opacity: .9; } 100% { transform: translateY(70px); opacity: 0; } }
+.ut-still .ut-drip { display: none; }
+
+/* Ocean */
+.ut-weed { transform-box: fill-box; transform-origin: 50% 100%; animation: ut-weed var(--sd, 5s) ease-in-out infinite alternate; }
+@keyframes ut-weed { from { transform: skewX(-7deg); } to { transform: skewX(7deg); } }
+.ut-still .ut-weed { animation: none; }
+.ut-caustics { position: absolute; inset: 0 0 auto 0; height: 320px; opacity: .5;
+  background: repeating-radial-gradient(circle at 30% -40%, transparent 0 22px, #ffffff55 24px, transparent 28px 56px);
+  mask-image: linear-gradient(#000, transparent); animation: ut-caustics 14s linear infinite alternate; }
+.dark .ut-caustics { opacity: .12; }
+@keyframes ut-caustics { to { background-position: 140px 40px; } }
+.ut-still .ut-caustics { animation: none; }
+
+/* Galaxy planet bob */
+.ut-bob { animation: ut-bob 6s ease-in-out infinite alternate; }
+@keyframes ut-bob { from { transform: translateY(-6px); } to { transform: translateY(6px); } }
+.ut-still .ut-bob { animation: none; }
+
+/* ---------- Shop, Thư viện and Cài đặt ---------- */
+#shop-themes-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
+.ut-card { display: flex; flex-direction: column; gap: 10px; padding: 12px; border-radius: 18px; border: 1px solid var(--border); background: var(--card); transition: transform .2s, box-shadow .2s, border-color .2s; }
+.ut-card:hover { transform: translateY(-2px); box-shadow: 0 16px 30px -20px rgb(15 23 42 / .35); }
+.ut-card.is-equipped { border-color: var(--sw-accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--sw-accent) 30%, transparent); }
+.ut-mini { position: relative; height: 116px; border-radius: 13px; overflow: hidden; background: var(--sw-page); border: 1px solid var(--sw-border); display: grid; grid-template-columns: 26% 1fr; gap: 6px; padding: 6px; isolation: isolate; }
+.ut-mini-side { border-radius: 8px; background: var(--sw-side); border: 1px solid var(--sw-border); padding: 7px 5px; display: flex; flex-direction: column; gap: 5px; }
+.ut-mini-side i { display: block; height: 6px; border-radius: 4px; background: var(--sw-border); }
+.ut-mini-side i:first-child { background: var(--sw-accent); opacity: .55; }
+.ut-mini-main { display: flex; flex-direction: column; gap: 5px; }
+.ut-mini-top { height: 14px; border-radius: 6px; background: var(--sw-top); }
+.ut-mini-row { display: grid; grid-template-columns: 1.4fr 1fr; gap: 5px; flex: 1; }
+.ut-mini-card { border-radius: 8px; background: var(--sw-card); border: 1px solid var(--sw-border); padding: 6px; display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; }
+.ut-mini-card b { display: block; height: 5px; width: 70%; border-radius: 3px; background: var(--sw-fg); opacity: .5; }
+.ut-mini-card u { display: block; height: 10px; width: 54%; border-radius: 5px; background: var(--sw-btn); }
+.ut-mini-art { position: absolute; right: 2px; bottom: -2px; width: 74px; height: 74px; z-index: 2; }
+.ut-mini-art svg { width: 100%; height: 100%; }
+.ut-mini-deco { position: absolute; inset: 0; z-index: 1; }
+.ut-card-body { display: flex; align-items: flex-start; gap: 10px; }
+.ut-card-body > div { flex: 1; min-width: 0; }
+.ut-card-name { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: var(--foreground); }
+.ut-card-tag { font-size: 10px; font-weight: 600; color: var(--muted-foreground); }
+.ut-card-desc { margin-top: 4px; font-size: 11px; line-height: 1.45; color: var(--muted-foreground); }
+.ut-card-actions { display: flex; gap: 8px; }
+.ut-card-actions button { flex: 1; min-height: 34px; padding: 6px 10px; border-radius: 11px; font-size: 12px; font-weight: 700; cursor: pointer; border: 1px solid var(--border); background: var(--background); color: var(--foreground); transition: transform .15s, filter .15s; }
+.ut-card-actions button:hover:not(:disabled) { transform: translateY(-1px); }
+.ut-card-actions .ut-main { border: 0; color: #fff; background: linear-gradient(135deg, var(--sw-accent), var(--sw-accent2)); box-shadow: 0 8px 16px -10px var(--sw-accent); }
+.ut-card-actions .ut-main.is-on { background: transparent; color: var(--sw-accent); border: 1px solid var(--sw-accent); box-shadow: none; }
+.ut-card-actions button:disabled { opacity: .55; cursor: not-allowed; }
+.ut-price { font-family: ui-monospace, monospace; }
+.ut-preview-bar { position: fixed; left: 50%; bottom: 22px; z-index: 9999; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 14px; border-radius: 999px; background: #1e1b2ef2; color: #fff; font-size: 12px; font-weight: 600; box-shadow: 0 14px 30px -12px #0008; }
+.ut-preview-bar button { border: 0; border-radius: 999px; padding: 6px 12px; font-weight: 700; font-size: 12px; cursor: pointer; background: #fff; color: #1e1b2e; }
+.ut-preview-bar .ut-buy { background: var(--ut-accent, #10b981); color: #fff; }
+.ut-settings { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 16px; border: 1px solid var(--border); background: var(--background); }
+.ut-settings-head { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; }
+.ut-settings-head a, .ut-settings-head button { font-size: 11px; font-weight: 600; color: var(--muted-foreground); background: none; border: 0; cursor: pointer; text-decoration: underline; }
+.ut-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.ut-chip { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--card); font-size: 11px; font-weight: 600; cursor: pointer; color: var(--foreground); }
+.ut-chip[aria-pressed="true"] { border-color: var(--sw-accent, #10b981); box-shadow: inset 0 0 0 1px var(--sw-accent, #10b981); color: var(--sw-accent, #059669); }
+.ut-chip .ut-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--sw-btn, #10b981); }
+.ut-fx-toggle { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--muted-foreground); }
+html.ui-themed .scenic-choice { opacity: .5; }
+.collection-tabs .ut-lib-tab[aria-pressed="true"] { background: var(--card); color: var(--foreground); box-shadow: 0 1px 2px #0001; }
+.ut-lib-grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.ut-lib-tile { display: flex; flex-direction: column; gap: 6px; padding: 8px; border-radius: 14px; border: 1px solid var(--border); background: var(--card); text-align: left; cursor: pointer; color: var(--foreground); }
+.ut-lib-tile .ut-mini { height: 78px; }
+.ut-lib-tile.is-locked .ut-mini { filter: grayscale(.85) opacity(.55); }
+.ut-lib-tile strong { font-size: 12px; }
+.ut-lib-tile span { font-size: 10px; color: var(--muted-foreground); }
+@media (prefers-reduced-motion: reduce) { .ut-card, .ut-card-actions button { transition: none; } }
+
+/* Decoration colours that follow light/dark. */
+html.ui-themed { --ut-web: #8a7a9988; --ut-flake: #9cc8ea; --ut-star: #7d6be0; }
+html.ui-themed.dark { --ut-web: #d9c8f566; --ut-flake: #ffffff; --ut-star: #ffffff; }
+.ut-bat { fill: #2b2140; }
+.dark .ut-bat { fill: #0d0816; stroke: #b59be0; stroke-width: .8; }
+.ut-shoot i { filter: drop-shadow(0 0 4px var(--ut-star)); }
+
+/* Themed illustration in the home welcome card (replaces the seasonal scene art). */
+html.ui-themed #hub-welcome-card { position: relative; isolation: isolate; }
+.ut-hero { position: absolute; right: 22px; bottom: 64px; width: 190px; height: 190px; z-index: 0; pointer-events: none; }
+.ut-hero svg { width: 100%; height: 100%; }
+.ut-hero.ut-anim svg { animation: ut-bob 5s ease-in-out infinite alternate; }
+@media (max-width: 767px) { .ut-hero { width: 104px; height: 104px; right: 12px; bottom: 132px; } }
+@media (prefers-reduced-motion: reduce) { .ut-hero.ut-anim svg { animation: none; } }
+.ut-snowcap { filter: drop-shadow(0 2px 2px #7fb1d8aa); }
+
+.dark .ut-spider-drop g[fill] { fill: #1a1226; stroke: #cdb6f0; stroke-width: .6; }
+.dark .ut-spider-drop g[stroke] { stroke: #cdb6f0; }

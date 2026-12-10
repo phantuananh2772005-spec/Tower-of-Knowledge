@@ -28,7 +28,7 @@
       if(group==='courses')return document.getElementById(activeView==='catalog'?'nav-all-courses':courseFilter==='completed'?'nav-completed-courses':'nav-enrolled');
       return document.getElementById('nav-catalog');
     }
-    if(activeView==='shop')return document.getElementById(group==='shop'?(shopSection==='shop-accessories'?'nav-shop-items':'nav-shop-pets'):'nav-shop');
+    if(activeView==='shop')return document.getElementById(group==='shop'?({'shop-accessories':'nav-shop-items','shop-themes':'nav-shop-themes'}[shopSection]||'nav-shop-pets'):'nav-shop');
     return document.getElementById('nav-'+(['battle','extreme'].includes(activeView)?'minigame':activeView));
   }
   function syncMenu(){
@@ -64,7 +64,7 @@
     root()?.classList.remove('tt-shop-anchors');
   }
   function updateTail(){
-    const section=document.getElementById('shop-accessories');
+    const section=document.getElementById('shop-themes')||document.getElementById('shop-accessories');
     shop().style.setProperty('--shop-anchor-tail',Math.max(0,root().clientHeight*.6-section.offsetHeight*.5)+'px');
   }
   function attachSpy(){
@@ -104,7 +104,7 @@
     const run=()=>{
       if(revision!==jumpRevision||activeView!=='shop')return;
       if(waiting||scheduled)return;
-      const el=document.getElementById(id),grid=el?.querySelector('#shop-pets-grid,#shop-items-grid');
+      const el=document.getElementById(id),grid=el?.querySelector('#shop-pets-grid,#shop-items-grid,#shop-themes-grid');
       if(!el||!grid?.childElementCount)return;
       const entering=shop().getAnimations().filter(animation=>animation.animationName==='tt-motion-view-in'&&animation.playState==='running');
       if(entering.length){waiting=true;Promise.allSettled(entering.map(animation=>animation.finished)).then(()=>{waiting=false;run()});return;}

@@ -2,7 +2,7 @@ const { execFileSync } = require('node:child_process');
 
 const container = 'thaptrithuc-pg-v1';
 const filesByOperation = {
-  migrate: ['001_schema.sql', 'seed_reference.sql', 'migrations/003_pet_accessories.sql', 'migrations/004_cosmetics_progression.sql'],
+  migrate: ['001_schema.sql', 'seed_reference.sql', 'migrations/003_pet_accessories.sql', 'migrations/004_cosmetics_progression.sql', 'migrations/005_ui_themes.sql'],
   verify: ['verify_v1.sql']
 };
 

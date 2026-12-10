@@ -292,6 +292,8 @@
 <link rel="stylesheet" href="/css/ui-polish.css">
 <link rel="stylesheet" href="/css/pet-accessories.css">
 <link rel="stylesheet" href="/css/collection.css">
+<link rel="stylesheet" href="/css/ui-themes.css">
+<script src="/js/ui-themes.js"></script>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen flex font-sans">
 
@@ -393,6 +395,7 @@
           <div class="tt-sidebar-group-inner" inert>
             <button type="button" id="nav-shop-pets" class="sidebar-text" onclick="SidebarNavigation.openShop('shop-pets')" title="Linh vật đồng hành">Linh vật đồng hành</button>
             <button type="button" id="nav-shop-items" class="sidebar-text" onclick="SidebarNavigation.openShop('shop-accessories')" title="Vật phẩm & phụ kiện">Vật phẩm & phụ kiện</button>
+            <button type="button" id="nav-shop-themes" class="sidebar-text" onclick="SidebarNavigation.openShop('shop-themes')" title="Bộ giao diện">Bộ giao diện</button>
           </div>
         </div>
       </nav>
@@ -1522,6 +1525,14 @@
         <div id="shop-items-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
         <button type="button" id="shop-earn-more" class="shop-earn-more" onclick="openCollection('items')">🎁 Nhiều ngoại trang khác nhận từ thành tựu, cấp độ, mùa giải và sự kiện. Xem trong Thư viện →</button>
       </div>
+
+      <div id="shop-themes" data-section="themes" class="space-y-3">
+        <div>
+          <h3 class="text-xs font-bold">🎨 Bộ giao diện</h3>
+          <p class="text-[11px] text-[var(--muted-foreground)] mt-1">Đổi màu cả ứng dụng, nút bấm và thêm hiệu ứng vui mắt. Bấm Xem thử để dùng thử miễn phí 20 giây.</p>
+        </div>
+        <div id="shop-themes-grid"></div>
+      </div>
     </section>
 
   
@@ -1563,6 +1574,7 @@
 
           <label class="scenic-choice"><input id="scenic-skin-enabled" type="checkbox" checked> Khung cảnh minh họa theo chủ đề</label>
           <label class="season-choice" for="theme-art-choice"><span>Chủ đề giao diện</span><select id="theme-art-choice"><option value="auto">Tự động theo dịp lễ</option><option value="sky">Ngày & đêm</option><option value="halloween">Halloween</option><option value="teachers">20/11 · Đèn bàn</option><option value="christmas">Giáng sinh</option><option value="new-year">Năm mới</option><option value="tet">Tết</option><option value="valentine">Valentine</option><option value="womens-day">8/3 · Tulip</option><option value="youth-spring">26/3 · Mầm xanh</option></select></label>
+          <div id="ui-theme-settings"></div>
           <!-- 2 MỤC Ở NGOÀI: 1. AUTH, 2. ÂM THANH HIỆU ỨNG (CẢ 2 ĐỀU ẤN VÀO MỞ CHI TIẾT) -->
           <div class="space-y-3">
             <!-- Mục 1: Auth (Gom tài khoản & mật khẩu lại khi ấn vào mở chi tiết) -->
@@ -2463,6 +2475,7 @@
         <button type="button" role="tab" data-tab="pets" aria-selected="true">Linh vật <span></span></button>
         <button type="button" role="tab" data-tab="items" aria-selected="false">Ngoại trang <span></span></button>
         <button type="button" role="tab" data-tab="achievements" aria-selected="false">Thành tựu <span></span></button>
+        <button type="button" id="collection-tab-themes" class="ut-lib-tab" aria-pressed="false">Giao diện <span></span></button>
       </div>
       <div id="collection-events" class="collection-events"></div>
       <div id="collection-grid" class="collection-grid" role="tabpanel"></div>
