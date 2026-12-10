@@ -1470,8 +1470,9 @@
               <h3>Tủ đồ của <span id="wardrobe-pet-name">linh vật</span></h3>
               <span id="wardrobe-count">0/0 đã mở</span>
             </div>
+            <div id="pet-wardrobe-filters" class="wardrobe-filters" role="group" aria-label="Lọc theo ô"></div>
             <div id="pet-wardrobe-grid" class="pet-wardrobe-grid"><i class="tt-skel"></i><i class="tt-skel"></i><i class="tt-skel"></i></div>
-            <p class="pet-wardrobe-hint">Rê chuột vào món đồ để mặc thử. Bấm để mặc hoặc tháo, món chưa mở sẽ dẫn tới Cửa hàng.</p>
+            <p class="pet-wardrobe-hint">Rê chuột vào món đồ để mặc thử. Bấm để mặc hoặc tháo. Món chưa mở dẫn tới Cửa hàng hoặc Thư viện để xem cách nhận.</p>
           </div>
         </div>
 
@@ -1521,6 +1522,7 @@
       <div id="shop-accessories" data-section="items" class="space-y-3">
         <h3 class="text-xs font-bold">Vật phẩm & phụ kiện</h3>
         <div id="shop-items-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        <button type="button" id="shop-earn-more" class="shop-earn-more" onclick="openCollection('items')">🎁 Nhiều ngoại trang khác nhận từ thành tựu, cấp độ, mùa giải và sự kiện. Xem trong Thư viện →</button>
       </div>
     </section>
 
@@ -2461,9 +2463,10 @@
       </div>
       <div class="collection-tabs" role="tablist">
         <button type="button" role="tab" data-tab="pets" aria-selected="true">Linh vật <span></span></button>
-        <button type="button" role="tab" data-tab="items" aria-selected="false">Vật phẩm <span></span></button>
+        <button type="button" role="tab" data-tab="items" aria-selected="false">Ngoại trang <span></span></button>
         <button type="button" role="tab" data-tab="achievements" aria-selected="false">Thành tựu <span></span></button>
       </div>
+      <div id="collection-events" class="collection-events"></div>
       <div id="collection-grid" class="collection-grid" role="tabpanel"></div>
       <div id="collection-detail" class="collection-detail" role="status" hidden></div>
       <p class="collection-hint">Rê chuột hoặc bấm vào biểu tượng để xem chi tiết. Món đã mở sẽ sáng lên.</p>

@@ -63,3 +63,28 @@
 @media (prefers-reduced-motion: reduce) {
   .collection-dialog[open], .collection-tile, .collection-detail { animation: none; transition: none; }
 }
+
+/* Sets, events, rewards (cosmetics progression). */
+.collection-grid { display: block; }
+.collection-set-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(68px, 1fr)); gap: 10px; }
+.collection-grid > .collection-skel { display: inline-block; width: 68px; margin: 0 10px 10px 0; }
+.collection-set + .collection-set { margin-top: 16px; }
+.collection-set-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 13px; }
+.collection-set-head small { margin-left: auto; font-size: 11.5px; font-weight: 700; color: var(--muted-foreground); }
+.collection-events:empty { display: none; }
+.collection-events { display: grid; gap: 8px; margin-bottom: 14px; }
+.collection-event { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 16px;
+  background: linear-gradient(100deg, rgb(56 189 248 / .14), rgb(167 139 250 / .14)); border: 1px solid rgb(99 102 241 / .25); }
+.collection-event-icon { font-size: 26px; }
+.collection-event div { flex: 1; min-width: 0; }
+.collection-event strong { display: block; font-size: 13.5px; }
+.collection-event div span { font-size: 11.5px; color: var(--muted-foreground); }
+.collection-event-claim { padding: 8px 14px; border-radius: 12px; border: 0; background: #4f46e5; color: #fff; font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.collection-event-claim:disabled { background: rgb(16 185 129 / .15); color: #047857; cursor: default; }
+.collection-tags { display: flex; gap: 4px; flex-wrap: wrap; }
+.collection-tags .collection-state:not(.is-open):not(.is-locked) { background: rgb(139 92 246 / .12); color: #6d28d9; }
+.collection-reward { padding: 8px 10px; border-radius: 10px; background: rgb(234 179 8 / .12); }
+.collection-new { position: absolute; top: 4px; left: 4px; padding: 0 5px; border-radius: 6px; font-size: 9px; font-weight: 800; line-height: 15px; background: #ef4444; color: #fff; }
+.kind-achievement .collection-kind, .kind-level .collection-kind { background: rgb(16 185 129 / .14); color: #047857; }
+.kind-season .collection-kind { background: rgb(234 179 8 / .18); color: #a16207; }
+.collection-icon .pet-aura--float::before, .collection-icon .pet-aura--float::after { font-size: 10px; }

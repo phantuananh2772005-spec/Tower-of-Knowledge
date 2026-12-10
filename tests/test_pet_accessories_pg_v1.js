@@ -9,6 +9,7 @@ const { mutateCoinsInTransaction } = require('../services/wallet.service');
 const { responseFormatter } = require('../middlewares/response.middleware');
 const petRoutes = require('../routes/pet.routes');
 const inventoryRoutes = require('../routes/inventory.routes');
+const collectionRoutes = require('../routes/collection.routes');
 
 after(() => db.close());
 
@@ -47,6 +48,7 @@ async function withShopRoutes(token, work) {
   app.use(express.json(), responseFormatter);
   app.use('/api', petRoutes);
   app.use('/api/items', inventoryRoutes);
+  app.use('/api/collection', collectionRoutes);
   const server = app.listen(0, '127.0.0.1');
   await once(server, 'listening');
   const base = 'http://127.0.0.1:' + server.address().port + '/api';
@@ -131,6 +133,51 @@ test('Pet items: per-pet hats, shared auras, each pet remembers its own outfit',
       const cleared = assertSuccess(await send('PUT', '/items/equipped', { accessory_id: null, slot: 'HEAD' }));
       assert.deepEqual(cleared.equipped_accessories, []);
       assertRejected(await send('PUT', '/items/equipped', { accessory_id: null, slot: 'FEET' }));
+    });
+  });
+});
+
+test('Cosmetics progression: achievement and level rewards are granted once, event items only while running', async () => {
+  const username = 'v1_prog_' + randomUUID().slice(0, 8);
+  const password = 'riverpaw';
+  await useRolledBackDatabase(async tx => {
+    const { user } = await auth.register({ username, password, display_name: 'Thử Thành Tựu' });
+    const session = await auth.login({ username, password });
+    await db.transaction(inner => mutateCoinsInTransaction(inner, user.id, 2000, 'ADMIN_ADJUSTMENT', { note: 'Progression test fixture' }));
+
+    await withShopRoutes(session.token, async send => {
+      let library = assertSuccess(await send('GET', '/collection'));
+      assert.deepEqual(library.new_rewards, []);
+      assert.ok(library.sets.length >= 5, 'Themed sets are listed');
+      const paw = library.items.find(item => item.id === 'badge_paw');
+      assert.equal(paw.owned, false);
+      assert.match(paw.how, /Người sưu tầm/);
+      assert.deepEqual(library.achievements.find(a => a.id === 'pets_3').rewards.map(r => r.id), ['badge_paw']);
+
+      assertRejected(await send('POST', '/items/badge_paw/buy'));
+      assertSuccess(await send('POST', '/pets/pet_kitsune/buy'));
+      assertSuccess(await send('POST', '/pets/pet_spike_hedgehog/buy'));
+      library = assertSuccess(await send('GET', '/collection'));
+      assert.ok(library.new_rewards.includes('badge_paw'), 'Owning 3 pets grants the paw badge');
+      assert.deepEqual(assertSuccess(await send('GET', '/collection')).new_rewards, [], 'Granted only once');
+
+      await tx.execute('UPDATE users SET xp = 100000 WHERE id = $1', [user.id]);
+      library = assertSuccess(await send('GET', '/collection'));
+      for (const id of ['badge_star_bronze', 'badge_star_silver', 'badge_star_gold']) assert.ok(library.new_rewards.includes(id), id);
+
+      const worn = assertSuccess(await send('PUT', '/items/equipped', { accessory_id: 'badge_paw', pet_id: 'pet_kitsune' }));
+      assert.deepEqual(worn.equipped_accessories.map(item => item.slot), ['BADGE']);
+      assertSuccess(await send('PUT', '/items/equipped', { accessory_id: 'badge_star_gold', pet_id: 'pet_kitsune' }));
+      const swap = assertSuccess(await send('PUT', '/items/equipped', { accessory_id: null, slot: 'BADGE', pet_id: 'pet_kitsune' }));
+      assert.deepEqual(swap.equipped_accessories, []);
+
+      await tx.execute(`UPDATE accessories SET event_starts_at = now() - interval '1 day', event_ends_at = now() + interval '1 day' WHERE unlock_ref = 'tet_2027'`);
+      await tx.execute(`UPDATE accessories SET event_starts_at = now() - interval '3 day', event_ends_at = now() - interval '1 day' WHERE unlock_ref = 'halloween_2026'`);
+      const claimed = assertSuccess(await send('POST', '/collection/events/tet_2027/claim'));
+      assert.deepEqual(claimed.claimed.sort(), ['aura_lixi', 'badge_lantern']);
+      assert.deepEqual(assertSuccess(await send('POST', '/collection/events/tet_2027/claim')).claimed, []);
+      assertRejected(await send('POST', '/collection/events/halloween_2026/claim'));
+      assertRejected(await send('POST', '/collection/events/bad ref/claim'));
     });
   });
 });

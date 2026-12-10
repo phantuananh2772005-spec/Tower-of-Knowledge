@@ -17,7 +17,7 @@ async function readActiveAccessory(tx, accessoryId) {
   }
   const accessory = await tx.queryOne(
     `SELECT a.id, a.name, a.description, a.price_coins, a.minimum_level, a.status, a.pet_id, a.slot,
-            p.name AS pet_name
+            a.unlock_source, p.name AS pet_name
      FROM accessories AS a LEFT JOIN pets AS p ON p.id = a.pet_id
      WHERE a.id = $1 FOR SHARE OF a`,
     [accessoryId]
@@ -31,6 +31,8 @@ async function readActiveAccessory(tx, accessoryId) {
 async function listItems(userId) {
   return db.query(
     `SELECT a.id, a.name, a.description, a.price_coins, a.minimum_level, a.status, a.pet_id, a.slot,
+            a.icon, a.set_id, s.name AS set_name, s.icon AS set_icon, a.unlock_source, a.unlock_ref,
+            a.event_starts_at, a.event_ends_at, ua.acquired_at,
             p.name AS pet_name,
             ua.accessory_id IS NOT NULL AS owned,
             (a.pet_id IS NULL OR up.pet_id IS NOT NULL) AS pet_owned,
@@ -41,10 +43,11 @@ async function listItems(userId) {
      FROM users AS u
      CROSS JOIN accessories AS a
      LEFT JOIN pets AS p ON p.id = a.pet_id
+     LEFT JOIN accessory_sets AS s ON s.id = a.set_id
      LEFT JOIN user_accessories AS ua ON ua.user_id = u.id AND ua.accessory_id = a.id
      LEFT JOIN user_pets AS up ON up.user_id = u.id AND up.pet_id = a.pet_id
      WHERE u.id = $1 AND u.disabled_at IS NULL
-     ORDER BY a.status, a.slot DESC, a.price_coins, a.id`,
+     ORDER BY a.status, s.sort_order NULLS LAST, a.slot DESC, a.price_coins, a.id`,
     [userId]
   );
 }
@@ -58,6 +61,9 @@ async function purchaseItem(userId, accessoryId) {
       [userId, accessoryId]
     );
     if (owned) return { already_owned: true, coin_balance: user.coin_balance };
+    if (item.unlock_source !== 'SHOP') {
+      throw new Error(`${item.name} không bán trong Cửa hàng. Xem cách nhận trong Thư viện.`);
+    }
 
     if (item.pet_id) {
       const hasPet = await tx.queryOne(
@@ -89,7 +95,7 @@ async function purchaseItem(userId, accessoryId) {
 
 async function readWorn(tx, userId, petId) {
   return tx.query(
-    `SELECT a.id, a.name, a.description, a.status, a.pet_id, a.slot
+    `SELECT a.id, a.name, a.description, a.status, a.pet_id, a.slot, a.icon
      FROM user_pet_accessories AS upa JOIN accessories AS a ON a.id = upa.accessory_id
      WHERE upa.user_id = $1 AND upa.pet_id = $2 ORDER BY a.slot`,
     [userId, petId]
@@ -115,7 +121,7 @@ async function equipItem(userId, accessoryId, { petId = null, slot = null } = {}
     if (!hasPet) throw new Error('Bạn chưa sở hữu linh vật này.');
 
     if (accessoryId === null) {
-      if (slot !== null && !['HEAD', 'AURA'].includes(slot)) throw new Error('Ô phụ kiện không hợp lệ.');
+      if (slot !== null && !['HEAD', 'AURA', 'BADGE'].includes(slot)) throw new Error('Ô phụ kiện không hợp lệ.');
       await tx.execute(
         'DELETE FROM user_pet_accessories WHERE user_id = $1 AND pet_id = $2 AND ($3::text IS NULL OR slot = $3)',
         [userId, pet, slot]

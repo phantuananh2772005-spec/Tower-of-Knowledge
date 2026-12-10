@@ -37,7 +37,7 @@ async function formatUserResponse(user, connection = db) {
       to_jsonb(p) AS equipped_pet,
       COALESCE((
         SELECT jsonb_agg(jsonb_build_object('id', a.id, 'name', a.name, 'description', a.description,
-                 'status', a.status, 'pet_id', a.pet_id, 'slot', a.slot) ORDER BY a.slot)
+                 'status', a.status, 'pet_id', a.pet_id, 'slot', a.slot, 'icon', a.icon) ORDER BY a.slot)
         FROM user_pet_accessories AS upa JOIN accessories AS a ON a.id = upa.accessory_id
         WHERE upa.user_id = u.id AND upa.pet_id = u.equipped_pet_id
       ), '[]'::jsonb) AS equipped_accessories,

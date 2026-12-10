@@ -72,3 +72,41 @@
 img.tt-hat-on { max-height: none !important; max-width: none; object-fit: contain; }
 /* The hat GIF is 3x larger than the idle GIF; do not let its natural size widen flex items. */
 img[data-idle-src] { min-width: 0; min-height: 0; }
+
+/* ---------- Shared auras with floating glyphs (see AURA_LOOKS in inventory.js) ---------- */
+.pet-aura--float { background: radial-gradient(circle, color-mix(in srgb, var(--aura-color) 38%, transparent) 0, transparent 64%);
+  animation: pet-aura-pulse 2.4s ease-in-out infinite alternate; overflow: visible; }
+.pet-aura--float::before, .pet-aura--float::after { content: attr(data-glyph); position: absolute; font-size: clamp(8px, 22%, 16px); line-height: 1;
+  filter: drop-shadow(0 0 3px var(--aura-color)); animation: pet-aura-rise 2.8s ease-in infinite; opacity: 0; }
+.pet-aura--float::before { left: 8%; bottom: 18%; }
+.pet-aura--float::after { right: 6%; bottom: 30%; animation-delay: 1.4s; }
+@keyframes pet-aura-pulse { from { opacity: .65; transform: scale(.96); } to { opacity: 1; transform: scale(1.04); } }
+@keyframes pet-aura-rise { 0% { opacity: 0; transform: translateY(0) scale(.7); } 20% { opacity: 1; } 100% { opacity: 0; transform: translateY(-120%) scale(1.05); } }
+/* Falling instead of rising for snow and lì xì. */
+:is(.pet-aura--aura_snow, .pet-aura--aura_lixi)::before, :is(.pet-aura--aura_snow, .pet-aura--aura_lixi)::after { animation-name: pet-aura-fall; bottom: auto; top: 0; }
+@keyframes pet-aura-fall { 0% { opacity: 0; transform: translateY(-20%) rotate(0); } 20% { opacity: 1; } 100% { opacity: 0; transform: translateY(260%) rotate(40deg); } }
+.pet-aura--aura_crown { background: radial-gradient(circle, rgb(255 215 0 / .45), transparent 62%), conic-gradient(from 0deg, transparent, rgb(255 215 0 / .35), transparent 30%);
+  -webkit-mask: radial-gradient(circle, #000 60%, transparent 70%); mask: radial-gradient(circle, #000 60%, transparent 70%); }
+.pet-aura--aura_crown::before { left: 50%; top: -12%; bottom: auto; translate: -50% 0; animation: pet-aura-bob 2s ease-in-out infinite; opacity: 1; font-size: clamp(9px, 26%, 20px); }
+.pet-aura--aura_crown::after { display: none; }
+@keyframes pet-aura-bob { 50% { transform: translateY(-12%); } }
+
+/* ---------- Badge slot: a small emblem pinned to the pet's lower right ---------- */
+.pet-badge { position: absolute; right: -4%; bottom: -2%; z-index: 2; width: var(--badge-size, 18px); height: var(--badge-size, 18px);
+  display: flex; align-items: center; justify-content: center; font-size: calc(var(--badge-size, 18px) * .62); line-height: 1;
+  border-radius: 50%; background: var(--card); border: 1.5px solid rgb(234 179 8 / .7); box-shadow: 0 2px 6px rgb(15 23 42 / .18); pointer-events: none; }
+.acc-swatch.is-badge .acc-swatch-pet { font-size: 22px; filter: drop-shadow(0 1px 2px rgb(15 23 42 / .2)); }
+
+/* ---------- Wardrobe filters and shop link to the library ---------- */
+.wardrobe-filters { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.wardrobe-chip { padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--card); font-size: 11.5px; font-weight: 650; color: var(--muted-foreground); cursor: pointer; }
+.wardrobe-chip[aria-pressed="true"] { background: #059669; border-color: #059669; color: #fff; }
+.wardrobe-tile.is-earn > :is(img, .acc-swatch) { opacity: .55; filter: grayscale(.6); }
+.wardrobe-tile.is-earn strong { color: var(--muted-foreground); }
+.wardrobe-tile.is-earn small { color: #7c3aed; font-weight: 700; }
+.wardrobe-tile.is-earn::after { content: "🎁"; position: absolute; top: 6px; right: 7px; font-size: 10px; opacity: .8; }
+.pet-wardrobe-grid { max-height: 360px; overflow-y: auto; padding: 2px; }
+.shop-earn-more { width: 100%; margin-top: 4px; padding: 12px 14px; border-radius: 14px; border: 1.5px dashed rgb(124 58 237 / .45);
+  background: rgb(124 58 237 / .06); color: #6d28d9; font-size: 12.5px; font-weight: 650; text-align: left; cursor: pointer; }
+.shop-earn-more:hover { background: rgb(124 58 237 / .12); }
+@media (prefers-reduced-motion: reduce) { .pet-aura--float, .pet-aura--float::before, .pet-aura--float::after { animation: none; opacity: 1; } }

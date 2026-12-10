@@ -39,9 +39,24 @@ function createAccessoryIcon(item){
   if(item.id===sparkyWitchHatId)return createWitchHatIcon();
   const swatch=document.createElement('span');
   swatch.className='acc-swatch';swatch.setAttribute('aria-hidden','true');
-  if(item.slot==='AURA'){const layer=document.createElement('span');layer.className='pet-aura-layer pet-aura--'+item.id;swatch.appendChild(layer);}
-  const dot=document.createElement('span');dot.className='acc-swatch-pet';dot.textContent='🐾';swatch.appendChild(dot);
+  if(item.slot==='AURA'){swatch.appendChild(createAuraLayer(item));}
+  const dot=document.createElement('span');dot.className='acc-swatch-pet';
+  dot.textContent=item.slot==='BADGE'?(item.icon||'🏅'):'🐾';if(item.slot==='BADGE')swatch.classList.add('is-badge');
+  swatch.appendChild(dot);
   return swatch;
+}
+// Shared auras: a coloured glow plus floating glyphs (sparkle and rainbow have their own drawing).
+const AURA_LOOKS={
+  aura_bubbles:{glyph:'🫧',color:'#8fd3ff'},aura_books:{glyph:'📖',color:'#f5c76b'},aura_tower:{glyph:'✦',color:'#ffd65a'},
+  aura_flame:{glyph:'🔥',color:'#ff7a3d'},aura_thunder:{glyph:'⚡',color:'#7aa7ff'},aura_extreme:{glyph:'💥',color:'#ff4d6d'},
+  aura_hearts:{glyph:'💕',color:'#ff8fb8'},aura_podium:{glyph:'🏅',color:'#ffcf4d'},aura_crown:{glyph:'👑',color:'#ffd700'},
+  aura_snow:{glyph:'❄',color:'#bfe6ff'},aura_lixi:{glyph:'🧧',color:'#ff5a4f'},aura_pumpkin:{glyph:'🎃',color:'#ff9a3c'}
+};
+function createAuraLayer(item){
+  const layer=document.createElement('span');layer.className='pet-aura-layer pet-aura--'+item.id;layer.setAttribute('aria-hidden','true');
+  const look=AURA_LOOKS[item.id];
+  if(look){layer.classList.add('pet-aura--float');layer.dataset.glyph=look.glyph;layer.style.setProperty('--aura-color',look.color);}
+  return layer;
 }
 
 // Sparky's hat is drawn into its own animation (sparky-witch-v7.gif: the idle frames with 24px of
@@ -82,9 +97,9 @@ function applyAccessoryVisuals(){
   applyingVisuals=true;
   try{
     const worn=wornOnCurrentPet().filter(item=>item.status==='ACTIVE');
-    const bySlot={HEAD:worn.find(item=>item.slot==='HEAD')||null,AURA:worn.find(item=>item.slot==='AURA')||null};
+    const bySlot={HEAD:worn.find(item=>item.slot==='HEAD')||null,AURA:worn.find(item=>item.slot==='AURA')||null,BADGE:worn.find(item=>item.slot==='BADGE')||null};
     if(accessoryPreview&&itemFitsCurrentPet(accessoryPreview))bySlot[accessoryPreview.slot]=accessoryPreview;
-    const head=bySlot.HEAD,aura=bySlot.AURA;
+    const head=bySlot.HEAD,aura=bySlot.AURA,badgeItem=bySlot.BADGE;
     const currentIsSparky=currentEquippedPet?.id==='dragon';
     const currentHat=currentIsSparky&&head?.id===sparkyWitchHatId;
     // Lists that show every pet (owned list, shop) show what Sparky has on, without the hover preview.
@@ -97,11 +112,18 @@ function applyAccessoryVisuals(){
       else if(img.closest('#owned-pets-list, #shop-pets-grid'))setSparkyHat(img,sparkyHatSaved);
     });
     for(const host of hosts){
-      host.querySelectorAll(':scope > .pet-accessory-badge, :scope > .pet-aura-layer').forEach(el=>el.remove());
+      host.querySelectorAll(':scope > .pet-accessory-badge, :scope > .pet-aura-layer, :scope > .pet-badge').forEach(el=>el.remove());
       host.classList.toggle('has-pet-aura',Boolean(aura));
       if(aura){
         if(getComputedStyle(host).position==='static')host.style.position='relative';
-        const layer=document.createElement('span');layer.className='pet-aura-layer pet-aura--'+aura.id;layer.setAttribute('aria-hidden','true');host.prepend(layer);
+        host.prepend(createAuraLayer(aura));
+      }
+      if(badgeItem){
+        if(getComputedStyle(host).position==='static')host.style.position='relative';
+        const pin=document.createElement('span');pin.className='pet-badge';pin.textContent=badgeItem.icon||'🏅';
+        pin.title=badgeItem.name;pin.setAttribute('aria-label','Huy hiệu: '+badgeItem.name);
+        pin.style.setProperty('--badge-size',Math.max(12,Math.round((host.clientWidth||40)*0.34))+'px');
+        host.appendChild(pin);
       }
       // Other hats have no drawn version yet: mark them with a small badge.
       if(head&&head.id!==sparkyWitchHatId){
@@ -127,6 +149,10 @@ function itemState(item){
   const target=item.pet_id||serverId;
   const wornHere=(item.worn_by||[]).includes(target);
   if(item.status!=='ACTIVE')return{kind:'locked',label:'Tạm khóa'};
+  if(!item.owned&&item.unlock_source&&item.unlock_source!=='SHOP'){
+    const label={ACHIEVEMENT:'Thành tựu',LEVEL:'Cấp '+item.unlock_ref,SEASON:'Mùa giải',EVENT:'Sự kiện'}[item.unlock_source]||'Chưa mở';
+    return{kind:'earn',label};
+  }
   if(item.owned)return wornHere?{kind:'worn',label:'Đang dùng'}:{kind:'owned',label:'Trang bị ngay'};
   if(!item.pet_owned)return{kind:'needs-pet',label:'Cần '+item.pet_name};
   if(item.minimum_level>Number(currentUserAccount.level||1))return{kind:'level',label:'Cấp '+item.minimum_level};
@@ -136,7 +162,7 @@ function itemState(item){
 function renderShopItems(){
   const grid=document.getElementById('shop-items-grid');if(!grid)return;
   grid.replaceChildren();
-  for(const item of accessoryCatalog){
+  for(const item of accessoryCatalog.filter(entry=>!entry.unlock_source||entry.unlock_source==='SHOP'||entry.owned)){
     const state=itemState(item);
     const card=document.createElement('div');card.dataset.itemId=item.id;card.dataset.state=state.kind;
     card.className='shop-item-card bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 flex items-center gap-3';
@@ -162,8 +188,11 @@ function renderWardrobe(){
   const count=document.getElementById('wardrobe-count');
   if(count)count.textContent=items.filter(item=>item.owned).length+'/'+items.length+' đã mở';
   grid.replaceChildren();
+  renderWardrobeFilters(items);
   if(!items.length){const empty=document.createElement('p');empty.className='wardrobe-empty';empty.textContent='Chưa có món đồ nào cho linh vật này.';grid.appendChild(empty);return;}
-  for(const item of items){
+  const shown=items.filter(item=>wardrobeFilter==='ALL'||item.slot===wardrobeFilter)
+    .sort((a,b)=>(b.owned-a.owned));
+  for(const item of shown){
     const state=itemState(item);
     const tile=document.createElement('button');tile.type='button';tile.className='wardrobe-tile is-'+state.kind;
     tile.dataset.itemId=item.id;tile.disabled=accessoryRequestPending;
@@ -179,10 +208,25 @@ function renderWardrobe(){
       accessoryPreview=null;
       if(state.kind==='worn')return removeAccessory(item.slot);
       if(state.kind==='owned')return equipOwnedAccessory(item.id);
+      if(state.kind==='earn'&&typeof openCollection==='function')return openCollection('items',item.id);
       showShopItem(item.id);
     };
     grid.appendChild(tile);
   }
+}
+
+let wardrobeFilter='ALL';
+function renderWardrobeFilters(items){
+  const bar=document.getElementById('pet-wardrobe-filters');if(!bar)return;
+  const slots=[['ALL','Tất cả'],['HEAD','Mũ'],['AURA','Hào quang'],['BADGE','Huy hiệu']];
+  bar.replaceChildren(...slots.filter(([slot])=>slot==='ALL'||items.some(item=>item.slot===slot)).map(([slot,label])=>{
+    const chip=document.createElement('button');chip.type='button';chip.className='wardrobe-chip';
+    chip.setAttribute('aria-pressed',String(wardrobeFilter===slot));
+    const list=slot==='ALL'?items:items.filter(item=>item.slot===slot);
+    chip.textContent=label+' '+list.filter(item=>item.owned).length+'/'+list.length;
+    chip.onclick=()=>{wardrobeFilter=slot;renderWardrobe();};
+    return chip;
+  }));
 }
 
 function showShopItem(id){
