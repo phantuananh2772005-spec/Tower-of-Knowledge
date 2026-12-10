@@ -1430,7 +1430,7 @@
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         
         <!-- CỘT TRÁI (Lg: 7 cột): Thẻ Linh vật đang trang bị -->
-        <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-3xl p-6 sm:p-8 text-center space-y-5 shadow-xs relative overflow-hidden">
+        <div class="pet-stage-card lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-3xl p-6 sm:p-8 text-center space-y-5 shadow-xs relative overflow-hidden">
           <div class="absolute top-4 right-4 bg-emerald-500/10 text-emerald-600 text-[10px] font-bold px-3 py-1 rounded-full border border-emerald-500/20">
             Đang đồng hành
           </div>
@@ -1464,31 +1464,26 @@
             </div>
           </div>
 
-          <!-- Tủ đồ: phụ kiện của linh vật đang đồng hành -->
-          <div id="pet-wardrobe" class="pet-wardrobe text-left">
-            <div class="pet-wardrobe-head">
-              <h3>Tủ đồ của <span id="wardrobe-pet-name">linh vật</span></h3>
-              <span id="wardrobe-count">0/0 đã mở</span>
-            </div>
-            <div id="pet-wardrobe-filters" class="wardrobe-filters" role="group" aria-label="Lọc theo ô"></div>
-            <div id="pet-wardrobe-grid" class="pet-wardrobe-grid"><i class="tt-skel"></i><i class="tt-skel"></i><i class="tt-skel"></i></div>
-            <p class="pet-wardrobe-hint">Rê chuột vào món đồ để mặc thử. Bấm để mặc hoặc tháo. Món chưa mở dẫn tới Cửa hàng hoặc Thư viện để xem cách nhận.</p>
-          </div>
         </div>
 
-        <!-- CỘT PHẢI (Lg: 5 cột): Danh sách Linh vật đã sở hữu -->
-        <div class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-3xl p-6 space-y-4 shadow-xs">
-          <div class="flex items-center justify-between border-b border-[var(--border)] pb-3">
-            <div>
-              <h3 class="text-xs font-bold uppercase tracking-wider text-[var(--foreground)]">Linh vật đã sở hữu</h3>
-              <p class="text-[10px] text-[var(--muted-foreground)] mt-0.5">Bấm để đổi nhanh bạn đồng hành</p>
-            </div>
-            <button id="btn_pet_to_shop" onclick="navTo('shop')" class="text-xs font-bold text-emerald-600 hover:underline cursor-pointer flex items-center gap-1">
-              <span>Cửa hàng</span> <span>→</span>
-            </button>
+        <!-- CỘT PHẢI (Lg: 5 cột): thẻ có tab Tủ đồ / Linh vật đã sở hữu -->
+        <div id="pet-side-card" class="pet-side-card lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-3xl shadow-xs">
+          <div class="pet-side-tabs" role="tablist" aria-label="Tủ đồ và linh vật">
+            <button type="button" role="tab" id="pet-tab-wardrobe" aria-controls="pet-wardrobe" aria-selected="true" onclick="setPetSideTab('wardrobe')">👕 Tủ đồ <span id="wardrobe-count">0/0</span></button>
+            <button type="button" role="tab" id="pet-tab-owned" aria-controls="pet-owned-panel" aria-selected="false" onclick="setPetSideTab('owned')">🐾 Linh vật <span id="owned-pets-count">0</span></button>
           </div>
-
-          <div id="owned-pets-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2.5">
+          <!-- Tủ đồ: phụ kiện của linh vật đang đồng hành -->
+          <div id="pet-wardrobe" class="pet-wardrobe pet-side-panel text-left" role="tabpanel" aria-labelledby="pet-tab-wardrobe">
+            <p class="pet-side-sub">Đồ của <b id="wardrobe-pet-name">linh vật</b> · rê chuột để mặc thử, bấm để mặc hoặc tháo</p>
+            <div id="pet-wardrobe-filters" class="wardrobe-filters" role="group" aria-label="Lọc theo ô"></div>
+            <div id="pet-wardrobe-grid" class="pet-wardrobe-grid"><i class="tt-skel"></i><i class="tt-skel"></i><i class="tt-skel"></i></div>
+          </div>
+          <div id="pet-owned-panel" class="pet-side-panel" role="tabpanel" aria-labelledby="pet-tab-owned" hidden>
+            <div class="pet-side-sub flex items-center justify-between gap-2">
+              <span>Bấm để đổi bạn đồng hành</span>
+              <button id="btn_pet_to_shop" onclick="navTo('shop')" class="text-xs font-bold text-emerald-600 hover:underline cursor-pointer">Cửa hàng →</button>
+            </div>
+          <div id="owned-pets-list" class="owned-pet-grid">
             <div class="p-3 min-h-[58px] rounded-2xl border-2 border-emerald-500 bg-emerald-500/10 flex items-center gap-3 select-none">
               <div class="w-9 h-9 flex items-center justify-center shrink-0">
                 <span class="text-3xl">🐉</span>
@@ -1498,6 +1493,7 @@
                 <span class="text-[10px] text-emerald-600 font-bold block leading-tight">Đang dùng ✓</span>
               </div>
             </div>
+          </div>
           </div>
         </div>
 
@@ -3607,6 +3603,7 @@
       action.onclick = owned ? () => {
         dialog.close();
         navTo('pet');
+        setPetSideTab('owned');
         const card = document.querySelector(`#owned-pets-list [data-pet-id="${CSS.escape(petId)}"]`);
         card?.focus({ preventScroll: true });
         card?.scrollIntoView({ block: 'nearest' });
@@ -3637,18 +3634,26 @@
         return ownedPets[p.id];
       }).map(p => {
         const isCur = currentEquippedPet && currentEquippedPet.id === p.id;
-        const avatarThumb = p.image 
-          ? `<img src="${escapeHtml(p.image)}" class="w-8 h-8 object-contain pixel-art select-none" />`
-          : `<span class="text-3xl select-none">${escapeHtml(p.icon)}</span>`;
-        return `<div data-pet-id="${escapeHtml(p.id)}" tabindex="-1" class="p-3 min-h-[58px] rounded-2xl border-2 ${isCur ? 'border-emerald-500 bg-emerald-500/10 shadow-xs' : 'border-[var(--border)] bg-[var(--background)] hover:border-emerald-500/40 shadow-xs'} flex items-center gap-3 transition select-none">
-          <div class="w-9 h-9 flex items-center justify-center shrink-0">${avatarThumb}</div>
-          <div class="flex-1 min-w-0 text-left">
-            <p class="font-bold text-xs truncate ${isCur ? 'text-emerald-600' : ''}">${escapeHtml(p.name)}</p>
-            <p class="text-[10px] text-[var(--muted-foreground)] truncate">${escapeHtml(p.buff)}</p>
-          </div>
-          ${isCur ? '<span class="text-[10px] font-semibold text-emerald-600 shrink-0">Đang đồng hành</span>' : `<button type="button" onclick="equipPet(${escapeHtml(JSON.stringify(p.id))})" class="shrink-0 rounded-lg border border-emerald-500/40 px-2 py-1 text-[11px] font-semibold text-emerald-600">Mang theo</button>`}
-        </div>`;
+        const avatarThumb = p.image
+          ? `<img src="${escapeHtml(p.image)}" alt="" class="pixel-art select-none" />`
+          : `<span class="select-none">${escapeHtml(p.icon)}</span>`;
+        const label = escapeHtml(p.name) + (isCur ? ' · Đang đồng hành' : ' · Bấm để mang theo');
+        return `<button type="button" data-pet-id="${escapeHtml(p.id)}" class="owned-pet-tile${isCur ? ' is-current' : ''}" title="${escapeHtml(p.name)} · ${escapeHtml(p.buff || '')}" aria-label="${label}" aria-pressed="${isCur}" ${isCur ? '' : `onclick="equipPet(${escapeHtml(JSON.stringify(p.id))})"`}>
+          <span class="owned-pet-avatar">${avatarThumb}</span>
+          <span class="owned-pet-name">${escapeHtml(p.name)}</span>
+          ${isCur ? '<span class="owned-pet-check">✓</span>' : ''}
+        </button>`;
       }).join('');
+      const count = document.getElementById('owned-pets-count');
+      if (count) count.textContent = container.children.length;
+    }
+    function setPetSideTab(name) {
+      const wardrobe = name !== 'owned';
+      document.getElementById('pet-tab-wardrobe')?.setAttribute('aria-selected', String(wardrobe));
+      document.getElementById('pet-tab-owned')?.setAttribute('aria-selected', String(!wardrobe));
+      const a = document.getElementById('pet-wardrobe'), b = document.getElementById('pet-owned-panel');
+      if (a) a.hidden = !wardrobe;
+      if (b) b.hidden = wardrobe;
     }
 
     function buyItem(itemId) { return purchaseAccessory(itemId); }

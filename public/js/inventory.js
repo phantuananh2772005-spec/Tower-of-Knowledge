@@ -122,7 +122,8 @@ function applyAccessoryVisuals(){
         if(getComputedStyle(host).position==='static')host.style.position='relative';
         const pin=document.createElement('span');pin.className='pet-badge';pin.textContent=badgeItem.icon||'🏅';
         pin.title=badgeItem.name;pin.setAttribute('aria-label','Huy hiệu: '+badgeItem.name);
-        pin.style.setProperty('--badge-size',Math.max(12,Math.round((host.clientWidth||40)*0.34))+'px');
+        const base=Math.min(host.clientWidth||40,host.clientHeight||host.clientWidth||40);
+        pin.style.setProperty('--badge-size',Math.min(34,Math.max(12,Math.round(base*0.3)))+'px');
         host.appendChild(pin);
       }
       // Other hats have no drawn version yet: mark them with a small badge.
@@ -186,7 +187,7 @@ function renderWardrobe(){
   const petName=document.getElementById('wardrobe-pet-name');if(petName)petName.textContent=currentEquippedPet?.name||'linh vật';
   const items=accessoryCatalog.filter(item=>item.status==='ACTIVE'&&itemFitsCurrentPet(item));
   const count=document.getElementById('wardrobe-count');
-  if(count)count.textContent=items.filter(item=>item.owned).length+'/'+items.length+' đã mở';
+  if(count)count.textContent=items.filter(item=>item.owned).length+'/'+items.length;
   grid.replaceChildren();
   renderWardrobeFilters(items);
   if(!items.length){const empty=document.createElement('p');empty.className='wardrobe-empty';empty.textContent='Chưa có món đồ nào cho linh vật này.';grid.appendChild(empty);return;}

@@ -110,3 +110,44 @@ img[data-idle-src] { min-width: 0; min-height: 0; }
   background: rgb(124 58 237 / .06); color: #6d28d9; font-size: 12.5px; font-weight: 650; text-align: left; cursor: pointer; }
 .shop-earn-more:hover { background: rgb(124 58 237 / .12); }
 @media (prefers-reduced-motion: reduce) { .pet-aura--float, .pet-aura--float::before, .pet-aura--float::after { animation: none; opacity: 1; } }
+
+/* ---------- Linh vật page: stage on the left, tabbed card (Tủ đồ / Linh vật) on the right ---------- */
+.pet-side-card { display: flex; flex-direction: column; overflow: hidden; padding: 0; }
+.pet-side-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 14px 14px 0; padding: 4px; border-radius: 14px; background: var(--background); border: 1px solid var(--border); }
+.pet-side-tabs [role="tab"] { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 10px; border-radius: 10px; font-size: 13px; font-weight: 700; color: var(--muted-foreground); cursor: pointer; transition: background .2s, color .2s, box-shadow .2s; }
+.pet-side-tabs [role="tab"][aria-selected="true"] { background: var(--card); color: var(--foreground); box-shadow: 0 1px 3px rgb(15 23 42 / .08); }
+.pet-side-tabs [role="tab"] span { font-size: 11px; font-weight: 700; color: #059669; background: rgb(16 185 129 / .1); padding: 1px 7px; border-radius: 999px; }
+.pet-side-tabs #wardrobe-count { font-size: 11px; padding: 1px 7px; }
+.pet-side-panel { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 12px 14px 14px; }
+.pet-side-panel[hidden] { display: none; }
+.pet-side-panel.pet-wardrobe { border: 0; border-radius: 0; background: transparent; }
+.pet-side-sub { font-size: 11.5px; color: var(--muted-foreground); margin-bottom: 10px; }
+.pet-side-sub b { color: var(--foreground); }
+.pet-side-card .wardrobe-filters { margin-bottom: 10px; }
+.pet-side-card .pet-wardrobe-grid { flex: 1; min-height: 0; max-height: none; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: 8px; align-content: start; }
+.pet-side-card .pet-wardrobe-grid > .tt-skel { height: 92px; }
+.pet-side-card .wardrobe-tile { padding: 10px 6px 8px; gap: 3px; }
+.pet-side-card .wardrobe-tile > img, .pet-side-card .wardrobe-tile > .acc-swatch { width: 38px; height: 38px; }
+.pet-side-card .wardrobe-tile strong { font-size: 11px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.pet-side-card .wardrobe-tile small { font-size: 10px; }
+
+.owned-pet-grid { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; align-content: start; padding: 2px; }
+.owned-pet-tile { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 4px 8px; border: 1px solid var(--border); border-radius: 14px; background: var(--background); cursor: pointer; transition: transform .18s, border-color .18s, box-shadow .18s; }
+.owned-pet-tile:hover { transform: translateY(-2px); border-color: rgb(16 185 129 / .5); box-shadow: 0 6px 14px rgb(15 23 42 / .08); }
+.owned-pet-tile.is-current { border-color: #10b981; background: rgb(16 185 129 / .08); box-shadow: inset 0 0 0 1px #10b981; cursor: default; transform: none; }
+.owned-pet-avatar { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; font-size: 30px; }
+.owned-pet-avatar img { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
+.owned-pet-name { font-size: 10.5px; font-weight: 650; line-height: 1.2; text-align: center; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.owned-pet-tile.is-current .owned-pet-name { color: #059669; }
+.owned-pet-check { position: absolute; top: 5px; right: 6px; width: 16px; height: 16px; border-radius: 50%; background: #10b981; color: #fff; font-size: 10px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+
+@media (min-width: 1024px) {
+  #view-pet > .grid { align-items: stretch; }
+  #view-pet .pet-stage-card, #view-pet .pet-side-card { height: clamp(520px, calc(100dvh - 150px), 760px); }
+  #view-pet .pet-stage-card { display: flex; flex-direction: column; justify-content: center; }
+  #view-pet .pet-side-card .pet-wardrobe-grid, #view-pet .owned-pet-grid { overflow-y: auto; }
+}
+@media (min-width: 1024px) and (min-height: 700px) {
+  #view-pet #current-pet-icon-large > img { width: 10rem; height: 10rem; }
+}
+#view-pet #current-pet-icon-large { display: inline-block; vertical-align: top; }
