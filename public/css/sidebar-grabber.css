@@ -1,0 +1,85 @@
+/* Claw that grips the sidebar edge (see js/sidebar-grabber.js). */
+#sidebar-grabber {
+  --sg-skin: #b394e6;
+  --sg-line: #6b4aa8;
+  --sg-claw: #fff3d6;
+  --sg-pad: #f6dc9a;
+  --sg-spike: #f2c24e;
+  position: fixed;
+  left: 0;
+  top: 74px;
+  z-index: 35;
+  width: 72px;
+  height: 52px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: grab;
+  will-change: transform;
+  filter: drop-shadow(0 4px 6px rgba(40, 20, 80, .22));
+  -webkit-tap-highlight-color: transparent;
+}
+#sidebar-grabber[hidden] { display: none; }
+#sidebar-grabber:focus-visible { outline: 2px solid #10b981; outline-offset: 2px; border-radius: 14px; }
+#sidebar-grabber[data-theme="bone"] {
+  --sg-skin: #f1ece0;
+  --sg-line: #6f6656;
+  --sg-claw: #f8f5ee;
+  --sg-pad: #d9d1bf;
+  --sg-spike: #d9d1bf;
+}
+.dark #sidebar-grabber { filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .5)); }
+
+#sidebar-grabber svg { display: block; overflow: visible; }
+#sidebar-grabber .sg-skin { fill: var(--sg-skin); stroke: var(--sg-line); stroke-width: 2; }
+#sidebar-grabber .sg-claw { fill: var(--sg-claw); stroke: var(--sg-line); stroke-width: 1.2; stroke-linejoin: round; }
+#sidebar-grabber .sg-pad { fill: var(--sg-pad); }
+#sidebar-grabber .sg-spike { fill: var(--sg-spike); stroke: var(--sg-line); stroke-width: 1.2; stroke-linejoin: round; }
+#sidebar-grabber .sg-scale { fill: none; stroke: var(--sg-line); stroke-width: 1.4; stroke-linecap: round; opacity: .55; }
+
+/* Moving parts. Fingers curl around the edge (x=18); the arm stretches from the palm. */
+#sidebar-grabber .sg-fingers { transform-box: view-box; transform-origin: 24px 26px; transition: transform 140ms cubic-bezier(.2, .7, .2, 1); }
+#sidebar-grabber .sg-arm { transform-box: view-box; transform-origin: 26px 26px; transition: transform 160ms cubic-bezier(.2, .7, .2, 1); }
+#sidebar-grabber .sg-finger { transform-box: view-box; transform-origin: 24px 26px; }
+
+/* Idle: a small tap of the fingers every few seconds, and a wiggle on hover. */
+@media (prefers-reduced-motion: no-preference) {
+  #sidebar-grabber:not(.is-busy) .sg-finger { animation: sg-tap 6s ease-in-out infinite; }
+  #sidebar-grabber:not(.is-busy) .sg-finger:nth-child(2) { animation-delay: .12s; }
+  #sidebar-grabber:not(.is-busy) .sg-finger:nth-child(3) { animation-delay: .24s; }
+  #sidebar-grabber:not(.is-busy):hover .sg-fingers { transform: scaleX(.9); }
+  #sidebar-grabber:not(.is-busy):hover .sg-arm { transform: scaleX(1.06); }
+}
+@keyframes sg-tap {
+  0%, 88%, 100% { transform: none; }
+  92% { transform: translateY(-2px) rotate(-6deg); }
+  96% { transform: none; }
+}
+
+/* Closing: fingers clench on the edge, then the claw rides the edge left. */
+#sidebar-grabber.is-gripping { cursor: grabbing; }
+#sidebar-grabber.is-gripping .sg-fingers { transform: scaleX(.78) translateX(3px); }
+#sidebar-grabber.is-gripping .sg-arm { transform: scaleX(.92); }
+
+/* Opening: the arm stretches out first, fingers wide, then drags the edge right. */
+#sidebar-grabber.is-reaching .sg-arm { transform: scaleX(1.18); }
+#sidebar-grabber.is-reaching .sg-fingers { transform: scaleX(1.12) translateX(-2px); }
+
+/* Let go with a small settle. */
+#sidebar-grabber.is-releasing .sg-fingers { animation: sg-release 220ms cubic-bezier(.2, .7, .2, 1); }
+@keyframes sg-release {
+  0% { transform: scaleX(.8); }
+  60% { transform: scaleX(1.08); }
+  100% { transform: none; }
+}
+
+/* Collapsed: the claw waits at the screen edge, fingers hooked off-screen. */
+#sidebar-grabber.is-collapsed { top: 74px; }
+
+@media (prefers-reduced-motion: reduce) {
+  #sidebar-grabber .sg-fingers,
+  #sidebar-grabber .sg-arm { transition: none; }
+}
+@media (max-width: 767px) {
+  #sidebar-grabber { display: none; }
+}
