@@ -3,7 +3,7 @@
 module.exports = [
   { id: 'first_step', icon: '👣', name: 'Bước chân đầu tiên', stat: 'milestones', target: 1, how: 'Hoàn thành 1 mốc học bất kỳ.' },
   { id: 'climber', icon: '🧗', name: 'Người leo tháp', stat: 'milestones', target: 10, how: 'Hoàn thành 10 mốc học.' },
-  { id: 'tower_master', icon: '🏯', name: 'Chủ nhân tầng tháp', stat: 'milestones', target: 30, how: 'Hoàn thành 30 mốc học.' },
+  { id: 'tower_master', icon: '🏯', name: 'Chủ nhân tầng tháp', stat: 'milestones', target: 25, how: 'Hoàn thành 25 mốc học.' },
   { id: 'level_3', icon: '💡', name: 'Ngôi sao đang lên', stat: 'level', target: 3, how: 'Đạt Cấp 3 (Thông thái I).' },
   { id: 'level_6', icon: '👑', name: 'Đại sư', stat: 'level', target: 6, how: 'Đạt Cấp 6 (Đại sư), cấp cao nhất.' },
   { id: 'streak_7', icon: '🔥', name: 'Lửa bền bỉ', stat: 'streak', target: 7, how: 'Giữ chuỗi học tập 7 ngày liên tiếp.' },
