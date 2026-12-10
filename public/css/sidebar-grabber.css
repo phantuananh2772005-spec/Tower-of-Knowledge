@@ -1,8 +1,7 @@
 /* Hand behind the sidebar; only fingers curl round its right edge (see js/sidebar-grabber.js). */
 #sidebar-grabber {
-  --sg-tip: #b994e4;
-  --sg-shade: #8a63c4;
-  --sg-line: #3b2b55;
+  --sg-fill: #c9b2ee;
+  --sg-line: #4a3866;
   position: fixed;
   left: 0;
   top: 112px;
@@ -19,19 +18,16 @@
 #sidebar-grabber[hidden] { display: none; }
 #sidebar-grabber:focus-visible { outline: 2px solid #10b981; outline-offset: 2px; border-radius: 14px; }
 #sidebar-grabber[data-theme="bone"] {
-  --sg-tip: #f4efe4;
-  --sg-shade: #bdb29c;
+  --sg-fill: #f6f2e9;
   --sg-line: #5d5547;
 }
 
-#sidebar-grabber svg { display: block; overflow: visible; filter: drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1px #fff); }
+#sidebar-grabber svg { display: block; overflow: visible; }
 #sidebar-grabber .sg-paw { transform-box: view-box; }
-#sidebar-grabber .sg-paw { fill: url(#sg-paw); stroke: var(--sg-line); stroke-width: 1.6; }
-#sidebar-grabber .sg-tip { fill: var(--sg-tip); stroke: var(--sg-line); stroke-width: 1.6; stroke-linejoin: round; }
-#sidebar-grabber .sg-edge { stroke: rgba(40, 30, 60, .18); stroke-width: 1; }
-#sidebar-grabber .sg-crease { fill: none; stroke: var(--sg-line); stroke-width: 1; stroke-linecap: round; opacity: .5; }
-#sidebar-grabber .sg-cast { fill: rgba(30, 20, 60, .09); }
-.dark #sidebar-grabber .sg-cast { fill: rgba(0, 0, 0, .4); }
+#sidebar-grabber .sg-paw { fill: var(--sg-fill); stroke: var(--sg-line); stroke-width: 1.3; stroke-linejoin: round; }
+#sidebar-grabber .sg-fill { fill: var(--sg-fill); }
+#sidebar-grabber .sg-line { fill: none; stroke: var(--sg-line); stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+#sidebar-grabber .sg-crease { fill: none; stroke: var(--sg-line); stroke-width: 1.1; stroke-linecap: round; }
 
 /* Fingertips press into the sidebar when gripping; the whole hand slides with the edge. */
 #sidebar-grabber .sg-fingers,
@@ -59,13 +55,13 @@
 
 /* Grip: fingertips clench onto the edge, the paw bunches up behind it. */
 #sidebar-grabber.is-gripping { cursor: grabbing; }
-#sidebar-grabber.is-gripping .sg-fingers { transform: translateX(1.5px) scaleX(.78); }
+#sidebar-grabber.is-gripping .sg-fingers { transform: translateX(1.2px) scaleX(.88); }
 #sidebar-grabber.is-gripping .sg-paw { transform: scale(.94, 1.04); }
 
 /* Pull (closing): leaning back toward Sparky while dragging the notebook in. */
-#sidebar-grabber.is-pulling svg { transform: rotate(-7deg) translateX(1px); }
+#sidebar-grabber.is-pulling svg { transform: rotate(-4deg) translateX(1px); }
 /* Push (opening): leaning forward while handing the notebook out. */
-#sidebar-grabber.is-pushing svg { transform: rotate(6deg) translateX(-1px); }
+#sidebar-grabber.is-pushing svg { transform: rotate(4deg) translateX(-1px); }
 
 /* Let go: fingertips lift off the edge and the paw slips back behind the notebook (under the sidebar). */
 #sidebar-grabber.is-letgo .sg-fingers { transform: translateX(4px) scaleX(.4); opacity: 0; transition: transform 150ms ease-in, opacity 120ms ease-in; }
@@ -87,7 +83,6 @@
 }
 
 /* Collapsed: tips hook the screen edge, so only the curled backs of the fingers peek out. */
-#sidebar-grabber.is-collapsed .sg-cast { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
   #sidebar-grabber .sg-fingers,

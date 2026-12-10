@@ -10,30 +10,17 @@
   const FOLLOW_MS = 700;          // how long to track the sidebar edge after a toggle
   const EDGE_X = 12;              // x of the sidebar edge inside the paw viewBox (of 36)
 
-  // Chibi paw held BEHIND the sidebar: the round back of the paw shows to the right of
-  // the edge (x=12 in the viewBox), and three short fingertips hook over it onto the sidebar.
-  const tip = (cy, dx) => `
-        <g class="sg-finger">
-          <ellipse cx="${8 + dx}" cy="${cy + 4.5}" rx="4.5" ry="1.6" class="sg-cast"/>
-          <path d="M16 ${cy - 4} H${10 + dx} a4 4 0 0 0 0 8 H16Z" class="sg-tip"/>
-        </g>`;
+  // Flat, line-drawn paw (one fill, thin outline) held BEHIND the sidebar: the curled-up
+  // paw shows past the right edge (x=12 in the viewBox) and its finger bumps hook over it.
   const hand = (extra = '') => `
     <svg viewBox="0 0 36 40" width="36" height="40" aria-hidden="true" focusable="false">
-      <defs>
-        <clipPath id="sg-behind"><rect x="12" y="0" width="30" height="40"/></clipPath>
-        <radialGradient id="sg-paw" cx=".35" cy=".4" r=".75">
-          <stop offset="0" style="stop-color:var(--sg-tip)"/>
-          <stop offset="1" style="stop-color:var(--sg-shade)"/>
-        </radialGradient>
-      </defs>
-      <g clip-path="url(#sg-behind)"><ellipse cx="21.5" cy="20" rx="10.5" ry="12.5" class="sg-paw"/></g>
-      <path d="M12 7.5 V32.5" class="sg-edge"/>
+      <defs><clipPath id="sg-behind"><rect x="12" y="0" width="30" height="40"/></clipPath></defs>
+      <g clip-path="url(#sg-behind)"><path d="M10 6.5 C22 4.5 31.5 10 31.5 20 C31.5 30 22 35.5 10 33.5Z" class="sg-paw"/></g>
       <g class="sg-fingers">
-        ${tip(12, 0)}
-        ${tip(20, -1)}
-        ${tip(28, 0)}
+        <path d="M15.5 7.5 C9.5 7 7.8 15 11.6 16 C7.2 16.6 7.2 23.4 11.6 24 C7.8 25 9.5 33 15.5 32.5 H17 V7.5Z" class="sg-fill"/>
+        <path d="M15.5 7.5 C9.5 7 7.8 15 11.6 16 C7.2 16.6 7.2 23.4 11.6 24 C7.8 25 9.5 33 15.5 32.5" class="sg-line"/>
+        <path d="M11.6 16 q2.4 .3 3.4 1.6 M11.6 24 q2.4 -.3 3.4 -1.6" class="sg-crease"/>
       </g>
-      <path d="M15.5 16 q1.6 0 2 1.6 M15.5 24 q1.6 0 2 1.6" class="sg-crease"/>
       ${extra}
     </svg>`;
 
