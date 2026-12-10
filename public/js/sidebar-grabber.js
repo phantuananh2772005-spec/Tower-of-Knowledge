@@ -1,6 +1,6 @@
-/* Sidebar grabber: a claw that holds the sidebar's right edge.
-   Click it to have the claw grip and pull the sidebar shut; click again and it
-   reaches out and drags the sidebar back. Purely decorative on top of the
+/* Sidebar grabber: Sparky's paw holds the sidebar's right edge.
+   Click it to have the paw grip and pull the sidebar shut; click again and it lets go,
+   the sidebar slides out, and the paw reaches back to the new edge a moment later. Purely decorative on top of the
    existing toggleSidebar(); collapse logic, state and the topbar button are unchanged.
    Themes are plain SVG markup keyed by name, so a seasonal claw is one new entry. */
 (function () {
@@ -21,6 +21,16 @@
         <path d="M15.5 7.5 C9.5 7 7.8 15 11.6 16 C7.2 16.6 7.2 23.4 11.6 24 C7.8 25 9.5 33 15.5 32.5" class="sg-line"/>
         <path d="M11.6 16 q2.4 .3 3.4 1.6 M11.6 24 q2.4 -.3 3.4 -1.6" class="sg-crease"/>
       </g>
+      <g class="sg-open">
+        <ellipse cx="26" cy="20" rx="8.5" ry="10.5" class="sg-paw"/>
+        <circle cx="17.5" cy="11.5" r="3.6" class="sg-paw"/>
+        <circle cx="16" cy="20" r="3.8" class="sg-paw"/>
+        <circle cx="17.5" cy="28.5" r="3.6" class="sg-paw"/>
+        <ellipse cx="17.3" cy="11.6" rx="1.6" ry="1.4" class="sg-pad"/>
+        <ellipse cx="15.8" cy="20" rx="1.7" ry="1.5" class="sg-pad"/>
+        <ellipse cx="17.3" cy="28.4" rx="1.6" ry="1.4" class="sg-pad"/>
+        <path d="M24 16.5 c2.5-2 5.5-.5 5.5 2.5 c0 3-3 5-5.5 6 c-1.6-1.4-3.2-3.4-3.2-5.6 c0-2 1.4-3.6 3.2-2.9Z" class="sg-pad"/>
+      </g>
       ${extra}
     </svg>`;
 
@@ -33,7 +43,7 @@
   const SEASON_TO_CLAW = { autumn: 'bone' };
 
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let sidebar, grabber, followUntil = 0, frame = 0;
+  let sidebar, grabber, followUntil = 0, frame = 0, holding = false;
 
   function themeName() {
     const scenic = document.documentElement.dataset.scenicTheme;
@@ -49,6 +59,7 @@
   }
 
   function place() {
+    if (holding) return;
     const rect = sidebar.getBoundingClientRect();
     const visible = getComputedStyle(sidebar).display !== 'none';
     grabber.hidden = !visible;
@@ -71,46 +82,69 @@
     grabber.setAttribute('aria-expanded', String(!collapsed));
     grabber.setAttribute('aria-label', collapsed ? 'Mở menu' : 'Ẩn menu');
     grabber.title = collapsed ? 'Mở menu' : 'Ẩn menu';
+    // Sidebar closed another way (topbar button) while the paw waits underneath: cancel the story.
+    if (collapsed && holding) { run++; finish(); }
     startFollow();
   }
 
   /* Story: "Sparky holds the menu notebook for you".
-     Idle    - paw hooked on the edge, fingers drum now and then.
-     Close   - tighten the grip (Sparky is about to pull), then pull the notebook in
-               to put it away; the paw stays hooked on the screen edge, still holding it.
-     Open    - tighten the grip, then push the notebook out to hand it over; once it
-               arrives the paw lets go (handed over) and draws back until only the
-               fingertips rest on the edge again.                                       */
+     Idle   - paw hooked on the edge, fingers drum now and then.
+     Close  - tighten the grip (about to pull), then pull the notebook in to put it away;
+              the paw stays hooked on the screen edge, still holding it.
+     Open   - the paw opens (palm spread) and lets go; the notebook slides out on its own
+              and covers the paw, which stays where it was, underneath. After a moment
+              the paw reaches up under the notebook to its new edge and takes hold again. */
   const SLIDE_MS = 400;           // sidebar width transition (app-motion.css)
-  const LETGO_AT = 330;           // let go just before the push lands
-  const LETGO_MS = 170;
-  const SETTLE_MS = 200;
+  const OPEN_PALM_MS = 170;       // spread the palm before the notebook slides
+  const WAIT_UNDER_MS = 1300;     // paw rests under the notebook before reaching back
+  const REACH_MS = 380;           // travel under the notebook to the new edge
+  const SETTLE_MS = 220;
   const wait = ms => new Promise(r => setTimeout(r, ms));
-  const states = ['is-gripping', 'is-pulling', 'is-pushing', 'is-letgo', 'is-settling'];
+  const states = ['is-gripping', 'is-pulling', 'is-palm', 'is-under', 'is-reaching', 'is-settling'];
   const setState = (...add) => { grabber.classList.remove(...states); grabber.classList.add(...add); };
+  let run = 0;                    // bumps when a sequence is cancelled
 
   async function onClick() {
     if (grabber.classList.contains('is-busy')) return;
     const opening = sidebar.classList.contains('collapsed');
     if (reduceMotion.matches) { window.toggleSidebar(); return; }
+    const id = ++run;
+    const live = () => id === run;
     grabber.classList.add('is-busy');
-    setState('is-gripping');
-    await wait(GRIP_MS);
-    window.toggleSidebar();
     if (!opening) {
+      setState('is-gripping');
+      await wait(GRIP_MS);
+      if (!live()) return;
+      window.toggleSidebar();
       setState('is-gripping', 'is-pulling');
       await wait(SLIDE_MS);
+      if (!live()) return;
       setState('is-settling');
     } else {
-      setState('is-gripping', 'is-pushing');
-      await wait(LETGO_AT);
-      setState('is-letgo');
-      await wait(LETGO_MS);
+      setState('is-palm');
+      await wait(OPEN_PALM_MS);
+      if (!live()) return;
+      holding = true;             // stay put: do not ride the edge out
+      setState('is-palm', 'is-under');
+      window.toggleSidebar();
+      await wait(SLIDE_MS + WAIT_UNDER_MS);
+      if (!live()) return;
+      setState('is-under', 'is-reaching');
+      holding = false;
+      place();                    // CSS transition carries the paw to the new edge
+      await wait(REACH_MS);
+      if (!live()) return;
       setState('is-settling');
     }
     await wait(SETTLE_MS);
+    if (!live()) return;
+    finish();
+  }
+  function finish() {
+    holding = false;
     setState();
     grabber.classList.remove('is-busy');
+    place();
   }
 
   function init() {
