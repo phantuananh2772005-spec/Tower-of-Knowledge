@@ -1,16 +1,14 @@
 /* Hand behind the sidebar; only fingers curl round its right edge (see js/sidebar-grabber.js). */
 #sidebar-grabber {
-  --sg-skin: #b99bea;
-  --sg-shade: #7f5fc0;
-  --sg-tip: #c7aef0;
-  --sg-line: #5f3f9e;
-  --sg-claw: #fff3d6;
+  --sg-tip: #b994e4;
+  --sg-shade: #8a63c4;
+  --sg-line: #3b2b55;
   position: fixed;
   left: 0;
-  top: 92px;
+  top: 112px;
   z-index: 35;
-  width: 56px;
-  height: 88px;
+  width: 36px;
+  height: 40px;
   padding: 0;
   border: 0;
   background: none;
@@ -21,24 +19,23 @@
 #sidebar-grabber[hidden] { display: none; }
 #sidebar-grabber:focus-visible { outline: 2px solid #10b981; outline-offset: 2px; border-radius: 14px; }
 #sidebar-grabber[data-theme="bone"] {
-  --sg-skin: #efe9dc;
-  --sg-shade: #b9ae98;
-  --sg-tip: #f7f3ea;
-  --sg-line: #6f6656;
-  --sg-claw: #d9d1bf;
+  --sg-tip: #f4efe4;
+  --sg-shade: #bdb29c;
+  --sg-line: #5d5547;
 }
 
-#sidebar-grabber svg { display: block; overflow: visible; }
-#sidebar-grabber .sg-skin { fill: url(#sg-recede); stroke: var(--sg-line); stroke-width: 1.8; stroke-linejoin: round; }
-#sidebar-grabber .sg-shine { fill: #fff; opacity: .45; }
-#sidebar-grabber .sg-crease { fill: none; stroke: var(--sg-line); stroke-width: 1.3; stroke-linecap: round; opacity: .45; }
-#sidebar-grabber .sg-claw { fill: var(--sg-claw); stroke: var(--sg-line); stroke-width: 1.1; stroke-linejoin: round; }
-#sidebar-grabber .sg-cast { fill: rgba(30, 20, 60, .16); }
+#sidebar-grabber svg { display: block; overflow: visible; filter: drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1px #fff); }
+#sidebar-grabber .sg-paw { transform-box: view-box; }
+#sidebar-grabber .sg-paw { fill: url(#sg-paw); stroke: var(--sg-line); stroke-width: 1.6; }
+#sidebar-grabber .sg-tip { fill: var(--sg-tip); stroke: var(--sg-line); stroke-width: 1.6; stroke-linejoin: round; }
+#sidebar-grabber .sg-edge { stroke: rgba(40, 30, 60, .18); stroke-width: 1; }
+#sidebar-grabber .sg-crease { fill: none; stroke: var(--sg-line); stroke-width: 1; stroke-linecap: round; opacity: .5; }
+#sidebar-grabber .sg-cast { fill: rgba(30, 20, 60, .09); }
 .dark #sidebar-grabber .sg-cast { fill: rgba(0, 0, 0, .4); }
 
 /* Fingertips press into the sidebar when gripping; the whole hand slides with the edge. */
 #sidebar-grabber .sg-fingers,
-#sidebar-grabber .sg-finger { transform-box: view-box; transform-origin: 40px 44px; }
+#sidebar-grabber .sg-finger { transform-box: view-box; transform-origin: 16px 20px; }
 #sidebar-grabber .sg-fingers { transition: transform 140ms cubic-bezier(.2, .7, .2, 1); }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -46,23 +43,24 @@
   #sidebar-grabber:not(.is-busy) .sg-finger { animation: sg-drum 7s ease-in-out infinite; }
   #sidebar-grabber:not(.is-busy) .sg-finger:nth-child(2) { animation-delay: .1s; }
   #sidebar-grabber:not(.is-busy) .sg-finger:nth-child(3) { animation-delay: .2s; }
-  #sidebar-grabber:not(.is-busy):hover .sg-fingers { transform: translateX(-2px) scaleX(.96); }
+  #sidebar-grabber:not(.is-busy):hover .sg-fingers { transform: translateX(-1px); }
 }
 @keyframes sg-drum {
   0%, 90%, 100% { transform: none; }
-  93% { transform: translateX(-3px); }
+  93% { transform: translateX(-1.5px); }
   96% { transform: none; }
 }
 
 /* Closing: grip tight (tips dig in), then pull. */
 #sidebar-grabber.is-gripping { cursor: grabbing; }
-#sidebar-grabber.is-gripping .sg-fingers { transform: translateX(-4px) scaleX(.9); }
+#sidebar-grabber.is-gripping .sg-fingers { transform: translateX(1.5px) scaleX(.8); }
 /* Opening: fingers reach out from behind the screen edge, then drag. */
-#sidebar-grabber.is-reaching .sg-fingers { transform: translateX(10px); }
+#sidebar-grabber.is-reaching .sg-fingers { transform: translateX(-3px) scaleX(1.15); }
+#sidebar-grabber.is-reaching .sg-paw { transform: translateX(3px); transition: transform 130ms ease-out; }
 #sidebar-grabber.is-releasing .sg-fingers { animation: sg-release 220ms cubic-bezier(.2, .7, .2, 1); }
 @keyframes sg-release {
-  0% { transform: translateX(-3px) scaleX(.92); }
-  60% { transform: translateX(1px) scaleX(1.03); }
+  0% { transform: translateX(1.5px) scaleX(.82); }
+  60% { transform: translateX(-.5px) scaleX(1.05); }
   100% { transform: none; }
 }
 
