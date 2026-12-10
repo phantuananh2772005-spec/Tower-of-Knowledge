@@ -130,8 +130,11 @@
     stone_golem: { dy: 0.04, scale: 0.5 }
   };
   const tweakFor = img => Object.entries(TWEAKS).find(([key]) => (img.currentSrc || img.src).includes(key))?.[1] || {};
-  // Pets that never wear a hat: Gloop the slime already has its own cap.
-  const NO_HAT = ['bot_gloop'];
+  // Pets that never wear a hat (matched against the image path or the pet id):
+  // Gloop the slime and Inky the octopus already wear a cap and a beret, the golem has no head above
+  // its shoulders (a hat lands on its chest), the kylin's hat would hide its horn, and the turtle's
+  // head seen side-on is too small for a hat. (The server refuses them too: inventory.service.js.)
+  const NO_HAT = ['bot_gloop', 'inky_octopus', 'stone_golem', 'pet_golem', 'kylin_qilin', 'kim_quy_turtle'];
   const takesHat = pet => !NO_HAT.some(key => String(pet || '').includes(key));
 
   const svgCache = {};

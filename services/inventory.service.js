@@ -107,8 +107,8 @@ async function readWorn(tx, userId, petId) {
  * accessoryId null removes the item in `slot` (or every item when no slot is given).
  * petId defaults to the pet the user has with them now.
  */
-// Gloop the slime has its own cap and never wears a hat (also hidden in public/js/pet-gear.js).
-const PETS_WITHOUT_HATS = new Set(['bot_gloop']);
+// Pets that never wear a hat (see NO_HAT in public/js/pet-gear.js for why).
+const PETS_WITHOUT_HATS = new Set(['bot_gloop', 'pet_inky_octopus', 'pet_golem', 'pet_kylin_qilin', 'pet_kim_quy_turtle']);
 
 async function equipItem(userId, accessoryId, { petId = null, slot = null } = {}) {
   return db.transaction(async tx => {
@@ -140,7 +140,7 @@ async function equipItem(userId, accessoryId, { petId = null, slot = null } = {}
         throw new Error(`${accessory.name} chỉ dành cho ${accessory.pet_name}.`);
       }
       if (accessory.slot === 'HEAD' && PETS_WITHOUT_HATS.has(pet)) {
-        throw new Error('Slime Gloop đã có mũ riêng nên không đội thêm mũ được.');
+        throw new Error('Linh vật này không hợp đội mũ.');
       }
       await tx.execute(
         `INSERT INTO user_pet_accessories (user_id, pet_id, slot, accessory_id) VALUES ($1, $2, $3, $4)
