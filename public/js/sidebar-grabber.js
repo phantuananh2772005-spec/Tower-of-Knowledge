@@ -91,11 +91,17 @@
      Idle   - paw hooked on the edge, fingers drum now and then.
      Close  - tighten the grip (about to pull), then pull the notebook in to put it away;
               the paw stays hooked on the screen edge, still holding it.
-     Open   - the paw opens (palm spread) and lets go; the notebook slides out on its own
-              and covers the paw, which stays where it was, underneath. After a moment
-              the paw reaches up under the notebook to its new edge and takes hold again. */
+     Open   - a fish drops in beside the paw; Sparky lets go (palm spread) to snatch it and
+              the notebook springs out over the paw, which stays where it was, underneath,
+              with its fish. After a moment the paw reaches up to the new edge and holds on. */
   const SLIDE_MS = 400;           // sidebar width transition (app-motion.css)
-  const OPEN_PALM_MS = 170;       // spread the palm before the notebook slides
+  const FISH_FALL_MS = 200;       // the fish drop; the notebook opens right after
+  const FISH = `<svg viewBox="0 0 30 18" width="30" height="18" aria-hidden="true" focusable="false">
+      <path d="M23 9 L29 3.5 V14.5Z" class="sf-body"/>
+      <path d="M2 9 C5 2.5 15 1.5 23 9 C15 16.5 5 15.5 2 9Z" class="sf-body"/>
+      <path d="M15 4.6 q-1.6 4.4 0 8.8" class="sf-line"/>
+      <circle cx="7.2" cy="7.8" r="1.2" class="sf-eye"/>
+    </svg>`;
   const WAIT_UNDER_MS = 1300;     // paw rests under the notebook before reaching back
   const REACH_MS = 380;           // travel under the notebook to the new edge
   const SETTLE_MS = 220;
@@ -121,14 +127,18 @@
       if (!live()) return;
       setState('is-settling');
     } else {
-      setState('is-palm');
-      await wait(OPEN_PALM_MS);
+      // A fish drops in next to the paw; Sparky lets go of the notebook to snatch it,
+      // and the notebook springs open at that very moment.
+      const fish = dropFish();
+      await wait(FISH_FALL_MS);
       if (!live()) return;
       holding = true;             // stay put: do not ride the edge out
       setState('is-palm', 'is-under');
+      catchFish(fish);
       window.toggleSidebar();
       await wait(SLIDE_MS + WAIT_UNDER_MS);
       if (!live()) return;
+      fish.remove();              // eaten while hidden under the notebook
       setState('is-under', 'is-reaching');
       holding = false;
       place();                    // CSS transition carries the paw to the new edge
@@ -140,7 +150,33 @@
     if (!live()) return;
     finish();
   }
+  function dropFish() {
+    const r = grabber.getBoundingClientRect();
+    const fish = document.createElement('div');
+    fish.id = 'sidebar-fish';
+    fish.setAttribute('aria-hidden', 'true');
+    fish.innerHTML = FISH;
+    document.body.appendChild(fish);
+    const x = Math.max(4, r.left + 22), y = r.top + 6;
+    fish.dataset.x = x; fish.dataset.y = y;
+    fish.animate([
+      { transform: `translate(${x}px, ${-30}px) rotate(-35deg)` },
+      { transform: `translate(${x}px, ${y}px) rotate(12deg)` }
+    ], { duration: FISH_FALL_MS, easing: 'cubic-bezier(.55, 0, 1, .6)', fill: 'forwards' });
+    return fish;
+  }
+  function catchFish(fish) {
+    const r = grabber.getBoundingClientRect();
+    const x = +fish.dataset.x, y = +fish.dataset.y;
+    fish.classList.add('is-caught');
+    fish.animate([
+      { transform: `translate(${x}px, ${y}px) rotate(12deg)` },
+      { transform: `translate(${Math.max(0, r.left + 12)}px, ${r.top + 12}px) rotate(-8deg) scale(.85)` }
+    ], { duration: 110, easing: 'ease-out', fill: 'forwards' });
+  }
+
   function finish() {
+    document.getElementById('sidebar-fish')?.remove();
     holding = false;
     setState();
     grabber.classList.remove('is-busy');

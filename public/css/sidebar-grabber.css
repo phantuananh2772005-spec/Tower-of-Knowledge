@@ -90,6 +90,14 @@
 
 /* Collapsed: tips hook the screen edge, so only the curled backs of the fingers peek out. */
 
+/* The fish that tempts Sparky into letting go of the menu. */
+#sidebar-fish { position: fixed; left: 0; top: 0; z-index: 36; pointer-events: none; will-change: transform; }
+#sidebar-fish.is-caught { z-index: 24; }
+#sidebar-fish svg { display: block; }
+#sidebar-fish .sf-body { fill: #9fd3f2; stroke: #4a3866; stroke-width: 1.3; stroke-linejoin: round; }
+#sidebar-fish .sf-line { fill: none; stroke: #4a3866; stroke-width: 1.1; stroke-linecap: round; }
+#sidebar-fish .sf-eye { fill: #4a3866; }
+
 @media (prefers-reduced-motion: reduce) {
   #sidebar-grabber .sg-fingers,
   #sidebar-grabber .sg-paw,
