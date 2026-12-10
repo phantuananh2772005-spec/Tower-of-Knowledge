@@ -162,7 +162,7 @@ function itemState(item){
 function renderShopItems(){
   const grid=document.getElementById('shop-items-grid');if(!grid)return;
   grid.replaceChildren();
-  for(const item of accessoryCatalog.filter(entry=>!entry.unlock_source||entry.unlock_source==='SHOP'||entry.owned)){
+  for(const item of accessoryCatalog.filter(entry=>!entry.unlock_source||entry.unlock_source==='SHOP')){
     const state=itemState(item);
     const card=document.createElement('div');card.dataset.itemId=item.id;card.dataset.state=state.kind;
     card.className='shop-item-card bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 flex items-center gap-3';

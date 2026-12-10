@@ -3529,7 +3529,8 @@
     function renderShopPets() {
       const container = document.getElementById('shop-pets-grid');
       if (!container) return;
-      container.innerHTML = allPets.filter(p => p.role !== 'admin' && (p.status === 'ACTIVE' || ownedPets[p.id])).map(p => {
+      // Only pets that can be bought with Xu. Hidden, event, admin and starter pets live in Thư viện.
+      container.innerHTML = allPets.filter(p => p.role !== 'admin' && p.status === 'ACTIVE' && Number(p.price) > 0).map(p => {
         const isCur = currentEquippedPet && currentEquippedPet.id === p.id;
         const isOwned = Boolean(ownedPets[p.id]);
         const petActionArg = escapeHtml(JSON.stringify(p.id));
