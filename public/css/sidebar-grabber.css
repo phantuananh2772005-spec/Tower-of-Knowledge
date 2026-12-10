@@ -47,14 +47,25 @@
 #sidebar-grabber .sg-back { transform-origin: 40px 20px; transition: transform 140ms cubic-bezier(.2, .7, .2, 1); }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* Idle: fingers drum on the edge now and then. */
-  #sidebar-grabber:not(.is-busy) .sg-fingers { animation: sg-drum 7s ease-in-out infinite; }
   #sidebar-grabber:not(.is-busy) .sg-grip:hover .sg-fingers { transform: translateX(-1px); }
+  /* Waiting: "knock knock". The paw lifts off the edge, tilting back, and taps down twice;
+     on each tap the fingers squash a little against the notebook (class set by the JS). */
+  #sidebar-grabber.is-knocking:not(.is-busy) svg { animation: sg-knock 760ms cubic-bezier(.3, 0, .3, 1); }
+  #sidebar-grabber.is-knocking:not(.is-busy) .sg-fingers { animation: sg-knock-tap 760ms ease-out; }
 }
-@keyframes sg-drum {
-  0%, 90%, 100% { transform: none; }
-  93% { transform: translateX(-1.5px); }
-  96% { transform: none; }
+@keyframes sg-knock {
+  0%, 100% { transform: none; }
+  16% { transform: translateX(5px) rotate(9deg); }
+  28% { transform: translateX(-.8px) rotate(-1deg); }  /* knock */
+  36% { transform: translateX(.6px); }
+  52% { transform: translateX(4.5px) rotate(8deg); }
+  64% { transform: translateX(-.8px) rotate(-1deg); }  /* knock */
+  74% { transform: translateX(.5px); }
+  86% { transform: none; }
+}
+@keyframes sg-knock-tap {
+  0%, 22%, 34%, 58%, 70%, 100% { transform: none; }
+  28%, 64% { transform: translateX(1px) scaleX(.82); }
 }
 
 /* Grip: fingertips clench onto the edge, the paw bunches up behind it. */

@@ -144,6 +144,7 @@
     if (reduceMotion.matches) { window.toggleSidebar(); return; }
     const id = ++run;
     const live = () => id === run;
+    grabber.classList.remove('is-knocking');
     grabber.classList.add('is-busy');
     if (!opening) {
       setState('is-gripping');
@@ -213,6 +214,24 @@
     place();
   }
 
+  /* Waiting: every so often Sparky knocks twice on the notebook's edge ("knock knock"),
+     lifting the paw off and tapping it back down. Skipped while a story runs, while hovered,
+     when the tab is hidden, or with reduced motion. */
+  const KNOCK_MS = 760;           // two knocks (sg-knock in the CSS)
+  const KNOCK_GAP = [6000, 11000]; // random wait between knocks
+  function scheduleKnock() {
+    const [lo, hi] = KNOCK_GAP;
+    setTimeout(knock, lo + Math.random() * (hi - lo));
+  }
+  function knock() {
+    const idle = !grabber.hidden && !grabber.classList.contains('is-busy') && !grabber.matches(':hover');
+    if (idle && !reduceMotion.matches && !document.hidden) {
+      grabber.classList.add('is-knocking');
+      setTimeout(() => grabber.classList.remove('is-knocking'), KNOCK_MS);
+    }
+    scheduleKnock();
+  }
+
   function init() {
     sidebar = document.getElementById('app-sidebar');
     if (!sidebar || typeof window.toggleSidebar !== 'function') return;
@@ -229,6 +248,7 @@
     new MutationObserver(applyTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-scenic-theme'] });
     window.addEventListener('resize', place);
     new ResizeObserver(place).observe(sidebar);
+    scheduleKnock();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
