@@ -92,13 +92,13 @@
 #sidebar-grabber .sg-palm { transform-box: view-box; }
 /* Hidden under the edge until needed; slides out from beneath the notebook. */
 #sidebar-grabber .sg-hand { transform: translateX(-46px); transition: transform 300ms cubic-bezier(.3, 0, .2, 1); }
-#sidebar-grabber .sg-fist { transform-origin: 70px 18px; transition: opacity 110ms ease; }
+#sidebar-grabber .sg-fist { transform-origin: 66px 20px; transition: opacity 110ms ease; }
 #sidebar-grabber .sg-palm { opacity: 0; transition: opacity 110ms ease; }
 #sidebar-grabber.is-palm .sg-arm,
 #sidebar-grabber.is-stretch .sg-arm,
 #sidebar-grabber.is-under .sg-arm { opacity: 1; }
 /* Palm up, toes pointing at the fish, just short of it. */
-#sidebar-grabber.is-palm .sg-hand { transform: translateX(-10px); }
+#sidebar-grabber.is-palm .sg-hand { transform: translateX(-8px); }
 #sidebar-grabber.is-palm .sg-palm { opacity: 1; }
 #sidebar-grabber.is-palm .sg-fist { opacity: 0; }
 /* Stretches out to the fish (REACH_PX in the JS); without .is-palm the paw closes on it. */
