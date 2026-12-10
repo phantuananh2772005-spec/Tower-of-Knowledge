@@ -23,7 +23,7 @@ function applyRoomInvitationFromUrl(){
 // ---------- Pet accessories ----------
 // HEAD items are drawn for one pet (pet_id); AURA items fit every pet. Each pet remembers what it
 // wears (worn_by lists the pets wearing an item). Hovering an item in the wardrobe tries it on.
-const accessoryHosts=['current-pet-icon-large','hub-pet-avatar','sidebar-pet-avatar','arena-lobby-pet','casual-lobby-pet','my-pet'];
+const accessoryHosts=['current-pet-icon-large','hub-pet-avatar','sidebar-pet-avatar','arena-lobby-pet','casual-lobby-pet','my-pet','vs-my-pet'];
 let accessoryPreview=null;
 
 function currentPetServerId(){
@@ -44,40 +44,80 @@ function createAccessoryIcon(item){
   return swatch;
 }
 
+// Sparky's hat is drawn into its own animation (sparky-witch-v7.gif: the idle frames with 24px of
+// hat room on top, 84x108). Wearing it swaps the image wherever Sparky appears and grows the image
+// upward by that hat room, so the body stays exactly where it was at every size.
+const SPARKY_IDLE_RE=/\/assets\/sparky_idle\.gif(?:[?#].*)?$/;
+const HAT_ROOM=24/84;
+const hatSizer=typeof ResizeObserver==='function'?new ResizeObserver(entries=>entries.forEach(e=>fitHatImage(e.target))):null;
+function fitHatImage(img){
+  if(!img.classList.contains('tt-hat-on'))return;
+  img.style.height='';img.style.marginTop='';img.style.objectPosition='';
+  const w=img.clientWidth,h=img.clientHeight;if(!w||!h)return;
+  // s: Sparky's square as drawn now; the hat needs `room` above it. Use empty space above first.
+  const size=Math.min(w,h),room=size*HAT_ROOM,above=(h-size)/2,grow=Math.max(0,room-above);
+  const top=above-room+grow,free=h+grow-size-room;
+  img.style.height=(h+grow)+'px';img.style.marginTop=(-grow)+'px';
+  img.style.objectPosition='50% '+(free>0.5?top/free*100:50)+'%';
+}
+function setSparkyHat(img,on){
+  if(on){
+    if(!img.dataset.idleSrc)img.dataset.idleSrc=img.getAttribute('src');
+    if(img.getAttribute('src')!==sparkyWitchIdle)img.src=sparkyWitchIdle;
+    if(!img.classList.contains('tt-hat-on')){img.classList.add('tt-hat-on');hatSizer?.observe(img);}
+    fitHatImage(img);
+  }else if(img.dataset.idleSrc){
+    hatSizer?.unobserve(img);img.classList.remove('tt-hat-on');
+    img.style.height='';img.style.marginTop='';
+    if(img.getAttribute('src')===sparkyWitchIdle)img.src=img.dataset.idleSrc;
+    delete img.dataset.idleSrc;
+  }
+}
+function isSparkyImage(img){return Boolean(img.dataset.idleSrc)||SPARKY_IDLE_RE.test(img.getAttribute('src')||'');}
+
+let applyingVisuals=false;
 function applyAccessoryVisuals(){
-  const worn=wornOnCurrentPet().filter(item=>item.status==='ACTIVE');
-  const bySlot={HEAD:worn.find(item=>item.slot==='HEAD')||null,AURA:worn.find(item=>item.slot==='AURA')||null};
-  if(accessoryPreview&&itemFitsCurrentPet(accessoryPreview))bySlot[accessoryPreview.slot]=accessoryPreview;
-  const head=bySlot.HEAD,aura=bySlot.AURA;
-  const sparkyWearsHat=head?.id===sparkyWitchHatId&&currentEquippedPet?.id==='dragon';
-  const portrait=document.querySelector('#current-pet-icon-large > img');
-  if(portrait){
-    if(sparkyWearsHat){
-      if(!portrait.dataset.originalPetImage){
-        portrait.dataset.originalPetImage=portrait.getAttribute('src');
-        portrait.src=sparkyWitchIdle;portrait.classList.add('sparky-witch-idle');
+  applyingVisuals=true;
+  try{
+    const worn=wornOnCurrentPet().filter(item=>item.status==='ACTIVE');
+    const bySlot={HEAD:worn.find(item=>item.slot==='HEAD')||null,AURA:worn.find(item=>item.slot==='AURA')||null};
+    if(accessoryPreview&&itemFitsCurrentPet(accessoryPreview))bySlot[accessoryPreview.slot]=accessoryPreview;
+    const head=bySlot.HEAD,aura=bySlot.AURA;
+    const currentIsSparky=currentEquippedPet?.id==='dragon';
+    const currentHat=currentIsSparky&&head?.id===sparkyWitchHatId;
+    // Lists that show every pet (owned list, shop) show what Sparky has on, without the hover preview.
+    const sparkyHatSaved=accessoryCatalog.some(item=>item.id===sparkyWitchHatId&&item.status==='ACTIVE'&&(item.worn_by||[]).includes('pet_sparky'));
+    const hosts=accessoryHosts.map(id=>document.getElementById(id)).filter(Boolean);
+    document.querySelectorAll('img').forEach(img=>{
+      if(!isSparkyImage(img))return;
+      const host=hosts.find(h=>h.contains(img));
+      if(host)setSparkyHat(img,currentHat);
+      else if(img.closest('#owned-pets-list, #shop-pets-grid'))setSparkyHat(img,sparkyHatSaved);
+    });
+    for(const host of hosts){
+      host.querySelectorAll(':scope > .pet-accessory-badge, :scope > .pet-aura-layer').forEach(el=>el.remove());
+      host.classList.toggle('has-pet-aura',Boolean(aura));
+      if(aura){
+        if(getComputedStyle(host).position==='static')host.style.position='relative';
+        const layer=document.createElement('span');layer.className='pet-aura-layer pet-aura--'+aura.id;layer.setAttribute('aria-hidden','true');host.prepend(layer);
       }
-    }else if(portrait.dataset.originalPetImage){
-      portrait.src=portrait.dataset.originalPetImage;delete portrait.dataset.originalPetImage;
-      portrait.classList.remove('sparky-witch-idle');
+      // Other hats have no drawn version yet: mark them with a small badge.
+      if(head&&head.id!==sparkyWitchHatId){
+        if(getComputedStyle(host).position==='static')host.style.position='relative';
+        const badge=document.createElement('span');badge.className='pet-accessory-badge';badge.textContent='✨';
+        badge.title='Phụ kiện: '+head.name;badge.setAttribute('aria-label','Phụ kiện: '+head.name);host.appendChild(badge);
+      }
     }
-  }
-  for(const id of accessoryHosts){
-    const host=document.getElementById(id);if(!host)continue;
-    host.querySelectorAll(':scope > .pet-accessory-badge, :scope > .pet-aura-layer').forEach(el=>el.remove());
-    host.classList.toggle('has-pet-aura',Boolean(aura));
-    if(!head&&!aura)continue;
-    if(getComputedStyle(host).position==='static')host.style.position='relative';
-    if(aura){const layer=document.createElement('span');layer.className='pet-aura-layer pet-aura--'+aura.id;layer.setAttribute('aria-hidden','true');host.prepend(layer);}
-    if(!head||id==='current-pet-icon-large'&&sparkyWearsHat)continue;
-    if(head.id===sparkyWitchHatId){
-      if(!sparkyWearsHat)continue;
-      const hat=createWitchHatIcon();hat.classList.add('pet-accessory-badge','sparky-witch-badge');hat.alt=head.name;host.appendChild(hat);
-      continue;
-    }
-    const badge=document.createElement('span');badge.className='pet-accessory-badge';badge.textContent='✨';
-    badge.title='Phụ kiện: '+head.name;badge.setAttribute('aria-label','Phụ kiện: '+head.name);host.appendChild(badge);
-  }
+  }finally{applyingVisuals=false;}
+}
+// Pet images are re-rendered in many places (lists, battle, lobby): re-apply after any of them changes.
+if(typeof MutationObserver==='function'){
+  let queued=false;
+  new MutationObserver(records=>{
+    if(applyingVisuals||queued)return;
+    if(!records.some(r=>r.type==='attributes'||[...r.addedNodes].some(n=>n.nodeType===1&&(n.tagName==='IMG'||n.querySelector?.('img')))))return;
+    queued=true;requestAnimationFrame(()=>{queued=false;applyAccessoryVisuals();});
+  }).observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['src']});
 }
 
 function itemState(item){

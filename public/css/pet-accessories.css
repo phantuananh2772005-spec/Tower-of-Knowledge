@@ -67,3 +67,6 @@
 @media (prefers-reduced-motion: reduce) {
   .pet-aura-layer, .shop-item-card.is-spotlit { animation: none; }
 }
+
+/* Sparky wearing its hat: the image grows upward (see fitHatImage), keep it uncropped. */
+img.tt-hat-on { max-height: none !important; max-width: none; object-fit: contain; }
