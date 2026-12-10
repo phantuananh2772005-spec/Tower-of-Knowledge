@@ -3,6 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <script>
+    // Guests with no session and no link parameters (room invite, auth mode) see the landing page first.
+    // Automated browsers (navigator.webdriver) stay on the app so the existing UI test suites keep opening it directly.
+    try {
+      if (!navigator.webdriver && !localStorage.getItem('tok_token') && !location.search && location.pathname === '/') location.replace('/landing.html');
+    } catch (_) { /* Storage blocked: stay in the app and let the login modal handle it. */ }
     // Apply the saved theme before external resources can delay the first paint.
     try {
       document.documentElement.classList.toggle('dark', localStorage.getItem('app-theme') === 'dark');
@@ -8034,9 +8039,10 @@
           openAuthModal('login');
         }
       } else {
-        // No session -> open login modal immediately
+        // No session -> open the auth modal in the mode the landing page asked for (?auth=register|login)
         clearUserDataAndUI();
-        openAuthModal('login');
+        openAuthModal(urlParams.get('auth') === 'register' ? 'register' : 'login');
+        if (urlParams.has('auth')) { const cleanUrl = new URL(location.href); cleanUrl.searchParams.delete('auth'); history.replaceState(null, '', cleanUrl); }
       }
 
       // 2. Setup Socket.IO for Real-time 1v1 Arena

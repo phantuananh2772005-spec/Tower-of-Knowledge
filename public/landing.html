@@ -27,8 +27,8 @@
         <a href="#xep-hang">Xếp hạng</a>
       </nav>
       <div class="nav-cta">
-        <a class="btn btn-ghost" href="/">Đăng nhập</a>
-        <a class="btn btn-primary" href="/">Bắt đầu học</a>
+        <a class="btn btn-ghost" href="/?auth=login" data-guest-only>Đăng nhập</a>
+        <a class="btn btn-primary" href="/?auth=register" data-cta>Bắt đầu học</a>
       </div>
     </div>
   </header>
@@ -42,7 +42,7 @@
           <h1>Học từng bước,<br><span class="hl">chinh phục</span> tri thức.</h1>
           <p class="lead">Tháp Tri Thức là nền tảng học tập trực tuyến kết hợp lộ trình bài học, câu hỏi tương tác và trò chơi đối kháng kiến thức.</p>
           <div class="hero-actions">
-            <a class="btn btn-primary btn-lg" href="/">Bắt đầu leo tháp</a>
+            <a class="btn btn-primary btn-lg" href="/?auth=register" data-cta>Bắt đầu leo tháp</a>
             <a class="btn btn-soft btn-lg" href="#cach-hoc">Xem cách học</a>
           </div>
           <ul class="hero-chips">
@@ -153,7 +153,7 @@
             <p class="eyebrow eyebrow-warm">Linh vật đồng hành</p>
             <h2>Có Pet đồng hành trên mỗi chặng đường</h2>
             <p>Tích lũy EXP và Xu, chăm sóc linh vật, mở khóa Pet mới trong Shop và trang trí bằng phụ kiện.</p>
-            <a class="btn btn-warm btn-lg" href="/">Gặp Sparky</a>
+            <a class="btn btn-warm btn-lg" href="/?auth=register" data-cta>Gặp Sparky</a>
           </div>
           <div class="pet-parade" aria-hidden="true">
             <img src="/assets/sparky_idle.gif" alt="">
@@ -194,9 +194,9 @@
           <img class="cta-sparky" src="/assets/sparky_idle.gif" alt="" aria-hidden="true">
           <div>
             <h2>Sẵn sàng leo tầng đầu tiên?</h2>
-            <p>Đăng ký bằng tên đăng nhập hoặc tài khoản Google.</p>
+            <p>Đăng ký bằng tên đăng nhập hoặc tài khoản Google. Đã có tài khoản? <a class="link-light" href="/?auth=login" data-guest-only>Đăng nhập</a></p>
           </div>
-          <a class="btn btn-light btn-lg" href="/">Bắt đầu học</a>
+          <a class="btn btn-light btn-lg" href="/?auth=register" data-cta>Bắt đầu học</a>
         </div>
       </div>
     </section>
@@ -216,6 +216,16 @@
       <small>Dự án học tập</small>
     </div>
   </footer>
+
+  <script>
+    // Someone already signed in who opens the landing page gets straight links back into the app.
+    try {
+      if (localStorage.getItem('tok_token')) {
+        document.querySelectorAll('[data-cta]').forEach(a => { a.href = '/'; a.textContent = 'Vào học tiếp'; });
+        document.querySelectorAll('[data-guest-only]').forEach(a => { a.hidden = true; });
+      }
+    } catch (_) {}
+  </script>
 
 </body>
 </html>

@@ -277,3 +277,5 @@ html.dark .cta { background: linear-gradient(120deg, #156b4b, #1f8f63); }
   .cta .btn { margin-left: 0; }
   .footer nav { margin-left: 0; }
 }
+.link-light { color: #fff; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+[hidden] { display: none !important; }
