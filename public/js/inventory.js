@@ -76,7 +76,9 @@ function setSparkyHat(img,on){
 function isSparkyImage(img){return Boolean(img.dataset.idleSrc)||SPARKY_IDLE_RE.test(img.getAttribute('src')||'');}
 
 let applyingVisuals=false;
+function appStateReady(){try{return Boolean(currentUserAccount)&&typeof currentEquippedPet!=='undefined';}catch{return false;}}
 function applyAccessoryVisuals(){
+  if(!appStateReady())return;
   applyingVisuals=true;
   try{
     const worn=wornOnCurrentPet().filter(item=>item.status==='ACTIVE');
