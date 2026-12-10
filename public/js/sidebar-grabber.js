@@ -8,29 +8,42 @@
 
   const GRIP_MS = 130;            // grip / reach before the sidebar moves
   const FOLLOW_MS = 700;          // how long to track the sidebar edge after a toggle
-  const EDGE_X = 18;              // x of the sidebar edge inside the claw viewBox (of 72)
+  const EDGE_X = 16;              // x of the sidebar edge inside the hand viewBox (of 56)
 
-  const claw = (extra = '') => `
-    <svg viewBox="0 0 72 52" width="72" height="52" aria-hidden="true" focusable="false">
-      <g class="sg-arm">
-        <rect x="20" y="13" width="58" height="26" rx="13" class="sg-skin"/>
-        <path d="M36 13 l4 -6 l4 6 M48 13 l4 -6 l4 6" class="sg-spike"/>
-        <path d="M42 22 q4 3 8 0 M54 26 q4 3 8 0" class="sg-scale"/>
-      </g>
-      <ellipse cx="25" cy="26" rx="12" ry="14" class="sg-skin"/>
+  // Hand sits BEHIND the sidebar: only the fingers show, curling round the right edge
+  // (x=16 in the viewBox) so their tips and claws rest on the sidebar surface.
+  const finger = (cy, dx, rot) => {
+    const y = d => cy + d;
+    return `
+        <g class="sg-finger" transform="translate(${dx} 0) rotate(${rot} 18 ${cy})">
+          <ellipse cx="7" cy="${y(13)}" rx="10" ry="3.2" class="sg-cast"/>
+          <path d="M2 ${y(0)} C2 ${y(-8)} 6 ${y(-11)} 10 ${y(-11.5)} C14 ${y(-12)} 16 ${y(-13.5)} 20 ${y(-13)} C27 ${y(-12)} 36 ${y(-10)} 44 ${y(-6.5)} C48 ${y(-4)} 48 ${y(5)} 44 ${y(7.5)} C36 ${y(11)} 27 ${y(12.5)} 20 ${y(12.5)} C16 ${y(12.5)} 13 ${y(11.5)} 9 ${y(11)} C5 ${y(10.5)} 2 ${y(7)} 2 ${y(0)}Z" class="sg-skin"/>
+          <path d="M17 ${y(-8)} q-2.6 4 0 8 M31 ${y(-7)} q-2 3.5 0 7" class="sg-crease"/>
+          <ellipse cx="10" cy="${y(-6.5)}" rx="4.5" ry="1.8" class="sg-shine"/>
+          <path d="M5 ${y(-5)} C-1.5 ${y(-3)} -2.5 ${y(4)} 0 ${y(9.5)} C1.2 ${y(4.5)} 3.2 ${y(1.5)} 7.5 ${y(-0.5)}Z" class="sg-claw"/>
+        </g>`;
+  };
+  const hand = (extra = '') => `
+    <svg viewBox="0 0 56 88" width="56" height="88" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="sg-recede" x1="0" x2="1">
+          <stop offset="0" style="stop-color:var(--sg-tip)"/>
+          <stop offset=".45" style="stop-color:var(--sg-skin)"/>
+          <stop offset="1" style="stop-color:var(--sg-shade)"/>
+        </linearGradient>
+      </defs>
       <g class="sg-fingers">
-        <g class="sg-finger"><rect x="6" y="12.5" width="21" height="8" rx="4" class="sg-skin"/><path d="M7 13.6 L1.6 16.5 L7 19.4Z" class="sg-claw"/></g>
-        <g class="sg-finger"><rect x="4" y="22" width="23" height="8" rx="4" class="sg-skin"/><path d="M5 23.1 L-0.4 26 L5 28.9Z" class="sg-claw"/></g>
-        <g class="sg-finger"><rect x="6" y="31.5" width="21" height="8" rx="4" class="sg-skin"/><path d="M7 32.6 L1.6 35.5 L7 38.4Z" class="sg-claw"/></g>
+        ${finger(18, 3, -5)}
+        ${finger(43, 0, 2)}
+        ${finger(67, 4, 8)}
       </g>
-      <ellipse cx="29" cy="27" rx="4.5" ry="6" class="sg-pad"/>
       ${extra}
     </svg>`;
 
   const THEMES = {
-    sparky: claw(),
+    sparky: hand(),
     // Halloween: same pose, bone palette plus knuckle marks.
-    bone: claw('<path d="M14 16.5h2M12 26h2M14 35.5h2" class="sg-scale"/>')
+    bone: hand()
   };
   // Scenic theme (set by scenic-skin.js on <html>) -> claw theme. Missing keys fall back to sparky.
   const SEASON_TO_CLAW = { autumn: 'bone' };
