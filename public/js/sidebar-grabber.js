@@ -14,36 +14,48 @@
   //  .sg-grip  the resting paw (flat, line-drawn): it sits BEHIND the sidebar, only the
   //            curled finger bumps hook over the edge (x<0) and the paw shows to its right.
   //  .sg-arm   only when Sparky lets go for the fish: the forearm slides out from under the
-  //            edge, paw open (.sg-palm, palm up, toes pointing at the fish) or closed (.sg-fist).
-  const hand = (extra = '') => `
-    <svg viewBox="-40 0 110 40" width="110" height="40" aria-hidden="true" focusable="false">
-      <defs>
-        <clipPath id="sg-past-edge"><rect x="0" y="-10" width="80" height="60"/></clipPath>
-      </defs>
-      <g class="sg-grip" transform="translate(-12 0)">
-        <g clip-path="url(#sg-behind)"><path d="M10 6.5 C22 4.5 31.5 10 31.5 20 C31.5 30 22 35.5 10 33.5Z" class="sg-paw sg-back"/></g>
-        <clipPath id="sg-behind"><rect x="12" y="0" width="30" height="40"/></clipPath>
-        <g class="sg-fingers">
+  //            edge with the paw open (.sg-palm, palm up, toes toward the fish), reaches behind
+  //            the fish and grabs it (.sg-catch) exactly the way it holds the sidebar: the same
+  //            drawing, the fish where the edge was, its tail under the curled fingers.
+  const GRIP_BACK = 'M10 6.5 C22 4.5 31.5 10 31.5 20 C31.5 30 22 35.5 10 33.5Z';
+  const GRIP_FINGERS = `
           <path d="M15.5 7.5 C9.5 7 7.8 15 11.6 16 C7.2 16.6 7.2 23.4 11.6 24 C7.8 25 9.5 33 15.5 32.5 H17 V7.5Z" class="sg-fill"/>
           <path d="M15.5 7.5 C9.5 7 7.8 15 11.6 16 C7.2 16.6 7.2 23.4 11.6 24 C7.8 25 9.5 33 15.5 32.5" class="sg-line"/>
-          <path d="M11.6 16 q2.4 .3 3.4 1.6 M11.6 24 q2.4 -.3 3.4 -1.6" class="sg-crease"/>
-        </g>
+          <path d="M11.6 16 q2.4 .3 3.4 1.6 M11.6 24 q2.4 -.3 3.4 -1.6" class="sg-crease"/>`;
+  const FISH_PATHS = `
+      <path d="M23 9 L29 3.5 V14.5Z" class="sf-body"/>
+      <path d="M2 9 C5 2.5 15 1.5 23 9 C15 16.5 5 15.5 2 9Z" class="sf-body"/>
+      <path d="M15 4.6 q-1.6 4.4 0 8.8" class="sf-line"/>
+      <circle cx="7.2" cy="7.8" r="1.2" class="sf-eye"/>`;
+  const FISH_DX = 44, FISH_DY = 11;   // where the fish pops up, from the edge / top of the paw
+  const CATCH_DX = 52;                // the grip drawing shifted so its fingers sit on the fish
+  const hand = (extra = '') => `
+    <svg viewBox="-40 0 140 40" width="140" height="40" aria-hidden="true" focusable="false">
+      <defs>
+        <clipPath id="sg-past-edge"><rect x="0" y="-10" width="120" height="60"/></clipPath>
+        <clipPath id="sg-behind"><rect x="12" y="0" width="30" height="40"/></clipPath>
+      </defs>
+      <g class="sg-grip" transform="translate(-12 0)">
+        <g clip-path="url(#sg-behind)"><path d="${GRIP_BACK}" class="sg-paw sg-back"/></g>
+        <g class="sg-fingers">${GRIP_FINGERS}</g>
       </g>
       <g class="sg-arm" clip-path="url(#sg-past-edge)">
         <g class="sg-hand">
-          <!-- The resting paw itself (same size, same three finger bumps), mirrored to face the
-               fish, on a round forearm about as wide as the paw. -->
-          <g class="sg-fist">
-            <path d="M-46 9.5 H10 C14 9 18 6.6 26 6.8 C29 6.9 31 7.2 32.5 7.5 C38.5 7 40.2 15 36.4 16 C40.8 16.6 40.8 23.4 36.4 24 C40.2 25 38.5 33 32.5 32.5 C31 32.8 29 33.1 26 33.2 C18 33.4 14 31 10 30.5 H-46Z" class="sg-paw"/>
-            <path d="M36.4 16 q-2.4 .3 -3.4 1.6 M36.4 24 q-2.4 -.3 -3.4 -1.6" class="sg-crease"/>
-          </g>
-          <!-- Same paw turned palm up: pads on the three bumps and a heart pad. -->
+          <!-- Open: round paw on a forearm about as wide as the paw, palm up, toes toward the fish. -->
           <g class="sg-palm">
             <path d="M-46 9.5 H10 C14 9 18 6.6 26 6.8 C29 6.9 31 7.2 32.5 7.5 C38.5 7 40.2 15 36.4 16 C40.8 16.6 40.8 23.4 36.4 24 C40.2 25 38.5 33 32.5 32.5 C31 32.8 29 33.1 26 33.2 C18 33.4 14 31 10 30.5 H-46Z" class="sg-paw"/>
             <path d="M0 3 C-4 0 -5 -3 -3 -4.5 C-1.5 -5.5 0 -4.5 0 -3 C0 -4.5 1.5 -5.5 3 -4.5 C5 -3 4 0 0 3Z" transform="translate(26 20) rotate(90) scale(1.2)" class="sg-pad"/>
             <ellipse cx="34.6" cy="12" rx="1.8" ry="1.5" class="sg-pad"/>
             <ellipse cx="36" cy="20" rx="1.8" ry="1.5" class="sg-pad"/>
             <ellipse cx="34.6" cy="28" rx="1.8" ry="1.5" class="sg-pad"/>
+          </g>
+          <!-- Caught: forearm behind, then the resting paw's back, the fish, the curled fingers on top. -->
+          <g class="sg-catch">
+            <rect x="-46" y="9.5" width="${CATCH_DX + 18 + 46}" height="21" class="sg-fill"/>
+            <path d="M-46 9.5 H${CATCH_DX + 18} M-46 30.5 H${CATCH_DX + 18}" class="sg-line"/>
+            <g transform="translate(${CATCH_DX} 0)"><path d="${GRIP_BACK}" class="sg-paw"/></g>
+            <g transform="translate(${FISH_DX} ${FISH_DY})">${FISH_PATHS}</g>
+            <g transform="translate(${CATCH_DX} 0)"><g class="sg-fingers-c">${GRIP_FINGERS}</g></g>
           </g>
         </g>
       </g>
@@ -106,29 +118,23 @@
   /* Story: "Sparky holds the menu notebook for you". Sparky sits behind the notebook.
      Idle   - finger bumps hooked over the edge, drumming now and then.
      Close  - tighten the grip, then pull the notebook in.
-     Open   - a fish pops up just right of the paw and flops about. Sparky notices, opens
-              its paw (palm up, toes toward the fish), reaches out, closes on the fish and
-              pulls it in. The notebook springs out over arm and fish; after a moment the
-              fish is gone and the paw takes hold of the new edge again. */
+     Open   - a fish pops up just right of the paw and flops about. Sparky notices, lets go
+              (forearm out, palm up, toes toward the fish), reaches behind the fish and grabs
+              it the same way it holds the notebook, then pulls it in. The notebook springs out
+              over arm and fish; after a moment the paw takes hold of the new edge again. */
   const SLIDE_MS = 400;           // sidebar width transition (app-motion.css)
   const FISH_POP_MS = 320;        // fish appears beside the paw
   const FISH_FLOP_MS = 560;       // ...and flops about
   const NOTICE_MS = 280;          // knuckles twitch: Sparky has seen the fish
   const PALM_MS = 260;            // paw opens, palm up
-  const REACH_OUT_MS = 320;       // arm stretches toward the fish
-  const CLOSE_MS = 240;           // paw closes on it
-  const REACH_PX = 8;             // arm offset when stretched out (see .is-stretch in the CSS)
-  const FISH = `<svg viewBox="0 0 30 18" width="30" height="18" aria-hidden="true" focusable="false">
-      <path d="M23 9 L29 3.5 V14.5Z" class="sf-body"/>
-      <path d="M2 9 C5 2.5 15 1.5 23 9 C15 16.5 5 15.5 2 9Z" class="sf-body"/>
-      <path d="M15 4.6 q-1.6 4.4 0 8.8" class="sf-line"/>
-      <circle cx="7.2" cy="7.8" r="1.2" class="sf-eye"/>
-    </svg>`;
+  const REACH_OUT_MS = 420;       // arm stretches out behind the fish (.is-stretch in the CSS)
+  const CLOSE_MS = 320;           // fingers curl over it
+  const FISH = `<svg viewBox="0 0 30 18" width="30" height="18" aria-hidden="true" focusable="false">${FISH_PATHS}</svg>`;
   const WAIT_UNDER_MS = 1300;     // arm rests under the notebook before coming out again
   const REACH_MS = 380;           // travel under the notebook to the new edge
   const SETTLE_MS = 260;
   const wait = ms => new Promise(r => setTimeout(r, ms));
-  const states = ['is-gripping', 'is-pulling', 'is-noticing', 'is-palm', 'is-stretch', 'is-under', 'is-reaching', 'is-settling'];
+  const states = ['is-gripping', 'is-pulling', 'is-noticing', 'is-palm', 'is-stretch', 'is-catch', 'is-under', 'is-reaching', 'is-settling'];
   const setState = (...add) => { grabber.classList.remove(...states); grabber.classList.add(...add); };
   let run = 0;                    // bumps when a sequence is cancelled
 
@@ -162,16 +168,14 @@
       setState('is-palm', 'is-stretch');
       await wait(REACH_OUT_MS);
       if (!live()) return;
-      setState('is-stretch');     // paw closes on the fish
-      moveFish(fish, 'caught', CLOSE_MS);
+      fish.remove();              // the paw's own drawing of the fish takes over (.sg-catch)
+      setState('is-catch');       // fingers curl over the fish, like over the notebook's edge
       await wait(CLOSE_MS);
       if (!live()) return;
-      setState('is-under');       // pulls it in; the notebook springs out over both
-      moveFish(fish, 'home', REACH_OUT_MS);
+      setState('is-catch', 'is-under');   // pulls it in; the notebook springs out over both
       window.toggleSidebar();
       await wait(SLIDE_MS + WAIT_UNDER_MS);
       if (!live()) return;
-      fish.remove();              // eaten while hidden under the notebook
       setState('is-under', 'is-reaching');
       holding = false;
       place();                    // CSS transition carries the arm to the new edge
@@ -184,39 +188,21 @@
     finish();
   }
 
-  // Fish positions, relative to the sidebar edge (E) and the top of the paw (T).
-  const FISH_AT = {
-    pop:    { dx: 44, dy: 11, rot: 0 },
-    caught: { dx: 30 + REACH_PX, dy: 11, rot: -10 },   // head inside the closed paw, tail out
-    home:   { dx: 0, dy: 11, rot: -10 }      // pulled in under the notebook
-  };
-  function fishOrigin(fish) { return { E: +fish.dataset.e, T: +fish.dataset.t }; }
-  function fishFrame(fish, name, extra = {}) {
-    const { E, T } = fishOrigin(fish);
-    const p = FISH_AT[name];
-    const dx = extra.dx || 0, dy = extra.dy || 0, rot = p.rot + (extra.rot || 0), sc = extra.sc ?? 1;
-    return { transform: `translate(${E + p.dx + dx}px, ${T + p.dy + dy}px) rotate(${rot}deg) scale(${sc})` };
-  }
   function showFish() {
     const fish = document.createElement('div');
     fish.id = 'sidebar-fish';
     fish.setAttribute('aria-hidden', 'true');
     fish.innerHTML = FISH;
-    fish.dataset.e = Math.round(sidebar.getBoundingClientRect().right);
-    fish.dataset.t = Math.round(grabber.getBoundingClientRect().top);
     document.body.appendChild(fish);
-    const f = extra => fishFrame(fish, 'pop', extra);
-    fish.animate([f({ dy: 6, rot: -20, sc: 0 }), f({ dy: -4, rot: 8, sc: 1.15 }), f()],
+    // Same spot as the fish inside .sg-catch, so the hand-over is seamless.
+    const x = Math.round(sidebar.getBoundingClientRect().right) + FISH_DX;
+    const y = Math.round(grabber.getBoundingClientRect().top) + FISH_DY;
+    const f = (dx = 0, dy = 0, rot = 0, sc = 1) => ({ transform: `translate(${x + dx}px, ${y + dy}px) rotate(${rot}deg) scale(${sc})` });
+    fish.animate([f(0, 6, -20, 0), f(0, -4, 8, 1.15), f()],
       { duration: FISH_POP_MS, easing: 'cubic-bezier(.3, 1.3, .5, 1)', fill: 'forwards' });
-    fish.animate([f(), f({ dx: 1, dy: -5, rot: -18 }), f(), f({ dx: -1, dy: -4, rot: 16 }), f(), f({ dy: -2, rot: -8 }), f()],
+    fish.animate([f(), f(1, -5, -18), f(), f(-1, -4, 16), f(), f(0, -2, -8), f()],
       { duration: FISH_FLOP_MS, delay: FISH_POP_MS, easing: 'ease-in-out', fill: 'forwards' });
     return fish;
-  }
-  function moveFish(fish, to, duration) {
-    const from = getComputedStyle(fish).transform;
-    fish.getAnimations().forEach(a => a.cancel());
-    fish.classList.add('is-caught');
-    fish.animate([{ transform: from }, fishFrame(fish, to)], { duration, easing: 'cubic-bezier(.3, 0, .2, 1)', fill: 'forwards' });
   }
 
   function finish() {

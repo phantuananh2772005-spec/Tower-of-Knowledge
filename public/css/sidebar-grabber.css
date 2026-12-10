@@ -9,7 +9,7 @@
   left: 0;
   top: 112px;
   z-index: 35;
-  width: 110px;
+  width: 140px;
   height: 40px;
   padding: 0;
   border: 0;
@@ -69,6 +69,7 @@
 /* Lets go: the resting paw disappears behind the edge while the forearm comes out. */
 #sidebar-grabber.is-palm .sg-grip,
 #sidebar-grabber.is-stretch .sg-grip,
+#sidebar-grabber.is-catch .sg-grip,
 #sidebar-grabber.is-under .sg-grip { opacity: 0; }
 /* Settle (after the fish): fingers hook over the new edge again. */
 #sidebar-grabber.is-reaching .sg-grip { opacity: 0; }
@@ -87,33 +88,36 @@
 
 /* ---- Forearm (.sg-arm): only while Sparky goes for the fish ---- */
 #sidebar-grabber .sg-arm { opacity: 0; pointer-events: none; transition: opacity 120ms ease; }
-#sidebar-grabber .sg-hand,
-#sidebar-grabber .sg-fist,
-#sidebar-grabber .sg-palm { transform-box: view-box; }
+#sidebar-grabber .sg-hand { transform-box: view-box; }
 /* Hidden under the edge until needed; slides out from beneath the notebook. */
 #sidebar-grabber .sg-hand { transform: translateX(-46px); transition: transform 300ms cubic-bezier(.3, 0, .2, 1); }
-#sidebar-grabber .sg-fist { transform-origin: 66px 20px; transition: opacity 110ms ease; }
 #sidebar-grabber .sg-palm { opacity: 0; transition: opacity 110ms ease; }
+#sidebar-grabber .sg-catch { opacity: 0; }
 #sidebar-grabber.is-palm .sg-arm,
 #sidebar-grabber.is-stretch .sg-arm,
-#sidebar-grabber.is-under .sg-arm { opacity: 1; }
+#sidebar-grabber.is-catch .sg-arm { opacity: 1; }
 /* Palm up, toes pointing at the fish, just short of it. */
 #sidebar-grabber.is-palm .sg-hand { transform: translateX(-8px); }
 #sidebar-grabber.is-palm .sg-palm { opacity: 1; }
-#sidebar-grabber.is-palm .sg-fist { opacity: 0; }
-/* Stretches out to the fish (REACH_PX in the JS); without .is-palm the paw closes on it. */
-#sidebar-grabber.is-stretch .sg-hand { transform: translateX(8px); }
+/* Stretches out behind the fish (the fish is drawn above the paw). */
+#sidebar-grabber.is-stretch .sg-hand { transform: translateX(40px); transition-duration: 420ms; }
+/* Grabs it the way it holds the notebook: the resting paw's drawing, fish under the fingers. */
+#sidebar-grabber.is-catch .sg-hand { transform: none; transition: none; }
+#sidebar-grabber.is-catch .sg-catch { opacity: 1; }
+#sidebar-grabber .sg-fingers-c { transform-box: view-box; transform-origin: 108px 20px; }
+#sidebar-grabber.is-catch .sg-fingers-c { animation: sg-settle 260ms cubic-bezier(.2, .7, .2, 1); }
 /* Pulls the fish in under the notebook, which springs out over both. */
 #sidebar-grabber.is-under { z-index: 25; }
-#sidebar-grabber.is-under .sg-hand { transform: translateX(-46px); transition-duration: 400ms; }
 #sidebar-grabber.is-under .sg-arm { pointer-events: none; }
+#sidebar-grabber.is-catch.is-under .sg-hand { transform: translateX(-96px); transition: transform 420ms cubic-bezier(.4, 0, .2, 1); }
+#sidebar-grabber .sg-catch .sf-body { fill: #9fd3f2; stroke: #4a3866; stroke-width: 1.3; stroke-linejoin: round; }
+#sidebar-grabber .sg-catch .sf-line { fill: none; stroke: #4a3866; stroke-width: 1.1; stroke-linecap: round; }
+#sidebar-grabber .sg-catch .sf-eye { fill: #4a3866; }
 /* After a moment the paw travels under the notebook to its new edge. */
 #sidebar-grabber.is-reaching { transition: transform 380ms cubic-bezier(.55, 0, .35, 1); }
 
 /* The fish that tempts Sparky into letting go of the menu. */
 #sidebar-fish { position: fixed; left: 0; top: 0; z-index: 36; pointer-events: none; will-change: transform; }
-#sidebar-fish.is-caught { z-index: 34; }                   /* behind the closed paw, tail out */
-#sidebar-grabber.is-under ~ #sidebar-fish { z-index: 24; } /* under the notebook with the arm */
 #sidebar-fish svg { display: block; }
 #sidebar-fish .sf-body { fill: #9fd3f2; stroke: #4a3866; stroke-width: 1.3; stroke-linejoin: round; }
 #sidebar-fish .sf-line { fill: none; stroke: #4a3866; stroke-width: 1.1; stroke-linecap: round; }
