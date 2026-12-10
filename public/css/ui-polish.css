@@ -1,0 +1,115 @@
+/* UI polish: layout, buttons, corners, hover/press feedback, loading skeletons and entrance.
+   Colours stay exactly as they are (every colour here comes from the existing theme
+   variables or the element's own colour). Loaded last; no markup or behaviour changes
+   except the skeleton placeholders in index.html. */
+:root {
+  --ui-r-card: 20px;
+  --ui-r-inner: 14px;
+  --ui-r-ctl: 12px;
+  --ui-ease: cubic-bezier(.2, .7, .2, 1);
+  --ui-lift: 0 14px 28px -18px rgb(15 23 42 / .28), 0 2px 6px -2px rgb(15 23 42 / .06);
+  --ui-rest: 0 1px 2px rgb(15 23 42 / .04);
+}
+.dark { --ui-lift: 0 16px 32px -18px rgb(0 0 0 / .7), 0 2px 6px -2px rgb(0 0 0 / .3); }
+
+/* ---------- Corners: one radius per level ---------- */
+.app-page :is(.rounded-2xl, .rounded-3xl, .sm\:rounded-3xl).border { border-radius: var(--ui-r-card); }
+.app-page :is(.rounded-2xl, .rounded-3xl).border :is(.rounded-xl, .rounded-2xl).border { border-radius: var(--ui-r-inner); }
+.app-page button:is(.rounded-lg, .rounded-xl, .rounded-2xl) { border-radius: var(--ui-r-ctl); }
+
+/* ---------- Buttons: hover lifts, press sinks, keyboard ring ---------- */
+.app-page button,
+#app-topbar button {
+  transition: transform 160ms var(--ui-ease), box-shadow 160ms var(--ui-ease), background-color 160ms ease, border-color 160ms ease, color 160ms ease, filter 160ms ease;
+}
+@media (hover: hover) {
+  .app-page button:not(:disabled):hover { transform: translateY(-1px); }
+  .app-page button:is([class*="bg-gradient"], [class*="bg-emerald-6"], [class*="bg-rose-"], [class*="bg-amber-"]):not(:disabled):hover { box-shadow: 0 8px 18px -10px currentColor; filter: brightness(1.05); }
+  .app-page button.border:not(:disabled):hover { border-color: color-mix(in srgb, var(--foreground) 22%, var(--border)); background-color: color-mix(in srgb, var(--foreground) 4%, transparent); }
+}
+.app-page button:not(:disabled):active { transform: translateY(0) scale(.97); transition-duration: 80ms; }
+.app-page button:focus-visible,
+.app-page [onclick]:focus-visible { outline: 2px solid #10b981; outline-offset: 2px; }
+.app-page button:disabled { cursor: not-allowed; }
+
+/* ---------- Clickable cards: gentle lift on hover ---------- */
+.app-page :is(div, article, a)[onclick].border,
+.app-page .catalog-course-card,
+#hub-enrolled-courses-grid > *,
+#enrolled-courses-grid > * {
+  transition: transform 200ms var(--ui-ease), box-shadow 200ms var(--ui-ease), border-color 200ms ease;
+  box-shadow: var(--ui-rest);
+}
+@media (hover: hover) {
+  .app-page :is(div, article, a)[onclick].border:hover,
+  .app-page .catalog-course-card:hover,
+  #hub-enrolled-courses-grid > :not(.tt-skel-card):hover,
+  #enrolled-courses-grid > :not(.tt-skel-card):hover { transform: translateY(-2px); box-shadow: var(--ui-lift); }
+}
+.app-page :is(div, article, a)[onclick].border:active { transform: translateY(0) scale(.995); }
+
+/* ---------- Loading skeletons (shimmer) ---------- */
+@keyframes ui-shimmer { from { background-position: 120% 0; } to { background-position: -20% 0; } }
+.tt-skel,
+.tt-skel-card > *,
+.course-loading-card > * {
+  background: linear-gradient(90deg, var(--border) 0%, color-mix(in srgb, var(--border) 45%, var(--card)) 45%, var(--border) 90%) !important;
+  background-size: 220% 100% !important;
+  animation: ui-shimmer 1.3s linear infinite !important;
+  opacity: .8;
+}
+.tt-skel-card { padding: 18px; border: 1px solid var(--border); border-radius: var(--ui-r-card); background: var(--card); display: flex; flex-direction: column; gap: 10px; min-height: 150px; }
+.tt-skel-card > * { display: block; border-radius: 8px; }
+.tt-skel-card i { width: 40px; height: 40px; border-radius: 12px; }
+.tt-skel-card b { width: 70%; height: 14px; }
+.tt-skel-card b + b { width: 45%; }
+.tt-skel-card span { height: 34px; margin-top: auto; border-radius: var(--ui-r-ctl); }
+.tt-skel-roadmap { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 32px 0; width: 100%; }
+.tt-skel-roadmap .tt-skel { width: min(560px, 90%); height: 74px; border-radius: var(--ui-r-card); }
+.tt-skel-roadmap .tt-skel:nth-child(2) { width: min(480px, 80%); }
+.tt-skel-roadmap .tt-skel:nth-child(3) { width: min(520px, 85%); }
+/* Shop grids are empty until the catalogue arrives. */
+:is(#shop-pets-grid, #shop-items-grid):empty::before {
+  content: ""; grid-column: 1 / -1; height: 180px; border-radius: var(--ui-r-card);
+  background: linear-gradient(90deg, var(--border) 0%, color-mix(in srgb, var(--border) 45%, var(--card)) 45%, var(--border) 90%);
+  background-size: 220% 100%; animation: ui-shimmer 1.3s linear infinite; opacity: .7;
+}
+
+/* ---------- Entrance: cards of a page arrive one after another ---------- */
+@keyframes ui-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.app-page.tt-motion-enter > *,
+.app-page.tt-motion-enter > .grid > * {
+  animation: ui-rise 360ms var(--ui-ease) both;
+}
+.app-page.tt-motion-enter > :nth-child(2), .app-page.tt-motion-enter > .grid > :nth-child(2) { animation-delay: 50ms; }
+.app-page.tt-motion-enter > :nth-child(3), .app-page.tt-motion-enter > .grid > :nth-child(3) { animation-delay: 100ms; }
+.app-page.tt-motion-enter > :nth-child(4), .app-page.tt-motion-enter > .grid > :nth-child(4) { animation-delay: 150ms; }
+.app-page.tt-motion-enter > :nth-child(n+5), .app-page.tt-motion-enter > .grid > :nth-child(n+5) { animation-delay: 200ms; }
+
+/* ---------- Tổng quan (hub) layout ---------- */
+@media (min-width: 1024px) {
+  #hub-welcome-title { font-size: 26px; line-height: 1.2; letter-spacing: -.4px; }
+  #hub-welcome-card { justify-content: flex-start; padding: 26px 28px; }
+  #hub-welcome-card > :last-child { margin-top: auto; }
+  #hub-companion-card { justify-content: flex-start; gap: 18px; padding: 22px; }
+  #hub-companion-card > * + * { margin-top: 0 !important; }
+}
+#hub-level-progress { border-radius: var(--ui-r-inner); padding: 14px 16px; }
+#hub-level-progress .h-2 { height: 10px; }
+#hub-continue-learning-card { border-radius: var(--ui-r-inner); padding: 18px; }
+/* Daily quests: name, reward and progress on the left, the action on the right; no clipped labels. */
+#daily-quests-list > div { border-radius: var(--ui-r-inner); padding: 12px 14px; gap: 12px; flex-direction: row; align-items: center; }
+#daily-quests-list > div .truncate { overflow: visible; white-space: nowrap; text-overflow: clip; }
+#daily-quests-list > div button { white-space: nowrap; padding: 6px 12px; }
+#hub-companion-card > div:first-child { border-radius: var(--ui-r-inner); padding: 12px; }
+/* Quick-mode cards: a little more room. */
+#view-hub > .grid:nth-of-type(2) > div { padding: 18px 20px; }
+#view-hub > .grid:nth-of-type(2) h4 { font-size: 15px; }
+#view-hub > .grid:nth-of-type(2) .w-10.h-10 { width: 46px; height: 46px; border-radius: 14px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .app-page button, .app-page [onclick] { transition: none; }
+  .app-page button:not(:disabled):hover, .app-page [onclick]:hover { transform: none; }
+  .tt-skel, .tt-skel-card > *, .course-loading-card > *, :is(#shop-pets-grid, #shop-items-grid):empty::before { animation: none !important; }
+  .app-page.tt-motion-enter > *, .app-page.tt-motion-enter > .grid > * { animation: none; }
+}

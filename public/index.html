@@ -285,6 +285,7 @@
 <link rel="stylesheet" href="/css/sidebar-shape.css">
 <link rel="stylesheet" href="/css/auth-redesign.css">
 <link rel="stylesheet" href="/css/sidebar-grabber.css">
+<link rel="stylesheet" href="/css/ui-polish.css">
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen flex font-sans">
 
@@ -461,10 +462,7 @@
 
         <!-- Dynamic Roadmap Content rendered via renderRealSagaRoadmap() from live DB -->
         <div id="saga-roadmap-track" class="w-full flex flex-col items-center">
-          <div class="flex flex-col items-center justify-center py-16 text-[var(--muted-foreground)]">
-            <div class="w-8 h-8 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin mb-3"></div>
-            <span class="text-xs font-medium">Đang tải bản đồ mốc học từ hệ thống...</span>
-          </div>
+          <div class="tt-skel-roadmap" role="status" aria-label="Đang tải bản đồ mốc học từ hệ thống..."><i class="tt-skel"></i><i class="tt-skel"></i><i class="tt-skel"></i></div>
         </div>
 
       </section>
@@ -784,7 +782,7 @@
           <button id="btn_hub_xem_tatca_mon" onclick="navTo('enrolled')" class="text-xs font-semibold text-emerald-600 hover:underline cursor-pointer">Xem tất cả →</button>
         </div>
         <div id="hub-enrolled-courses-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div class="py-4 text-center text-xs text-[var(--muted-foreground)] col-span-full">Đang tải danh sách môn học...</div>
+          <div class="tt-skel-card" aria-hidden="true"><i></i><b></b><b></b><span></span></div><div class="tt-skel-card" aria-hidden="true"><i></i><b></b><b></b><span></span></div>
         </div>
       </div>
 
@@ -803,7 +801,7 @@
         </button>
       </div>
       <div id="enrolled-courses-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div class="col-span-full text-center py-12 text-xs text-[var(--muted-foreground)]">Đang tải danh sách môn học từ hệ thống...</div>
+        <div class="tt-skel-card" aria-hidden="true"><i></i><b></b><b></b><span></span></div><div class="tt-skel-card" aria-hidden="true"><i></i><b></b><b></b><span></span></div><div class="tt-skel-card" aria-hidden="true"><i></i><b></b><b></b><span></span></div><div class="tt-skel-card" aria-hidden="true"><i></i><b></b><b></b><span></span></div>
       </div>
     </section>
 
@@ -6019,7 +6017,7 @@
 
       const roadmapTrack = document.getElementById('saga-roadmap-track');
       if (roadmapTrack) {
-        roadmapTrack.innerHTML = '<div class="text-center py-12 text-xs text-[var(--muted-foreground)]">Đang tải lộ trình học...</div>';
+        roadmapTrack.innerHTML = '<div class="tt-skel-roadmap" role="status" aria-label="Đang tải lộ trình học..."><i class="tt-skel"></i><i class="tt-skel"></i><i class="tt-skel"></i></div>';
       }
 
       const progText = document.getElementById('topbar-progress-text');
