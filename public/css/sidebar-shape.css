@@ -1,0 +1,22 @@
+/* Floating, rounded sidebar card: inset from the window edges with soft corners instead of a
+   full-height square panel. Desktop only; the mobile drawer keeps its own layout.
+   On short windows (the compact menu, max-height 760px) every pixel of height is needed for
+   the menu, so the card keeps full height and only its right-hand corners are rounded. */
+@media (min-width: 768px) {
+  #app-sidebar {
+    border-right: 1px solid var(--border);
+    border-radius: 0 22px 22px 0;
+    box-shadow: 0 10px 28px -16px rgba(30, 66, 59, .28);
+  }
+  #app-sidebar.collapsed { border-width: 0; box-shadow: none; }
+}
+@media (min-width: 768px) and (min-height: 761px) {
+  #app-sidebar {
+    margin: 10px 0 10px 10px;
+    top: 10px;
+    height: calc(100dvh - 20px) !important;
+    border: 1px solid var(--border);
+    border-radius: 22px;
+  }
+  #app-sidebar.collapsed { border-width: 0; }
+}
