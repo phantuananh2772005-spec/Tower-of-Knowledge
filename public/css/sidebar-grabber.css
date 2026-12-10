@@ -51,16 +51,38 @@
   96% { transform: none; }
 }
 
-/* Closing: grip tight (tips dig in), then pull. */
+/* Story beats (classes set by js/sidebar-grabber.js). */
+#sidebar-grabber svg,
+#sidebar-grabber .sg-paw { transform-box: view-box; transform-origin: 12px 20px; }
+#sidebar-grabber svg { transition: transform 160ms cubic-bezier(.2, .7, .2, 1), opacity 160ms ease; }
+#sidebar-grabber .sg-paw { transition: transform 140ms cubic-bezier(.2, .7, .2, 1); }
+
+/* Grip: fingertips clench onto the edge, the paw bunches up behind it. */
 #sidebar-grabber.is-gripping { cursor: grabbing; }
-#sidebar-grabber.is-gripping .sg-fingers { transform: translateX(1.5px) scaleX(.8); }
-/* Opening: fingers reach out from behind the screen edge, then drag. */
-#sidebar-grabber.is-reaching .sg-fingers { transform: translateX(-3px) scaleX(1.15); }
-#sidebar-grabber.is-reaching .sg-paw { transform: translateX(3px); transition: transform 130ms ease-out; }
-#sidebar-grabber.is-releasing .sg-fingers { animation: sg-release 220ms cubic-bezier(.2, .7, .2, 1); }
-@keyframes sg-release {
-  0% { transform: translateX(1.5px) scaleX(.82); }
-  60% { transform: translateX(-.5px) scaleX(1.05); }
+#sidebar-grabber.is-gripping .sg-fingers { transform: translateX(1.5px) scaleX(.78); }
+#sidebar-grabber.is-gripping .sg-paw { transform: scale(.94, 1.04); }
+
+/* Pull (closing): leaning back toward Sparky while dragging the notebook in. */
+#sidebar-grabber.is-pulling svg { transform: rotate(-7deg) translateX(1px); }
+/* Push (opening): leaning forward while handing the notebook out. */
+#sidebar-grabber.is-pushing svg { transform: rotate(6deg) translateX(-1px); }
+
+/* Let go: fingertips lift off the edge and the paw slips back behind the notebook (under the sidebar). */
+#sidebar-grabber.is-letgo .sg-fingers { transform: translateX(4px) scaleX(.4); opacity: 0; transition: transform 150ms ease-in, opacity 120ms ease-in; }
+#sidebar-grabber.is-letgo .sg-paw { transform: translateX(-9px) scale(.9); transition-duration: 170ms; }
+#sidebar-grabber.is-letgo .sg-crease { opacity: 0; }
+
+/* Settle: back to resting the fingertips on the edge. */
+#sidebar-grabber.is-settling .sg-fingers { animation: sg-settle 200ms cubic-bezier(.2, .7, .2, 1); }
+#sidebar-grabber.is-settling .sg-paw { animation: sg-peek 200ms cubic-bezier(.2, .7, .2, 1); }
+@keyframes sg-peek {
+  0% { transform: translateX(-9px) scale(.9); }
+  100% { transform: none; }
+}
+@keyframes sg-settle {
+  0% { transform: translateX(4px) scaleX(.4); opacity: 0; }
+  40% { opacity: 1; }
+  70% { transform: translateX(-.6px) scaleX(1.06); }
   100% { transform: none; }
 }
 
@@ -68,7 +90,9 @@
 #sidebar-grabber.is-collapsed .sg-cast { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
-  #sidebar-grabber .sg-fingers { transition: none; }
+  #sidebar-grabber .sg-fingers,
+  #sidebar-grabber .sg-paw,
+  #sidebar-grabber svg { transition: none; }
 }
 @media (max-width: 767px) {
   #sidebar-grabber { display: none; }

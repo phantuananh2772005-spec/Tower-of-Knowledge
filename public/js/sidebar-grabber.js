@@ -6,7 +6,7 @@
 (function () {
   'use strict';
 
-  const GRIP_MS = 130;            // grip / reach before the sidebar moves
+  const GRIP_MS = 110;            // tighten the grip before the sidebar moves
   const FOLLOW_MS = 700;          // how long to track the sidebar edge after a toggle
   const EDGE_X = 12;              // x of the sidebar edge inside the paw viewBox (of 36)
 
@@ -26,7 +26,7 @@
           <stop offset="1" style="stop-color:var(--sg-shade)"/>
         </radialGradient>
       </defs>
-      <ellipse cx="21.5" cy="20" rx="10.5" ry="12.5" clip-path="url(#sg-behind)" class="sg-paw"/>
+      <g clip-path="url(#sg-behind)"><ellipse cx="21.5" cy="20" rx="10.5" ry="12.5" class="sg-paw"/></g>
       <path d="M12 7.5 V32.5" class="sg-edge"/>
       <g class="sg-fingers">
         ${tip(12, 0)}
@@ -87,20 +87,43 @@
     startFollow();
   }
 
-  function onClick() {
+  /* Story: "Sparky holds the menu notebook for you".
+     Idle    - paw hooked on the edge, fingers drum now and then.
+     Close   - tighten the grip (Sparky is about to pull), then pull the notebook in
+               to put it away; the paw stays hooked on the screen edge, still holding it.
+     Open    - tighten the grip, then push the notebook out to hand it over; once it
+               arrives the paw lets go (handed over) and draws back until only the
+               fingertips rest on the edge again.                                       */
+  const SLIDE_MS = 400;           // sidebar width transition (app-motion.css)
+  const LETGO_AT = 330;           // let go just before the push lands
+  const LETGO_MS = 170;
+  const SETTLE_MS = 200;
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const states = ['is-gripping', 'is-pulling', 'is-pushing', 'is-letgo', 'is-settling'];
+  const setState = (...add) => { grabber.classList.remove(...states); grabber.classList.add(...add); };
+
+  async function onClick() {
     if (grabber.classList.contains('is-busy')) return;
-    const collapsed = sidebar.classList.contains('collapsed');
+    const opening = sidebar.classList.contains('collapsed');
     if (reduceMotion.matches) { window.toggleSidebar(); return; }
-    // Grip (closing) or reach (opening) first, then the sidebar moves and the claw rides its edge.
-    grabber.classList.add('is-busy', collapsed ? 'is-reaching' : 'is-gripping');
-    setTimeout(() => {
-      window.toggleSidebar();
-      setTimeout(() => {
-        grabber.classList.remove('is-reaching', 'is-gripping');
-        grabber.classList.add('is-releasing');
-        setTimeout(() => grabber.classList.remove('is-releasing', 'is-busy'), 220);
-      }, 400);
-    }, GRIP_MS);
+    grabber.classList.add('is-busy');
+    setState('is-gripping');
+    await wait(GRIP_MS);
+    window.toggleSidebar();
+    if (!opening) {
+      setState('is-gripping', 'is-pulling');
+      await wait(SLIDE_MS);
+      setState('is-settling');
+    } else {
+      setState('is-gripping', 'is-pushing');
+      await wait(LETGO_AT);
+      setState('is-letgo');
+      await wait(LETGO_MS);
+      setState('is-settling');
+    }
+    await wait(SETTLE_MS);
+    setState();
+    grabber.classList.remove('is-busy');
   }
 
   function init() {
