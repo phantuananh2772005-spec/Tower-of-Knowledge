@@ -31,19 +31,19 @@
       </g>
       <g class="sg-arm" clip-path="url(#sg-past-edge)">
         <g class="sg-hand">
-          <!-- Closed: the resting paw's own drawing mirrored, curled finger bumps facing the fish. -->
+          <!-- The resting paw itself (same size, same three finger bumps), mirrored to face the
+               fish, on a round forearm about as wide as the paw. -->
           <g class="sg-fist">
-            <path d="M-46 15 H12 C16 9.5 24 7 32.5 7.5 C38.5 7 40.2 15 36.4 16 C40.8 16.6 40.8 23.4 36.4 24 C40.2 25 38.5 33 32.5 32.5 C24 33 16 30.5 12 25 H-46Z" class="sg-paw"/>
+            <path d="M-46 9.5 H10 C14 9 18 6.6 26 6.8 C29 6.9 31 7.2 32.5 7.5 C38.5 7 40.2 15 36.4 16 C40.8 16.6 40.8 23.4 36.4 24 C40.2 25 38.5 33 32.5 32.5 C31 32.8 29 33.1 26 33.2 C18 33.4 14 31 10 30.5 H-46Z" class="sg-paw"/>
             <path d="M36.4 16 q-2.4 .3 -3.4 1.6 M36.4 24 q-2.4 -.3 -3.4 -1.6" class="sg-crease"/>
           </g>
-          <!-- Open: same round paw, palm up, three toes spread toward the fish. -->
+          <!-- Same paw turned palm up: pads on the three bumps and a heart pad. -->
           <g class="sg-palm">
-            <path d="M-46 15 H12 C16 9.5 23 7 30 7.3 C34 5.5 40.5 7.5 39.6 12.6 C39.2 14 38.3 14.9 37.2 15.3 C42.8 15.6 42.8 24.4 37.2 24.7 C38.3 25.1 39.2 26 39.6 27.4 C40.5 32.5 34 34.5 30 32.7 C23 33 16 30.5 12 25 H-46Z" class="sg-paw"/>
-            <path d="M37.2 15.3 q-1.8 .5 -2.7 1.5 M37.2 24.7 q-1.8 -.5 -2.7 -1.5" class="sg-crease"/>
-            <path d="M0 3 C-4 0 -5 -3 -3 -4.5 C-1.5 -5.5 0 -4.5 0 -3 C0 -4.5 1.5 -5.5 3 -4.5 C5 -3 4 0 0 3Z" transform="translate(27 20) rotate(90) scale(1.15)" class="sg-pad"/>
-            <ellipse cx="35.6" cy="11" rx="1.7" ry="1.5" class="sg-pad"/>
-            <ellipse cx="38.6" cy="20" rx="1.7" ry="1.5" class="sg-pad"/>
-            <ellipse cx="35.6" cy="29" rx="1.7" ry="1.5" class="sg-pad"/>
+            <path d="M-46 9.5 H10 C14 9 18 6.6 26 6.8 C29 6.9 31 7.2 32.5 7.5 C38.5 7 40.2 15 36.4 16 C40.8 16.6 40.8 23.4 36.4 24 C40.2 25 38.5 33 32.5 32.5 C31 32.8 29 33.1 26 33.2 C18 33.4 14 31 10 30.5 H-46Z" class="sg-paw"/>
+            <path d="M0 3 C-4 0 -5 -3 -3 -4.5 C-1.5 -5.5 0 -4.5 0 -3 C0 -4.5 1.5 -5.5 3 -4.5 C5 -3 4 0 0 3Z" transform="translate(26 20) rotate(90) scale(1.2)" class="sg-pad"/>
+            <ellipse cx="34.6" cy="12" rx="1.8" ry="1.5" class="sg-pad"/>
+            <ellipse cx="36" cy="20" rx="1.8" ry="1.5" class="sg-pad"/>
+            <ellipse cx="34.6" cy="28" rx="1.8" ry="1.5" class="sg-pad"/>
           </g>
         </g>
       </g>
