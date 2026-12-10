@@ -113,3 +113,10 @@
   .tt-skel, .tt-skel-card > *, .course-loading-card > *, :is(#shop-pets-grid, #shop-items-grid):empty::before { animation: none !important; }
   .app-page.tt-motion-enter > *, .app-page.tt-motion-enter > .grid > * { animation: none; }
 }
+
+/* Local-only quick sign-in button (see js/dev-quick-login.js). */
+.dev-quick-login { width: 100%; margin-top: 10px; padding: 11px 14px; border-radius: 12px; border: 1.5px dashed #d97706;
+  background: rgb(245 158 11 / .08); color: #b45309; font-weight: 700; font-size: 14px; cursor: pointer; }
+.dev-quick-login:hover { background: rgb(245 158 11 / .16); }
+.dev-quick-login b { font-weight: 600; opacity: .8; }
+form:has(#auth-login-helper.hidden) .dev-quick-login { display: none; }
