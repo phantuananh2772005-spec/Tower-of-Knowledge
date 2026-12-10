@@ -19,9 +19,9 @@
   //            drawing, the fish where the edge was, its tail under the curled fingers.
   const GRIP_BACK = 'M10 6.5 C22 4.5 31.5 10 31.5 20 C31.5 30 22 35.5 10 33.5Z';
   const GRIP_FINGERS = `
-          <path d="M15.5 7.5 C9.5 7 7.8 15 11.6 16 C7.2 16.6 7.2 23.4 11.6 24 C7.8 25 9.5 33 15.5 32.5 H17 V7.5Z" class="sg-fill"/>
-          <path d="M15.5 7.5 C9.5 7 7.8 15 11.6 16 C7.2 16.6 7.2 23.4 11.6 24 C7.8 25 9.5 33 15.5 32.5" class="sg-line"/>
-          <path d="M11.6 16 q2.4 .3 3.4 1.6 M11.6 24 q2.4 -.3 3.4 -1.6" class="sg-crease"/>`;
+          <path d="M15.5 7.5 C5 7 2.8 15 6.6 16 C2.2 16.6 2.2 23.4 6.6 24 C2.8 25 5 33 15.5 32.5 H17 V7.5Z" class="sg-fill"/>
+          <path d="M15.5 7.5 C5 7 2.8 15 6.6 16 C2.2 16.6 2.2 23.4 6.6 24 C2.8 25 5 33 15.5 32.5" class="sg-line"/>
+          <path d="M6.6 16 q3 .3 4.4 1.8 M6.6 24 q3 -.3 4.4 -1.8" class="sg-crease"/>`;
   const FISH_PATHS = `
       <path d="M23 9 L29 3.5 V14.5Z" class="sf-body"/>
       <path d="M2 9 C5 2.5 15 1.5 23 9 C15 16.5 5 15.5 2 9Z" class="sf-body"/>

@@ -14,7 +14,7 @@
   padding: 0;
   border: 0;
   background: none;
-  clip-path: inset(-10px -10px -10px 34px);
+  clip-path: inset(-10px -10px -10px 28px);
   pointer-events: none;           /* only the painted paw takes clicks */
   will-change: transform;
   -webkit-tap-highlight-color: transparent;
