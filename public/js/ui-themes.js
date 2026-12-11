@@ -373,8 +373,8 @@
       const T = { mound: .2, sprout: 1, vine: 2.2, fruit: 5.4, wither: 9.6, carve: 11.2, light: 12.8, candles: 13.6, bat: 16.2 };
       const hw = { perch: null, h: null, px: 0 };
       placed((box, r) => {
-        const h = hdr(r), G = h.G, n = narrow(), s = n ? .95 : 1.25;
-        const px = h.L + (h.R - h.L) * (n ? .55 : .5), base = G + (n ? 6 : 11);
+        const h = hdr(r), G = h.G, n = narrow(), s = Math.min(n ? .9 : 1.05, (G - 14) / 46);
+        const px = h.L + (h.R - h.L) * (n ? .55 : .5), base = G - 1;
         seed = 7;
         const span = Math.max(40, Math.min(n ? 110 : 230, (h.R - h.L) / 2 - 10));
         let vines = '', leaves = '';
@@ -388,7 +388,7 @@
           vines += `<path class="ut-grow-path" pathLength="1" style="--dur:3.4s;--d:${T.vine}s" d="${d}" stroke="#4f7a2a" stroke-width="2.8" fill="none" stroke-linecap="round"/>`;
           pts.forEach(([x, y, a], i) => {
             if (i % 3 !== 1) return;
-            const t = T.vine + 3.4 * a / span, up = (i % 2) ? -1 : 1;
+            const t = T.vine + 3.4 * a / span, up = -1;
             const rot = up < 0 ? (dir > 0 ? 20 : -20) : 180 + (dir > 0 ? -25 : 25);
             leaves += `<g transform="translate(${f1(x)} ${f1(y)}) rotate(${rot}) scale(${f1((.55 + rnd() * .3) * s)})"><g class="ut-leaf-drop" style="--w:${f1(T.wither + rnd() * 1.2)}s"><path class="ut-pop" style="--d:${f1(t)}s;--o:50% 100%" d="${ART.leaf}" fill="#6a9a3a" stroke="#3f6420" stroke-width=".8"/></g></g>`;
             if (i % 6 === 4) leaves += `<g transform="translate(${f1(x)} ${f1(y)}) scale(${dir} 1)"><path class="ut-grow-path" pathLength="1" style="--dur:1s;--d:${f1(t + .2)}s" d="M0 0c5-6 11-4 10 1-1 4-6 3-5 0" stroke="#4f7a2a" stroke-width="1.1" fill="none"/></g>`;
@@ -491,8 +491,9 @@
         if (title) { const rg = document.createRange(); rg.selectNodeContents(title); tr = rg.getBoundingClientRect(); }
         // Room for the longest page title, so switching pages never puts a title under the branches.
         const clearX = Math.max(r.mainLeft + (narrow() ? 120 : 190), tr && tr.width ? tr.right + 24 : 0);
-        const tree = maiTree({ x0: r.mainLeft - 12, y0: r.topBottom - 5, len: Math.min(760, (r.W - r.mainLeft) * (narrow() ? .9 : .56)),
-          top: 4, bottom: r.topBottom + 16, clearX, clearY: r.topBottom - 14, scale: narrow() ? .7 : 1 });
+        // On phones the logo and title fill the left, so the tree starts just after the title.
+        const tree = maiTree({ x0: narrow() ? clearX - 16 : r.mainLeft - 12, y0: r.topBottom - 5, len: Math.min(760, (r.W - r.mainLeft) * (narrow() ? .9 : .56)),
+          top: 4, bottom: r.topBottom - 4, clearX, clearY: r.topBottom - 14, scale: narrow() ? .7 : 1 });
         const holder = html('div', 'ut-abs', svg(r.W, r.topBottom + 50, tree.markup));
         box.appendChild(holder);
         mai.flowers = tree.flowers;
@@ -522,8 +523,8 @@
       const T = { cloud: 0, snow: 2.2, drift: 3, ice: 6, roll: 9, mid: 10.6, head: 11.4, face: 12.1, nose: 12.8, arms: 13.2, scarf: 13.8, hat: 14.4, done: 15.4 };
       const wn = { cloud: null };
       placed((box, r) => {
-        const h = hdr(r), G = h.G, n = narrow(), s = n ? .78 : 1.08, W = r.W, E = G + 2;
-        const sx = h.L + (h.R - h.L) * (n ? .66 : .56), base = G + (n ? 6 : 12);
+        const h = hdr(r), G = h.G, n = narrow(), s = Math.min(1, (G - 6) / 63), W = r.W, E = G;
+        const sx = h.L + (h.R - h.L) * (n ? .66 : .56), base = G - 1;
         const cx = Math.max(h.L + 50, sx - 130 * s), cy = 8;
         wn.cloud = [cx, cy + 16 * s, 26 * s]; wn.base = E;
         // Snow settling along the bottom of the header, deeper around the snowman.
@@ -531,7 +532,7 @@
         let d = '', back = '';
         for (let x = r.mainLeft; x <= W + 8; x += 6) {
           d += `${d ? 'L' : 'M'}${x} ${f1(E - 3 - 2.4 * Math.sin(x / 23) - 1.2 * Math.sin(x / 9) - 5 * near(x))}`;
-          back = `L${x} ${f1(E + 4 + (base - E + 3) * near(x))}` + back;
+          back = `L${x} ${f1(E + 2)}` + back;
         }
         d += back + 'z';
         const drift = `<g ${anim('ut-k-scaley', T.drift, 5, '--o:50% 100%;--e:ease-out')}><path d="${d}" fill="#fff" stroke="#cfe6f7" stroke-width="1"/></g>`;
@@ -539,10 +540,10 @@
         seed = 23;
         let ice = '';
         for (let x = r.mainLeft + 14; x < W - 10; x += 18 + rnd() * 16) {
-          const hh = 8 + rnd() * 22, w = 5 + rnd() * 5, dd = f1(T.ice + rnd() * 2.4);
+          const hh = 5 + rnd() * 11, w = 5 + rnd() * 5, dd = f1(T.ice + rnd() * 2.4);
           if (Math.abs(x - sx) < 34 * s) continue;
           ice += `<path class="ut-icicle" style="--d:${dd}s" d="M${f1(x - w / 2)} ${E}Q${f1(x)} ${E + 2} ${f1(x + w / 2)} ${E}L${f1(x + .6)} ${f1(E + hh)}Q${f1(x)} ${f1(E + hh + 1.5)} ${f1(x - .6)} ${f1(E + hh)}z" fill="url(#ut-ice)" stroke="#a9d4f2" stroke-width=".6"/>`;
-          if (hh > 22 && rnd() > .5) ice += `<circle class="ut-drip" style="--d:${f1(T.ice + 3 + rnd() * 5)}s" cx="${f1(x)}" cy="${f1(E + hh + 3)}" r="1.6" fill="#9fd3f5"/>`;
+          if (hh > 13 && rnd() > .5) ice += `<circle class="ut-drip" style="--d:${f1(T.ice + 3 + rnd() * 5)}s" cx="${f1(x)}" cy="${f1(E + hh + 3)}" r="1.6" fill="#9fd3f5"/>`;
         }
         // The cloud.
         const cloud = `<g ${anim('ut-k-slide', T.cloud, 2.4, `--rx:${f1(W - cx + 60)}px;--e:cubic-bezier(.2,.7,.3,1)`)}><g class="ut-drift-slow">
@@ -604,7 +605,7 @@
         const h = hdr(r), G = h.G, n = narrow(), W = r.W;
         sk.h = h;
         const len = Math.min(740, (W - h.L) * (n ? .72 : .6));
-        const tree = maiTree({ x0: -12, y0: G - 5, len, top: 4, bottom: G + 14, clearX: W - h.R, clearY: G - 14, scale: n ? .7 : .95, seedN: 47,
+        const tree = maiTree({ x0: -12, y0: G - 5, len, top: 4, bottom: G - 4, clearX: W - h.R, clearY: G - 14, scale: n ? .7 : .95, seedN: 47,
           wood: '#4a2a20', wood1: '#5e3527', hi: '#5e3527',
           bud: () => '<ellipse cx="0" cy="-3" rx="2.6" ry="3.6" fill="#f06595" stroke="#c2255c" stroke-width=".5"/>',
           bloom: () => ART.flower('#ffd6e3', '#e0628a', 7, true) });
@@ -660,7 +661,7 @@
           let d = `M${f1(x0 - lam)} ${f1(y)}`;
           for (let x = x0 - lam; x < W + lam; x += lam) d += `q${f1(lam / 4)} ${f1(-amp)} ${f1(lam / 2)} 0t${f1(lam / 2)} 0`;
           const top = d;
-          d += `V${G + 6}H${f1(x0 - lam)}z`;
+          d += `V${G + 1}H${f1(x0 - lam)}z`;
           return `<g class="${cls}" style="--wl:${f1(lam)}px"><path d="${d}" fill="${fill}" fill-opacity="${op}"/>${crest ? `<path d="${top}" fill="none" stroke="${crest}" stroke-width="1.4" stroke-linecap="round"/>` : ''}</g>`;
         };
         const bx = h.L + (h.R - h.L) * .28, wx = h.L + (h.R - h.L) * (n ? .78 : .68);
@@ -678,7 +679,7 @@
           const x = h.L + rnd() * (h.R - h.L), y = G - 10 - rnd() * 3;
           glints += `<g transform="translate(${f1(x)} ${f1(y)})"><g class="ut-pop" style="--d:${f1(T.glint + i * .15)}s"><path class="ut-twinkle" style="--td:${f1(1.6 + rnd() * 2)}s;--d:${f1(-rnd() * 3)}s" d="M0-3L.6-.6 3 0 .6.6 0 3-.6.6-3 0-.6-.6z" fill="#fff"/></g></g>`;
         }
-        box.appendChild(stage(r, `<defs><clipPath id="ut-sea-clip"><rect x="0" y="-60" width="${W}" height="${f1(G + 62)}"/></clipPath></defs>
+        box.appendChild(stage(r, `<defs><clipPath id="ut-sea-clip"><rect x="0" y="-60" width="${W}" height="${f1(G + 60)}"/></clipPath></defs>
           <g ${anim('ut-k-rise', T.sea, 1.6, '--dy:14px')}>${wave(G - 10, 3, 64, '#3bc9db', .45, '', 'ut-wave ut-wave-slow')}</g>
           ${whale}${boat}
           <g ${anim('ut-k-rise', T.sea + .2, 1.6, '--dy:12px')}>${wave(G - 5, 2.6, 46, '#99e9f2', .75, '#ffffff', 'ut-wave')}</g>${glints}`, 30));
@@ -755,14 +756,14 @@
         order.forEach(([a, b], i) => { g += `<path class="ut-grow-path" pathLength="1" style="--dur:.45s;--d:${f1(T.lines + .5 + i * .42)}s" d="M${f1(P[a][0])} ${f1(P[a][1])}L${f1(P[b][0])} ${f1(P[b][1])}" stroke="var(--ut-hstar)" stroke-width="1" opacity=".7" fill="none"/>`; });
         P.forEach(([x, y], i) => { g += `<g transform="translate(${f1(x)} ${f1(y)})"><g class="ut-pop" style="--d:${f1(T.lines + i * .07)}s"><circle r="5" fill="var(--ut-hstar)" opacity=".18"/><circle r="2.2" fill="var(--ut-hstar)"/></g></g>`; });
         // The planet rises from the bottom edge of the header.
-        const px = h.L + (h.R - h.L) * (n ? .8 : .72), pr = 21 * s, py = G - pr + 4;
+        const px = h.L + (h.R - h.L) * (n ? .8 : .72), pr = Math.min(21 * s, (G - 14) / 2), py = G - pr - 3;
         gx.planet = [px, py, pr];
         const ring = half => `<path d="M${f1(px - pr * 1.8)} ${f1(py)}A${f1(pr * 1.8)} ${f1(pr * .42)} 0 0 ${half} ${f1(px + pr * 1.8)} ${f1(py)}" stroke="#3fd6ff" stroke-width="${f1(2.6 * s)}" fill="none" opacity=".8" transform="rotate(-14 ${f1(px)} ${f1(py)})"/>`;
         const planet = `<g clip-path="url(#ut-gx-clip)"><g ${anim('ut-k-rise', T.planet, 2.6, `--dy:${f1(pr * 2 + 10)}px;--e:cubic-bezier(.25,.7,.35,1)`)}>
           ${ring(0)}<circle cx="${f1(px)}" cy="${f1(py)}" r="${f1(pr)}" fill="url(#ut-pl2)"/><path d="M${f1(px - pr * .9)} ${f1(py - pr * .3)}c${f1(pr * .6)} ${f1(pr * .2)} ${f1(pr * 1.2)} ${f1(pr * .2)} ${f1(pr * 1.8)} 0M${f1(px - pr * .95)} ${f1(py + pr * .25)}c${f1(pr * .6)} ${f1(pr * .2)} ${f1(pr * 1.3)} ${f1(pr * .2)} ${f1(pr * 1.9)} -${f1(pr * .05)}" stroke="#ffffff44" stroke-width="${f1(2.4 * s)}" fill="none"/>${ring(1)}
           <g transform="translate(${f1(px)} ${f1(py)})"><g class="ut-orbit-x" style="--ox:${f1(pr * 2.3)}px"><g class="ut-orbit-y" style="--oy:${f1(pr * .7)}px"><circle r="${f1(3.4 * s)}" fill="#ffd8a8"/><circle cx="-1" cy="-1" r="${f1(1 * s)}" fill="#f0b77a"/></g></g></g></g></g>`;
         box.appendChild(stage(r, `<defs><radialGradient id="ut-pl2" cx=".35" cy=".3"><stop offset="0" stop-color="#c9bcff"/><stop offset=".6" stop-color="#8b74ff"/><stop offset="1" stop-color="#4b33c9"/></radialGradient>
-          <clipPath id="ut-gx-clip"><rect x="0" y="-60" width="${W}" height="${f1(G + 70)}"/></clipPath></defs>${g}${planet}`, 30));
+          <clipPath id="ut-gx-clip"><rect x="0" y="-60" width="${W}" height="${f1(G + 61)}"/></clipPath></defs>${g}${planet}`, 30));
       });
       if (still()) return;
       const rocket = () => {
