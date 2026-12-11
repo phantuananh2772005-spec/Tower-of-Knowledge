@@ -879,6 +879,11 @@
   function mountFx(key) {
     clearFx();
     fx.key = key;
+    // Decorations start only after the page's own content is in (js/page-ready.js).
+    if (key && window.PageReady && !PageReady.isReady) {
+      if (!fx.waiting) { fx.waiting = true; PageReady.then(() => { fx.waiting = false; if (!fx.layer && root.dataset.uiTheme) mountFx(root.dataset.uiTheme); }); }
+      return;
+    }
     fx.t0 = performance.now();
     if (!key || !document.body || store.get(FX) === 'none') return;
     const layer = html('div', still() ? 'ut-still' : (fx.grown ? 'ut-grown' : ''));
@@ -1062,7 +1067,8 @@
     if (!grid) return;
     grid.replaceChildren();
     if (!themeList.length) {
-      grid.appendChild(html('p', 'ut-card-desc', token() ? 'Đang tải các bộ giao diện...' : 'Đăng nhập để xem các bộ giao diện.'));
+      if (token()) for (let i = 0; i < 3; i++) grid.appendChild(html('div', 'ut-skel-card'));
+      else grid.appendChild(html('p', 'ut-card-desc', 'Đăng nhập để xem các bộ giao diện.'));
       return;
     }
     themeList.filter(t => t.status === 'ACTIVE' || t.owned).forEach(theme => {

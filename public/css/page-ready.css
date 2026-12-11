@@ -1,0 +1,27 @@
+/* Skeleton while the first account data loads (html.tt-booting, set by js/page-ready.js). */
+html.tt-booting :is(.user-display-name, #sidebar-user-rank, #sidebar-pet-name, #sidebar-pet-buff, #sidebar-streak-val,
+  .user-coins-val, #hub-streak-badge, #hub-level-label, #hub-exp-label, #hub-next-level, #hub-target-desc, #hub-pet-name,
+  #daily-quest-summary, [id^="quest-progress-"][id$="-text"], [data-quest-reward], #current-pet-name,
+  #lobby-sub-tier, #lobby-all-tier, #arena-lobby-pet-name, #more-sheet-quest-badge) {
+  color: transparent !important; border-color: transparent !important; text-shadow: none !important;
+  background: var(--tt-skel-base) !important; background-image: var(--tt-skel-shine) !important; background-size: 220% 100% !important;
+  border-radius: 6px; animation: tt-skel 1.3s ease-in-out infinite; user-select: none; -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+html.tt-booting :is(#sidebar-pet-avatar, #hub-pet-avatar, .user-avatar-slot) {
+  background: var(--tt-skel-base) !important; background-image: var(--tt-skel-shine) !important; background-size: 220% 100% !important;
+  border-color: transparent !important; box-shadow: none !important; border-radius: 12px; animation: tt-skel 1.3s ease-in-out infinite;
+}
+html.tt-booting :is(#sidebar-pet-avatar, #hub-pet-avatar, .user-avatar-slot) > *,
+html.tt-booting :is(#hub-pet-avatar, #sidebar-pet-avatar) { color: transparent !important; }
+html.tt-booting :is(#sidebar-pet-avatar, #hub-pet-avatar, .user-avatar-slot) > * { visibility: hidden; }
+html.tt-booting :is(#hub-exp-bar, [id^="quest-progress-"][id$="-bar"]) { opacity: 0; }
+html.tt-booting #hub-daily-quests button { color: transparent !important; }
+:root { --tt-skel-base: color-mix(in srgb, var(--border, #e5e7eb) 75%, transparent);
+  --tt-skel-shine: linear-gradient(90deg, transparent 30%, color-mix(in srgb, var(--card, #fff) 70%, transparent) 50%, transparent 70%); }
+@keyframes tt-skel { from { background-position: 120% 0; } to { background-position: -120% 0; } }
+@media (prefers-reduced-motion: reduce) { html.tt-booting * { animation-duration: 0s !important; } }
+/* Real content fades in gently when the skeleton goes away. */
+html.tt-ready :is(.user-display-name, #hub-level-label, #hub-pet-name, #sidebar-pet-name) { animation: tt-skel-in .35s ease-out; }
+@keyframes tt-skel-in { from { opacity: 0; } }
+/* Theme shop placeholders. */
+.ut-skel-card { min-height: 220px; border-radius: 18px; background: var(--tt-skel-base); background-image: var(--tt-skel-shine); background-size: 220% 100%; animation: tt-skel 1.3s ease-in-out infinite; }
