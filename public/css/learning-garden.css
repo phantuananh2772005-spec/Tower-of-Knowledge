@@ -78,13 +78,5 @@
 .garden-chapter-heading{z-index:4}
 .garden-stars{background:#fffdf1ed;border-radius:20px;padding:2px 7px;text-shadow:none}
 .dark .garden-stars{background:#20392df2}
-[data-scenic-theme="halloween"] .garden-map{--garden-ground:#ebe5d6}
-[data-scenic-theme="teachers"] .garden-map{--garden-ground:#f0eddb}
-[data-scenic-theme="christmas"] .garden-map{--garden-ground:#e8eeeb}
-[data-scenic-theme="new-year"] .garden-map{--garden-ground:#ede9df}
-[data-scenic-theme="tet"] .garden-map{--garden-ground:#f0e9d7}
-[data-scenic-theme="valentine"] .garden-map{--garden-ground:#f1e7df}
-[data-scenic-theme="womens-day"] .garden-map{--garden-ground:#eeeadd}
-[data-scenic-theme="youth-spring"] .garden-map{--garden-ground:#e5eedc}
 .dark .garden-chapters{background:#20302b}
 .dark .garden-scene{filter:brightness(.61) saturate(.75)}

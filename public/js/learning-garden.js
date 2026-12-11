@@ -85,8 +85,7 @@ function renderLearningGarden(courseData) {
     container.appendChild(section);
   });
   const artQuery=matchMedia('(max-width:767px)'),loaded=new Set();
-  const themes=['sky','halloween','teachers','christmas','new-year','tet','valentine','womens-day','youth-spring'];
-  const theme=()=>themes.includes(document.documentElement.dataset.scenicTheme)?document.documentElement.dataset.scenicTheme:'sky';
+  const theme=()=>'sky';
   const loadArt=scene=>{
     if(!scene)return;
     loaded.add(scene);

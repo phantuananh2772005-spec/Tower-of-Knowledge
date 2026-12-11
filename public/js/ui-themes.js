@@ -914,13 +914,11 @@
   // ---------------------------------------------------------------- applying a theme
   let worn = null;          // key of the theme the server says is worn
   let previewing = null;    // { key, timer, bar }
-  let scenicWas = null;
 
   function applyKey(key) {
     if (!valid(key)) key = null;
     const before = root.dataset.uiTheme || null;
     if (key) {
-      if (!root.classList.contains('ui-themed')) scenicWas = root.classList.contains('scenic-skin');
       root.dataset.uiTheme = key;
       root.classList.add('ui-themed');
       root.classList.remove('scenic-skin');
@@ -928,11 +926,9 @@
       delete root.dataset.uiTheme;
       if (root.classList.contains('ui-themed')) {
         root.classList.remove('ui-themed');
-        if (scenicWas ?? store.get('tok-scenic-skin') !== 'off') root.classList.add('scenic-skin');
+        root.classList.add('scenic-skin');
       }
     }
-    const box = document.getElementById('scenic-skin-enabled');
-    if (box) box.disabled = !!key;
 
     if (document.body && (before !== key || !!fx.layer !== !!key)) { fx.grown = before === key && fx.grown; mountFx(key); }
   }

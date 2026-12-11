@@ -239,7 +239,6 @@ html.ut-modal #ut-fx { z-index: 0; }
 .ut-chip[aria-pressed="true"] { border-color: var(--sw-accent, #10b981); box-shadow: inset 0 0 0 1px var(--sw-accent, #10b981); color: var(--sw-accent, #059669); }
 .ut-chip .ut-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--sw-btn, #10b981); }
 .ut-fx-toggle { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--muted-foreground); }
-html.ui-themed .scenic-choice { opacity: .5; }
 .collection-tabs .ut-lib-tab[aria-pressed="true"] { background: var(--card); color: var(--foreground); box-shadow: 0 1px 2px #0001; }
 .ut-lib-grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
 .ut-lib-tile { display: flex; flex-direction: column; gap: 6px; padding: 8px; border-radius: 14px; border: 1px solid var(--border); background: var(--card); text-align: left; cursor: pointer; color: var(--foreground); }
