@@ -252,6 +252,21 @@
     }
   }
 
+  // Keep the lobby card honest (done today / in progress) whenever it comes into view.
+  let lastCardCheck = 0;
+  function watchCard() {
+    const card = document.getElementById('card-mode-daily');
+    if (!card || typeof IntersectionObserver !== 'function') return;
+    new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting) || !localStorage.getItem('tok_token')) return;
+      if (Date.now() - lastCardCheck < 30000) return;
+      lastCardCheck = Date.now();
+      api('/today').then(today => { state.today = today; setCardStatus(today); }).catch(() => {});
+    }).observe(card);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watchCard);
+  else watchCard();
+
   window.openDailyChallenge = openDailyChallenge;
   window.closeDailyChallenge = closeDailyChallenge;
 })();
