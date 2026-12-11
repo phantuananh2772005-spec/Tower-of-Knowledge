@@ -231,16 +231,16 @@
         }), '', `0 0 ${lenH} 40`));
         h.style.transform = `translate(${f1(x0)}px, ${f1(y0 - 12)}px)`;
         box.appendChild(h);
-      });
-      // Behind the content: the vine down the menu edge and the corner web with its spider.
-      placed((box, r) => {
-        const y0 = r.topBottom - 3;
+        // Down the menu edge: edges may overlap, only the page content may not.
         if (r.side) {
           const lenV = Math.max(100, (r.side.bottom - r.topBottom) * .62);
           const v = html('div', 'ut-abs', svg(40, lenV, vine({ len: lenV, map: (a, c) => [14 + c, a], dur: 9, sides: [1, 1, -1], pumpkins: [.7], amp: 4 }), '', `0 0 40 ${lenV}`));
           v.style.transform = `translate(${f1(r.side.right - 15)}px, ${f1(y0)}px)`;
           box.appendChild(v);
         }
+      });
+      // Behind the content: the corner web with its spider.
+      placed((box, r) => {
         // Corner spider web with a spider on a thread.
         const web = html('div', 'ut-abs ut-web', svg(130, 130, `<g stroke="var(--ut-web)" stroke-width=".9" fill="none">
           ${[0, 18, 36, 54, 72, 90].map(a => { const t = (180 + a) * Math.PI / 180; return `<path d="M130 0L${f1(130 + 130 * Math.cos(t))} ${f1(-130 * Math.sin(t))}"/>`; }).join('')}
@@ -363,14 +363,16 @@
         }), '', '0 0 260 220'));
         b.style.transform = `translate(${f1(r.mainLeft - 6)}px, ${f1(r.H - 220 * s)}px)`;
         box.appendChild(b);
+      }, true);
+      placed((box, r) => {
         // A smaller sprig peeking over the header's right side.
         if (!narrow()) {
           const t = html('div', 'ut-abs', svg(150, 70, `<path class="ut-grow-path" pathLength="1" style="--dur:3s" d="M150 10C120 14 96 26 60 30 40 32 22 40 6 52" stroke="#6b3a2a" stroke-width="3" fill="none" stroke-linecap="round"/>
             ${[[60, 30, 1], [100, 20, .9], [30, 40, .8], [128, 14, .5], [8, 52, .75]].map(([x, y, sc], i) => `<g transform="translate(${x} ${y}) scale(${sc})"><g class="ut-pop" style="--d:${f1(1.5 + i * .3)}s">${ART.flower('#ffc4d6', '#e0628a', 7, true)}</g></g>`).join('')}`));
-          t.style.transform = `translate(${f1(r.W - 150)}px, ${f1(r.topBottom - 16)}px)`;
+          t.style.transform = `translate(${f1(r.W - 150)}px, ${f1(r.topBottom - 14)}px)`;
           box.appendChild(t);
         }
-      }, true);
+      });
       particles(layer, 14, i => svg(14, 14, `<path transform="translate(7 7) rotate(${i * 33})" d="M0-6C4-4 5 2 0 6-5 2-4-4 0-6z" fill="${i % 4 ? '#ffc4d6' : '#ff9ebb'}" stroke="#f29bb6" stroke-width=".5"/>`), { min: 12, max: 20 });
       // A butterfly flutters across now and then.
       every(24000, 38000, () => {
