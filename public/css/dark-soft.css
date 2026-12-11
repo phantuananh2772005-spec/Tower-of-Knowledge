@@ -1,0 +1,16 @@
+/* Dark mode, softened: strong Tailwind colours (rose/red/orange/amber/emerald buttons and badges)
+   are toned down so they don't glare on dark backgrounds. Light mode is untouched.
+   Themed buttons (html.ui-themed) already use the theme's muted accent, so emerald is only softened
+   in the default look. */
+html.dark :is(button, a, span, div):is(
+  [class*="from-rose-"], [class*="from-red-"], [class*="from-orange-"], [class*="from-amber-"], [class*="from-cyan-"], [class*="from-indigo-"], [class*="from-violet-"], [class*="from-fuchsia-"],
+  [class*="bg-rose-5"], [class*="bg-rose-6"], [class*="bg-red-5"], [class*="bg-red-6"], [class*="bg-orange-5"], [class*="bg-orange-6"],
+  [class*="bg-amber-5"]:not([class*="bg-amber-500/"]), [class*="bg-cyan-6"], [class*="bg-indigo-6"], [class*="bg-violet-6"]) {
+  filter: saturate(.7) brightness(.93);
+}
+html.dark:not(.ui-themed) :is(button, a, span, div):is([class*="bg-emerald-5"]:not([class*="bg-emerald-500/"]), [class*="bg-emerald-6"], [class*="bg-emerald-7"], [class*="bg-teal-6"], [class*="from-emerald-"]) {
+  filter: saturate(.72) brightness(.94);
+}
+/* Bright coloured text on dark: a touch less vivid. */
+html.dark:not(.ui-themed) :is(.text-emerald-400, .text-emerald-500, .text-emerald-600, .text-cyan-500, .text-cyan-600) { filter: saturate(.8); }
+html.dark :is(.text-amber-500, .text-amber-600, .text-rose-500, .text-orange-500) { filter: saturate(.8) brightness(.97); }

@@ -1,6 +1,6 @@
 /* Layered seasonal study scenes. Original UI remains functional below decoration. */
 html.scenic-skin{--background:var(--scene-bg,#f7f3eb);--card:var(--scene-paper,#fffdf8);--foreground:var(--scene-ink,#183c35);--card-foreground:var(--scene-ink,#183c35);--border:var(--scene-border,#e1d8c6);--muted-foreground:#65776f;background:var(--scene-bg,#f7f3eb)}
-html.scenic-skin.dark{--background:#141d21;--card:#202a2e;--foreground:#f0e9dc;--card-foreground:#f0e9dc;--border:#41504f;--muted-foreground:#b6c1b9;background:#141d21}
+html.scenic-skin.dark{--background:#1f2a2e;--card:#29363b;--foreground:#ece6da;--card-foreground:#ece6da;--border:#44534f;--muted-foreground:#b3bdb6;background:#1f2a2e}
 .scenic-skin #app-topbar{background-color:#f6e6d9;background-image:linear-gradient(90deg,#fffaf0aa,transparent 65%),var(--scene-header-pc);background-size:cover;background-position:center 70%;border-color:#d8c7b0}
 .scenic-skin #topbar-right{position:relative;z-index:2}.scenic-skin #app-topbar #topbar-title{color:#173d37;text-shadow:0 1px 4px #fff9}.scenic-skin #topbar-breadcrumb{color:#48615e}.scenic-skin #sidebar-toggle-btn{color:#365552}.scenic-skin #btn-topbar-settings{background:#fffaf0d9;border-color:#cdbda6;color:#34544f}
 .scenic-skin #app-sidebar{position:sticky;background-color:#faf6ed;background-image:var(--scene-sidebar);background-repeat:no-repeat;background-position:center bottom 42px;background-size:256px auto;color:#1e423b}
