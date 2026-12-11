@@ -12,8 +12,9 @@
     return { coins, exp };
   }
 
-  function delta(result, hp) {
-    if (result === 'WIN') return hp >= 50 ? 30 : 25;
+  // The +5 bonus needs at least half of the starting HP left (100 HP in a 10-round match).
+  function delta(result, hp, maxHp = 100) {
+    if (result === 'WIN') return hp * 2 >= maxHp ? 30 : 25;
     return result === 'LOSE' ? -15 : 0;
   }
 

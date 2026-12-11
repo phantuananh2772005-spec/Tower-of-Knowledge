@@ -943,6 +943,12 @@
 <select class="text-xs font-semibold bg-[var(--background)] border border-[var(--border)] rounded-xl px-3 py-2 cursor-pointer" id="lobby-subject" onchange="renderLobby()">
 <option value="csdl">Cơ sở dữ liệu</option>
 </select>
+<label for="lobby-rounds">Số câu</label>
+<select class="text-xs font-semibold bg-[var(--background)] border border-[var(--border)] rounded-xl px-3 py-2 cursor-pointer" id="lobby-rounds" title="Trận hạng chỉ ghép với người chọn cùng số câu">
+<option value="10" selected>10 câu</option>
+<option value="20">20 câu</option>
+<option value="30">30 câu</option>
+</select>
 </div><div class="grid grid-cols-2 gap-3 max-w-sm mx-auto text-xs shrink-0 arena-garden-ranks">
 <div class="rounded-xl border border-[var(--border)] p-3 space-y-1">
 <p class="text-[10px] uppercase tracking-wider text-[var(--muted-foreground)] font-semibold">Hạng môn</p>
@@ -1062,6 +1068,14 @@
           <div class="flex flex-wrap items-center justify-center gap-3 shrink-0 py-1">
             <select id="casual-subject" class="text-xs font-semibold bg-[var(--background)] border border-[var(--border)] rounded-xl px-3 py-2 cursor-pointer">
               <option value="csdl">Cơ sở dữ liệu</option>
+            </select>
+            <select id="casual-rounds" onchange="syncCasualRoomSettings()" title="Số câu của trận" class="text-xs font-semibold bg-[var(--background)] border border-[var(--border)] rounded-xl px-3 py-2 cursor-pointer">
+              <option value="5">5 câu</option>
+              <option value="10" selected>10 câu</option>
+              <option value="15">15 câu</option>
+              <option value="20">20 câu</option>
+              <option value="25">25 câu</option>
+              <option value="30">30 câu</option>
             </select>
           </div>
 
@@ -4341,7 +4355,7 @@
       liveSocket.off('queue_waiting');
 
       const joinQueue = () => {
-        liveSocket.emit('join_queue', { subject_id: subjectId });
+        liveSocket.emit('join_queue', { subject_id: subjectId, round_count: selectedRoundCount('lobby-rounds') });
       };
 
       if (liveSocket.connected) {
@@ -8583,7 +8597,8 @@
         if (sub) liveSocket.emit('casual_create_or_update_room', {
           roomCode: currentCasualRoomCode,
           playerInfo: getMyCasualPlayerInfo(),
-          subject_id: sub
+          subject_id: sub,
+          round_count: selectedRoundCount('casual-rounds')
         });
       }
 
@@ -8683,6 +8698,8 @@
     // Đưa ô slot 2 về trạng thái dấu [+] mời bạn
     function clearCasualPartner() {
       currentCasualParty.partner = null;
+      const roundsSelect = document.getElementById('casual-rounds');
+      if (roundsSelect) roundsSelect.disabled = false;
 
       const p2Empty = document.getElementById('casual-p2-empty');
       const p2Occupied = document.getElementById('casual-p2-occupied');
@@ -8759,6 +8776,9 @@
       if (!data || !myId) return;
       const subject = document.getElementById('casual-subject');
       if (subject && data.subject_id) subject.value = data.subject_id;
+      const rounds = document.getElementById('casual-rounds');
+      if (rounds && data.round_count) rounds.value = String(data.round_count);
+      if (rounds) rounds.disabled = Boolean(data.guest?.userId === myId && data.host?.userId !== myId);
       const previousPartner = currentCasualParty.roomCode === data.roomCode
         ? currentCasualParty.partner
         : null;
@@ -8833,6 +8853,24 @@
       }
     }
 
+    function selectedRoundCount(selectId) {
+      const value = Number(document.getElementById(selectId)?.value);
+      return Number.isInteger(value) ? value : 10;
+    }
+
+    // Chủ phòng đổi số câu: đồng bộ lại phòng để khách thấy cùng cấu hình.
+    function syncCasualRoomSettings() {
+      if (!currentCasualParty?.isHost || !currentCasualRoomCode) return;
+      if (typeof liveSocket === 'undefined' || !liveSocket?.connected) return;
+      const sub = document.getElementById('casual-subject')?.value;
+      if (sub) liveSocket.emit('casual_create_or_update_room', {
+        roomCode: currentCasualRoomCode,
+        playerInfo: getMyCasualPlayerInfo(),
+        subject_id: sub,
+        round_count: selectedRoundCount('casual-rounds')
+      });
+    }
+
     async function startCasualFriendMatch(partner = currentCasualParty.partner) {
       if (!partner?.isBot) {
         handleCasualStartClick();
@@ -8849,7 +8887,7 @@
         const response = await fetch('/api/arena/create-match', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
-          body: JSON.stringify({ opponent_id: partner.id, subject_id: subject })
+          body: JSON.stringify({ opponent_id: partner.id, subject_id: subject, round_count: selectedRoundCount('casual-rounds') })
         });
         const result = await response.json();
         if (!result.success || !result.data) throw new Error(result.error?.message || 'Không thể bắt đầu trận.');
@@ -8896,7 +8934,8 @@
         if (sub) liveSocket.emit('casual_create_or_update_room', {
           roomCode: currentCasualRoomCode,
           playerInfo: getMyCasualPlayerInfo(),
-          subject_id: sub
+          subject_id: sub,
+          round_count: selectedRoundCount('casual-rounds')
         });
       }
     }

@@ -120,6 +120,7 @@ function announceCasualRoom(io, room) {
     host: member(room.host),
     guest: member(room.guest),
     subject_id: room.subject_id,
+    round_count: room.round_count,
     status: room.guest ? 'READY' : 'WAITING'
   });
 }
@@ -279,14 +280,14 @@ function matchNotice(match, userId, isCasual) {
   };
 }
 
-async function pairMatch(io, state, player1, player2, subjectId, mode, isCasual = false) {
+async function pairMatch(io, state, player1, player2, subjectId, mode, isCasual = false, roundCount = undefined) {
   const humans = [player1, player2].filter(player => player.socket);
   if (humans.some(player => !player.socket.connected || busyInMatch(io, state, player.userId))) {
     throw new Error('Một người chơi không còn sẵn sàng ghép trận.');
   }
   humans.forEach(player => state.pairing.add(player.userId));
   try {
-    const match = await arenaService.createMatch(player1.userId, player2.userId, subjectId, mode);
+    const match = await arenaService.createMatch(player1.userId, player2.userId, subjectId, mode, roundCount);
     for (const player of humans) {
       if (player.socket.connected) await joinMatchRoom(state, player.socket, match);
     }
@@ -362,17 +363,20 @@ function initArenaSocket(io) {
       });
     }
 
-    handle('join_queue', async ({ subject_id }) => {
+    handle('join_queue', async ({ subject_id, round_count }) => {
       const subjectId = await verifySubject(subject_id);
+      const roundCount = arenaService.normalizeRoundCount('RANKED', round_count);
       if (!socket.connected || busyInMatch(io, state, userId)) throw new Error('Bạn đang có một trận đấu.');
       removeQueuedPlayer(state, userId);
 
-      const opponent = [...state.queue.values()].find(entry => entry.subjectId === subjectId && entry.socket.connected);
+      // Only players who picked the same subject and the same number of questions are paired.
+      const opponent = [...state.queue.values()].find(entry => entry.subjectId === subjectId
+        && entry.roundCount === roundCount && entry.socket.connected);
       const player = { userId, socket };
       if (opponent) {
         removeQueuedPlayer(state, opponent.userId);
         try {
-          await pairMatch(io, state, player, opponent, subjectId, 'RANKED');
+          await pairMatch(io, state, player, opponent, subjectId, 'RANKED', false, roundCount);
         } catch (error) {
           opponent.socket.emit('error_msg', error.message);
           throw error;
@@ -380,14 +384,14 @@ function initArenaSocket(io) {
         return;
       }
 
-      const entry = { ...player, subjectId };
+      const entry = { ...player, subjectId, roundCount };
       entry.timer = setTimeout(async () => {
         if (state.queue.get(userId) !== entry) return;
         try {
           const botId = await pickPracticeBot();
           if (state.queue.get(userId) !== entry || !socket.connected) return;
           removeQueuedPlayer(state, userId, socket.id);
-          await pairMatch(io, state, player, { userId: botId }, subjectId, 'PRACTICE');
+          await pairMatch(io, state, player, { userId: botId }, subjectId, 'PRACTICE', false, roundCount);
         } catch (error) {
           if (state.queue.get(userId) === entry) removeQueuedPlayer(state, userId, socket.id);
           if (!state.queue.has(userId) && socket.connected && !busyInMatch(io, state, userId)) {
@@ -427,9 +431,10 @@ function initArenaSocket(io) {
       return result;
     });
 
-    handle('casual_create_or_update_room', async ({ roomCode, playerInfo, subject_id }) => {
+    handle('casual_create_or_update_room', async ({ roomCode, playerInfo, subject_id, round_count }) => {
       const code = roomCodeOf(roomCode);
       const subjectId = await verifySubject(subject_id);
+      const roundCount = arenaService.normalizeRoundCount('CASUAL', round_count);
       if (!socket.connected) return;
       const existing = state.rooms.get(code);
       if (existing && existing.host.userId !== userId) throw new Error('Mã phòng này đang được sử dụng.');
@@ -440,6 +445,7 @@ function initArenaSocket(io) {
         host: roomPlayer(socket, playerInfo, true),
         guest: existing?.guest ?? null,
         subject_id: subjectId,
+        round_count: roundCount,
         starting: false
       };
       state.rooms.set(code, room);
@@ -491,7 +497,7 @@ function initArenaSocket(io) {
       removeQueuedPlayer(state, guestSocket.user.id);
       try {
         await pairMatch(io, state, { userId, socket }, { userId: guestSocket.user.id, socket: guestSocket },
-          room.subject_id, 'CASUAL', true);
+          room.subject_id, 'CASUAL', true, room.round_count);
         removeCasualRoom(io, state, room);
       } finally {
         room.starting = false;

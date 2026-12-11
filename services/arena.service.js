@@ -7,13 +7,28 @@ const { correctAnswer, gradeQuestion, pairMatches, presentQuestion } = require('
 const { mutateCoinsInTransaction } = require('./wallet.service');
 const { recordQuestionAnswer } = require('./question-stats');
 
-const MAX_ROUNDS = 10;
+const MAX_ROUNDS = 30;
+const DEFAULT_ROUNDS = 10;
+// Ranked players are only paired with others who picked the same length, so ranked offers fixed sizes.
+const RANKED_ROUND_COUNTS = [10, 20, 30];
+const MIN_FREE_ROUNDS = 5;
+// HP grows with the match length so a full match keeps the same pace as the classic 10 rounds / 100 HP.
+const hpForRounds = rounds => rounds * 10;
+
+function normalizeRoundCount(mode, value) {
+  if (value === undefined || value === null) return DEFAULT_ROUNDS;
+  const allowed = mode === 'RANKED'
+    ? RANKED_ROUND_COUNTS.includes(value)
+    : Number.isInteger(value) && value >= MIN_FREE_ROUNDS && value <= MAX_ROUNDS;
+  if (!allowed) throw new Error(mode === 'RANKED' ? 'Đấu hạng chỉ có 10, 20 hoặc 30 câu.' : 'Số câu phải từ 5 đến 30.');
+  return value;
+}
 const MODES = ['RANKED', 'CASUAL', 'PRACTICE'];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const answerFields = new Set([
   'match_id', 'user_id', 'round_no', 'selected_option_position', 'submitted_text', 'response'
 ]);
-const matchColumns = 'id, subject_id, mode, status, started_at, finished_at, finish_reason, season_no';
+const matchColumns = 'id, subject_id, mode, status, started_at, finished_at, finish_reason, season_no, round_count, initial_hp';
 // Seconds a player has to answer each round, by question type (the battle screen shows the same timer).
 const ROUND_SECONDS = { MULTIPLE_CHOICE: 10, FILL_BLANK: 12, ORDERING: 16, MATCHING: 18 };
 // Extra time for the intro animation on the client and network delay before a round counts as missed.
@@ -33,10 +48,10 @@ function requireRound(roundNo) {
   }
 }
 
-async function selectActiveQuestions(tx, subjectId) {
+async function selectActiveQuestions(tx, subjectId, count = DEFAULT_ROUNDS) {
   const questions = await tx.query(
     'SELECT q.id FROM v_question_bank q WHERE q.subject_id = $1 AND q.is_active ORDER BY random() LIMIT $2',
-    [subjectId, MAX_ROUNDS]
+    [subjectId, count]
   );
   return questions.map(question => question.id);
 }
@@ -146,20 +161,30 @@ function getMatchState(matchId, participantId) {
 }
 
 function createArenaService({ selectRoundQuestions = selectActiveQuestions } = {}) {
-  async function createMatch(player1Id, player2Id, subjectId, mode = 'PRACTICE') {
+  async function createMatch(player1Id, player2Id, subjectId, mode = 'PRACTICE', roundCount = DEFAULT_ROUNDS) {
     requireUuid(player1Id, 'Không tìm thấy người chơi thứ nhất.');
     requireUuid(player2Id, 'Không tìm thấy người chơi thứ hai.');
     requireUuid(subjectId, 'Môn thi đấu không hợp lệ.');
     if (player1Id.toLowerCase() === player2Id.toLowerCase()) throw new Error('Trận đấu cần hai người chơi khác nhau.');
     if (!MODES.includes(mode)) throw new Error('Chế độ đấu không hợp lệ.');
+    const wanted = normalizeRoundCount(mode, roundCount);
 
     return db.transaction(async tx => {
       const subject = await tx.queryOne("SELECT id FROM subjects WHERE id = $1 AND status = 'ACTIVE' FOR SHARE", [subjectId]);
       if (!subject) throw new Error('Không tìm thấy môn thi đấu đang mở.');
+      // The selector supplies candidates only. Every issued question must clear the same scope check.
+      const selected = await selectRoundQuestions(tx, subject.id, wanted);
+      if (!Array.isArray(selected) || !selected.length) throw new Error('Môn học chưa có câu hỏi để thi đấu.');
+      if (selected.length > wanted || new Set(selected).size !== selected.length) {
+        throw new Error('Danh sách câu hỏi của trận không hợp lệ.');
+      }
+      // A subject with fewer questions than asked plays every question it has,
+      // but HP follows the length the players chose so a short bank never turns into a one-hit K.O.
+      const rounds = selected.length;
       const match = await tx.queryOne(
-        "INSERT INTO matches (subject_id, mode, status, started_at) VALUES ($1, $2, 'ACTIVE', clock_timestamp())"
-          + ' RETURNING ' + matchColumns,
-        [subject.id, mode]
+        'INSERT INTO matches (subject_id, mode, status, started_at, round_count, initial_hp)'
+          + " VALUES ($1, $2, 'ACTIVE', clock_timestamp(), $3, $4) RETURNING " + matchColumns,
+        [subject.id, mode, rounds, hpForRounds(wanted)]
       );
       const participants = await lockedUsers(tx, [player1Id, player2Id]);
       if (participants.length !== 2 || participants.some(player => player.disabled_at)) {
@@ -173,12 +198,6 @@ function createArenaService({ selectRoundQuestions = selectActiveQuestions } = {
         [match.id, player1Id, player2Id]
       );
 
-      // The selector supplies candidates only. Every issued question must clear the same scope check.
-      const selected = await selectRoundQuestions(tx, subject.id);
-      if (!Array.isArray(selected) || !selected.length) throw new Error('Môn học chưa có câu hỏi để thi đấu.');
-      if (selected.length > MAX_ROUNDS || new Set(selected).size !== selected.length) {
-        throw new Error('Danh sách câu hỏi của trận không hợp lệ.');
-      }
       for (const [index, questionId] of selected.entries()) await openRound(tx, match, questionId, index + 1);
       return matchState(tx, match);
     });
@@ -262,7 +281,7 @@ async function assignRating(tx, match, userId, seasonNo, result, hp) {
     [userId, match.subject_id, seasonNo]
   );
   const before = previous?.points ?? 0;
-  const after = Math.max(0, before + arenaRules.delta(result, hp));
+  const after = Math.max(0, before + arenaRules.delta(result, hp, match.initial_hp));
   await tx.execute(
     'INSERT INTO rank_scores (user_id, subject_id, season_no, points) VALUES ($1, $2, $3, $4)'
       + ' ON CONFLICT (user_id, subject_id, season_no) DO UPDATE SET points = EXCLUDED.points',
@@ -448,6 +467,8 @@ function concludeIfResolved(matchId, userId) {
 
 module.exports = {
   ...createArenaService(),
+  RANKED_ROUND_COUNTS,
+  normalizeRoundCount,
   createArenaService,
   getMatchState,
   checkArenaPair,

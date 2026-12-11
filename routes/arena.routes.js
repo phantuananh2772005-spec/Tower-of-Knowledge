@@ -11,7 +11,7 @@ const { broadcastMatchEnded, broadcastTurn } = require('../sockets/arena.socket'
 const uuidPattern = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const isUuid = value => typeof value === 'string' && uuidPattern.test(value);
 const isText = value => typeof value === 'string' && value.trim().length > 0;
-const isRoundNumber = value => Number.isInteger(value) && value >= 1 && value <= 10;
+const isRoundNumber = value => Number.isInteger(value) && value >= 1 && value <= 30;
 
 function expectKeys(body, required, optional = []) {
   if (!body || typeof body !== 'object' || Array.isArray(body)
@@ -113,13 +113,13 @@ router.get('/bots', async (req, res) => {
 router.post('/create-match', authenticate, async (req, res) => {
   try {
     const body = req.body;
-    expectKeys(body, ['subject_id'], ['opponent_id']);
+    expectKeys(body, ['subject_id'], ['opponent_id', 'round_count']);
     if (!isUuid(body.subject_id) || (Object.hasOwn(body, 'opponent_id') && !isUuid(body.opponent_id))) {
       throw new Error('Mã môn học hoặc đối thủ không hợp lệ.');
     }
     const opponentId = body.opponent_id ?? (await listPracticeBots())[0]?.id;
     if (!opponentId) throw new Error('Chưa có đối thủ luyện tập.');
-    const match = await arena.createMatch(req.user.id, opponentId, body.subject_id, 'PRACTICE');
+    const match = await arena.createMatch(req.user.id, opponentId, body.subject_id, 'PRACTICE', body.round_count);
     return res.apiSuccess(match, 201);
   } catch (error) {
     return res.apiError(error.message, 'CREATE_MATCH_FAILED', 400);
