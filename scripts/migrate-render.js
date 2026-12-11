@@ -30,8 +30,23 @@ async function state(client) {
   return CHECK_TABLES.map(([no, table]) => `${no} ${present.has(table) ? '✓' : '·'} ${table}`).join('\n');
 }
 
+// Asks for the URL in the terminal without echoing it, so it never shows on screen or in history.
+function askHidden(question) {
+  return new Promise(resolve => {
+    const readline = require('node:readline');
+    const rl = readline.createInterface({ input: process.stdin, output: process.stdout, terminal: true });
+    rl._writeToOutput = text => { if (text.includes(question)) process.stdout.write(text); };
+    rl.question(question, answer => {
+      rl.close();
+      process.stdout.write('\n');
+      resolve(answer.trim());
+    });
+  });
+}
+
 async function main() {
-  const raw = process.env.RENDER_ADMIN_DATABASE_URL;
+  const raw = process.env.RENDER_ADMIN_DATABASE_URL
+    || (process.stdin.isTTY ? await askHidden('Dán External Database URL của Render rồi nhấn Enter (sẽ không hiện ra): ') : '');
   if (!raw) throw new Error('Đặt RENDER_ADMIN_DATABASE_URL (External Database URL của database trên Render) rồi chạy lại.');
   const url = new URL(raw);
   if (!/render\.com$/.test(url.hostname)) throw new Error('URL không phải database trên Render: ' + url.hostname);
