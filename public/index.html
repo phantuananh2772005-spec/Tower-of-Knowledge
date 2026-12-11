@@ -297,6 +297,7 @@
 <link rel="stylesheet" href="/css/collection.css">
 <link rel="stylesheet" href="/css/ui-themes.css">
 <link rel="stylesheet" href="/css/dark-soft.css">
+<link rel="stylesheet" href="/css/hub-dashboard.css">
 <script src="/js/ui-themes.js"></script>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen flex font-sans">
@@ -576,229 +577,157 @@
       </div>
     </section>
 
-    <!-- ================= VIEW 3: TRANG CHỦ CHÍNH (HUB OVERVIEW - MẶC ĐỊNH MỞ NGAY) ================= -->
-    <!-- ================= VIEW 3: TRANG CHỦ CHÍNH (COMMAND CENTER ACTION HUB) ================= -->
+    <!-- ================= VIEW 3: TRANG CHỦ (TỔNG QUAN) =================
+         Bố cục một màn hình, đọc theo chữ Z:
+         1. Lời chào + chuỗi ngày + cấp độ (bạn đang ở đâu)
+         2. Mốc tiếp theo + nút học (việc chính, nổi nhất)  |  Tháp mini của môn (cốt lõi: leo tháp)
+         3. Môn đang theo học (đổi tháp)
+         Cột phải: Nhiệm vụ hôm nay → Linh thú → Chơi thêm (việc phụ) -->
     <section id="view-hub" class="app-page">
+      <div class="hd-grid">
 
-      <!-- ================= MAIN COMMAND GRID: 2 CỘT CÂN ĐỐI (MOBILE: TỰ ĐỘNG XẾP DỌC) ================= -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 sm:gap-4 items-stretch">
-
-        <!-- CỘT TRÁI (7 cols trên desktop): TRỌNG TÂM HỌC TẬP & TIẾP TỤC BÀI DỞ -->
-        <div id="hub-welcome-card" class="lg:col-span-7 xl:col-span-8 flex flex-col justify-between p-4 sm:p-6 rounded-2xl sm:rounded-3xl bg-[var(--card)] border border-[var(--border)] shadow-xs relative overflow-hidden space-y-4">
-          
-          <!-- Top Row: Chào mừng & Badge Streak -->
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[var(--border)]/60 pb-3">
-            <div class="min-w-0 flex-1">
-              <span class="text-[10px] sm:text-xs font-bold text-emerald-500 uppercase tracking-wider flex items-center gap-1.5">
-                <span class="inline-block w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                TRUNG TÂM HỌC TẬP
-              </span>
-              <h1 id="hub-welcome-title" class="text-sm sm:text-base md:text-xl font-bold tracking-tight text-[var(--foreground)] leading-tight mt-0.5 break-words">
+        <!-- CỘT TRÁI: LEO THÁP -->
+        <article id="hub-welcome-card" class="hd-card hd-hero">
+          <header class="hd-hero-head">
+            <div class="hd-hello">
+              <span class="hd-eyebrow"><i aria-hidden="true"></i>Trung tâm học tập</span>
+              <h1 id="hub-welcome-title" class="hd-title">
                 <span class="hub-greeting-line">Chào mừng bạn,</span><span class="hub-greeting-name"><span class="user-display-name">Học viên</span>! 👋</span>
               </h1>
+              <p id="hub-target-desc" class="hd-sub">Chinh phục các mốc kiến thức tương tác để nhận Xu & EXP thăng hạng.</p>
             </div>
-            <div class="shrink-0">
-              <span id="hub-streak-badge" class="inline-flex items-center gap-1 text-[11px] sm:text-xs font-bold px-2.5 py-1 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 max-w-full">
-                🔥 Chuỗi học tập: 0 ngày
-              </span>
-            </div>
+            <span id="hub-streak-badge" class="hd-streak">🔥 Chuỗi học tập: 0 ngày</span>
+          </header>
+
+          <div id="hub-level-progress" data-tour="level" class="hd-level" aria-label="Cấp độ và kinh nghiệm">
+            <strong id="hub-level-label">Cấp 1 · Tân thủ</strong>
+            <div class="hd-level-track"><div id="hub-exp-bar" class="hd-level-fill" style="width:0%"></div></div>
+            <span id="hub-exp-label" class="hd-level-exp">0 EXP</span>
+            <span id="hub-next-level" class="hd-level-next">Còn 100 EXP lên Cấp 2</span>
           </div>
 
-          <!-- Mid Row: Thẻ bài học trọng tâm cần tiếp tục (Focus Card) -->
-          <div id="hub-level-progress" data-tour="level" class="rounded-2xl p-3 border border-emerald-500/25 bg-emerald-500/5" aria-label="Cấp độ và kinh nghiệm">
-            <div class="flex items-center justify-between gap-2 text-xs"><strong id="hub-level-label">Cấp 1 · Tân thủ</strong><span id="hub-exp-label" class="font-mono">0 EXP</span></div>
-            <div class="h-2 rounded-full bg-[var(--border)] mt-2 overflow-hidden"><div id="hub-exp-bar" class="h-full bg-emerald-500 transition-all" style="width:0%"></div></div>
-            <p id="hub-next-level" class="text-[11px] text-[var(--muted-foreground)] mt-1.5">Còn 100 EXP lên Cấp 2</p>
-          </div>
-          <div id="hub-learning-slot">
-          <div id="hub-continue-learning-card" class="hidden rounded-2xl p-3.5 sm:p-4 bg-[var(--background)]/80 border border-emerald-500/30 flex flex-col gap-3 shadow-2xs">
-            <div class="flex items-start sm:items-center gap-3 min-w-0">
-              <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-xl sm:text-2xl shrink-0 mt-0.5 sm:mt-0">
-                📖
+          <div class="hd-hero-body">
+            <div id="hub-learning-slot" class="hd-focus-slot">
+              <div id="hub-continue-learning-card" class="hidden hd-focus">
+                <span class="hd-label">Mốc tiếp theo</span>
+                <span id="hub-focus-chapter-tag" class="hd-focus-chapter"></span>
+                <span id="hub-focus-title" class="hd-focus-title"></span>
+                <p id="hub-focus-desc" class="hd-focus-desc"></p>
+                <div id="hub-focus-steps" class="hd-steps" aria-hidden="true"></div>
+                <div class="hd-focus-foot">
+                  <span class="hd-focus-reward-wrap"><span class="hd-label">Thưởng</span><span id="hub-focus-reward" class="hd-focus-reward"></span></span>
+                  <button id="btn_hub_start_focus_moc" onclick="startFocusMocLearning()" class="hd-cta">
+                    <span>🚀 Bắt đầu học ngay</span>
+                  </button>
+                </div>
               </div>
-              <div class="min-w-0 flex-1">
-                <span id="hub-focus-chapter-tag" class="text-[10px] sm:text-[11px] font-bold text-emerald-600 font-mono uppercase tracking-wide block truncate"></span>
-                <span id="hub-focus-title" class="text-sm sm:text-base font-bold text-[var(--foreground)] block break-words mt-0.5"></span>
-                <p id="hub-focus-desc" class="text-[11px] text-[var(--muted-foreground)] mt-0.5 line-clamp-1"></p>
+              <div class="hd-focus-empty">
+                <span class="hd-focus-empty-icon" aria-hidden="true">🧭</span>
+                <strong>Chọn môn để dựng tháp của bạn</strong>
+                <p>Mỗi môn là một tòa tháp, mỗi chương là một tầng. Đăng ký một môn để bắt đầu leo.</p><button type="button" onclick="navTo('catalog')" class="hd-cta hd-cta-empty">🔍 Chọn môn trong Kho môn</button>
               </div>
             </div>
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-2 border-t border-[var(--border)]/40">
-              <div class="flex items-center justify-between sm:justify-start gap-2">
-                <span class="text-[10px] text-[var(--muted-foreground)] uppercase font-semibold">Phần thưởng:</span>
-                <span id="hub-focus-reward" class="text-xs font-bold text-amber-500 font-mono"></span>
+
+            <div id="hub-tower-mini" class="hd-tower" aria-label="Tháp của môn đang học">
+              <div class="hd-tower-head">
+                <span class="hd-label">Tháp đang leo</span>
+                <span id="hub-tower-course" class="hd-tower-course">—</span>
+                <span id="hub-tower-pct" class="hd-tower-pct">0%</span>
               </div>
-              <button id="btn_hub_start_focus_moc" onclick="startFocusMocLearning()" class="w-full sm:w-auto py-3 sm:py-2.5 px-6 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-sm shadow-md transition cursor-pointer flex items-center justify-center gap-2 hover:scale-[1.02] active:scale-95 duration-150">
-                <span>🚀</span>
-                <span>Bắt đầu học ngay</span>
-                <span>→</span>
-              </button>
-            </div>
-          </div>
-
-          </div>
-
-          <!-- Bottom Row: Mô tả hành động & Phím điều hướng nhanh -->
-          <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 pt-1">
-            <p id="hub-target-desc" class="text-[11px] text-[var(--muted-foreground)] line-clamp-2 sm:truncate max-w-md">
-              Chinh phục các mốc kiến thức tương tác để nhận Xu & EXP thăng hạng.
-            </p>
-            <div class="flex items-center gap-2 w-full sm:w-auto">
-              <button id="btn_hub_tieptuc_csdl" data-tour="catalog" onclick="handleHubMainAction()" class="flex-1 sm:flex-none px-3.5 py-2 sm:py-1.5 rounded-xl border border-[var(--border)] hover:bg-[var(--background)] text-xs font-semibold text-[var(--foreground)] transition cursor-pointer flex items-center justify-center gap-1.5 shadow-2xs whitespace-nowrap">
+              <ol id="hub-tower-floors" class="hd-floors"></ol>
+              <button id="btn_hub_tieptuc_csdl" data-tour="catalog" onclick="handleHubMainAction()" class="hd-tower-open">
                 <span>🔍</span>
                 <span>Khám phá Kho môn</span>
                 <span>→</span>
               </button>
-              <button id="btn_hub_khampha_kho_mon" onclick="navTo('catalog')" class="hidden flex-1 sm:flex-none px-3 py-2 sm:py-1.5 rounded-xl border border-dashed border-[var(--border)] hover:border-emerald-500/50 hover:bg-emerald-500/5 text-xs font-semibold text-[var(--muted-foreground)] hover:text-emerald-600 transition cursor-pointer flex items-center justify-center gap-1 shrink-0">
-                <span>+</span>
-                <span>Kho môn</span>
-              </button>
             </div>
           </div>
 
-        </div>
-
-        <!-- CỘT PHẢI (5 cols trên desktop): LINH THÚ PET & NHIỆM VỤ HÀNG NGÀY -->
-        <div id="hub-companion-card" class="lg:col-span-5 xl:col-span-4 flex flex-col justify-between p-4 sm:p-5 rounded-2xl sm:rounded-3xl bg-[var(--card)] border border-[var(--border)] shadow-xs space-y-3.5">
-          
-          <!-- Mini Pet Companion Status -->
-          <div onclick="navTo('pet')" title="Ghé thăm Linh Thú" class="flex items-center gap-3 p-2.5 rounded-2xl bg-[var(--background)]/60 border border-[var(--border)] hover:border-cyan-500/40 cursor-pointer group transition">
-            <div id="hub-pet-avatar" class="w-14 h-14 sm:w-16 sm:h-16 flex items-center justify-center select-none group-hover:scale-105 transition shrink-0">
-              <span class="text-4xl sm:text-5xl pet-animated select-none">🐉</span>
+          <div id="hub-courses-card" class="hd-courses">
+            <span class="hd-label">Môn đang theo học</span>
+            <div id="hub-enrolled-courses-grid" class="hd-course-list">
+              <div class="tt-skel-card" aria-hidden="true"><i></i><b></b><b></b><span></span></div>
             </div>
-            <div class="min-w-0 flex-1">
-              <div class="flex items-center justify-between gap-1">
-                <span id="hub-pet-name" class="text-xs font-bold text-cyan-600 truncate">Rồng Lửa Sparky</span>
-                <span class="text-[9px] font-bold px-1.5 py-0.5 rounded-md bg-cyan-500/10 text-cyan-500 font-mono shrink-0">ĐỒNG HÀNH</span>
-              </div>
-              <p class="text-[11px] text-[var(--muted-foreground)] mt-0.5 line-clamp-1 italic">"Hôm nay cùng leo tháp nhé!"</p>
-              <span class="text-[10px] text-cyan-500 hover:underline font-semibold flex items-center gap-1 mt-0.5">Chăm sóc Pet →</span>
-            </div>
+            <button id="btn_hub_khampha_kho_mon" onclick="navTo('catalog')" class="hidden hd-chip-btn">+ Kho môn</button>
+            <button id="btn_hub_xem_tatca_mon" onclick="navTo('enrolled')" class="hd-link">Xem tất cả →</button>
           </div>
+        </article>
 
-          <!-- Nhiệm Vụ Hôm Nay Tinh Gọn (3 dòng task) -->
-          <div id="hub-daily-quests" data-tour="quests" class="space-y-2">
-            <div class="flex items-center justify-between">
-              <div class="flex items-center gap-1.5">
-                <span class="text-xs"><img class="function-art" data-seasonal-source="/assets/functions/quests.webp" data-seasonal-icon="quests" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt="" width="22" height="22" style="--art-size:22px" decoding="async"></span>
-                <span class="text-[11px] font-bold uppercase tracking-wider text-[var(--foreground)]">Nhiệm Vụ Hôm Nay</span>
-              </div>
-              <span id="daily-quest-summary" class="text-[10px] font-semibold text-emerald-600 bg-emerald-500/10 px-2 py-0.5 rounded-full shrink-0">0/3 Xong</span>
+        <!-- CỘT PHẢI: VIỆC HÔM NAY -->
+        <aside id="hub-companion-card" class="hd-card hd-side">
+
+          <div id="hub-daily-quests" data-tour="quests" class="hd-quests">
+            <div class="hd-side-head">
+              <span class="hd-side-title"><img class="function-art" data-seasonal-source="/assets/functions/quests.webp" data-seasonal-icon="quests" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt="" width="20" height="20" style="--art-size:20px" decoding="async">Nhiệm vụ hôm nay</span>
+              <span id="daily-quest-summary" class="hd-pill">0/3 Xong</span>
             </div>
 
-            <div id="daily-quests-list" class="space-y-2">
-              <!-- Quest 1: Học tập -->
-              <div id="card-quest-hoc-tap" class="p-2.5 rounded-xl border border-[var(--border)] bg-[var(--background)]/50 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <div class="min-w-0 flex-1">
-                  <div class="flex items-center justify-between sm:justify-start gap-1.5">
-                    <span class="text-xs shrink-0">📖</span>
-                    <span class="text-xs font-bold text-[var(--foreground)] truncate">Học 1 bài</span>
-                    <span class="text-[9px] text-amber-500 font-bold bg-amber-500/10 px-1.5 py-0.5 rounded-md shrink-0" data-quest-reward="STUDY">—</span>
-                  </div>
-                  <div class="w-full h-1.5 rounded-full bg-[var(--border)] mt-1.5 overflow-hidden">
-                    <div id="quest-progress-hoc-tap-bar" class="h-full bg-emerald-500 transition-all duration-300 w-0"></div>
-                  </div>
+            <div id="daily-quests-list" class="hd-quest-list">
+              <div id="card-quest-hoc-tap" class="hd-quest">
+                <span class="hd-quest-icon" aria-hidden="true">📖</span>
+                <div class="hd-quest-main">
+                  <div class="hd-quest-line"><span class="hd-quest-name">Học 1 bài</span></div>
+                  <div class="hd-quest-meta"><div class="hd-quest-track"><div id="quest-progress-hoc-tap-bar" class="hd-quest-fill" style="width:0%"></div></div><span id="quest-progress-hoc-tap-text" class="hd-quest-count">0/1</span><span class="hd-reward" data-quest-reward="STUDY">—</span></div>
                 </div>
-                <div class="shrink-0 flex items-center justify-between sm:justify-end gap-1.5">
-                  <span id="quest-progress-hoc-tap-text" class="text-[10px] font-mono text-[var(--muted-foreground)]">0/1</span>
-                  <button id="btn_quest_hoc_tap" onclick="claimDailyQuest('STUDY')" class="w-full sm:w-auto px-3 py-1 rounded-lg border border-[var(--border)] hover:bg-[var(--card)] text-[11px] font-bold transition cursor-pointer text-center">
-                    Học
-                  </button>
-                </div>
+                <button id="btn_quest_hoc_tap" onclick="claimDailyQuest('STUDY')" class="hd-quest-btn">Học</button>
               </div>
 
-              <!-- Quest 2: Đấu trường -->
-              <div id="card-quest-dau-truong" class="p-2.5 rounded-xl border border-[var(--border)] bg-[var(--background)]/50 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <div class="min-w-0 flex-1">
-                  <div class="flex items-center justify-between sm:justify-start gap-1.5">
-                    <span class="text-xs shrink-0"><img class="function-art" data-seasonal-source="/assets/functions/arena.webp" data-seasonal-icon="arena" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt="" width="22" height="22" style="--art-size:22px" decoding="async"></span>
-                    <span class="text-xs font-bold text-[var(--foreground)] truncate">Đấu trí 1 trận</span>
-                    <span class="text-[9px] text-amber-500 font-bold bg-amber-500/10 px-1.5 py-0.5 rounded-md shrink-0" data-quest-reward="BATTLE">—</span>
-                  </div>
-                  <div class="w-full h-1.5 rounded-full bg-[var(--border)] mt-1.5 overflow-hidden">
-                    <div id="quest-progress-dau-truong-bar" class="h-full bg-emerald-500 transition-all duration-300 w-0"></div>
-                  </div>
+              <div id="card-quest-dau-truong" class="hd-quest">
+                <span class="hd-quest-icon" aria-hidden="true"><img class="function-art" data-seasonal-source="/assets/functions/arena.webp" data-seasonal-icon="arena" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt="" width="18" height="18" style="--art-size:18px" decoding="async"></span>
+                <div class="hd-quest-main">
+                  <div class="hd-quest-line"><span class="hd-quest-name">Đấu trí 1 trận</span></div>
+                  <div class="hd-quest-meta"><div class="hd-quest-track"><div id="quest-progress-dau-truong-bar" class="hd-quest-fill" style="width:0%"></div></div><span id="quest-progress-dau-truong-text" class="hd-quest-count">0/1</span><span class="hd-reward" data-quest-reward="BATTLE">—</span></div>
                 </div>
-                <div class="shrink-0 flex items-center justify-between sm:justify-end gap-1.5">
-                  <span id="quest-progress-dau-truong-text" class="text-[10px] font-mono text-[var(--muted-foreground)]">0/1</span>
-                  <button id="btn_quest_dau_truong" onclick="claimDailyQuest('BATTLE')" class="w-full sm:w-auto px-3 py-1 rounded-lg border border-[var(--border)] hover:bg-[var(--card)] text-[11px] font-bold transition cursor-pointer text-center">
-                    Đấu
-                  </button>
-                </div>
+                <button id="btn_quest_dau_truong" onclick="claimDailyQuest('BATTLE')" class="hd-quest-btn">Đấu</button>
               </div>
 
-              <!-- Quest 3: Linh thú -->
-              <div id="card-quest-cham-pet" class="p-2.5 rounded-xl border border-[var(--border)] bg-[var(--background)]/50 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <div class="min-w-0 flex-1">
-                  <div class="flex items-center justify-between sm:justify-start gap-1.5">
-                    <span class="text-xs shrink-0">🐾</span>
-                    <span class="text-xs font-bold text-[var(--foreground)] truncate">Chăm sóc Pet</span>
-                    <span class="text-[9px] text-amber-500 font-bold bg-amber-500/10 px-1.5 py-0.5 rounded-md shrink-0" data-quest-reward="PET_CARE">—</span>
-                  </div>
-                  <div class="w-full h-1.5 rounded-full bg-[var(--border)] mt-1.5 overflow-hidden">
-                    <div id="quest-progress-cham-pet-bar" class="h-full bg-emerald-500 transition-all duration-300 w-0"></div>
-                  </div>
+              <div id="card-quest-cham-pet" class="hd-quest">
+                <span class="hd-quest-icon" aria-hidden="true">🐾</span>
+                <div class="hd-quest-main">
+                  <div class="hd-quest-line"><span class="hd-quest-name">Chăm sóc Pet</span></div>
+                  <div class="hd-quest-meta"><div class="hd-quest-track"><div id="quest-progress-cham-pet-bar" class="hd-quest-fill" style="width:0%"></div></div><span id="quest-progress-cham-pet-text" class="hd-quest-count">0/1</span><span class="hd-reward" data-quest-reward="PET_CARE">—</span></div>
                 </div>
-                <div class="shrink-0 flex items-center justify-between sm:justify-end gap-1.5">
-                  <span id="quest-progress-cham-pet-text" class="text-[10px] font-mono text-[var(--muted-foreground)]">0/1</span>
-                  <button id="btn_quest_cham_pet" onclick="claimDailyQuest('PET_CARE')" class="w-full sm:w-auto px-3 py-1 rounded-lg border border-[var(--border)] hover:bg-[var(--card)] text-[11px] font-bold transition cursor-pointer text-center">
-                    Pet
-                  </button>
-                </div>
+                <button id="btn_quest_cham_pet" onclick="claimDailyQuest('PET_CARE')" class="hd-quest-btn">Pet</button>
               </div>
             </div>
           </div>
 
-        </div>
+          <div onclick="navTo('pet')" title="Ghé thăm Linh Thú" class="hd-pet">
+            <div id="hub-pet-avatar" class="hd-pet-avatar">
+              <span class="text-4xl pet-animated select-none">🐉</span>
+            </div>
+            <div class="hd-pet-text">
+              <span class="hd-pet-row"><span id="hub-pet-name" class="hd-pet-name">Rồng Lửa Sparky</span><span class="hd-pet-tag">Đồng hành</span></span>
+              <span class="hd-pet-quote">"Hôm nay cùng leo tháp nhé!"</span>
+            </div>
+            <span class="hd-pet-go">Chăm sóc →</span>
+          </div>
+
+          <div class="hd-modes">
+            <span class="hd-label">Luyện thêm</span>
+            <div class="hd-mode-row">
+              <div onclick="openDailyChallenge()" class="hd-mode hd-mode-daily" title="Gói câu hỏi mỗi ngày, ôn lại mốc đã học">
+                <span class="hd-mode-icon" aria-hidden="true">📅</span>
+                <span class="hd-mode-text"><strong>Thử thách ngày</strong><small>Ôn mốc đã học</small></span>
+              </div>
+              <div onclick="openMemoryCards()" class="hd-mode hd-mode-memory" title="Lật thẻ ghép cặp khái niệm">
+                <span class="hd-mode-icon" aria-hidden="true">🃏</span>
+                <span class="hd-mode-text"><strong>Lật thẻ</strong><small>Ghép cặp khái niệm</small></span>
+              </div>
+              <div onclick="navTo('minigame')" class="hd-mode hd-mode-arena" title="Đấu hạng 1v1 thời gian thực & phòng giao hữu">
+                <span class="hd-mode-icon" aria-hidden="true">⚔️</span>
+                <span class="hd-mode-text"><strong>Đấu Trường</strong><small>1v1 & giao hữu</small></span>
+              </div>
+              <div id="hub-extreme-card" onclick="openExtremeSetupModal()" class="hd-mode hd-mode-extreme" title="5 sinh mạng, vượt mốc vô tận kiếm Xu">
+                <span class="hd-mode-icon" aria-hidden="true">🔥</span>
+                <span class="hd-mode-text"><strong>Cực Hạn</strong><small>5 sinh mạng ❤️</small></span>
+                <button id="btn_hub_start_extreme" onclick="event.stopPropagation(); openExtremeSetupModal()" class="hd-mode-btn" aria-label="Thử thách Cực Hạn">→</button>
+              </div>
+            </div>
+          </div>
+        </aside>
 
       </div>
-
-      <!-- ================= 2. KHỐI THỬ THÁCH NHANH & MINI GAME (2 TIỂU THẺ GỌN) ================= -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
-        <!-- Đấu trường 1v1 -->
-        <div onclick="navTo('minigame')" class="p-3.5 rounded-2xl border border-[var(--border)] hover:border-cyan-500/50 bg-[var(--card)] flex items-center justify-between gap-3 cursor-pointer group transition shadow-2xs">
-          <div class="flex items-center gap-3 min-w-0">
-            <div class="w-10 h-10 rounded-xl bg-cyan-500/10 border border-cyan-500/20 text-cyan-500 flex items-center justify-center text-xl shrink-0 group-hover:scale-105 transition">
-              ⚔️
-            </div>
-            <div class="min-w-0">
-              <h4 class="text-xs font-bold text-[var(--foreground)] group-hover:text-cyan-500 transition truncate">Đấu Trường Trí Tuệ</h4>
-              <p class="text-[11px] text-[var(--muted-foreground)] truncate">Đấu hạng 1v1 thời gian thực & phòng giao hữu</p>
-            </div>
-          </div>
-          <span class="text-xs font-bold text-cyan-500 group-hover:translate-x-0.5 transition shrink-0">Vào →</span>
-        </div>
-
-        <!-- Thi đấu Cực Hạn -->
-        <div id="hub-extreme-card" onclick="openExtremeSetupModal()" class="p-3.5 rounded-2xl border border-rose-500/30 hover:border-rose-500/60 bg-linear-to-r from-rose-950/30 via-[var(--card)] to-transparent flex items-center justify-between gap-3 cursor-pointer group transition shadow-2xs">
-          <div class="flex items-center gap-3 min-w-0">
-            <div class="w-10 h-10 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-500 flex items-center justify-center text-xl shrink-0 group-hover:scale-105 transition">
-              🔥
-            </div>
-            <div class="min-w-0">
-              <div class="flex items-center gap-1.5">
-                <span class="text-[9px] font-bold px-1.5 py-0.2 rounded-full bg-rose-500 text-white uppercase tracking-wider shrink-0">HOT</span>
-                <h4 class="text-xs font-bold text-[var(--foreground)] group-hover:text-rose-400 transition truncate">Thi Đấu Cực Hạn</h4>
-              </div>
-              <p class="text-[11px] text-[var(--muted-foreground)] truncate">5 sinh mạng ❤️, vượt mốc vô tận kiếm Xu khủng</p>
-            </div>
-          </div>
-          <button id="btn_hub_start_extreme" onclick="event.stopPropagation(); openExtremeSetupModal()" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-rose-600 to-amber-600 text-white font-bold text-[11px] shadow-xs hover:shadow-sm transition shrink-0">
-            Thử thách
-          </button>
-        </div>
-      </div>
-
-      <!-- ================= 3. KHỐI MÔN ĐANG THEO HỌC ================= -->
-      <div id="hub-courses-card" class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-3 shadow-xs">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-bold text-[var(--muted-foreground)] uppercase tracking-wider">Môn đang theo học</span>
-          <button id="btn_hub_xem_tatca_mon" onclick="navTo('enrolled')" class="text-xs font-semibold text-emerald-600 hover:underline cursor-pointer">Xem tất cả →</button>
-        </div>
-        <div id="hub-enrolled-courses-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div class="tt-skel-card" aria-hidden="true"><i></i><b></b><b></b><span></span></div><div class="tt-skel-card" aria-hidden="true"><i></i><b></b><b></b><span></span></div>
-        </div>
-      </div>
-
     </section>
     </section>
 
@@ -4013,6 +3942,7 @@
           focusCard?.classList.add('hidden');
           focusCard?.classList.remove('flex');
           document.getElementById('saga-roadmap-track')?.replaceChildren();
+          window.renderHubTowerEmpty?.();
         }
 
         // 4. Update Hub Welcome Banner according to user status
@@ -4060,9 +3990,8 @@
         if (descEl) descEl.textContent = 'Tiếp tục hành trình chinh phục kiến thức và vượt qua các mốc trên lộ trình học tập.';
         if (actionBtn) {
           const firstCourse = myEnrolledCourses[0];
-          const courseShort = firstCourse.slug === 'co-so-du-lieu' ? 'CSDL' : (firstCourse.name ? firstCourse.name.split(' ')[0] : 'Leo tháp');
-          actionBtn.innerHTML = `<span>🗺️</span> <span class="truncate">Lộ trình ${courseShort}</span> <span>→</span>`;
-          actionBtn.onclick = () => openCourseRoadmap(firstCourse.slug);
+          actionBtn.innerHTML = '<span>🗺️</span><span>Mở bản đồ leo tháp</span><span>→</span>';
+          actionBtn.onclick = () => openCourseRoadmap(currentActiveCourseSlug || firstCourse.slug);
         }
         if (extraBtn) extraBtn.classList.remove('hidden');
       }
@@ -4085,35 +4014,15 @@
       if (!container) return;
 
       if (!myEnrolledCourses || myEnrolledCourses.length === 0) {
-        container.innerHTML = `
-          <div class="col-span-full p-6 rounded-2xl border border-dashed border-[var(--border)] bg-[var(--background)]/40 text-center space-y-3">
-            <div class="text-3xl select-none">📚</div>
-            <div class="font-bold text-sm text-[var(--foreground)]">Bạn chưa đăng ký môn học nào</div>
-            <p class="text-xs text-[var(--muted-foreground)] max-w-md mx-auto leading-relaxed">
-              Hãy ghé thăm Kho môn học hệ thống để lựa chọn môn học bạn quan tâm và kích hoạt lộ trình leo tháp cá nhân.
-            </p>
-            <button onclick="navTo('catalog')" id="btn_hub_khampha_kho" class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-semibold text-xs hover:bg-emerald-700 transition cursor-pointer shadow-xs">
-              🔍 Khám phá Kho môn học ngay →
-            </button>
-          </div>
-        `;
+        container.innerHTML = '<span class="hd-course-empty">Chưa có môn nào.</span><button onclick="navTo(\'catalog\')" id="btn_hub_khampha_kho" class="hd-course is-active">🔍 Chọn môn đầu tiên →</button>';
         return;
       }
 
       container.innerHTML = myEnrolledCourses.map(c => {
-        const pct = c.completion_percent !== undefined ? Math.round(c.completion_percent) : calculateCurrentProgressPct();
-        return `
-          <div class="p-4 rounded-2xl border border-[var(--border)] bg-[var(--card)] hover:border-emerald-500/40 flex items-center justify-between cursor-pointer transition shadow-2xs group" onclick="openCourseRoadmap('${c.slug}')">
-            <div class="min-w-0 pr-3">
-              <p class="font-bold text-xs truncate group-hover:text-emerald-600 transition">${escapeHtml(c.name)}</p>
-              <p class="text-[10px] text-[var(--muted-foreground)] mt-0.5">${c.sort_order ? 'Học phần #' + c.sort_order : 'Lộ trình chuẩn hóa'} · Chinh phục tháp</p>
-            </div>
-            <div class="flex items-center gap-2 shrink-0">
-              <span class="text-xs font-bold text-emerald-600 font-mono">${pct}%</span>
-              <span class="text-xs text-[var(--muted-foreground)] group-hover:translate-x-0.5 transition">→</span>
-            </div>
-          </div>
-        `;
+        const active = c.slug === (currentActiveCourseSlug || myEnrolledCourses[0].slug);
+        const pct = active && liveCourseData?.slug === c.slug ? calculateCurrentProgressPct()
+          : c.completion_percent !== undefined ? Math.round(c.completion_percent) : 0;
+        return `<button type="button" class="hd-course${active ? ' is-active' : ''}" title="${escapeHtml(c.name)}" onclick="openCourseRoadmap('${c.slug}')"><span class="hd-course-name">${escapeHtml(c.name)}</span><span class="hd-course-pct">${pct}%</span></button>`;
       }).join('');
     }
 
@@ -6881,6 +6790,8 @@
 
     function renderRealSagaRoadmap(courseData) {
       renderLearningGarden(courseData);
+      window.renderHubTower?.(courseData);
+      renderHubCourses();
       if (currentAppView === 'saga') window.GuidedTour?.view('saga');
     }
 
@@ -8588,7 +8499,7 @@
           } else if (isDone) {
             btn.innerHTML = '<span>Nhận quà 🎁</span>';
             btn.disabled = false;
-            btn.className = 'w-full sm:w-auto px-3 py-1.5 rounded-lg bg-linear-to-r from-amber-500 to-emerald-600 hover:opacity-90 text-white text-xs font-bold shadow-md cursor-pointer transition text-center';
+            btn.className = 'w-full sm:w-auto px-3 py-1.5 rounded-lg bg-gradient-to-r from-amber-500 to-emerald-600 hover:opacity-90 text-white text-xs font-bold shadow-md cursor-pointer transition text-center';
           } else {
             btn.innerHTML = `<span>${q.shortcut}</span>`;
             btn.disabled = false;
@@ -9954,6 +9865,7 @@
   <script src="/js/sidebar-navigation.js"></script>
   <script src="/js/sidebar-grabber.js" defer></script>
   <script src="/js/learning-garden.js"></script>
+  <script src="/js/hub-tower.js"></script>
   <script src="/js/lesson-state.js"></script>
   <script src="/js/password-recovery.js"></script>
   <script src="/js/tour-steps.js"></script>
