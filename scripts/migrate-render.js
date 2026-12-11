@@ -58,7 +58,16 @@ async function main() {
     fs.writeFileSync(file, dump);
     console.log(`Đã sao lưu ${(dump.length / 1024).toFixed(0)} KB.`);
 
-    for (const name of MIGRATIONS) {
+    // A migration whose table already exists was applied earlier; later migrations change the same
+    // rows, so running an old one again is not safe. Only the missing ones run.
+    const existing = new Set((await client.query(
+      "SELECT table_name FROM information_schema.tables WHERE table_schema = 'app_v1'"
+    )).rows.map(row => row.table_name));
+    for (const [index, name] of MIGRATIONS.entries()) {
+      if (existing.has(CHECK_TABLES[index][1])) {
+        console.log(`Bỏ qua ${name} (đã có)`);
+        continue;
+      }
       const sql = fs.readFileSync(path.join(__dirname, '..', 'database', 'pg-v1', 'migrations', name), 'utf8');
       process.stdout.write(`Chạy ${name} ... `);
       try {
