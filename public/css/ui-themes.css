@@ -253,7 +253,7 @@ html.ui-themed .scenic-choice { opacity: .5; }
 html.ui-themed { --ut-web: #8a7a9988; --ut-flake: #9cc8ea; --ut-star: #7d6be0; }
 html.ui-themed.dark { --ut-web: #d9c8f566; --ut-flake: #ffffff; --ut-star: #ffffff; }
 .ut-bat { fill: #2b2140; }
-.dark .ut-bat { fill: #0d0816; stroke: #b59be0; stroke-width: .8; }
+.dark .ut-bat { filter: drop-shadow(0 0 1.5px #c9b6f2) drop-shadow(0 0 4px #b59be066); }
 .ut-shoot i { filter: drop-shadow(0 0 4px var(--ut-star)); }
 
 .ut-snowcap { filter: drop-shadow(0 2px 2px #7fb1d8aa); }
@@ -360,3 +360,16 @@ html[data-ui-theme="galaxy"]:not(.dark) { --ut-hstar: #6a4cf0; }
 .ut-ripple { opacity: 0; transform-box: fill-box; transform-origin: center; animation: ut-ripple 1.6s var(--d, 0s) ease-out forwards; }
 @keyframes ut-ripple { 0% { opacity: .9; transform: scale(.3); } 100% { opacity: 0; transform: scale(1.4); } }
 :is(.ut-grown, .ut-still) .ut-ripple { display: none; }
+
+/* Robin: wing beats while flying, little hops while perched. */
+.ut-robin .ut-rwing { transform-box: view-box; transform-origin: 15px 12.5px; animation: ut-rflap .16s ease-in-out infinite alternate; }
+@keyframes ut-rflap { from { transform: rotate(-55deg); } to { transform: rotate(20deg); } }
+.ut-robin[data-mode="perch"] .ut-rwing { animation: none; }
+.ut-robin[data-mode="perch"] svg { animation: ut-hop 2.6s ease-in-out infinite; transform-origin: 50% 100%; }
+@keyframes ut-hop { 0%, 30%, 100% { transform: none; } 38% { transform: translateY(-3px) scaleY(1.04); } 46% { transform: none; } 70% { transform: rotate(-6deg); } 80% { transform: none; } }
+/* Boat flag ripples; perched bat flicks its ears. */
+.ut-flag { transform-box: fill-box; transform-origin: 0 50%; animation: ut-flag .9s ease-in-out infinite alternate; }
+@keyframes ut-flag { from { transform: skewY(-6deg) scaleX(.92); } to { transform: skewY(6deg); } }
+.ut-ears { transform-box: view-box; transform-origin: 32px 20px; animation: ut-ears 5.5s ease-in-out infinite; }
+@keyframes ut-ears { 0%, 86%, 100% { transform: none; } 90% { transform: rotate(-6deg); } 94% { transform: rotate(5deg); } }
+.ut-still :is(.ut-flag, .ut-ears) { animation: none; }

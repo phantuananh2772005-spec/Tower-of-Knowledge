@@ -78,8 +78,10 @@
     },
     snowflake: '<g stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M7 0v14M0 7h14M2 2l10 10M12 2 2 12"/></g>',
     fish(c1, c2) {
-      return `<path d="M2 8C6 2 15 1 21 8c-6 7-15 6-19 0z" fill="${c1}"/><path d="M20 8l7-6v12z" fill="${c2}"/>
-        <path d="M9 3c1 3 1 7 0 10" stroke="#ffffff88" stroke-width="1.2" fill="none"/><circle cx="6.5" cy="7" r="1.2" fill="#0b2530"/>`;
+      return `<path d="M20 8l7-6.5c.8 3-.2 5-1 6.5.8 1.5 1.8 3.5 1 6.5z" fill="${c2}"/><path d="M9 2.8c2-2.6 6-2.6 8 0z" fill="${c2}"/><path d="M10 13c1.6 2 3.6 2.4 5 1.6z" fill="${c2}"/>
+        <path d="M2 8C6 2 15 1 21 8c-6 7-15 6-19 0z" fill="${c1}"/><path d="M2 8c4 2.6 12 4 19 0-6 5.6-15 5.4-19 0z" fill="#fff" opacity=".3"/>
+        <path d="M8.5 3.4c1.2 3 1.2 6.4 0 9.4M12.8 2.9c1.2 3.4 1.2 7 0 10.4" stroke="#ffffff99" stroke-width="1.1" fill="none"/><path d="M10.6 8.8c1.6 1.6 3.2 1.8 4.6 1.2" stroke="${c2}" stroke-width=".9" fill="none"/>
+        <circle cx="6.3" cy="6.8" r="1.7" fill="#fff"/><circle cx="6.1" cy="6.9" r="1.05" fill="#0b2530"/><circle cx="5.8" cy="6.5" r=".35" fill="#fff"/><path d="M2.4 8.8q1.2.6 2.2 0" stroke="#0b2530" stroke-width=".5" fill="none"/>`;
     }
   };
 
@@ -207,7 +209,7 @@
   // Grows inside a band (top..bottom) so it stays in the header. Returns markup, flower points and
   // the time (s) when every flower is open, after which petals may fall.
   function maiTree({ x0, y0, len, top, bottom, clearX = -1, clearY = 0, scale = 1, seedN = 31,
-    wood = '#3b2b22', wood1 = '#4a372c', hi = '#7a604e', bud = null, bloom = null }) {
+    wood = '#3b2b22', wood1 = '#4a372c', hi = '#7a604e', bud = null, bloom = null, sprig = null }) {
     seed = seedN;
     const SPEED = 150 * scale;
     const segs = [], spots = [];
@@ -269,10 +271,10 @@
       const tf = bloomStart + 3.2 * dist / far + rnd() * .4;
       const sz = (.75 + rnd() * .45) * scale;
       markup += `<g transform="translate(${f1(x)} ${f1(y)}) rotate(${rot}) scale(${f1(sz)})">`
-        + `<g class="ut-bud${opens ? ' ut-opens' : ''}" style="--d:${f1(tb)}s;--o2:${opens ? f1(tf) : 999}s">${bud ? bud() : `<path d="M0 1C-2.6 0-2.8-4 0-6.2 2.8-4 2.6 0 0 1z" fill="#c3c95a" stroke="#6f7a2a" stroke-width=".6"/><path d="M-1.2-4.6C-.4-5.8.4-5.8 1.2-4.6" stroke="#ffd23f" stroke-width="1.2" fill="none"/>`}</g>`;
+        + `<g class="ut-bud${opens ? ' ut-opens' : ''}" style="--d:${f1(tb)}s;--o2:${opens ? f1(tf) : 999}s">${bud ? bud() : MAI_BUD()}</g>`;
+      if (i % 5 === 4) markup += `<g transform="translate(${f1(x)} ${f1(y)}) rotate(${(rot + 140) % 360}) scale(${f1(sz)})"><g class="ut-bud" style="--d:${f1(tb + .2)}s;--o2:999s">${sprig ? sprig() : SPRIG('#8fcf3c', '#c0eb75')}</g></g>`;
       if (opens) {
-        markup += `<g class="ut-bloom" style="--d:${f1(tf)}s">${bloom ? bloom() : `${[0, 72, 144, 216, 288].map(a => `<path transform="rotate(${a})" d="M0 0C-4.6-1.6-5.6-8.6 0-10 5.6-8.6 4.6-1.6 0 0z" fill="#ffd23f" stroke="#eaa600" stroke-width=".6"/>`).join('')}`
-          + `<g stroke="#c2410c" stroke-width=".55">${[20, 80, 140, 200, 260, 320].map(a => `<path transform="rotate(${a})" d="M0 0V-4.6"/>`).join('')}</g><circle r="1.9" fill="#f08c00"/>`}</g>`;
+        markup += `<g class="ut-bloom" style="--d:${f1(tf)}s">${bloom ? bloom() : MAI_FLOWER()}</g>`;
         flowers.push([x, y]);
         lastBloom = Math.max(lastBloom, tf + .9);
       }
@@ -357,20 +359,51 @@
   };
   // A one-shot entrance (see .ut-in in the CSS): k = keyframes, d = delay (s), dur = length (s).
   const anim = (k, d, dur, more = '') => `class="ut-in" style="--k:${k};--d:${f1(d)}s;--dur:${dur}s;${more}"`;
+  const BAT_DEFS = '<defs><radialGradient id="ut-bat-b" cx=".45" cy=".35" r=".7"><stop offset="0" stop-color="#55457a"/><stop offset="1" stop-color="#241a38"/></radialGradient></defs>';
+  const BAT_WING = `<path d="M28.5 18.5C25 13 18 9.5 9 9.8 5 10 2 12 .8 15.2c2.6-.8 5 .2 6 2.8 2-1.6 4.8-1.4 6.4.8 1.8-1.4 4.6-1.2 6.2.8 1.8-1 4.6-.6 9.1-1.1z" fill="#3b2d55" stroke="#1d1530" stroke-width=".6"/>
+    <path d="M28 18.6 9 10M27.6 19 6.8 18M27.8 19.4 13.2 18.8M27.8 19.6l-8.4 0" stroke="#1d1530" stroke-width=".6" fill="none" opacity=".9"/><path d="M27 17 10.4 11" stroke="#6b5a93" stroke-width=".5" opacity=".7"/>`;
+  const BAT_HEAD = (y) => `<path d="M27.6 ${y - 2}l-1-6.5 3.8 4zM36.4 ${y - 2}l1-6.5-3.8 4z" fill="#2b2140"/><path d="M27.9 ${y - 3}l-.5-3.4 1.9 2.2zM36.1 ${y - 3}l.5-3.4-1.9 2.2z" fill="#c77d9a"/>
+    <circle cx="32" cy="${y}" r="4.6" fill="#2b2140"/>
+    <g class="ut-blink" style="transform-origin:32px ${y - .2}px"><circle cx="30.2" cy="${y - .2}" r="1.35" fill="#ffd166"/><circle cx="33.8" cy="${y - .2}" r="1.35" fill="#ffd166"/><circle cx="30.4" cy="${y - .1}" r=".55" fill="#1a1022"/><circle cx="34" cy="${y - .1}" r=".55" fill="#1a1022"/></g>
+    <path d="M31 ${y + 2.2}l.4 1.1.4-1.1zM32.2 ${y + 2.2}l.4 1.1.4-1.1z" fill="#fff"/>`;
   // Bats and gulls: wings hinge at the shoulders and beat up and down; the body does not tilt.
   const BAT_K = 46 / 64;
-  const BAT_FLY = `<g class="ut-wl"><path d="M28 19C21 9 9 7 1 13c5 1 7 5 6 9 4-3 8-2 10 2 3-4 7-3 11-1z"/></g>
-    <g class="ut-wr"><path d="M36 19c7-10 19-12 27-6-5 1-7 5-6 9-4-3-8-2-10 2-3-4-7-3-11-1z"/></g>
-    <g class="ut-bbody"><path d="M28 15l-1-6 3 4zm8 0 1-6-3 4z"/><ellipse cx="32" cy="21" rx="5.5" ry="7.5"/>
-    <circle cx="29.9" cy="19" r="1.1" fill="#ffcf5a"/><circle cx="34.1" cy="19" r="1.1" fill="#ffcf5a"/></g>`;
-  const BAT_PERCH = `<path d="M28 18l-1.5-7 3.5 4.5zm8 0 1.5-7-3.5 4.5z"/>
-    <path d="M26.5 21c-4 3-4.5 9-1 13.5l3.5-1.5c-2-3-2.4-7-2.5-12zM37.5 21c4 3 4.5 9 1 13.5l-3.5-1.5c2-3 2.4-7 2.5-12z"/>
-    <ellipse cx="32" cy="25.5" rx="6" ry="8.5"/>
-    <g class="ut-blink" style="transform-origin:32px 22.5px"><circle cx="29.8" cy="22.5" r="1.2" fill="#ffcf5a"/><circle cx="34.2" cy="22.5" r="1.2" fill="#ffcf5a"/></g>
-    <path d="M29 33.2h2.2l.4 2.3h-3zM32.8 33.2H35l.4 2.3h-3z"/>`;
-  const GULL = `<g class="ut-wl"><path d="M29 20C24 12 12 10 3 14c8 0 14 3 18 8z" fill="#fff" stroke="#868e96" stroke-width="1.2"/></g>
-    <g class="ut-wr"><path d="M35 20c5-8 17-10 26-6-8 0-14 3-18 8z" fill="#fff" stroke="#868e96" stroke-width="1.2"/></g>
-    <g class="ut-bbody"><ellipse cx="32" cy="21" rx="4" ry="5" fill="#fff" stroke="#868e96" stroke-width="1"/><path d="M31 17.5l1 2 1-2z" fill="#f59f00"/></g>`;
+  const BAT_FLY = `<g class="ut-wl">${BAT_WING}</g><g class="ut-wr"><g transform="translate(64 0) scale(-1 1)">${BAT_WING}</g></g>
+    <g class="ut-bbody"><ellipse cx="32" cy="22.5" rx="5.6" ry="7.6" fill="url(#ut-bat-b)"/><ellipse cx="32" cy="24" rx="3" ry="4.6" fill="#5a4a80" opacity=".7"/>${BAT_HEAD(16.4)}</g>`;
+  const BAT_PERCH = `<path d="M26.4 20.5C21.5 23 21 30.5 25 35.2l4-1.6C26.8 30 26.4 25.4 26.4 20.5zM37.6 20.5C42.5 23 43 30.5 39 35.2l-4-1.6C37.2 30 37.6 25.4 37.6 20.5z" fill="#3b2d55" stroke="#1d1530" stroke-width=".6"/>
+    <path d="M24.4 25.6l2.4 1M24.2 29.6l2.8.4M39.6 25.6l-2.4 1M39.8 29.6l-2.8.4" stroke="#1d1530" stroke-width=".6"/>
+    <ellipse cx="32" cy="26.6" rx="6" ry="8.2" fill="url(#ut-bat-b)"/><ellipse cx="32" cy="28.2" rx="3.3" ry="5" fill="#5a4a80" opacity=".7"/>
+    <path d="M29.2 33.4h2.2l.6 2.1h-3.4zM32.6 33.4h2.2l.6 2.1h-3.4z" fill="#2b2140"/>
+    <g class="ut-ears">${BAT_HEAD(19.6)}</g>`;
+  const GULL_WING = `<path d="M29 20C25 13 15 9 4 12c3 1 4 2 4 3 4-1 9 0 14 5z" fill="#fff" stroke="#868e96" stroke-width="1"/><path d="M4 12c3 1 4 2 4 3-.8-2.2-1.2-3.4-.8-4.6z" fill="#343a40"/><path d="M27 18C23 14 17 12 11 12.4" stroke="#ced4da" stroke-width=".8" fill="none"/>`;
+  const GULL = `<g class="ut-wl">${GULL_WING}</g><g class="ut-wr"><g transform="translate(64 0) scale(-1 1)">${GULL_WING}</g></g>
+    <g class="ut-bbody"><ellipse cx="32" cy="21.5" rx="4.2" ry="5.6" fill="#fff" stroke="#868e96" stroke-width=".9"/><circle cx="32" cy="16.6" r="3.2" fill="#fff" stroke="#868e96" stroke-width=".9"/>
+    <path d="M30.8 17.8l1.2 2.8 1.2-2.8z" fill="#fab005"/><circle cx="32.4" cy="19.6" r=".4" fill="#e03131"/><circle cx="30.9" cy="16.1" r=".55" fill="#212529"/><circle cx="33.1" cy="16.1" r=".55" fill="#212529"/>
+    <path d="M30.6 26.8l-1 2M33.4 26.8l1 2" stroke="#fab005" stroke-width=".8"/></g>`;
+  // A robin, side view, facing left; feet at (15, 22).
+  const ROBIN = `<path d="M21 13.5l8-2.6-1.4 5.6z" fill="#5c4637"/><ellipse cx="16" cy="14.2" rx="8" ry="6" fill="#7a6152"/>
+    <path d="M8.6 11.6c-.4 5.4 4 8.6 9.4 7.6-5.4-1.2-7.2-4.2-6-8.4z" fill="#f76707"/><path d="M11 15c2 2.4 4.6 3.2 7 3" stroke="#ffa94d" stroke-width=".8" fill="none"/>
+    <circle cx="10" cy="9" r="4.4" fill="#7a6152"/><path d="M7.4 9.2c.2 2.4 2 3.8 4.2 3.6-2.2-1-2.9-2.5-2.5-4.2z" fill="#f76707"/>
+    <path d="M6 8.4 2.6 9.6l3.4.9z" fill="#f59f00"/><circle cx="8.8" cy="8.2" r="1" fill="#111"/><circle cx="8.5" cy="7.9" r=".35" fill="#fff"/>
+    <g class="ut-rwing"><path d="M13.4 12c3.2-2.4 8.6-2.2 10.6 1-3.2 3.2-7.6 3.2-10.6 1z" fill="#5c4637"/><path d="M16 12.6c2 .2 4 .8 6 .8M15.6 13.8c2 .4 4 .6 6 .2" stroke="#8d7262" stroke-width=".5" fill="none"/></g>
+    <path d="M14 19.6v2.6l-1 .6M17 19.6v2.6l-1 .6" stroke="#6b4a2b" stroke-width=".8" fill="none"/>`;
+  // Mai blossom: notched petals shading from deep gold at the heart to pale yellow, with stamens.
+  const MAI_DEFS = '<defs><radialGradient id="ut-mai-p" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="10.6"><stop offset="0" stop-color="#f08c00"/><stop offset=".32" stop-color="#fcc419"/><stop offset=".78" stop-color="#ffe066"/><stop offset="1" stop-color="#fff3bf"/></radialGradient>'
+    + '<radialGradient id="ut-sk-p" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="9.4"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#ffe3ec"/><stop offset="1" stop-color="#ff9fc0"/></radialGradient></defs>';
+  const stamens = (n, len, line, tip) => {
+    let g = `<g stroke="${line}" stroke-width=".45">`, t = `<g fill="${tip}">`;
+    for (let i = 0; i < n; i++) { const a = i * 360 / n + 12, rad = a * Math.PI / 180; g += `<path transform="rotate(${f1(a)})" d="M0 0V-${len}"/>`; t += `<circle cx="${f1(Math.sin(rad) * (len + .3))}" cy="${f1(-Math.cos(rad) * (len + .3))}" r=".6"/>`; }
+    return g + '</g>' + t + '</g>';
+  };
+  const MAI_FLOWER = () => [0, 72, 144, 216, 288].map(a => `<path transform="rotate(${a})" d="M0 0C-4.2-1.4-5.8-8.2-1.8-10.4Q0-9.2 1.8-10.4C5.8-8.2 4.2-1.4 0 0z" fill="url(#ut-mai-p)" stroke="#e09c00" stroke-width=".5"/>`).join('')
+    + stamens(9, 4.8, '#d9480f', '#a61e4d') + '<circle r="1.7" fill="#f08c00"/>';
+  const MAI_BUD = () => '<path d="M0 1.2C-3 .4-3.2-4.2 0-7 3.2-4.2 3 .4 0 1.2z" fill="#ffd43b" stroke="#d99a00" stroke-width=".5"/><path d="M0 1.4C-2.8 1-3.4-2.4-2.2-3.6-1.2-2 1.2-2 2.2-3.6 3.4-2.4 2.8 1 0 1.4z" fill="#8a9a3a" stroke="#5c6b1f" stroke-width=".5"/>';
+  const SPRIG = (a = '#94d82d', b = '#a9e34b') => `<path d="M0 0C-1-3-5-5.4-7.4-4.2-6.4-1 -3 .2 0 0z" fill="${a}" stroke="#5c940d" stroke-width=".4"/><path d="M0 0C1-3 5-5.4 7.4-4.2 6.4-1 3 .2 0 0z" fill="${b}" stroke="#5c940d" stroke-width=".4"/><path d="M0 0l-5-3.4M0 0l5-3.4" stroke="#5c940d" stroke-width=".35"/>`;
+  const SAKURA_FLOWER = () => [0, 72, 144, 216, 288].map(a => `<g transform="rotate(${a})"><path d="M0 0C-3.8-1.2-5.6-6.6-2.7-9.4L0-8 2.7-9.4C5.6-6.6 3.8-1.2 0 0z" fill="url(#ut-sk-p)" stroke="#f3a3bd" stroke-width=".45"/><path d="M0-1.2V-4.6" stroke="#e64980" stroke-width=".5" opacity=".55"/></g>`).join('')
+    + stamens(10, 3.6, '#f783ac', '#f59f00') + '<circle r="1.2" fill="#f06595"/>';
+  const SAKURA_BUD = () => '<path d="M0 1C-2.6.4-3-3.4 0-6.4 3-3.4 2.6.4 0 1z" fill="#f783ac" stroke="#d6336c" stroke-width=".5"/><path d="M0 1.2C-2.4 1-3-1.8-2-3-1-1.6 1-1.6 2-3 3-1.8 2.4 1 0 1.2z" fill="#8c3a4a"/>';
+  const PK_LEAF = '<path d="M0 0C-2-2-7-3-9-7-7-7-6-8-7-11-4-10-3-12-2-15 0-13 1-13 2-15 3-12 4-10 7-11 6-8 7-7 9-7 7-3 2-2 0 0z" fill="#5f9234" stroke="#3f6420" stroke-width=".7"/>'
+    + '<path d="M0 0C-2-2-7-3-9-7-7-7-6-8-7-11-4-10-3-12-2-15 0-13 0-6 0 0z" fill="#86b84e" opacity=".55"/><path d="M0-1V-13M0-5l-6-3M0-5l6-3M0-9l-4-3M0-9l4-3" stroke="#3f6420" stroke-width=".55" fill="none"/>';
 
   const SCENES = {
     halloween(layer) {
@@ -396,7 +429,7 @@
             if (i % 3 !== 1) return;
             const t = T.vine + 3.4 * a / span, up = -1;
             const rot = up < 0 ? (dir > 0 ? 20 : -20) : 180 + (dir > 0 ? -25 : 25);
-            leaves += `<g transform="translate(${f1(x)} ${f1(y)}) rotate(${rot}) scale(${f1((.55 + rnd() * .3) * s)})"><g class="ut-leaf-drop" style="--w:${f1(T.wither + rnd() * 1.2)}s"><path class="ut-pop" style="--d:${f1(t)}s;--o:50% 100%" d="${ART.leaf}" fill="#6a9a3a" stroke="#3f6420" stroke-width=".8"/></g></g>`;
+            leaves += `<g transform="translate(${f1(x)} ${f1(y)}) rotate(${rot}) scale(${f1((.55 + rnd() * .3) * s)})"><g class="ut-leaf-drop" style="--w:${f1(T.wither + rnd() * 1.2)}s"><g class="ut-pop" style="--d:${f1(t)}s;--o:50% 100%">${PK_LEAF}</g></g></g>`;
             if (i % 6 === 4) leaves += `<g transform="translate(${f1(x)} ${f1(y)}) scale(${dir} 1)"><path class="ut-grow-path" pathLength="1" style="--dur:1s;--d:${f1(t + .2)}s" d="M0 0c5-6 11-4 10 1-1 4-6 3-5 0" stroke="#4f7a2a" stroke-width="1.1" fill="none"/></g>`;
           });
         });
@@ -405,14 +438,17 @@
         const sprout = `<path class="ut-grow-path" pathLength="1" style="--dur:.9s;--d:${T.sprout}s" d="M${f1(px)} ${f1(base - 6)}c-1-5 2-9 0-15" stroke="#5c8f2f" stroke-width="2" fill="none" stroke-linecap="round"/>
           <g transform="translate(${f1(px)} ${f1(base - 21)})"><path class="ut-pop" style="--d:${T.sprout + .8}s;--o:100% 100%" d="M0 0C-3-5-9-6-11-2-8 1-3 1 0 0z" fill="#7cb342" stroke="#4a7a22" stroke-width=".6"/><path class="ut-pop" style="--d:${T.sprout + 1}s;--o:0 100%" d="M0 0C3-5 9-6 11-2 8 1 3 1 0 0z" fill="#7cb342" stroke="#4a7a22" stroke-width=".6"/></g>`;
         const k = 1.9 * s, top = base - 21.5 * k;
-        const body = (a, b, st) => `<g stroke="${st}" stroke-width=".8"><ellipse cx="7.2" cy="13.5" rx="6" ry="7.8" fill="${a}"/><ellipse cx="16.8" cy="13.5" rx="6" ry="7.8" fill="${a}"/><ellipse cx="12" cy="13.5" rx="6.4" ry="8.4" fill="${b}"/></g>`;
+        // Five lobes, each shaded round, with rib lines and a soft highlight.
+        const body = (g, st, rib) => `<g stroke="${st}" stroke-width=".7" fill="url(#${g})"><ellipse cx="5.4" cy="13.8" rx="4.6" ry="7.2"/><ellipse cx="18.6" cy="13.8" rx="4.6" ry="7.2"/><ellipse cx="8.6" cy="13.6" rx="5.2" ry="8"/><ellipse cx="15.4" cy="13.6" rx="5.2" ry="8"/><ellipse cx="12" cy="13.5" rx="5.4" ry="8.5"/></g>
+          <path d="M9.4 6.4C8 10 8 17 9.4 21.3M14.6 6.4C16 10 16 17 14.6 21.3M4.6 8C3.6 11 3.6 17 4.6 20M19.4 8c1 3 1 9 0 12" stroke="${rib}" stroke-width=".55" fill="none" opacity=".55"/><ellipse cx="8.4" cy="9.8" rx="1.5" ry="2.8" fill="#fff" opacity=".22" transform="rotate(-18 8.4 9.8)"/>`;
         const eyeL = 'M7.5 11l2.4-2.6 1 3.2z', eyeR = 'M16.5 11l-2.4-2.6-1 3.2z', mouth = 'M6.8 15.2l2 1.8 1.6-1.3 1.6 1.4 1.6-1.4 1.6 1.3 2-1.8-1.3 3.6H8.1z';
         const pumpkin = `<g transform="translate(${f1(px - 12 * k)} ${f1(top)}) scale(${f1(k)})">
             <circle class="ut-glow-lit" style="--d:${T.light}s" cx="12" cy="14" r="16" fill="url(#ut-pk-glow)"/>
             <g ${anim('ut-k-swell', T.fruit, 3.6, '--o:50% 100%;--e:cubic-bezier(.3,.7,.4,1)')}>
-              <path d="M12 5C11 2.5 12 1 14 .3" stroke="#4d6b2a" stroke-width="1.8" fill="none" stroke-linecap="round"/>
-              ${body('#7fae45', '#93c255', '#4f7a2a')}
-              <g ${anim('ut-k-fade', T.fruit + 1.6, 2.2)}>${body('#e46f16', '#f78b2c', '#8a3d0c')}</g>
+              ${body('ut-pk-g', '#3f6420', '#2f5418')}
+              <g ${anim('ut-k-fade', T.fruit + 1.6, 2.2)}>${body('ut-pk-o', '#8a3d0c', '#a8480c')}</g>
+              <path d="M10.8 5.8C10.6 3.4 11.4 1.4 13.4.2l1.2 1C13 2.4 12.8 4 13.4 5.8z" fill="#6b7f2e" stroke="#3d531b" stroke-width=".5"/><path d="M13.8 1.2c2-.6 3.6.4 3.4 2-.2 1.2-1.6 1.4-1.8.4" stroke="#5d7a2c" stroke-width=".55" fill="none"/>
+              <path d="M11 4.6C8.6 3 6.2 3.8 5.4 5.6 7.6 6.4 9.8 6 11 4.6z" fill="#6a9a3a" stroke="#3f6420" stroke-width=".4"/><path d="M10.6 4.8 6.6 5.4" stroke="#3f6420" stroke-width=".3"/>
               <g fill="#3a1606"><path class="ut-pop" style="--d:${T.carve}s" d="${eyeL}"/><path class="ut-pop" style="--d:${T.carve + .45}s" d="${eyeR}"/><path class="ut-pop" style="--d:${T.carve + .9}s" d="${mouth}"/></g>
               <g class="ut-glow-lit ut-pumpkin-face" style="--d:${T.light}s"><path d="${eyeL}"/><path d="${eyeR}"/><path d="${mouth}"/></g>
             </g></g>`;
@@ -421,7 +457,9 @@
         const candles = candle(px - 32 * s, 16 * s, T.candles) + candle(px - 43 * s, 10 * s, T.candles + .5) + candle(px + 32 * s, 13 * s, T.candles + 1);
         hw.perch = [px + 5 * s, top + 5.4 * k]; hw.h = h; hw.px = px;
         const perched = still() ? `<g transform="translate(${f1(hw.perch[0] - 32 * BAT_K)} ${f1(hw.perch[1] - 35.5 * BAT_K)}) scale(${BAT_K})" class="ut-bat">${BAT_PERCH}</g>` : '';
-        box.appendChild(stage(r, `<defs><radialGradient id="ut-pk-glow"><stop offset="0" stop-color="#ffb347" stop-opacity=".6"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient></defs>
+        box.appendChild(stage(r, `${BAT_DEFS}<defs><radialGradient id="ut-pk-o" cx=".38" cy=".32" r=".8"><stop offset="0" stop-color="#ffc070"/><stop offset=".55" stop-color="#f7852a"/><stop offset="1" stop-color="#c4520c"/></radialGradient>
+          <radialGradient id="ut-pk-g" cx=".38" cy=".32" r=".8"><stop offset="0" stop-color="#c8e08c"/><stop offset=".55" stop-color="#8bbd4f"/><stop offset="1" stop-color="#4f7a2a"/></radialGradient>
+          <radialGradient id="ut-pk-glow"><stop offset="0" stop-color="#ffb347" stop-opacity=".6"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient></defs>
           <g class="ut-wither" style="--w:${T.wither}s">${vines}${leaves}</g>${mound}<g class="ut-fade-out" style="--d:${T.fruit + 1.2}s;--dur:1.2s">${sprout}</g>${pumpkin}${candles}${perched}`));
       });
       // Behind the content: the corner web with its spider.
@@ -439,7 +477,7 @@
       if (still()) return;
       // The bat waits until the jack-o'-lantern is finished, then lands on it and stays.
       // Now and then it takes off, circles the header with clear wing beats, and comes back.
-      const bat = html('div', 'ut-actor ut-abs ut-batbox', svg(64 * BAT_K, 40 * BAT_K, `<g class="ut-batfly">${BAT_FLY}</g><g class="ut-batperch">${BAT_PERCH}</g>`, 'ut-bat ut-bat2', '0 0 64 40'));
+      const bat = html('div', 'ut-actor ut-abs ut-batbox', svg(64 * BAT_K, 40 * BAT_K, `${BAT_DEFS}<g class="ut-batfly">${BAT_FLY}</g><g class="ut-batperch">${BAT_PERCH}</g>`, 'ut-bat ut-bat2', '0 0 64 40'));
       const feet = ([x, y]) => [x - 32 * BAT_K, y - 35.5 * BAT_K];
       const sit = () => {
         if (!hw.perch) return;
@@ -500,7 +538,7 @@
         // On phones the logo and title fill the left, so the tree starts just after the title.
         const tree = maiTree({ x0: narrow() ? clearX - 16 : r.mainLeft - 12, y0: r.topBottom - 5, len: Math.min(760, (r.W - r.mainLeft) * (narrow() ? .9 : .56)),
           top: 4, bottom: r.topBottom - 4, clearX, clearY: r.topBottom - 14, scale: narrow() ? .7 : 1 });
-        const holder = stage(r, tree.markup, 50);
+        const holder = stage(r, MAI_DEFS + tree.markup, 50);
         box.appendChild(holder);
         mai.flowers = tree.flowers;
         mai.fallAt = tree.fallAt;
@@ -553,25 +591,33 @@
         }
         // The cloud.
         const cloud = `<g ${anim('ut-k-slide', T.cloud, 2.4, `--rx:${f1(W - cx + 60)}px;--e:cubic-bezier(.2,.7,.3,1)`)}><g class="ut-drift-slow">
-          <path transform="translate(${f1(cx)} ${cy}) scale(${s})" d="M-34 16C-42 16-42 4-32 4-31-4-20-6-15-1-12-9 4-10 8-2 13-7 26-5 26 4 36 3 38 16 30 16z" fill="#fff" stroke="#cfe6f7" stroke-width="1.2"/>
-          <path transform="translate(${f1(cx)} ${cy}) scale(${s})" d="M-26 12h48" stroke="#e3f0fa" stroke-width="3" stroke-linecap="round"/></g></g>`;
+          <path transform="translate(${f1(cx)} ${cy}) scale(${s})" d="M-34 16C-42 16-42 4-32 4-31-4-20-6-15-1-12-9 4-10 8-2 13-7 26-5 26 4 36 3 38 16 30 16z" fill="url(#ut-cloud)" stroke="#cfe6f7" stroke-width="1.2"/>
+          <path transform="translate(${f1(cx)} ${cy}) scale(${s})" d="M-22 2C-20-3-15-4-12-1M6-4c3-2 8-1 10 3" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></g></g>`;
         // The snowman, built piece by piece.
         const r1 = 13 * s, r2 = 9.6 * s, r3 = 7 * s;
         const y1 = base - 3 - r1, y2 = y1 - (r1 + r2) * .8, y3 = y2 - (r2 + r3) * .82;
-        const ball = (cy2, rr) => `<circle cx="${f1(sx)}" cy="${f1(cy2)}" r="${f1(rr)}" fill="#fff" stroke="#7fb1d8" stroke-width="1.5"/>
+        const ball = (cy2, rr) => `<circle cx="${f1(sx)}" cy="${f1(cy2)}" r="${f1(rr)}" fill="url(#ut-snowball)" stroke="#7fb1d8" stroke-width="1.3"/>
           <circle cx="${f1(sx - rr * .45)}" cy="${f1(cy2 + rr * .3)}" r="${f1(rr * .14)}" fill="#dcebf7"/><circle cx="${f1(sx + rr * .35)}" cy="${f1(cy2 - rr * .4)}" r="${f1(rr * .1)}" fill="#dcebf7"/><circle cx="${f1(sx + rr * .5)}" cy="${f1(cy2 + rr * .45)}" r="${f1(rr * .08)}" fill="#dcebf7"/>`;
         const dot = (x, y, rr, dl, c = '#17324a') => `<circle class="ut-pop" style="--d:${f1(dl)}s" cx="${f1(x)}" cy="${f1(y)}" r="${f1(rr)}" fill="${c}"/>`;
         const man = `<g ${anim('ut-k-roll', T.roll, 1.6, `--rx:${f1(-Math.min(160, sx - h.L + 20))}px;--e:cubic-bezier(.2,.6,.3,1)`)}>${ball(y1, r1)}</g>
           <g ${anim('ut-k-drop', T.mid, .8, '--dy:-46px;--e:ease-in')}>${ball(y2, r2)}</g>
           <path class="ut-grow-path" pathLength="1" style="--dur:.6s;--d:${T.arms}s" d="M${f1(sx - r2 + 1)} ${f1(y2)}l${f1(-11 * s)} ${f1(-5 * s)}m${f1(4 * s)} ${f1(2 * s)}l${f1(-2 * s)} ${f1(-5 * s)}" stroke="#7a4b12" stroke-width="1.6" stroke-linecap="round" fill="none"/>
           <g class="ut-sm-arm" style="transform-origin:${f1(sx + r2 - 1)}px ${f1(y2)}px"><path class="ut-grow-path" pathLength="1" style="--dur:.6s;--d:${T.arms + .3}s" d="M${f1(sx + r2 - 1)} ${f1(y2)}l${f1(11 * s)} ${f1(-7 * s)}m${f1(-4 * s)} ${f1(2.6 * s)}l${f1(1 * s)} ${f1(-5 * s)}" stroke="#7a4b12" stroke-width="1.6" stroke-linecap="round" fill="none"/></g>
-          ${dot(sx, y2 - r2 * .3, 1.1 * s, T.face + .5)}${dot(sx, y2 + r2 * .25, 1.1 * s, T.face + .6)}${dot(sx, y1 - r1 * .35, 1.2 * s, T.face + .7)}
+          ${dot(sx, y2 - r2 * .3, 1.2 * s, T.face + .5)}${dot(sx, y2 + r2 * .25, 1.2 * s, T.face + .6)}${dot(sx, y1 - r1 * .35, 1.3 * s, T.face + .7)}
           <g ${anim('ut-k-drop', T.head, .7, '--dy:-38px;--e:ease-in')}>${ball(y3, r3)}</g>
           <g class="ut-blink" style="transform-origin:${f1(sx)}px ${f1(y3 - r3 * .2)}px">${dot(sx - r3 * .35, y3 - r3 * .2, 1 * s, T.face)}${dot(sx + r3 * .35, y3 - r3 * .2, 1 * s, T.face + .15)}</g>
-          <path class="ut-pop" style="--d:${T.nose}s;--o:0 50%" d="M${f1(sx)} ${f1(y3 + r3 * .1)}l${f1(8 * s)} ${f1(1.6 * s)}l${f1(-8 * s)} ${f1(1.6 * s)}z" fill="#f08c00"/>
-          <g class="ut-pop" style="--d:${T.scarf}s"><path d="M${f1(sx - r3)} ${f1(y3 + r3 - 1)}q${f1(r3)} ${f1(3 * s)} ${f1(r3 * 2)} 0v${f1(3 * s)}q${f1(-r3)} ${f1(3 * s)} ${f1(-r3 * 2)} 0z" fill="#d6336c"/><path d="M${f1(sx + r3 * .4)} ${f1(y3 + r3 + 1)}l${f1(2 * s)} ${f1(8 * s)}h${f1(3.4 * s)}l${f1(-2 * s)} ${f1(-8 * s)}z" fill="#c2255c"/></g>
-          <g ${anim('ut-k-drop', T.hat, .7, '--dy:-30px;--e:ease-in')}><path d="M${f1(sx - r3 - 2 * s)} ${f1(y3 - r3 + 2)}h${f1(2 * r3 + 4 * s)}" stroke="#2f4b6b" stroke-width="${f1(2.4 * s)}" stroke-linecap="round"/><path d="M${f1(sx - r3 * .7)} ${f1(y3 - r3 + 2)}l${f1(1 * s)} ${f1(-9 * s)}h${f1(r3 * 1.4 - 2 * s)}l${f1(1 * s)} ${f1(9 * s)}z" fill="#2f4b6b"/><rect x="${f1(sx - r3 * .7 + .5)}" y="${f1(y3 - r3 - 1)}" width="${f1(r3 * 1.4 - 1)}" height="${f1(2 * s)}" fill="#d6336c"/></g>`;
-        box.appendChild(stage(r, `<defs><linearGradient id="ut-ice" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#bfe3fb" stop-opacity=".8"/></linearGradient></defs>${ice}${drift}${cloud}${man}`, 60));
+          <g class="ut-pop" style="--d:${T.nose}s;--o:0 50%"><path d="M${f1(sx)} ${f1(y3 + r3 * .1)}l${f1(8 * s)} ${f1(1.6 * s)}l${f1(-8 * s)} ${f1(1.6 * s)}z" fill="#f08c00"/><path d="M${f1(sx + 2.4 * s)} ${f1(y3 + r3 * .1 + .4)}v${f1(2.2 * s)}M${f1(sx + 4.6 * s)} ${f1(y3 + r3 * .1 + .9)}v${f1(1.3 * s)}" stroke="#c2570c" stroke-width=".5"/></g>
+          <g fill="#ff8fab" opacity=".6">${dot(sx - r3 * .62, y3 + r3 * .3, 1.2 * s, T.nose + .2, '#ff8fab')}${dot(sx + r3 * .7, y3 + r3 * .3, 1.2 * s, T.nose + .2, '#ff8fab')}</g>
+          ${[-.42, -.2, .05, .3].map((dx, i) => dot(sx + dx * r3 + r3 * .05, y3 + r3 * (.52 + Math.abs(dx + .07) * -.25), .55 * s, T.nose + .3 + i * .08)).join('')}
+          <g class="ut-pop" style="--d:${T.scarf}s"><path d="M${f1(sx - r3)} ${f1(y3 + r3 - 1)}q${f1(r3)} ${f1(3 * s)} ${f1(r3 * 2)} 0v${f1(3 * s)}q${f1(-r3)} ${f1(3 * s)} ${f1(-r3 * 2)} 0z" fill="#d6336c"/><path d="M${f1(sx - r3 * .5)} ${f1(y3 + r3 - .3)}l.4 ${f1(3.4 * s)}M${f1(sx + r3 * .05)} ${f1(y3 + r3 + .6)}l.2 ${f1(3.2 * s)}M${f1(sx + r3 * .6)} ${f1(y3 + r3 - .3)}l-.2 ${f1(3.4 * s)}" stroke="#fff" stroke-width="${f1(1.1 * s)}" opacity=".85"/>
+            <path d="M${f1(sx + r3 * .4)} ${f1(y3 + r3 + 1)}l${f1(2 * s)} ${f1(8 * s)}h${f1(3.4 * s)}l${f1(-2 * s)} ${f1(-8 * s)}z" fill="#c2255c"/><path d="M${f1(sx + r3 * .4 + 1.2 * s)} ${f1(y3 + r3 + 4 * s)}h${f1(3 * s)}" stroke="#fff" stroke-width="${f1(1 * s)}" opacity=".85"/>
+            <path d="M${f1(sx + r3 * .4 + 2 * s)} ${f1(y3 + r3 + 9 * s)}v${f1(1.6 * s)}M${f1(sx + r3 * .4 + 3.2 * s)} ${f1(y3 + r3 + 9 * s)}v${f1(1.6 * s)}M${f1(sx + r3 * .4 + 4.4 * s)} ${f1(y3 + r3 + 9 * s)}v${f1(1.6 * s)}" stroke="#c2255c" stroke-width=".7"/></g>
+          <g ${anim('ut-k-drop', T.hat, .7, '--dy:-30px;--e:ease-in')}><path d="M${f1(sx - r3 - 2 * s)} ${f1(y3 - r3 + 2)}h${f1(2 * r3 + 4 * s)}" stroke="#2f4b6b" stroke-width="${f1(2.4 * s)}" stroke-linecap="round"/><path d="M${f1(sx - r3 * .7)} ${f1(y3 - r3 + 2)}l${f1(1 * s)} ${f1(-9 * s)}h${f1(r3 * 1.4 - 2 * s)}l${f1(1 * s)} ${f1(9 * s)}z" fill="#2f4b6b"/><rect x="${f1(sx - r3 * .7 + .5)}" y="${f1(y3 - r3 - 1)}" width="${f1(r3 * 1.4 - 1)}" height="${f1(2 * s)}" fill="#d6336c"/>
+            <path d="M${f1(sx - r3 * .45)} ${f1(y3 - r3 - 1.6)}l${f1(.6 * s)} ${f1(-5.6 * s)}" stroke="#fff" stroke-width="${f1(1 * s)}" opacity=".25" stroke-linecap="round"/>
+            <g transform="translate(${f1(sx + r3 * .45)} ${f1(y3 - r3)}) scale(${f1(s)})"><path d="M0 0C-2-2.6-5.4-2.4-6.4-.6-4.6-.4-3.6.6-3.4 2-2 .6-1 .4 0 0zM0 0c2-2.6 5.4-2.4 6.4-.6-1.8.2-2.8 1.2-3 2.6C2 .6 1 .4 0 0z" fill="#2b8a3e" stroke="#1b5e20" stroke-width=".35"/><circle cx="-.8" cy="-.6" r="1.1" fill="#e03131"/><circle cx=".9" cy="-.8" r="1.1" fill="#e03131"/><circle cx="0" cy=".7" r="1.1" fill="#c92a2a"/></g></g>`;
+        wn.perch = [sx + r2 - 1 + 8.6 * s, y2 - 5.6 * s];   // the tip of the snowman's raised twig arm
+        box.appendChild(stage(r, `<defs><radialGradient id="ut-snowball" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset=".65" stop-color="#f3f8fc"/><stop offset="1" stop-color="#c9def0"/></radialGradient>
+          <linearGradient id="ut-cloud" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dbeaf7"/></linearGradient><linearGradient id="ut-ice" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#bfe3fb" stop-opacity=".8"/></linearGradient></defs>${ice}${drift}${cloud}${man}`, 60));
       });
       // Behind the menu card: snow resting on its top, arriving with the rest of the snow.
       placed((box, r) => {
@@ -596,11 +642,32 @@
       fx.timers.push(setTimeout(() => waves(), T.done * 1000));
       fx.timers.push(setTimeout(() => particles(layer, 22, i => i % 3 ? `<i style="display:block;width:${4 + (i % 4)}px;height:${4 + (i % 4)}px;border-radius:50%;background:currentColor;opacity:.85;box-shadow:0 0 4px #ffffffaa"></i>` : svg(12, 12, ART.snowflake, '', '0 0 14 14'), { min: 11, max: 20, fresh: true }), T.drift * 1000));
       // Once built, the snowman waves now and then.
-      const waves = () => every(9000, 15000, () => {
+      // A robin flies in now and then, lands on the snowman's hat, hops a little, and flies on.
+      const RK = .9;
+      const robin = () => {
+        if (!wn.perch || !fx.layer) return;
+        const { W } = rects(), [x, y] = wn.perch;
+        const el = html('div', 'ut-actor ut-abs ut-robin', svg(30 * RK, 24 * RK, ROBIN, '', '0 0 30 24'));
+        fx.layer.appendChild(el);
+        const feet = ([px, py]) => [px - 15 * RK, py - 22 * RK];
+        el.dataset.mode = 'fly'; wn.robin = true;
+        const a = glide(el, [[W + 30, 6], [x + 160, 18], [x + 60, 4], [x + 14, y - 12], [x, y]].map(feet), 4200);
+        a.onfinish = () => {
+          a.cancel(); el.dataset.mode = 'perch';
+          const [fxp, fyp] = feet([x, y]); el.style.transform = `translate(${f1(fxp)}px, ${f1(fyp)}px)`;
+          fx.timers.push(setTimeout(() => {
+            if (!el.isConnected) return;
+            el.dataset.mode = 'fly';
+            glide(el, [[x, y], [x - 20, y - 16], [x - 120, 8], [x - 260, 14], [-60, 4]].map(feet), 4200).onfinish = () => el.remove();
+            fx.timers.push(setTimeout(() => { wn.robin = false; }, 800));
+          }, rand(5000, 8000)));
+        };
+      };
+      const waves = () => { fx.timers.push(setTimeout(robin, 2500)); every(22000, 34000, robin); every(9000, 15000, () => {
         const arm = fx.layer?.querySelector('.ut-sm-arm');
-        if (!arm) return;
+        if (!arm || wn.robin) return;   // not while the robin sits on it
         arm.classList.remove('ut-waving'); void arm.getBoundingClientRect(); arm.classList.add('ut-waving');
-      }, 1500);
+      }, 1500); };
     },
 
     sakura(layer) {
@@ -613,8 +680,7 @@
         const len = Math.min(740, (W - h.L) * (n ? .72 : .6));
         const tree = maiTree({ x0: -12, y0: G - 5, len, top: 4, bottom: G - 4, clearX: W - h.R, clearY: G - 14, scale: n ? .7 : .95, seedN: 47,
           wood: '#4a2a20', wood1: '#5e3527', hi: '#5e3527',
-          bud: () => '<ellipse cx="0" cy="-3" rx="2.6" ry="3.6" fill="#f06595" stroke="#c2255c" stroke-width=".5"/>',
-          bloom: () => ART.flower('#ffd6e3', '#e0628a', 7, true) });
+          bud: SAKURA_BUD, bloom: SAKURA_FLOWER, sprig: () => SPRIG('#a9e34b', '#c0eb75') });
         sk.flowers = tree.flowers.map(([x, y]) => [W - x, y]); sk.fallAt = tree.fallAt;
         let chime = '';
         const cands = sk.flowers.filter(([x]) => x > h.L + (h.R - h.L) * .3 && x < h.L + (h.R - h.L) * .75).sort((a, b) => a[1] - b[1]);
@@ -627,7 +693,7 @@
             <line x1="${f1(ax)}" y1="${f1(by + 11)}" x2="${f1(ax)}" y2="${f1(by + 16)}" stroke="#8a6d5a" stroke-width=".6"/>
             <rect class="ut-tanzaku" style="transform-origin:${f1(ax)}px ${f1(by + 16)}px" x="${f1(ax - 2.6)}" y="${f1(by + 16)}" width="5.2" height="13" rx=".6" fill="#ffc9de" stroke="#e599b8" stroke-width=".5"/></g></g></g>`;
         }
-        box.appendChild(stage(r, `<g transform="translate(${W} 0) scale(-1 1)">${tree.markup}</g>${chime}`, 50));
+        box.appendChild(stage(r, `${MAI_DEFS}<g transform="translate(${W} 0) scale(-1 1)">${tree.markup}</g>${chime}`, 50));
       });
       if (still()) return;
       const petal = (i = 0) => svg(12, 12, `<path transform="translate(6 6) rotate(${Math.round(rand(0, 360))})" d="M0-5C3.4-3.4 4.2 1.6 0 5-4.2 1.6-3.4-3.4 0-5z" fill="${i % 3 ? '#ffd6e3' : '#ffb3c9'}" stroke="#f29bb6" stroke-width=".5"/>`);
@@ -674,11 +740,19 @@
         // The boat drifts down from the sky, swaying, and settles on the water with a small splash.
         const splash = [0, .35].map(dl => `<ellipse class="ut-ripple" style="--d:${f1(T.boat + 4.4 + dl)}s" cx="${f1(bx)}" cy="${f1(G - 5)}" rx="${f1(26 * s)}" ry="${f1(4 * s)}" fill="none" stroke="#fff" stroke-width="1.4"/>`).join('');
         const boat = `<g ${anim('ut-k-float', T.boat, 4.6, `--dy:${f1(-(G + 50))}px;--e:cubic-bezier(.25,.6,.35,1)`)}><g class="ut-boat-bob" style="transform-origin:${f1(bx)}px ${f1(G - 6)}px">
-          <g transform="translate(${f1(bx)} ${f1(G - 6)}) scale(${s})"><path d="M-18-6h36l-6 9h-24z" fill="#b5532a" stroke="#7a3214" stroke-width="1"/><path d="M-18-6h36" stroke="#fff3e0" stroke-width="1.4"/>
-          <path d="M0-6V-38" stroke="#5a3a22" stroke-width="1.6"/><path d="M1.5-36C10-30 14-18 14-9H1.5z" fill="#fff" stroke="#c9d6df" stroke-width=".8"/><path d="M-1.5-33C-8-26-11-16-11-9h9.5z" fill="#f1f3f5" stroke="#c9d6df" stroke-width=".8"/><path d="M0-38l7 2.4-7 2.4z" fill="#e8590c"/></g></g></g>`;
+          <g transform="translate(${f1(bx)} ${f1(G - 6)}) scale(${s})">
+          <path d="M0-6V-40" stroke="#5a3a22" stroke-width="1.8"/><g class="ut-flag"><path d="M0-40c3 1.2 5-.6 8 .6v4c-3-1.2-5 .4-8-.6z" fill="#e8590c"/></g>
+          <path d="M1.5-37.5C11-31 15-19 15-9H1.5z" fill="url(#ut-sail)" stroke="#adb5bd" stroke-width=".7"/><path d="M1.5-26H12.4M1.5-17.5H14.2" stroke="#ff8787" stroke-width="1.8"/>
+          <path d="M-1.5-35C-8-27-11.5-17-11.5-9h10z" fill="url(#ut-sail)" stroke="#adb5bd" stroke-width=".7"/><path d="M-1.5-35V-9" stroke="#dee2e6" stroke-width=".6"/>
+          <path d="M-19-6h38l-6.5 9.5h-25z" fill="#a0461f" stroke="#6b2a10" stroke-width="1"/><path d="M-17.6-3h35.2M-16 0h32" stroke="#7a3214" stroke-width=".6" opacity=".7"/>
+          <path d="M-19-6h38" stroke="#fff3e0" stroke-width="1.6"/><circle cx="-9" cy="-2.6" r="1.2" fill="#ffe8cc" stroke="#6b2a10" stroke-width=".4"/><circle cx="-3.6" cy="-2.6" r="1.2" fill="#ffe8cc" stroke="#6b2a10" stroke-width=".4"/><circle cx="1.8" cy="-2.6" r="1.2" fill="#ffe8cc" stroke="#6b2a10" stroke-width=".4"/></g></g></g>`;
         const whale = `<g clip-path="url(#ut-sea-clip)"><g ${anim('ut-k-rise', T.whale, 1.8, '--dy:30px;--e:cubic-bezier(.3,.7,.4,1)')}><g transform="translate(${f1(wx)} ${f1(G - 2)}) scale(${s})">
-          <path d="M-30 4C-30-14-12-20 4-18 18-16 24-8 28-2l8-12c3-1 6 1 5 4l-6 10 6 6c1 3-2 5-5 3l-8-6C24 10 10 10-30 4z" fill="#3b6fb6" stroke="#244a80" stroke-width="1"/>
-          <path d="M-28 2C-18 6-4 6 8 2" stroke="#9cc3ea" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="-18" cy="-6" r="1.6" fill="#0b1e33"/><path d="M-26-1q4 2 8 0" stroke="#244a80" stroke-width=".8" fill="none"/>
+          <path d="M-30 4C-30-14-12-20 4-18 18-16 24-8 28-2l8-12c3-1 6 1 5 4l-6 10 6 6c1 3-2 5-5 3l-8-6C24 10 10 10-30 4z" fill="url(#ut-whale)" stroke="#1f477f" stroke-width="1"/>
+          <path d="M-29 3C-18 8.4-2 8.4 12 3 6 7.6-12 9.4-29 3z" fill="#d5e7f8"/><path d="M-24 5.2c8 2 18 2 28-.4M-20 6.6c7 1.4 14 1.2 20-.6" stroke="#9bbbe0" stroke-width=".6" fill="none"/>
+          <path d="M-20-14c6-3 16-3 22 0" stroke="#ffffff66" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="-14" cy="-9" r="1" fill="#ffffff55"/><circle cx="-8" cy="-12" r=".8" fill="#ffffff55"/>
+          <path d="M-9 3.6c2 6 7 9 11 8-3-2-5-5-6-8z" fill="#2d5ea8" stroke="#1f477f" stroke-width=".8"/>
+          <circle cx="-18" cy="-5" r="2.1" fill="#fff"/><circle cx="-17.6" cy="-5" r="1.35" fill="#0b1e33"/><circle cx="-17.1" cy="-5.6" r=".5" fill="#fff"/>
+          <path d="M-27.4-.6q4.4 3.2 9.4 1" stroke="#1f477f" stroke-width=".9" fill="none" stroke-linecap="round"/><ellipse cx="-21.4" cy="1.4" rx="2.1" ry="1.2" fill="#ff8fab" opacity=".55"/>
           <g class="ut-spout" transform="translate(-10 -18)"><path d="M0 0C-1-6-1-12 0-16 1-12 1-6 0 0z" fill="#d0ebff"/><path d="M0-15c-4-3-9-2-12 2M0-15c4-3 9-2 12 2M0-14c-2-4-6-6-9-5M0-14c2-4 6-6 9-5" stroke="#a5d8ff" stroke-width="1.6" fill="none" stroke-linecap="round"/>
           <circle cx="-12" cy="-11" r="1.3" fill="#a5d8ff"/><circle cx="12" cy="-11" r="1.3" fill="#a5d8ff"/></g></g></g></g>`;
         let glints = '';
@@ -687,7 +761,8 @@
           const x = h.L + rnd() * (h.R - h.L), y = G - 10 - rnd() * 3;
           glints += `<g transform="translate(${f1(x)} ${f1(y)})"><g class="ut-pop" style="--d:${f1(T.glint + i * .15)}s"><path class="ut-twinkle" style="--td:${f1(1.6 + rnd() * 2)}s;--d:${f1(-rnd() * 3)}s" d="M0-3L.6-.6 3 0 .6.6 0 3-.6.6-3 0-.6-.6z" fill="#fff"/></g></g>`;
         }
-        box.appendChild(stage(r, `<defs><clipPath id="ut-sea-clip"><rect x="0" y="-60" width="${W}" height="${f1(G + 60)}"/></clipPath></defs>
+        box.appendChild(stage(r, `<defs><linearGradient id="ut-whale" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#5b92d9"/><stop offset="1" stop-color="#2b5aa3"/></linearGradient>
+          <linearGradient id="ut-sail" x1="0" x2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e3e8ee"/></linearGradient><clipPath id="ut-sea-clip"><rect x="0" y="-60" width="${W}" height="${f1(G + 60)}"/></clipPath></defs>
           <g ${anim('ut-k-rise', T.sea, 1.6, '--dy:14px')}>${wave(G - 10, 3, 64, '#3bc9db', .45, '', 'ut-wave ut-wave-slow')}</g>
           ${whale}${boat}
           <g ${anim('ut-k-rise', T.sea + .2, 1.6, '--dy:12px')}>${wave(G - 5, 2.6, 46, '#99e9f2', .75, '#ffffff', 'ut-wave')}</g>${glints}${splash}`, 30, 1));
@@ -766,17 +841,25 @@
         // The planet rises from the bottom edge of the header.
         const px = h.L + (h.R - h.L) * (n ? .8 : .72), pr = Math.min(21 * s, (G - 14) / 2), py = G - pr - 3;
         gx.planet = [px, py, pr];
-        const ring = half => `<path d="M${f1(px - pr * 1.8)} ${f1(py)}A${f1(pr * 1.8)} ${f1(pr * .42)} 0 0 ${half} ${f1(px + pr * 1.8)} ${f1(py)}" stroke="#3fd6ff" stroke-width="${f1(2.6 * s)}" fill="none" opacity=".8" transform="rotate(-14 ${f1(px)} ${f1(py)})"/>`;
+        const ring = half => `<path d="M${f1(px - pr * 1.8)} ${f1(py)}A${f1(pr * 1.8)} ${f1(pr * .42)} 0 0 ${half} ${f1(px + pr * 1.8)} ${f1(py)}" stroke="url(#ut-ring)" stroke-width="${f1(2.8 * s)}" fill="none" opacity=".9" transform="rotate(-14 ${f1(px)} ${f1(py)})"/>`;
         const planet = `<g clip-path="url(#ut-gx-clip)"><g ${anim('ut-k-rise', T.planet, 2.6, `--dy:${f1(pr * 2 + 10)}px;--e:cubic-bezier(.25,.7,.35,1)`)}>
-          ${ring(0)}<circle cx="${f1(px)}" cy="${f1(py)}" r="${f1(pr)}" fill="url(#ut-pl2)"/><path d="M${f1(px - pr * .9)} ${f1(py - pr * .3)}c${f1(pr * .6)} ${f1(pr * .2)} ${f1(pr * 1.2)} ${f1(pr * .2)} ${f1(pr * 1.8)} 0M${f1(px - pr * .95)} ${f1(py + pr * .25)}c${f1(pr * .6)} ${f1(pr * .2)} ${f1(pr * 1.3)} ${f1(pr * .2)} ${f1(pr * 1.9)} -${f1(pr * .05)}" stroke="#ffffff44" stroke-width="${f1(2.4 * s)}" fill="none"/>${ring(1)}
+          ${ring(0)}<circle cx="${f1(px)}" cy="${f1(py)}" r="${f1(pr)}" fill="url(#ut-pl2)"/>
+          <g clip-path="url(#ut-pl-in)"><path d="M${f1(px - pr)} ${f1(py - pr * .55)}h${f1(pr * 2)}v${f1(pr * .22)}h${f1(-pr * 2)}zM${f1(px - pr)} ${f1(py + pr * .05)}h${f1(pr * 2)}v${f1(pr * .3)}h${f1(-pr * 2)}z" fill="#b197fc" opacity=".35"/>
+          <ellipse cx="${f1(px + pr * .3)}" cy="${f1(py + pr * .45)}" rx="${f1(pr * .2)}" ry="${f1(pr * .11)}" fill="#3b2a9e" opacity=".35"/><circle cx="${f1(px - pr * .42)}" cy="${f1(py - pr * .1)}" r="${f1(pr * .09)}" fill="#3b2a9e" opacity=".3"/>
+          <circle cx="${f1(px + pr * .45)}" cy="${f1(py + pr * .45)}" r="${f1(pr * 1.05)}" fill="url(#ut-pl-shade)"/></g><path d="M${f1(px - pr * .9)} ${f1(py - pr * .3)}c${f1(pr * .6)} ${f1(pr * .2)} ${f1(pr * 1.2)} ${f1(pr * .2)} ${f1(pr * 1.8)} 0M${f1(px - pr * .95)} ${f1(py + pr * .25)}c${f1(pr * .6)} ${f1(pr * .2)} ${f1(pr * 1.3)} ${f1(pr * .2)} ${f1(pr * 1.9)} -${f1(pr * .05)}" stroke="#ffffff44" stroke-width="${f1(2.4 * s)}" fill="none"/>${ring(1)}
           <g transform="translate(${f1(px)} ${f1(py)})"><g class="ut-orbit-x" style="--ox:${f1(pr * 2.3)}px"><g class="ut-orbit-y" style="--oy:${f1(pr * .7)}px"><circle r="${f1(3.4 * s)}" fill="#ffd8a8"/><circle cx="-1" cy="-1" r="${f1(1 * s)}" fill="#f0b77a"/></g></g></g></g></g>`;
         box.appendChild(stage(r, `<defs><radialGradient id="ut-pl2" cx=".35" cy=".3"><stop offset="0" stop-color="#c9bcff"/><stop offset=".6" stop-color="#8b74ff"/><stop offset="1" stop-color="#4b33c9"/></radialGradient>
-          <clipPath id="ut-gx-clip"><rect x="0" y="-60" width="${W}" height="${f1(G + 61)}"/></clipPath></defs>${g}${planet}`, 30));
+          <radialGradient id="ut-pl-shade" cx=".5" cy=".5" r=".5"><stop offset=".55" stop-color="#1b0f5a" stop-opacity="0"/><stop offset="1" stop-color="#1b0f5a" stop-opacity=".5"/></radialGradient>
+          <linearGradient id="ut-ring" x1="0" x2="1"><stop offset="0" stop-color="#3fd6ff"/><stop offset=".5" stop-color="#d0bfff"/><stop offset="1" stop-color="#3fd6ff"/></linearGradient>
+          <clipPath id="ut-pl-in"><circle cx="${f1(px)}" cy="${f1(py)}" r="${f1(pr)}"/></clipPath><clipPath id="ut-gx-clip"><rect x="0" y="-60" width="${W}" height="${f1(G + 61)}"/></clipPath></defs>${g}${planet}`, 30));
       });
       if (still()) return;
       const rocket = () => {
         const { W } = rects(), h = gx.h, [px, py, pr] = gx.planet, G = h.G;
-        const el = html('div', 'ut-actor ut-abs', svg(34, 16, '<path d="M8 11C14 3 30 2 42 11 30 20 14 19 8 11z" fill="#eef1ff" stroke="#6a4cf0" stroke-width="1.2"/><circle cx="28" cy="11" r="3.4" fill="#3fd6ff" stroke="#6a4cf0"/><path d="M14 6l-6-5 2 8zm0 10-6 5 2-8z" fill="#ff6b6b"/><g class="ut-thrust"><path d="M8 11 0 7l3 4-3 4z" fill="#ffb347"/></g>', 'ut-rocket', '0 0 46 22'));
+        const el = html('div', 'ut-actor ut-abs', svg(36, 17, '<defs><linearGradient id="ut-rk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#c5cbe8"/></linearGradient><linearGradient id="ut-fl" x1="1" x2="0"><stop offset="0" stop-color="#fff3bf"/><stop offset=".5" stop-color="#ffa94d"/><stop offset="1" stop-color="#ff6b6b" stop-opacity="0"/></linearGradient></defs>'
+          + '<g class="ut-thrust"><path d="M10 11 0 6.4 3 11 0 15.6z" fill="url(#ut-fl)"/></g><path d="M15 5.6 9 1l3 7zM15 16.4 9 21l3-7z" fill="#e64980" stroke="#a61e4d" stroke-width=".6"/>'
+          + '<path d="M10 11C15 3.5 30 2.5 43 11 30 19.5 15 18.5 10 11z" fill="url(#ut-rk)" stroke="#5f3dc4" stroke-width="1.1"/><path d="M36 6.6C39 8 41 9.4 43 11 41 12.6 39 14 36 15.4c1-3 1-5.8 0-8.8z" fill="#e64980"/>'
+          + '<circle cx="27" cy="11" r="3.6" fill="#4dabf7" stroke="#5f3dc4" stroke-width="1"/><circle cx="26" cy="10" r="1.1" fill="#fff" opacity=".8"/><path d="M13 9.4v3.2M16 8.8v4.4" stroke="#5f3dc4" stroke-width=".7"/>', 'ut-rocket', '0 0 46 22'));
         fx.layer.appendChild(el);
         const R = pr * 2.1;
         glide(el, [[h.L - 40, G - 12], [(h.L + px) / 2, 10], [px - R, py - 4], [px, py - R * .55], [px + R, py], [px, py + R * .35], [px - R * .9, py - 2], [px - R * .2, py - R * .7], [px + R * 1.4, 8], [W + 50, 4]], 9000, { easing: 'linear', turn: true, dx: 17, dy: 8 }).onfinish = () => el.remove();
