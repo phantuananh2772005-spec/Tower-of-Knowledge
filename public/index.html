@@ -3119,7 +3119,9 @@
     }
 
     function navTo(viewName) {
-      if (viewName === 'saga' && myEnrolledCourses.length === 0) viewName = 'catalog';
+      // While the account is still loading, the map shows its skeleton instead of bouncing to the catalog.
+      const coursesKnown = window.PageReady?.hasContent !== false;
+      if (viewName === 'saga' && myEnrolledCourses.length === 0 && coursesKnown) viewName = 'catalog';
       currentAppView = viewName;
       if (typeof currentLiveMatch !== 'undefined' && currentLiveMatch && typeof B !== 'undefined' && B && !B.over && viewName !== 'battle') {
         pendingBattleNavView = viewName;
@@ -3176,7 +3178,7 @@
 
       const targetView = document.getElementById(`view-${viewName}`);
       if (viewName === 'saga') {
-        if (!myEnrolledCourses || myEnrolledCourses.length === 0) {
+        if ((!myEnrolledCourses || myEnrolledCourses.length === 0) && coursesKnown) {
           showToast('Bạn chưa đăng ký môn học nào. Hãy chọn môn trong Kho môn học trước!', 'info');
           navTo('catalog');
           return;
@@ -3381,6 +3383,7 @@
     const SPARKY_ANIM_GIF = "/assets/sparky_idle.gif";
 
     let userCoins = 0;
+    var userStreak = 0;   // set from the account data; declared so pages opened before it arrives do not throw
     const ownedPets = {};
     let currentEquippedPet = { 
       id: 'dragon', 
@@ -3809,6 +3812,7 @@
     });
     const medals = ['🥇','🥈','🥉'];
     const rankRows = rowsFor(sub, rankType);
+    if (!rankRows.length && !window.PageReady?.hasContent) {document.getElementById('rank-list').innerHTML = '<div class="tt-skel-list" role="status" aria-label="Đang tải..."><i class="tt-skel"></i><i class="tt-skel"></i><i class="tt-skel"></i><i class="tt-skel"></i></div>'; return;}
     if (!rankRows.length) {document.getElementById('rank-list').innerHTML = '<div class="p-5 text-xs text-[var(--muted-foreground)]">Chưa có kết quả đấu hạng cho mục này.</div>'; return;}
     document.getElementById('rank-list').innerHTML = rankRows.map((r, i) => {
       const me = Boolean(currentUserAccount?.userId && r[4]===currentUserAccount.userId);
@@ -4018,6 +4022,11 @@
         ? myEnrolledCourses.filter(c => Number(c.total_milestones) > 0 && Number(c.completed_milestones) === Number(c.total_milestones))
         : myEnrolledCourses;
 
+      if ((!courses || courses.length === 0) && !window.PageReady?.hasContent) {
+        // Still loading: keep skeleton cards instead of the empty state.
+        if (!container.querySelector('.tt-skel-card')) container.innerHTML = '<div class="tt-skel-card" aria-hidden="true"><i></i><b></b><b></b><span></span></div>'.repeat(2);
+        return;
+      }
       if (!courses || courses.length === 0) {
         container.innerHTML = `
           <div class="col-span-full text-center py-16 text-xs text-[var(--muted-foreground)] space-y-3 bg-[var(--card)]/40 rounded-2xl border border-dashed border-[var(--border)] p-8">
@@ -8107,6 +8116,8 @@
     }
 
     // --- 5. Real Leaderboard from SQL Server ---
+    // If a page was opened while loading, draw its real state (or its empty state) once content is in.
+    addEventListener('tt:content', () => { try { renderRank(); renderEnrolledCourses(); if (currentAppView === 'saga' && !myEnrolledCourses.length) navTo('catalog'); } catch {} });
     async function loadRealLeaderboard() {
       try {
         const response = await fetch('/api/arena/leaderboard', { cache: 'no-store' });

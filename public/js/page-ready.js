@@ -30,6 +30,7 @@
     if (data) return;
     data = true;
     root.classList.remove('tt-booting');
+    dispatchEvent(new Event('tt:content'));
     check();
   }
   if (!loaded) addEventListener('load', () => { loaded = true; check(); }, { once: true });

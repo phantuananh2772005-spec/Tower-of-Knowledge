@@ -305,6 +305,11 @@
   </footer>
 
   <script>
+    // Decorations last: start them once everything else on the page has loaded.
+    const lpReady = () => requestAnimationFrame(() => document.documentElement.classList.add('lp-ready'));
+    if (document.readyState === 'complete') lpReady(); else addEventListener('load', lpReady, { once: true });
+  </script>
+  <script>
     // Someone already signed in who opens the landing page gets straight links back into the app.
     try {
       if (localStorage.getItem('tok_token')) {

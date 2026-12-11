@@ -1067,7 +1067,7 @@
     if (!grid) return;
     grid.replaceChildren();
     if (!themeList.length) {
-      if (token()) for (let i = 0; i < 3; i++) grid.appendChild(html('div', 'ut-skel-card'));
+      if (token()) for (let i = 0; i < 3; i++) grid.appendChild(html('div', 'tt-skel-card', '<i></i><b></b><b></b><span></span>'));
       else grid.appendChild(html('p', 'ut-card-desc', 'Đăng nhập để xem các bộ giao diện.'));
       return;
     }

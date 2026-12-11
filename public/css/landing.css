@@ -164,6 +164,9 @@ html.dark .hl { color: var(--accent); }
   .float-c { animation-delay: -4s; }
   @keyframes bob { 50% { transform: translateY(-8px); } }
 }
+/* Decorative chips wait until the page's content and images have loaded, then fade in and start bobbing. */
+html:not(.lp-ready) .float { opacity: 0; animation-play-state: paused; }
+.float { transition: opacity .5s ease; }
 
 /* Sections */
 .section { padding: 88px 0; }
