@@ -1,35 +1,54 @@
-/* Skeleton while the first account data loads (html.tt-booting, set by js/page-ready.js). */
-html.tt-booting :is(.user-display-name, #sidebar-user-rank, #sidebar-pet-name, #sidebar-pet-buff, #sidebar-streak-val,
-  .user-coins-val, #hub-streak-badge, #hub-level-label, #hub-exp-label, #hub-next-level, #hub-target-desc, #hub-pet-name,
-  #daily-quest-summary, [id^="quest-progress-"][id$="-text"], [data-quest-reward], #current-pet-name,
-  #lobby-sub-tier, #lobby-all-tier, #lobby-sub-pts, #lobby-all-pts, #arena-lobby-pet-name, #more-sheet-quest-badge,
-  #current-pet-buff, #pet-mood-txt, #wardrobe-count, #owned-pets-count, #wardrobe-pet-name, #settings-auth-summary,
-  .journey-identity h1, .journey-identity p, .journey-exp, .journey-streak strong, #auth-display-name-val) {
-  color: transparent !important; border-color: transparent !important; text-shadow: none !important;
-  background: var(--tt-skel-base) !important; background-image: var(--tt-skel-shine) !important; background-size: 220% 100% !important;
-  border-radius: 6px; animation: tt-skel 1.3s ease-in-out infinite; user-select: none; -webkit-box-decoration-break: clone; box-decoration-break: clone;
-}
-html.tt-booting :is(#sidebar-pet-avatar, #hub-pet-avatar, .user-avatar-slot, #current-pet-icon-large) {
-  background: var(--tt-skel-base) !important; background-image: var(--tt-skel-shine) !important; background-size: 220% 100% !important;
-  border-color: transparent !important; box-shadow: none !important; border-radius: 12px; animation: tt-skel 1.3s ease-in-out infinite;
-}
-html.tt-booting :is(#sidebar-pet-avatar, #hub-pet-avatar, .user-avatar-slot) > *,
-html.tt-booting :is(#hub-pet-avatar, #sidebar-pet-avatar) { color: transparent !important; }
-html.tt-booting :is(#sidebar-pet-avatar, #hub-pet-avatar, .user-avatar-slot, #current-pet-icon-large) > * { visibility: hidden; }
-html.tt-booting :is(#hub-exp-bar, [id^="quest-progress-"][id$="-bar"], #pet-mood-bar) { opacity: 0; }
-html.tt-booting :is(#btn_choan_pet, #btn_vuotve_pet) { color: transparent !important; }
-/* Wardrobe and owned-pet lists: skeleton tiles instead of an empty message while loading. */
-html.tt-booting :is(#pet-wardrobe-grid, #owned-pets-list) > :not(.tt-skel) { display: none; }
-html.tt-booting :is(#pet-wardrobe-grid, #owned-pets-list):not(:has(.tt-skel))::before { content: ""; display: block; height: 92px; border-radius: 14px;
-  background: var(--tt-skel-base); background-image: var(--tt-skel-shine); background-size: 220% 100%; animation: tt-skel 1.3s ease-in-out infinite; grid-column: 1 / -1; }
-.tt-skel-list { display: flex; flex-direction: column; gap: 10px; padding: 14px; }
-.tt-skel-list .tt-skel { display: block; height: 38px; border-radius: 10px; }
-html.tt-booting #hub-daily-quests button { color: transparent !important; }
+/* Loading fallbacks (classes set by js/page-ready.js).
+   While a field's data is on its way it is hidden, never shown with a placeholder value.
+   Only when that takes longer than ~0.8 s after the page's HTML is in (html.tt-skel-on) does it become a shimmering skeleton bar. */
 :root { --tt-skel-base: var(--border, #e5e7eb);
   --tt-skel-shine: linear-gradient(90deg, var(--border) 0%, color-mix(in srgb, var(--border) 45%, var(--card)) 45%, var(--border) 90%); }
-@keyframes tt-skel { from { background-position: 120% 0; } to { background-position: -120% 0; } }
-@media (prefers-reduced-motion: reduce) { html.tt-booting * { animation-duration: 0s !important; } }
-/* Real content fades in gently when the skeleton goes away. */
-html.tt-ready :is(.user-display-name, #hub-level-label, #hub-pet-name, #sidebar-pet-name) { animation: tt-skel-in .35s ease-out; }
-@keyframes tt-skel-in { from { opacity: 0; } }
+
+/* Account fields: wait for the signed-in user. */
+html.tt-wait-account :is(.user-display-name, #sidebar-user-rank, #sidebar-streak-val, .user-coins-val, #hub-streak-badge,
+  #hub-level-label, #hub-exp-label, #hub-next-level, #settings-auth-summary, #auth-display-name-val,
+  .journey-identity h1, .journey-identity p, .journey-exp, .journey-streak strong),
+/* Companion pet fields: wait for the pet list. */
+html.tt-wait-pets :is(#sidebar-pet-name, #sidebar-pet-buff, #hub-pet-name, #current-pet-name, #current-pet-buff, #pet-mood-txt,
+  #arena-lobby-pet-name, #owned-pets-count),
+/* Everything else on the first page: wait for all first-page data. */
+html.tt-booting :is(#hub-target-desc, #daily-quest-summary, [id^="quest-progress-"][id$="-text"], [data-quest-reward],
+  #lobby-sub-tier, #lobby-all-tier, #lobby-sub-pts, #lobby-all-pts, #more-sheet-quest-badge, #wardrobe-count, #wardrobe-pet-name) {
+  color: transparent !important; border-color: transparent !important; text-shadow: none !important; user-select: none;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone; border-radius: 6px;
+}
+html.tt-wait-account .user-avatar-slot, html.tt-wait-pets :is(#sidebar-pet-avatar, #hub-pet-avatar, #current-pet-icon-large) {
+  color: transparent !important; border-color: transparent !important; box-shadow: none !important; border-radius: 12px;
+}
+html.tt-wait-account .user-avatar-slot > *, html.tt-wait-pets :is(#sidebar-pet-avatar, #hub-pet-avatar, #current-pet-icon-large) > * { visibility: hidden; }
+html.tt-wait-account #hub-exp-bar, html.tt-wait-pets #pet-mood-bar, html.tt-booting [id^="quest-progress-"][id$="-bar"] { opacity: 0; }
+html.tt-wait-pets :is(#btn_choan_pet, #btn_vuotve_pet), html.tt-booting #hub-daily-quests button { color: transparent !important; }
 html.tt-booting #pet-wardrobe-filters { visibility: hidden; }
+html.tt-booting :is(#pet-wardrobe-grid, #owned-pets-list) > :not(.tt-skel) { display: none; }
+
+/* Slow load: the hidden fields above become skeleton bars. */
+html.tt-skel-on.tt-wait-account :is(.user-display-name, #sidebar-user-rank, #sidebar-streak-val, .user-coins-val, #hub-streak-badge,
+  #hub-level-label, #hub-exp-label, #hub-next-level, #settings-auth-summary, #auth-display-name-val,
+  .journey-identity h1, .journey-identity p, .journey-exp, .journey-streak strong, .user-avatar-slot),
+html.tt-skel-on.tt-wait-pets :is(#sidebar-pet-name, #sidebar-pet-buff, #hub-pet-name, #current-pet-name, #current-pet-buff, #pet-mood-txt,
+  #arena-lobby-pet-name, #owned-pets-count, #sidebar-pet-avatar, #hub-pet-avatar, #current-pet-icon-large),
+html.tt-skel-on.tt-booting :is(#hub-target-desc, #daily-quest-summary, [id^="quest-progress-"][id$="-text"], [data-quest-reward],
+  #lobby-sub-tier, #lobby-all-tier, #lobby-sub-pts, #lobby-all-pts, #more-sheet-quest-badge, #wardrobe-count, #wardrobe-pet-name),
+html.tt-skel-on.tt-booting :is(#pet-wardrobe-grid, #owned-pets-list):not(:has(.tt-skel))::before {
+  background: var(--tt-skel-base) !important; background-image: var(--tt-skel-shine) !important; background-size: 220% 100% !important;
+  animation: tt-skel 1.3s ease-in-out infinite;
+}
+html.tt-skel-on.tt-booting :is(#pet-wardrobe-grid, #owned-pets-list):not(:has(.tt-skel))::before {
+  content: ""; display: block; height: 92px; border-radius: 14px; grid-column: 1 / -1;
+}
+@keyframes tt-skel { from { background-position: 120% 0; } to { background-position: -120% 0; } }
+@media (prefers-reduced-motion: reduce) { html.tt-skel-on * { animation-duration: 0s !important; } }
+
+/* Section skeleton used by the leaderboard while it loads. */
+.tt-skel-list { display: flex; flex-direction: column; gap: 10px; padding: 14px; }
+.tt-skel-list .tt-skel { display: block; height: 38px; border-radius: 10px; }
+
+/* The page's own placeholder skeletons (course cards, map, shop grids) follow the same rule on first load:
+   invisible while the wait is short, shown only once it passes the threshold. Later loads are unaffected. */
+html.tt-booting:not(.tt-skel-on) :is(.tt-skel, .tt-skel-card, .course-loading-card, .tt-skel-list, .tt-skel-roadmap) { visibility: hidden; }
+html.tt-booting:not(.tt-skel-on) :is(#shop-pets-grid, #shop-items-grid):empty::before { visibility: hidden; }

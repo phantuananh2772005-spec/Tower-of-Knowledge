@@ -8246,6 +8246,7 @@
         }
         renderShopPets(); renderOwnedPets(); syncAllPetDisplays();
       } catch (err) { showToast(err.message || 'Không tải được danh mục linh thú.', 'error'); }
+      finally { window.PageReady?.done('pets'); }
     }
 
     async function equipPet(petId) {
@@ -8380,6 +8381,7 @@
               if (banner) banner.classList.remove('hidden');
             }
             applyUserData(userObj);
+            window.PageReady?.done('account');
           } else {
             // Token expired or invalid -> require login
             localStorage.removeItem('tok_token');
