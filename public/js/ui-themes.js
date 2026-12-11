@@ -348,7 +348,13 @@
     const R = right && right.width > 4 ? right.left - 16 : r.W - 16;
     return { L, R: Math.max(R, L + 120), G: r.topBottom };
   }
-  const stage = (r, inner, extra = 40) => html('div', 'ut-abs', svg(r.W, r.topBottom + extra, inner));
+  // Everything in a header story is clipped to the header bar's own left and right edges
+  // (nothing spills into the menu column); low = how far below the header's bottom edge it may reach.
+  let stageN = 0;
+  const stage = (r, inner, extra = 40, low = extra) => {
+    const id = 'ut-stage-clip' + (++stageN), x = r.topLeft || r.mainLeft;
+    return html('div', 'ut-abs', svg(r.W, r.topBottom + extra, `<defs><clipPath id="${id}"><rect x="${f1(x)}" y="-80" width="${f1(r.W - x)}" height="${f1(r.topBottom + 80 + low)}"/></clipPath></defs><g clip-path="url(#${id})">${inner}</g>`));
+  };
   // A one-shot entrance (see .ut-in in the CSS): k = keyframes, d = delay (s), dur = length (s).
   const anim = (k, d, dur, more = '') => `class="ut-in" style="--k:${k};--d:${f1(d)}s;--dur:${dur}s;${more}"`;
   // Bats and gulls: wings hinge at the shoulders and beat up and down; the body does not tilt.
@@ -494,7 +500,7 @@
         // On phones the logo and title fill the left, so the tree starts just after the title.
         const tree = maiTree({ x0: narrow() ? clearX - 16 : r.mainLeft - 12, y0: r.topBottom - 5, len: Math.min(760, (r.W - r.mainLeft) * (narrow() ? .9 : .56)),
           top: 4, bottom: r.topBottom - 4, clearX, clearY: r.topBottom - 14, scale: narrow() ? .7 : 1 });
-        const holder = html('div', 'ut-abs', svg(r.W, r.topBottom + 50, tree.markup));
+        const holder = stage(r, tree.markup, 50);
         box.appendChild(holder);
         mai.flowers = tree.flowers;
         mai.fallAt = tree.fallAt;
@@ -652,7 +658,7 @@
       // Story: waves rise along the header -> sunlight glints -> a sailboat drifts in and rocks ->
       // a whale surfaces and blows a spout -> fish leap now and then, a gull flies over, the whale spouts again.
       back.appendChild(html('div', 'ut-caustics'));
-      const T = { sea: 0, glint: 1.4, boat: 2.8, whale: 7.8, spout: 9.6 };
+      const T = { sea: 0, glint: 1.4, boat: 2.4, whale: 8.2, spout: 10 };
       const oc = { h: null };
       placed((box, r) => {
         const h = hdr(r), G = h.G, n = narrow(), W = r.W, s = n ? .9 : 1.3, x0 = r.mainLeft;
@@ -665,7 +671,9 @@
           return `<g class="${cls}" style="--wl:${f1(lam)}px"><path d="${d}" fill="${fill}" fill-opacity="${op}"/>${crest ? `<path d="${top}" fill="none" stroke="${crest}" stroke-width="1.4" stroke-linecap="round"/>` : ''}</g>`;
         };
         const bx = h.L + (h.R - h.L) * .28, wx = h.L + (h.R - h.L) * (n ? .78 : .68);
-        const boat = `<g ${anim('ut-k-slide', T.boat, 4.2, `--rx:${f1(-(bx - x0 + 70))}px;--e:cubic-bezier(.2,.7,.3,1)`)}><g class="ut-boat-bob" style="transform-origin:${f1(bx)}px ${f1(G - 6)}px">
+        // The boat drifts down from the sky, swaying, and settles on the water with a small splash.
+        const splash = [0, .35].map(dl => `<ellipse class="ut-ripple" style="--d:${f1(T.boat + 4.4 + dl)}s" cx="${f1(bx)}" cy="${f1(G - 5)}" rx="${f1(26 * s)}" ry="${f1(4 * s)}" fill="none" stroke="#fff" stroke-width="1.4"/>`).join('');
+        const boat = `<g ${anim('ut-k-float', T.boat, 4.6, `--dy:${f1(-(G + 50))}px;--e:cubic-bezier(.25,.6,.35,1)`)}><g class="ut-boat-bob" style="transform-origin:${f1(bx)}px ${f1(G - 6)}px">
           <g transform="translate(${f1(bx)} ${f1(G - 6)}) scale(${s})"><path d="M-18-6h36l-6 9h-24z" fill="#b5532a" stroke="#7a3214" stroke-width="1"/><path d="M-18-6h36" stroke="#fff3e0" stroke-width="1.4"/>
           <path d="M0-6V-38" stroke="#5a3a22" stroke-width="1.6"/><path d="M1.5-36C10-30 14-18 14-9H1.5z" fill="#fff" stroke="#c9d6df" stroke-width=".8"/><path d="M-1.5-33C-8-26-11-16-11-9h9.5z" fill="#f1f3f5" stroke="#c9d6df" stroke-width=".8"/><path d="M0-38l7 2.4-7 2.4z" fill="#e8590c"/></g></g></g>`;
         const whale = `<g clip-path="url(#ut-sea-clip)"><g ${anim('ut-k-rise', T.whale, 1.8, '--dy:30px;--e:cubic-bezier(.3,.7,.4,1)')}><g transform="translate(${f1(wx)} ${f1(G - 2)}) scale(${s})">
@@ -682,7 +690,7 @@
         box.appendChild(stage(r, `<defs><clipPath id="ut-sea-clip"><rect x="0" y="-60" width="${W}" height="${f1(G + 60)}"/></clipPath></defs>
           <g ${anim('ut-k-rise', T.sea, 1.6, '--dy:14px')}>${wave(G - 10, 3, 64, '#3bc9db', .45, '', 'ut-wave ut-wave-slow')}</g>
           ${whale}${boat}
-          <g ${anim('ut-k-rise', T.sea + .2, 1.6, '--dy:12px')}>${wave(G - 5, 2.6, 46, '#99e9f2', .75, '#ffffff', 'ut-wave')}</g>${glints}`, 30));
+          <g ${anim('ut-k-rise', T.sea + .2, 1.6, '--dy:12px')}>${wave(G - 5, 2.6, 46, '#99e9f2', .75, '#ffffff', 'ut-wave')}</g>${glints}${splash}`, 30, 1));
       });
       // Behind the content: seaweed and rising bubbles.
       placed((box, r) => {

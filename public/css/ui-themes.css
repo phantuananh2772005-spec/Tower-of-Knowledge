@@ -356,3 +356,7 @@ html[data-ui-theme="galaxy"]:not(.dark) { --ut-hstar: #6a4cf0; }
 @keyframes ut-orbit-y { from { transform: translateY(calc(var(--oy) * -1)); } to { transform: translateY(var(--oy)); } }
 .ut-thrust { transform-box: fill-box; transform-origin: 100% 50%; animation: ut-flame .12s linear infinite alternate; }
 .ut-still :is(.ut-orbit-x, .ut-orbit-y) { animation: none; }
+@keyframes ut-k-float { 0% { opacity: 0; transform: translateY(var(--dy, -80px)) rotate(-10deg); } 15% { opacity: 1; } 40% { transform: translateY(calc(var(--dy, -80px) * .55)) rotate(8deg); } 65% { transform: translateY(calc(var(--dy, -80px) * .2)) rotate(-6deg); } 85% { transform: translateY(2px) rotate(3deg); } 100% { opacity: 1; transform: none; } }
+.ut-ripple { opacity: 0; transform-box: fill-box; transform-origin: center; animation: ut-ripple 1.6s var(--d, 0s) ease-out forwards; }
+@keyframes ut-ripple { 0% { opacity: .9; transform: scale(.3); } 100% { opacity: 0; transform: scale(1.4); } }
+:is(.ut-grown, .ut-still) .ut-ripple { display: none; }
