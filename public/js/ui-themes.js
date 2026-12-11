@@ -197,6 +197,83 @@
     return parts + '</g>';
   }
 
+  // Mai tree (Tết): a thick trunk that tapers, side branches, twigs, then buds, then flowers.
+  // Grows inside a band (top..bottom) so it stays in the header. Returns markup, flower points and
+  // the time (s) when every flower is open, after which petals may fall.
+  function maiTree({ x0, y0, len, top, bottom, clearX = -1, clearY = 0, scale = 1 }) {
+    seed = 31;
+    const SPEED = 150 * scale;
+    const segs = [], spots = [];
+    function grow(x, y, ang, L, w, depth, t0) {
+      const n = Math.max(3, Math.round(L / (11 * scale))), step = L / n;
+      let a = ang, px = x, py = y, t = t0;
+      const pts = [[x, y, t0, a, w]];
+      for (let i = 1; i <= n; i++) {
+        a += (rnd() - .5) * (depth ? .5 : .22);
+        if (py + Math.sin(a) * step < top + 6) a += .35;
+        if (py + Math.sin(a) * step > bottom - 4) a -= .35;
+        // Keep wood out of the page title: below clearY until past clearX, and never back over it.
+        if (px < clearX && py + Math.sin(a) * step < clearY) a = Math.max(a, .05);
+        if (depth && px < clearX + 20 && Math.cos(a) < .2) a = a < 0 ? -1.2 : 1.2;
+        const nx = px + Math.cos(a) * step, nyy = Math.max(top, Math.min(bottom, py + Math.sin(a) * step));
+        if (nyy === bottom || nyy === top) a *= .3;
+        const ww = Math.max(.7, w * (1 - (depth ? .6 : .5) * i / n));
+        segs.push([px, py, nx, nyy, (pts[i - 1][4] + ww) / 2, t, step / SPEED, depth]);
+        t += step / SPEED; px = nx; py = nyy;
+        pts.push([px, py, t, a, ww]);
+      }
+      if (depth < 3) {
+        // Branches leave the trunk only past the title; up-branches win over down ones (the header is above).
+        const okFrom = pts.findIndex(p => p[0] > clearX + 10);
+        const first = Math.max(1, okFrom < 0 ? n : okFrom);
+        const kids = depth === 0 ? 7 : depth === 1 ? 3 : 2;
+        for (let k = 0; k < kids; k++) {
+          const f = depth === 0 ? (k + .3 + rnd() * .5) / kids : .25 + rnd() * .65;
+          const p = pts[Math.min(n - 1, first + Math.round(f * (n - 1 - first)))];
+          if (!p) continue;
+          const side = depth === 0 ? (k % 3 === 2 ? 1 : -1) : (k % 2 ? 1 : -1);
+          const kl = L * (depth === 0 ? .34 : .52) * (.7 + rnd() * .5);
+          grow(p[0], p[1], p[3] + side * (.55 + rnd() * .5), kl, p[4] * .6, depth + 1, p[2]);
+        }
+      }
+      // Mai flowers sit in little clusters along the twigs and at their tips.
+      if (depth >= 1) for (let i = 2; i < n; i++) if (rnd() < (depth >= 2 ? .55 : .3)) spots.push([pts[i][0] + (rnd() - .5) * 6, pts[i][1] + (rnd() - .5) * 6]);
+      if (depth >= 1) spots.push([pts[n][0], pts[n][1]]);
+    }
+    grow(x0, y0, -.03, len, 10 * scale, 0, 0);
+    const growEnd = Math.max(...segs.map(sg => sg[5] + sg[6]));
+    // Buds and flowers open in a wave from the trunk base outwards.
+    const every_ = Math.max(1, Math.ceil(spots.length / 110));
+    const order = spots.filter((_, i) => i % every_ === 0).map(p => [p, Math.hypot(p[0] - x0, p[1] - y0)]).sort((a, b) => a[1] - b[1]);
+    const far = order.length ? order[order.length - 1][1] : 1;
+    let markup = '<g stroke-linecap="round" fill="none">';
+    for (const [x1, y1, x2, y2, w, d, dur, depth] of segs) {
+      markup += `<path class="ut-seg" pathLength="1" style="--d:${f1(d)}s;--dur:${Math.max(.02, dur).toFixed(3)}s" d="M${f1(x1)} ${f1(y1)}L${f1(x2)} ${f1(y2)}" stroke="${depth ? '#4a372c' : '#3b2b22'}" stroke-width="${f1(w)}"/>`;
+      if (depth === 0 && w > 4) markup += `<path class="ut-seg" pathLength="1" style="--d:${f1(d)}s;--dur:${Math.max(.02, dur).toFixed(3)}s" d="M${f1(x1)} ${f1(y1 - w * .22)}L${f1(x2)} ${f1(y2 - w * .22)}" stroke="#7a604e" stroke-width="${f1(w * .22)}" opacity=".7"/>`;
+    }
+    markup += '</g>';
+    const budsStart = growEnd + .3, bloomStart = budsStart + 1.8;
+    const flowers = [];
+    let lastBloom = bloomStart;
+    order.forEach(([[x, y], dist], i) => {
+      const tb = budsStart + 1.2 * dist / far;
+      const rot = Math.round(rnd() * 360);
+      const opens = i % 4 !== 3;            // a few stay as buds
+      const tf = bloomStart + 3.2 * dist / far + rnd() * .4;
+      const sz = (.75 + rnd() * .45) * scale;
+      markup += `<g transform="translate(${f1(x)} ${f1(y)}) rotate(${rot}) scale(${f1(sz)})">`
+        + `<g class="ut-bud${opens ? ' ut-opens' : ''}" style="--d:${f1(tb)}s;--o2:${opens ? f1(tf) : 999}s"><path d="M0 1C-2.6 0-2.8-4 0-6.2 2.8-4 2.6 0 0 1z" fill="#c3c95a" stroke="#6f7a2a" stroke-width=".6"/><path d="M-1.2-4.6C-.4-5.8.4-5.8 1.2-4.6" stroke="#ffd23f" stroke-width="1.2" fill="none"/></g>`;
+      if (opens) {
+        markup += `<g class="ut-bloom" style="--d:${f1(tf)}s">${[0, 72, 144, 216, 288].map(a => `<path transform="rotate(${a})" d="M0 0C-4.6-1.6-5.6-8.6 0-10 5.6-8.6 4.6-1.6 0 0z" fill="#ffd23f" stroke="#eaa600" stroke-width=".6"/>`).join('')}`
+          + `<g stroke="#c2410c" stroke-width=".55">${[20, 80, 140, 200, 260, 320].map(a => `<path transform="rotate(${a})" d="M0 0V-4.6"/>`).join('')}</g><circle r="1.9" fill="#f08c00"/></g>`;
+        flowers.push([x, y]);
+        lastBloom = Math.max(lastBloom, tf + .9);
+      }
+      markup += '</g>';
+    });
+    return { markup, flowers, fallAt: lastBloom + .8 };
+  }
+
   // Particles that fall (snow, petals) or rise (bubbles).
   function particles(layer, count, make, { rise = false, min = 10, max = 18 } = {}) {
     if (still()) return;
@@ -272,16 +349,17 @@
     },
 
     tet(layer) {
+      const mai = { flowers: [], fallAt: 0 };
       placed((box, r) => {
         // Two lanterns hanging over the header's lower edge.
-        [[.56, 1.15, 3.2], [.65, .95, 2.7]].forEach(([p, s, sd], i) => {
-          if (narrow() && i) return;
-          const x = r.mainLeft + (r.W - r.mainLeft) * (narrow() ? .55 : p);
+        [[.74, 1.15, 3.2], [.82, .95, 2.7]].forEach(([p, s, sd], i) => {
+          if (narrow()) return;   // on phones the mai tree fills the header
+          const x = r.mainLeft + (r.W - r.mainLeft) * p;
           const l = html('div', 'ut-abs ut-lantern-glow', `<div class="ut-lantern" style="--sd:${sd}s;--a:${3 + i}deg">${svg(40 * s, 70 * s, ART.lantern('l' + i), '', '0 0 40 70')}</div>`);
           l.style.transform = `translate(${f1(x)}px, ${f1(r.topBottom - 52 * s)}px)`;
           box.appendChild(l);
         });
-        // A string of firecrackers hanging by the menu.
+        // A string of firecrackers in the narrow gap at the right edge of the page.
         if (!narrow()) {
           let crackers = '<line x1="12" y1="0" x2="12" y2="128" stroke="#a46d00" stroke-width="1.2"/>';
           for (let i = 0; i < 8; i++) {
@@ -289,24 +367,32 @@
             crackers += `<g transform="translate(12 ${y}) rotate(${s * 28})"><rect x="-2.5" y="-11" width="5" height="12" rx="1" fill="#d62828" stroke="#8f0c12" stroke-width=".6"/><rect x="-2.5" y="-11" width="5" height="2" fill="#f2b705"/></g>`;
           }
           crackers += '<g transform="translate(12 132)"><path d="M-6 0h12l-6 9z" fill="#f2b705"/><circle r="4" fill="#d62828" stroke="#f2b705"/></g>';
-          // In the narrow gap between the menu and the page, so it covers nothing.
           const f = html('div', 'ut-abs', `<div class="ut-lantern" style="--sd:4s;--a:2deg">${svg(24, 144, crackers)}</div>`);
-          f.style.transform = `translate(${f1(r.mainLeft)}px, ${f1(r.topBottom - 4)}px)`;
+          f.style.transform = `translate(${f1(r.W - 30)}px, ${f1(r.topBottom - 4)}px)`;
           box.appendChild(f);
         }
+        // The mai tree grows along the header: trunk -> side branches -> twigs -> buds -> flowers.
+        const title = document.getElementById('topbar-title');
+        let tr = null;
+        if (title) { const rg = document.createRange(); rg.selectNodeContents(title); tr = rg.getBoundingClientRect(); }
+        // Room for the longest page title, so switching pages never puts a title under the branches.
+        const clearX = Math.max(r.mainLeft + (narrow() ? 120 : 190), tr && tr.width ? tr.right + 24 : 0);
+        const tree = maiTree({ x0: r.mainLeft - 12, y0: r.topBottom - 5, len: Math.min(760, (r.W - r.mainLeft) * (narrow() ? .9 : .56)),
+          top: 4, bottom: r.topBottom + 16, clearX, clearY: r.topBottom - 14, scale: narrow() ? .7 : 1 });
+        const holder = html('div', 'ut-abs', svg(r.W, r.topBottom + 50, tree.markup));
+        box.appendChild(holder);
+        mai.flowers = tree.flowers;
+        mai.fallAt = tree.fallAt;
       });
-      // Behind the content: the mai branch in the corner.
-      placed((box, r) => {
-        // Mai branch from the bottom-right corner, flowers opening one by one.
-        const s = narrow() ? .7 : 1.05;
-        const b = html('div', 'ut-abs', svg(260 * s, 220 * s, branch({
-          fill: '#ffd43b', center: '#e07b00', dur: 5,
-          flowers: [[42, 70, 1], [60, 86, .5], [212, 102, 1.05], [206, 128, .5], [102, 76, .95], [110, 100, .5], [22, 108, .9], [52, 104, .5], [196, 120, .9], [150, 140, .5], [170, 152, .85], [86, 110, .8], [132, 128, .45]]
-        }), '', '0 0 260 220'));
-        b.style.transform = `translate(${f1(r.W - 260 * s)}px, ${f1(r.H - 220 * s)}px)`;
-        box.appendChild(b);
-      }, true);
-      particles(layer, 10, i => svg(12, 12, `<g transform="translate(6 6) rotate(${i * 40})"><ellipse rx="3.4" ry="5.4" fill="${i % 3 ? '#ffd43b' : '#ff8787'}" opacity=".9"/></g>`), { min: 13, max: 22 });
+      // Petals only start falling once the flowers are open, and they fall from the flowers.
+      if (!still()) fx.timers.push(setTimeout(() => every(700, 1500, () => {
+        const f = mai.flowers[Math.floor(Math.random() * mai.flowers.length)];
+        if (!f) return;
+        const dx = rand(-30, 90), drop = rand(160, 420);
+        const el = fly(svg(10, 10, `<path transform="translate(5 5) rotate(${Math.round(rand(0, 360))})" d="M0 0C-3-1.5-3.6-5.6 0-6.4 3.6-5.6 3-1.5 0 0z" fill="#ffd23f" stroke="#e9a400" stroke-width=".4"/>`), 'ut-petal',
+          [[f[0] - 5, f[1] - 5, 1, 0], [f[0] + dx * .3, f[1] + drop * .3, 1, 120], [f[0] + dx * .7 - 10, f[1] + drop * .65, 1, 230], [f[0] + dx, f[1] + drop, 1, 330]], rand(4200, 6500), 'ease-in');
+        el.animate([{ opacity: 1 }, { opacity: 1, offset: .7 }, { opacity: 0 }], { duration: 4200, fill: 'forwards' });
+      }, 0), mai.fallAt * 1000));
       // Now and then a lì xì envelope drifts up from the bottom.
       every(26000, 40000, () => {
         const { W, H } = rects(), x = rand(W * .35, W * .8);
@@ -461,7 +547,7 @@
     document.body.appendChild(layer);
     fx.layer = layer; fx.back = back;
     SCENES[key]?.(layer, back);
-    setTimeout(() => { if (fx.layer === layer) { fx.grown = true; } }, 16000);
+    setTimeout(() => { if (fx.layer === layer) { fx.grown = true; } }, 24000);
     let pending = 0;
     const relayout = () => {
       cancelAnimationFrame(pending);

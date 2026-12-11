@@ -267,3 +267,17 @@ html.ui-themed :is(.wardrobe-tile.is-worn, .owned-pet-tile.is-current) { border-
 html.ui-themed :is(.wardrobe-tile.is-worn small, .wardrobe-tile.is-worn::after, .owned-pet-tile.is-current .owned-pet-name) { color: var(--ut-ink); }
 html.ui-themed .wardrobe-chip[aria-pressed="true"] { background: var(--ut-accent); border-color: var(--ut-accent); color: var(--ut-btn-ink); }
 html.ui-themed .owned-pet-check { background: var(--ut-accent); }
+
+/* Mai tree: wood grows segment by segment, then buds swell, then flowers open over them. */
+.ut-seg { stroke-dasharray: 1; stroke-dashoffset: 1; animation: ut-draw var(--dur) var(--d) linear forwards; }
+.ut-bud { transform-box: fill-box; transform-origin: 50% 100%; transform: scale(0); animation: ut-bud-in .6s var(--d) cubic-bezier(.3, 1.5, .5, 1) forwards, ut-bud-out .35s var(--o2) ease-in forwards; }
+@keyframes ut-bud-in { to { transform: scale(1); } }
+@keyframes ut-bud-out { from { transform: scale(1); opacity: 1; } to { transform: scale(1.4); opacity: 0; } }
+.ut-bloom { transform-box: fill-box; transform-origin: 50% 50%; transform: scale(0) rotate(-50deg); opacity: 0; animation: ut-bloom 1s var(--d) cubic-bezier(.3, 1.35, .5, 1) forwards; }
+@keyframes ut-bloom { 0% { transform: scale(0) rotate(-50deg); opacity: 0; } 30% { opacity: 1; } 100% { transform: none; opacity: 1; } }
+:is(.ut-grown, .ut-still) .ut-seg { animation: none; stroke-dashoffset: 0; }
+:is(.ut-grown, .ut-still) .ut-bloom { animation: none; transform: none; opacity: 1; }
+:is(.ut-grown, .ut-still) .ut-bud { animation: none; transform: none; }
+:is(.ut-grown, .ut-still) .ut-bud.ut-opens { display: none; }
+.dark .ut-seg[stroke="#3b2b22"] { stroke: #6a4c3b; }
+.dark .ut-seg[stroke="#4a372c"] { stroke: #7a5a46; }
