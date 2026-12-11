@@ -38,6 +38,45 @@ const introSecondsFor = roundNo => (roundNo === 1 ? 2.2 : 0.6);
 const roundDeadlineSeconds = question => (ROUND_SECONDS[question.type] ?? 10) + ROUND_GRACE_SECONDS;
 const secondsBetween = (from, to) => (new Date(to).getTime() - new Date(from).getTime()) / 1000;
 
+// Pet skill: once per match, on a round the player has not answered. The help depends on the question
+// type, and a turn played with it earns no fast-answer bonus, so it rescues a hard round without
+// turning into extra damage.
+const PET_SKILLS = {
+  MULTIPLE_CHOICE: { skill: 'ELIMINATE', name: 'Loại trừ', description: 'Bỏ đi 2 phương án sai' },
+  FILL_BLANK: { skill: 'FILTER_WORDS', name: 'Lọc từ', description: 'Bỏ đi một nửa số từ sai' },
+  MATCHING: { skill: 'REVEAL_PAIR', name: 'Ghép mồi', description: 'Ghép sẵn một cặp đúng' },
+  ORDERING: { skill: 'REVEAL_FIRST', name: 'Mở đầu', description: 'Đặt sẵn thẻ đầu tiên' }
+};
+
+function sample(items, count, random = Math.random) {
+  const pool = [...items];
+  for (let index = pool.length - 1; index > 0; index--) {
+    const swap = Math.floor(random() * (index + 1));
+    [pool[index], pool[swap]] = [pool[swap], pool[index]];
+  }
+  return pool.slice(0, count);
+}
+
+function petSkillHint(question, random = Math.random) {
+  const entry = PET_SKILLS[question.type];
+  if (!entry) throw new Error('Dạng câu hỏi không hợp lệ.');
+  const fold = text => String(text).trim().toLowerCase();
+  let hint;
+  if (question.type === 'MULTIPLE_CHOICE') {
+    const wrong = sample(question.options.filter(option => !option.is_correct), 2, random);
+    hint = { positions: wrong.map(option => option.position), texts: wrong.map(option => option.text) };
+  } else if (question.type === 'FILL_BLANK') {
+    const wrong = question.payload.options.filter(word => fold(word) !== fold(question.payload.blank_answer));
+    hint = { words: sample(wrong, Math.max(1, Math.floor(wrong.length / 2)), random) };
+  } else if (question.type === 'MATCHING') {
+    const [pair] = sample(question.payload.pairs, 1, random);
+    hint = { pair: { left: pair.left, right: pair.right } };
+  } else {
+    hint = { token: question.payload.correct_order[0] };
+  }
+  return { skill: entry.skill, name: entry.name, description: entry.description, hint };
+}
+
 function requireUuid(value, message) {
   if (typeof value !== 'string' || !UUID.test(value)) throw new Error(message);
 }
@@ -133,11 +172,18 @@ async function matchState(connection, match, participantId) {
   const countByRound = new Map();
   for (const turn of turns) countByRound.set(turn.round_no, (countByRound.get(turn.round_no) || 0) + 1);
   const pending = rounds.find(round => (countByRound.get(round.round_no) || 0) < 2);
+  // Everyone sees who used a pet skill and when; only the player who used it gets the hint back.
+  const petSkills = (await connection.query(
+    'SELECT p.user_id, s.round_no, s.skill, s.hint FROM match_pet_skills s'
+      + ' JOIN match_players p ON p.match_id = s.match_id AND p.slot = s.slot WHERE s.match_id = $1 ORDER BY s.used_at',
+    [match.id]
+  )).map(({ hint, ...used }) => (participantId && used.user_id === participantId ? { ...used, hint } : used));
   return {
     ...match,
     players,
     rounds,
     turns,
+    pet_skills: petSkills,
     winner_id: players.find(player => player.result === 'WIN')?.user_id ?? null,
     current_round_no: match.status === 'ACTIVE' ? pending?.round_no ?? null : null
   };
@@ -355,7 +401,7 @@ function turnResult(player, roundNo, saved, state, timing, replayed) {
     round_no: roundNo,
     is_correct: saved.is_correct,
     damage: saved.damage,
-    is_critical: saved.is_correct && Number(saved.response_seconds) <= timing.fast_seconds,
+    is_critical: saved.is_correct && saved.damage > timing.damage,
     replayed,
     match_ended: state.status !== 'ACTIVE',
     match_state: state
@@ -390,7 +436,12 @@ function submitTurn(input, botAccuracy) {
     const responseSeconds = Math.round(elapsed * 1000) / 1000;
     // An answer that arrives after the round's timer ran out counts as a timeout, not a hit.
     if (responseSeconds > roundDeadlineSeconds(question)) graded.is_correct = false;
-    const damage = graded.is_correct ? timing.damage + (responseSeconds <= timing.fast_seconds ? timing.bonus : 0) : 0;
+    const helped = await tx.queryOne(
+      'SELECT 1 AS used FROM match_pet_skills WHERE match_id = $1 AND slot = $2 AND round_no = $3',
+      [match.id, player.slot, round_no]
+    );
+    const fast = responseSeconds <= timing.fast_seconds && !helped;
+    const damage = graded.is_correct ? timing.damage + (fast ? timing.bonus : 0) : 0;
     const saved = await tx.queryOne(
       'INSERT INTO match_answers (match_id, round_no, slot, is_correct, response_seconds, damage, answered_at)'
         + ' VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING is_correct, damage, response_seconds',
@@ -410,6 +461,39 @@ function submitTurnAnswer(input) {
 function submitBotTurn(matchId, botId, roundNo, willAnswerCorrectly) {
   if (typeof willAnswerCorrectly !== 'boolean') throw new Error('Mô phỏng lượt của bot không hợp lệ.');
   return submitTurn({ match_id: matchId, user_id: botId, round_no: roundNo }, willAnswerCorrectly);
+}
+
+function usePetSkill(matchId, userId, roundNo) {
+  requireRound(roundNo);
+  return withMatchLock(matchId, async (tx, match) => {
+    const player = await requirePlayer(tx, match.id, userId);
+    if (player.role === 'SYSTEM') throw new Error('Bot không dùng kỹ năng thú cưng.');
+    const used = await tx.queryOne(
+      'SELECT round_no, skill, hint FROM match_pet_skills WHERE match_id = $1 AND slot = $2',
+      [match.id, player.slot]
+    );
+    if (used && used.round_no === roundNo) {
+      const entry = Object.values(PET_SKILLS).find(item => item.skill === used.skill);
+      return { match_id: match.id, user_id: player.user_id, round_no: roundNo, skill: used.skill, name: entry.name,
+        description: entry.description, hint: used.hint, replayed: true };
+    }
+    if (used) throw new Error('Thú cưng đã dùng kỹ năng trong trận này rồi.');
+    if (match.status !== 'ACTIVE') throw new Error('Trận đấu đã kết thúc.');
+    await precedingTurns(tx, match.id, roundNo);
+    if (await existingTurn(tx, match.id, roundNo, player.slot)) throw new Error('Bạn đã trả lời câu này rồi.');
+    const pet = await tx.queryOne(
+      'SELECT p.id, p.name FROM users u JOIN pets p ON p.id = u.equipped_pet_id WHERE u.id = $1', [player.user_id]
+    );
+    if (!pet) throw new Error('Hãy chọn một thú cưng đồng hành để dùng kỹ năng.');
+    const question = await requireRoundQuestion(tx, match.id, roundNo);
+    const help = petSkillHint(question);
+    await tx.execute(
+      'INSERT INTO match_pet_skills (match_id, slot, round_no, pet_id, skill, hint, used_at)'
+        + ' VALUES ($1, $2, $3, $4, $5, $6, clock_timestamp())',
+      [match.id, player.slot, roundNo, pet.id, help.skill, help.hint]
+    );
+    return { match_id: match.id, user_id: player.user_id, round_no: roundNo, ...help, pet_name: pet.name, replayed: false };
+  });
 }
 
 function surrenderMatch(matchId, userId) {
@@ -474,6 +558,9 @@ module.exports = {
   checkArenaPair,
   submitTurnAnswer,
   submitBotTurn,
+  usePetSkill,
+  petSkillHint,
+  PET_SKILLS,
   surrenderMatch,
   concludeIfResolved
 };

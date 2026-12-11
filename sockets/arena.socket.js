@@ -431,6 +431,18 @@ function initArenaSocket(io) {
       return result;
     });
 
+    handle('use_pet_skill', async ({ match_id, round_no }) => {
+      if (!isUuid(match_id)) throw new Error('Mã trận đấu không hợp lệ.');
+      const used = await arenaService.usePetSkill(match_id.toLowerCase(), userId, round_no);
+      // The opponent learns that a skill was used, never what it revealed.
+      if (!used.replayed) {
+        socket.to(matchRoom(used.match_id)).emit('pet_skill_used', {
+          match_id: used.match_id, user_id: used.user_id, round_no: used.round_no, name: used.name, pet_name: used.pet_name
+        });
+      }
+      return used;
+    });
+
     handle('casual_create_or_update_room', async ({ roomCode, playerInfo, subject_id, round_count }) => {
       const code = roomCodeOf(roomCode);
       const subjectId = await verifySubject(subject_id);
