@@ -160,6 +160,7 @@
       const result = await api('/answer', { position: q.position, ...nativeAnswer });
       state.answers.set(q.position, { ...result, ...nativeAnswer });
       showQuestionBoardResult(q, nativeAnswer, result, area);
+      if (result.boss_hit) window.notifyBossHit?.(result.boss_hit);
       const counter = body().querySelector('[data-daily-correct]');
       if (counter) counter.textContent = `✓ ${correctSoFar()} đúng`;
       if (typeof audioSettings !== 'undefined' && audioSettings?.quiz && typeof playAdvancedSound === 'function') {

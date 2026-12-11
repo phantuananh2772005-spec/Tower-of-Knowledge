@@ -5,6 +5,7 @@ const { getStudyQuestionExclusions, getStudyTheorySection } = require('../core/r
 const { applyMilestoneProgress, lockCourseUser, lockOpenMilestone } = require('./course.service');
 const { correctAnswer, getStepConfig, gradeQuestion, pairMatches, pickStudyQuestions, presentQuestion } = require('./study-questions');
 const { recordQuestionAnswer } = require('./question-stats');
+const { strikeBoss } = require('./world-boss.service');
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const validIndex = value => Number.isInteger(value) && value > 0 && value <= 2147483647;
@@ -239,7 +240,10 @@ async function answer(milestoneId, userId, sessionId, submission = {}) {
       ]
     );
     await recordQuestionAnswer(tx, userId, question.id, graded.is_correct);
-    return feedback(saved, question, await saveLookups(tx, session, attempt_no, lookups));
+    // A correct answer on the tower also hits the season's world boss (never blocks the answer).
+    const bossHit = graded.is_correct ? await strikeBoss(tx, userId, question.id) : null;
+    const result = feedback(saved, question, await saveLookups(tx, session, attempt_no, lookups));
+    return bossHit?.damage ? { ...result, boss_hit: bossHit } : result;
   });
 }
 

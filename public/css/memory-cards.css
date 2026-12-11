@@ -14,3 +14,6 @@
 .memory-card:focus-visible{outline:2px solid #0ea5e9;outline-offset:2px;border-radius:12px}
 @media (min-width:640px){.memory-card{height:108px}.memory-card-face{font-size:12px}}
 @media (prefers-reduced-motion:reduce){.memory-card-inner{transition:none}}
+.boss-hit-chip{position:fixed;right:16px;top:64px;z-index:70;max-width:min(320px,calc(100vw - 32px));padding:8px 12px;border-radius:12px;border:1px solid rgb(239 68 68/.4);background:var(--card);color:var(--foreground);font-size:12px;box-shadow:0 8px 24px rgb(0 0 0/.15);opacity:0;transform:translateY(-8px);pointer-events:none;transition:opacity .2s ease,transform .2s ease}
+.boss-hit-chip.is-shown{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.boss-hit-chip{transition:none;transform:none}}

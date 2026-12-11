@@ -5,6 +5,7 @@ const { answerFeedback, gradeQuestion, presentQuestion } = require('./study-ques
 const { awardRepeatXpInTransaction } = require('./economy.service');
 const { mutateCoinsInTransaction } = require('./wallet.service');
 const { recordQuestionAnswer } = require('./question-stats');
+const { strikeBoss } = require('./world-boss.service');
 
 const PACK_SIZES = [10, 20, 30];
 const REVIEW_SHARE = 0.7;
@@ -224,7 +225,9 @@ async function answerQuestion(userId, submission = {}) {
         graded.selected_option_position, graded.submitted_text, graded.response]
     );
     await recordQuestionAnswer(tx, userId, question.id, graded.is_correct);
+    const bossHit = graded.is_correct ? await strikeBoss(tx, userId, question.id) : null;
     return {
+      boss_hit: bossHit?.damage ? bossHit : null,
       position: question.position,
       is_correct: graded.is_correct,
       ...answerFeedback(question),
