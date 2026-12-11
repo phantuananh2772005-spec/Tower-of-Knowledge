@@ -169,6 +169,15 @@ async function settleRewards() {
   }
 }
 
+// Called once the answer that brought the boss down has committed: pay everyone now instead of
+// waiting for someone to open the boss screen. Failures are retried by the next getBossState.
+function afterAnswer(result) {
+  if (result?.boss_hit?.defeated) {
+    settleRewards().catch(error => console.error('world boss settlement postponed:', error.message));
+  }
+  return result;
+}
+
 async function getBossState(userId) {
   try {
     await settleRewards();
@@ -213,4 +222,4 @@ async function getBossState(userId) {
   });
 }
 
-module.exports = { BOSSES, DAILY_DAMAGE_CAP, DAMAGE_BY_BLOOM, rewardCoins, ensureBoss, strikeBoss, settleRewards, getBossState };
+module.exports = { BOSSES, DAILY_DAMAGE_CAP, DAMAGE_BY_BLOOM, rewardCoins, ensureBoss, strikeBoss, settleRewards, afterAnswer, getBossState };

@@ -1,5 +1,6 @@
 const express = require('express');
 const daily = require('../services/daily-challenge.service');
+const worldBoss = require('../services/world-boss.service');
 const { authenticate } = require('../middlewares/auth.middleware');
 
 const router = express.Router();
@@ -36,7 +37,7 @@ router.post('/start', dailyOperation('DAILY_START_FAILED', ['pack_size'], [],
   (userId, body) => daily.startRun(userId, body.pack_size)));
 
 router.post('/answer', dailyOperation('DAILY_ANSWER_FAILED', ['position'],
-  ['selected_option_position', 'submitted_text', 'response'], (userId, body) => daily.answerQuestion(userId, body)));
+  ['selected_option_position', 'submitted_text', 'response'], (userId, body) => daily.answerQuestion(userId, body).then(worldBoss.afterAnswer)));
 
 router.post('/finish', dailyOperation('DAILY_FINISH_FAILED', [], [], userId => daily.finishRun(userId)));
 

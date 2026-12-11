@@ -1,6 +1,7 @@
 const express = require('express');
 const courseService = require('../services/course.service');
 const courseSessions = require('../services/course-sessions.service');
+const worldBoss = require('../services/world-boss.service');
 const { records } = require('../services/checkpoint-records');
 const { authenticate, optionalAuthenticate } = require('../middlewares/auth.middleware');
 
@@ -62,7 +63,7 @@ router.get('/checkpoints/:id/sessions/:sid', authenticate, apiOperation(
 ));
 
 router.post('/checkpoints/:id/sessions/:sid/answer', authenticate, apiOperation(
-  req => courseSessions.answer(req.params.id, req.user.id, req.params.sid, req.body ?? {}),
+  req => courseSessions.answer(req.params.id, req.user.id, req.params.sid, req.body ?? {}).then(worldBoss.afterAnswer),
   'STUDY_ANSWER_FAILED', 400
 ));
 

@@ -159,7 +159,7 @@ test('Pet purchase charges once, ownership and equip are separate, and a rolled-
   assert.equal(await db.queryOne('SELECT id FROM users WHERE username = $1', [username]), null);
 });
 
-test('Active accessories purchase and equip separately, archived Sparky hat stays locked, and care writes feed/stroke ledger entries', async () => {
+test('Active accessories purchase and equip separately, an archived item stays locked, and care writes feed/stroke ledger entries', async () => {
   const key = randomUUID().slice(0, 8);
   const username = 'v1_item_' + key;
   const noFundsUsername = 'v1_pet_care_' + key;
@@ -173,8 +173,12 @@ test('Active accessories purchase and equip separately, archived Sparky hat stay
       "INSERT INTO accessories (id, name, description, price_coins, minimum_level, status) VALUES ($1, $2, $3, $4, 1, 'ACTIVE')",
       [accessoryId, 'Phụ kiện thử V1', 'Dữ liệu sẽ được rollback', accessoryPrice]
     );
-    const hat = await tx.queryOne("SELECT status FROM accessories WHERE id = 'sparky_witch_hat'");
-    assert.equal(hat.status, 'ARCHIVED');
+    // Migration 003 brought the Sparky hat back as a per-pet item, so the archived case uses its own fixture.
+    const archivedId = 'test_archived_' + key;
+    await tx.execute(
+      "INSERT INTO accessories (id, name, description, price_coins, minimum_level, status) VALUES ($1, $2, $3, 10, 1, 'ARCHIVED')",
+      [archivedId, 'Phụ kiện đã ngừng bán', 'Dữ liệu sẽ được rollback']
+    );
     await db.transaction(inner => mutateCoinsInTransaction(inner, user.id, 100, 'ADMIN_ADJUSTMENT', {
       note: 'Group 3 test fixture to fund accessory and care'
     }));
@@ -191,8 +195,8 @@ test('Active accessories purchase and equip separately, archived Sparky hat stay
       const catalog = assertSuccess(await send('GET', '/items'));
       assert.ok(catalog.some(item => item.id === accessoryId), 'Runtime reads the active item from the database catalog');
       assertRejected(await send('PUT', '/items/equipped', { accessory_id: accessoryId }));
-      assertRejected(await send('POST', '/items/sparky_witch_hat/buy'));
-      assertRejected(await send('PUT', '/items/equipped', { accessory_id: 'sparky_witch_hat' }));
+      assertRejected(await send('POST', '/items/' + archivedId + '/buy'));
+      assertRejected(await send('PUT', '/items/equipped', { accessory_id: archivedId }));
       assert.deepEqual(await getWallet(tx, user.id), {
         coin_balance: 100,
         ledger: [{ kind: 'ADMIN_ADJUSTMENT', delta: 100 }]
@@ -202,7 +206,12 @@ test('Active accessories purchase and equip separately, archived Sparky hat stay
       const afterPurchase = await getWallet(tx, user.id);
       assert.equal(afterPurchase.coin_balance, 100 - accessoryPrice);
       assert.deepEqual(afterPurchase.ledger.at(-1), { kind: 'ACCESSORY_PURCHASE', delta: -accessoryPrice });
-      assert.equal((await auth.getCurrentUser(user.id)).equipped_accessory_id, null);
+      // Accessories are worn per pet (user_pet_accessories), so a purchase leaves the pet as it was.
+      const worn = () => tx.queryOne(
+        'SELECT a.accessory_id FROM user_pet_accessories a JOIN users u ON u.id = a.user_id AND u.equipped_pet_id = a.pet_id'
+          + ' WHERE a.user_id = $1', [user.id]
+      ).then(row => row?.accessory_id ?? null);
+      assert.equal(await worn(), null);
       assert.ok(await tx.queryOne(
         'SELECT 1 FROM user_accessories WHERE user_id = $1 AND accessory_id = $2', [user.id, accessoryId]
       ));
@@ -211,9 +220,9 @@ test('Active accessories purchase and equip separately, archived Sparky hat stay
       await assertWalletsReconciled(tx);
 
       assertSuccess(await send('PUT', '/items/equipped', { accessory_id: accessoryId }));
-      assert.equal((await auth.getCurrentUser(user.id)).equipped_accessory_id, accessoryId);
+      assert.equal(await worn(), accessoryId);
       assertSuccess(await send('PUT', '/items/equipped', { accessory_id: null }));
-      assert.equal((await auth.getCurrentUser(user.id)).equipped_accessory_id, null);
+      assert.equal(await worn(), null);
       assert.deepEqual(await getWallet(tx, user.id), afterPurchase);
 
       assertRejected(await send('POST', '/pets/care', { action: 'unknown' }));
