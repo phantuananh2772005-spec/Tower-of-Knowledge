@@ -3,7 +3,7 @@ const arenaRules = require('../public/js/arena-rules');
 const { acquireArenaSeasonLock, syncArenaSeason } = require('./arena-season.service');
 const { awardRepeatXpInTransaction } = require('./economy.service');
 const { formatPet } = require('./pet.service');
-const { correctAnswer, gradeQuestion, pairMatches, presentQuestion } = require('./study-questions');
+const { answerFeedback, correctAnswer, gradeQuestion, pairMatches, presentQuestion } = require('./study-questions');
 const { mutateCoinsInTransaction } = require('./wallet.service');
 const { recordQuestionAnswer } = require('./question-stats');
 
@@ -450,7 +450,9 @@ function submitTurn(input, botAccuracy) {
     if (player.role !== 'SYSTEM') await recordQuestionAnswer(tx, player.user_id, question.id, graded.is_correct);
 
     const updatedMatch = await settleIfResolved(tx, match);
-    return turnResult(player, round_no, saved, await matchState(tx, updatedMatch), timing, false);
+    // The answer key goes back only in this player's own reply (never in the socket broadcast).
+    return { ...turnResult(player, round_no, saved, await matchState(tx, updatedMatch), timing, false),
+      feedback: answerFeedback(question) };
   });
 }
 

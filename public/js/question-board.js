@@ -4,10 +4,43 @@
 // showQuestionBoardResult(q, sentAnswer, feedback, container) colours the board after grading.
 (function () {
   'use strict';
+  // Shared right/wrong marks (public/css/answer-feedback.css): green for the correct answer, red with a
+  // small lift for the wrong one just tapped, the rest dimmed. Fixed colours, the same in every UI theme.
+  const AnswerFx = {
+    mark(el, state, label) {
+      if (!el) return;
+      el.classList.remove('ans-ok', 'ans-bad', 'ans-dim', 'ans-pick', 'pair-shake-error');
+      if (state === 'ok' || state === 'bad') void el.offsetWidth; // restart the pop animation
+      el.classList.add('ans-mark', 'ans-' + state);
+      if (label) el.dataset.ansLabel = label;
+      else delete el.dataset.ansLabel;
+    },
+    clear(el) {
+      if (!el) return;
+      el.classList.remove('ans-mark', 'ans-ok', 'ans-bad', 'ans-dim', 'ans-pick');
+      delete el.dataset.ansLabel;
+    },
+    box(el, ok) {
+      if (!el) return;
+      el.classList.remove('ans-box-ok', 'ans-box-bad');
+      el.classList.add(ok ? 'ans-box-ok' : 'ans-box-bad');
+    },
+    // Multiple-choice style list: mark the correct option, the wrong pick, dim the rest.
+    // isCorrect(el) and isPicked(el) say which button is which.
+    grade(buttons, isCorrect, isPicked) {
+      for (const btn of buttons) {
+        btn.disabled = true;
+        const correct = isCorrect(btn);
+        const picked = isPicked(btn);
+        if (correct) this.mark(btn, 'ok', picked ? '✓ Đúng' : '✓ Đáp án đúng');
+        else if (picked) this.mark(btn, 'bad', '✕ Bạn chọn');
+        else this.mark(btn, 'dim');
+      }
+    }
+  };
+  window.AnswerFx = AnswerFx;
   const chipClass = 'px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--card)] hover:border-rose-500/60 hover:bg-rose-500/5 text-xs font-bold text-[var(--foreground)] transition cursor-pointer shadow-2xs';
   const submitClass = 'px-4 py-1.5 rounded-lg bg-rose-600 text-white font-bold text-xs hover:bg-rose-500 transition shadow cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed';
-  const good = 'border-emerald-500 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300';
-  const bad = 'border-rose-500 bg-rose-500/15 text-rose-700 dark:text-rose-300';
   const esc = text => typeof escapeHtml === 'function' ? escapeHtml(text) : String(text).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
   // audioSettings and playAdvancedSound are page globals declared in index.html.
   const tick = () => {
@@ -32,11 +65,13 @@
       btn.className = 'w-full text-left px-3.5 py-2 sm:py-2.5 rounded-xl border border-[var(--border)] hover:border-rose-500/60 hover:bg-rose-500/5 transition flex items-center justify-between cursor-pointer group shadow-2xs';
       btn.innerHTML = `
         <div class="flex items-center gap-2.5 min-w-0 pr-2">
-          <span class="w-6 h-6 rounded-lg border border-[var(--border)] flex items-center justify-center text-[11px] font-bold font-mono text-[var(--muted-foreground)] group-hover:border-rose-500 group-hover:text-rose-500 group-hover:bg-rose-500/10 shrink-0 transition-colors">${letters[idx] ?? idx + 1}</span>
+          <span data-ans-letter class="w-6 h-6 rounded-lg border border-[var(--border)] flex items-center justify-center text-[11px] font-bold font-mono text-[var(--muted-foreground)] group-hover:border-rose-500 group-hover:text-rose-500 group-hover:bg-rose-500/10 shrink-0 transition-colors">${letters[idx] ?? idx + 1}</span>
           <span class="text-xs sm:text-[13px] text-[var(--foreground)] group-hover:text-rose-500 font-medium leading-snug break-words">${esc(option.text)}</span>
         </div>`;
       btn.onclick = () => {
-        if (ctx.canAnswer()) ctx.answer({ selected_option_position: option.position }, idx);
+        if (!ctx.canAnswer()) return;
+        AnswerFx.mark(btn, 'pick');
+        ctx.answer({ selected_option_position: option.position }, idx);
       };
       container.appendChild(btn);
     });
@@ -61,6 +96,7 @@
         if (!ctx.canAnswer()) return;
         const blank = sentence.querySelector('[data-board-blank]');
         if (blank) blank.textContent = option.text;
+        AnswerFx.mark(btn, 'pick');
         ctx.answer({ submitted_text: option.text }, idx);
       };
       chips.appendChild(btn);
@@ -226,46 +262,51 @@
   function showQuestionBoardResult(q, answer, result, container) {
     container.querySelectorAll('button').forEach(button => { button.disabled = true; });
     if (q.type === 'MULTIPLE_CHOICE') {
-      // Replace the whole class list: hover and group-hover colours would otherwise win over the result.
-      const base = 'w-full text-left px-3.5 py-2 sm:py-2.5 rounded-xl border-2 flex items-center justify-between transition ';
-      container.querySelectorAll('[data-position]').forEach(btn => {
-        const position = Number(btn.dataset.position);
-        if (position === result.correct_option_position) btn.className = base + good;
-        else if (position === answer?.selected_option_position) btn.className = base + 'pair-shake-error ' + bad;
-        else btn.className = base + 'border-[var(--border)] opacity-35';
-      });
+      AnswerFx.grade(container.querySelectorAll('[data-position]'),
+        btn => Number(btn.dataset.position) === result.correct_option_position,
+        btn => Number(btn.dataset.position) === answer?.selected_option_position);
       return;
     }
     if (q.type === 'FILL_BLANK') {
       const correct = (result.correct_answer || '').trim().toLowerCase();
-      container.querySelectorAll('[data-board-chip]').forEach(chip => {
-        const text = chip.dataset.boardChip;
-        if (text.trim().toLowerCase() === correct) chip.className = 'px-3 py-2 rounded-xl border-2 text-xs font-bold ' + good;
-        else if (text === answer?.submitted_text) chip.className = 'px-3 py-2 rounded-xl border-2 text-xs font-bold pair-shake-error ' + bad;
-        else chip.classList.add('opacity-35');
-      });
+      AnswerFx.grade(container.querySelectorAll('[data-board-chip]'),
+        chip => chip.dataset.boardChip.trim().toLowerCase() === correct,
+        chip => chip.dataset.boardChip === answer?.submitted_text);
+      const blank = container.querySelector('[data-board-blank]');
+      if (blank && answer?.submitted_text) AnswerFx.mark(blank, result.is_correct ? 'ok' : 'bad');
       return;
     }
     const key = document.createElement('div');
-    key.className = 'rounded-xl border p-2.5 text-xs space-y-1 ' + (result.is_correct ? good : 'border-[var(--border)]');
+    key.className = 'rounded-xl border p-2.5 text-xs space-y-1';
+    AnswerFx.box(key, result.is_correct);
     if (q.type === 'MATCHING' && Array.isArray(result.correct_pairs)) {
       const mine = new Map((answer?.response?.pairs || []).map(pair => [pair.left.trim(), pair.right.trim()]));
       key.innerHTML = '<p class="font-bold">Cặp đúng</p>' + result.correct_pairs.map(pair => {
         const ok = mine.get(pair.left.trim()) === pair.right.trim();
-        return `<p class="${ok ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${ok ? '✓' : '✕'} ${esc(pair.left)} → ${esc(pair.right)}</p>`;
+        return `<p class="ans-mark ans-still ${ok ? 'ans-ok' : 'ans-bad'} rounded-lg px-2 py-1">${ok ? '✓' : '✕'} ${esc(pair.left)} → ${esc(pair.right)}</p>`;
       }).join('');
+      // Mark each of the learner's own pairs on the board too.
+      container.querySelectorAll('button[data-side="L"]').forEach(btn => {
+        const right = mine.get((btn.dataset.text || '').trim());
+        const expected = result.correct_pairs.find(pair => pair.left.trim() === (btn.dataset.text || '').trim());
+        if (right !== undefined) AnswerFx.mark(btn, expected && expected.right.trim() === right ? 'ok' : 'bad');
+      });
     } else if (q.type === 'ORDERING' && Array.isArray(result.correct_order)) {
       const mine = answer?.response?.tokens || [];
       key.innerHTML = '<p class="font-bold">Thứ tự đúng</p><div class="flex flex-wrap gap-1.5">' + result.correct_order.map((token, idx) => {
         const ok = (mine[idx] || '').trim() === token.trim();
-        return `<span class="px-2 py-1 rounded-lg border ${ok ? good : bad}">${idx + 1}. ${esc(token)}</span>`;
+        return `<span class="ans-mark ans-still ${ok ? 'ans-ok' : 'ans-bad'} px-2 py-1 rounded-lg">${idx + 1}. ${esc(token)}</span>`;
       }).join('') + '</div>';
       const drop = container.querySelector('[data-board-drop]');
-      if (drop) drop.className += ' ' + (result.is_correct ? 'border-emerald-500' : 'border-rose-500');
+      if (drop) {
+        AnswerFx.mark(drop, result.is_correct ? 'ok' : 'bad');
+        drop.querySelectorAll('button').forEach((chip, idx) => {
+          AnswerFx.mark(chip, (mine[idx] || '').trim() === (result.correct_order[idx] || '').trim() ? 'ok' : 'bad');
+        });
+      }
     } else {
       return;
     }
-    container.querySelectorAll('button').forEach(button => button.classList.add('opacity-60'));
     container.appendChild(key);
   }
 

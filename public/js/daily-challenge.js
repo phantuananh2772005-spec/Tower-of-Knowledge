@@ -169,6 +169,7 @@
       const feedback = body().querySelector('[data-daily-feedback]');
       feedback.className = 'rounded-xl border p-2.5 text-xs space-y-1 ' + (result.is_correct
         ? 'border-emerald-500/50 bg-emerald-500/10' : 'border-rose-500/50 bg-rose-500/10');
+      window.AnswerFx?.box(feedback, result.is_correct);
       feedback.innerHTML = `<p class="font-bold">${result.is_correct ? '✓ Chính xác!' : '✕ Chưa đúng'}</p>`
         + (result.is_correct || ['MATCHING', 'ORDERING'].includes(q.type) ? '' : `<p>Đáp án: ${esc(result.correct_answer)}</p>`)
         + (result.explanation ? `<p class="text-[var(--muted-foreground)]">${esc(result.explanation)}</p>` : '');

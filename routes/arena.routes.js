@@ -248,7 +248,8 @@ router.post('/:matchId/turn', authenticate, async (req, res) => {
       round_no: result.round_no,
       is_correct: result.is_correct,
       damage: result.damage,
-      is_critical: result.is_critical
+      is_critical: result.is_critical,
+      feedback: result.feedback ?? null
     });
   } catch (error) {
     return res.apiError(error.message, 'SUBMIT_TURN_FAILED', 400);

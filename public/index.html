@@ -298,6 +298,7 @@
 <link rel="stylesheet" href="/css/ui-themes.css">
 <link rel="stylesheet" href="/css/dark-soft.css">
 <link rel="stylesheet" href="/css/hub-dashboard.css">
+<link rel="stylesheet" href="/css/answer-feedback.css">
 <script src="/js/ui-themes.js"></script>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen flex font-sans">
@@ -4532,9 +4533,7 @@
       if (isMine) {
         B.pDone = true;
         document.getElementById('b-retry-answer')?.remove();
-        document.getElementById('b-options')?.classList.add(
-          'ring-2', event.is_correct ? 'ring-emerald-500' : 'ring-rose-500', 'rounded-2xl'
-        );
+        markArenaAnswer(B.myAnswer?.round === event.round_no ? B.myAnswer.answer : null, event.is_correct, null);
         B.combo = event.is_correct ? B.combo + 1 : 0;
         B.userCorrectCount += Number(event.is_correct);
         B.maxCombo = Math.max(B.maxCombo, B.combo);
@@ -4741,8 +4740,10 @@
           const btn = document.createElement('button');
           btn.className = "px-4 py-2.5 rounded-xl border border-slate-300 dark:border-[var(--border)] bg-white dark:bg-[var(--card)] hover:border-cyan-500 hover:bg-cyan-500/10 transition text-xs font-bold text-slate-850 dark:text-cyan-200 cursor-pointer shadow-sm";
           btn.textContent = word;
+          btn.dataset.word = word;
           btn.onclick = () => {
             if (B.pDone || B.answerPending || B.over) return;
+            window.AnswerFx?.mark(btn, 'pick');
             const target = document.getElementById('arena-blank-target');
             if (target) {
               target.textContent = word;
@@ -4947,7 +4948,11 @@
           bt.className = "w-full text-left p-3.5 rounded-xl border border-slate-300 dark:border-[var(--border)] bg-white dark:bg-[var(--card)] hover:bg-slate-100 dark:hover:bg-slate-800/80 transition text-xs font-semibold text-slate-800 dark:text-slate-100 cursor-pointer shadow-xs";
           bt.textContent = `${['A', 'B', 'C', 'D'][i]}. ${option.text}`;
           bt.dataset.position = option.position;
-          bt.onclick = () => playerAnswer({ selected_option_position: option.position });
+          bt.onclick = () => {
+            if (B.pDone || B.answerPending || B.over) return;
+            window.AnswerFx?.mark(bt, 'pick');
+            playerAnswer({ selected_option_position: option.position });
+          };
           box.appendChild(bt);
         });
       }
@@ -4984,6 +4989,62 @@
     if (B.pDone && B.bDone) roundCheck();
   }
 
+  // Colour my answer on the arena board: green for the right answer, red with a small lift for a wrong pick.
+  // feedback (the server's answer key) only comes with my own HTTP reply; the socket event has just is_correct.
+  function markArenaAnswer(answer, isCorrect, feedback) {
+    const fx = window.AnswerFx;
+    const box = document.getElementById('b-options');
+    if (!fx || !box) return;
+    if (!feedback && box.querySelector('.ans-ok, .ans-bad')) return;
+    const choices = [...box.querySelectorAll('button[data-position]')];
+    if (choices.length) {
+      const picked = btn => Number(btn.dataset.position) === answer?.selected_option_position;
+      if (feedback && feedback.correct_option_position != null) {
+        fx.grade(choices, btn => Number(btn.dataset.position) === feedback.correct_option_position, picked);
+      } else {
+        choices.forEach(btn => {
+          btn.disabled = true;
+          if (picked(btn)) fx.mark(btn, isCorrect ? 'ok' : 'bad', isCorrect ? '✓ Đúng' : '✕ Bạn chọn');
+          else fx.mark(btn, 'dim');
+        });
+      }
+      return;
+    }
+    const chips = [...box.querySelectorAll('#arena-word-chips button[data-word]')];
+    if (chips.length) {
+      const correct = String(feedback?.correct_answer ?? '').trim().toLowerCase();
+      chips.forEach(chip => {
+        chip.disabled = true;
+        const isPick = chip.dataset.word === answer?.submitted_text;
+        if (feedback && chip.dataset.word.trim().toLowerCase() === correct) fx.mark(chip, 'ok');
+        else if (isPick) fx.mark(chip, isCorrect ? 'ok' : 'bad');
+        else fx.mark(chip, 'dim');
+      });
+      const target = document.getElementById('arena-blank-target');
+      if (target && answer?.submitted_text) fx.mark(target, isCorrect ? 'ok' : 'bad');
+      return;
+    }
+    const drop = document.getElementById('arena-sentence-drop');
+    if (drop) {
+      fx.mark(drop, isCorrect ? 'ok' : 'bad');
+      const order = feedback?.correct_order;
+      const mine = answer?.response?.tokens || [];
+      if (Array.isArray(order)) {
+        drop.querySelectorAll('span:not(#arena-drop-placeholder)').forEach((chip, idx) => {
+          chip.classList.add('ans-still');
+          fx.mark(chip, (mine[idx] || '').trim() === (order[idx] || '').trim() ? 'ok' : 'bad');
+        });
+        if (!isCorrect) {
+          const key = document.createElement('p');
+          key.className = 'mt-2 rounded-lg px-2.5 py-1.5 text-xs font-semibold';
+          fx.box(key, true);
+          key.textContent = 'Thứ tự đúng: ' + order.join(' → ');
+          drop.after(key);
+        }
+      }
+    }
+  }
+
   function popFloat(id, txt) {
     const el = document.getElementById(id);
     if (!el) return;
@@ -5006,6 +5067,7 @@
     window.PetSkill?.lock();
     const matchId = currentLiveMatch.id;
     const round = B.qi;
+    B.myAnswer = { round, answer };
     const token = localStorage.getItem('tok_token');
     const body = JSON.stringify({ round_no: round, ...answer });
     const active = () => currentLiveMatch?.id === matchId && B.qi === round && !B.over;
@@ -5023,7 +5085,10 @@
         });
         const result = await response.json();
         if (!result.success) throw new Error(result.error?.message || 'Không gửi được câu trả lời.');
-        if (active()) B.onTurnResolved(result.data);
+        if (active()) {
+          markArenaAnswer(answer, result.data.is_correct, result.data.feedback);
+          B.onTurnResolved(result.data);
+        }
       } catch (error) {
         if (!active() || B.pDone) return;
         // The match may have ended or moved on meanwhile (opponent left, round timed out): sync before offering a retry.
@@ -7092,12 +7157,40 @@
       title.textContent = valid ? '✓ Chính xác!' : expected ? '✕ Chưa đúng. Đáp án: ' + expected : '✕ Chưa đúng';
       description.textContent = result.explanation || '';
       box.className = `rounded-2xl p-4 border border-${tone}-500/40 bg-${tone}-500/10 text-xs space-y-1.5`;
+      window.AnswerFx?.box(box, valid);
+      markCourseBoard(question, result);
       if (audioSettings.quiz) playAdvancedSound(valid ? 'quiz-correct' : 'quiz-wrong');
 
       button.textContent = !valid && currentQuizSession.kind === 'MILESTONE'
         ? 'Luyện lại ở cuối ↺' : 'Tiếp tục →';
       button.classList.remove('opacity-0', 'pointer-events-none');
       button.disabled = false;
+    }
+
+    // Fill-blank and ordering in the tower: colour the learner's answer once it is graded.
+    function markCourseBoard(question, result) {
+      const fx = window.AnswerFx;
+      if (!fx) return;
+      if (question.type === 'FILL_BLANK') {
+        fx.mark(document.getElementById('blank-drop-target'), result.is_correct ? 'ok' : 'bad');
+        const correct = String(result.correct_answer ?? '').trim().toLowerCase();
+        document.querySelectorAll('#dien-tu-word-bank button').forEach(chip => {
+          chip.disabled = true;
+          if (!result.is_correct && chip.dataset.word.trim().toLowerCase() === correct) {
+            chip.classList.remove('opacity-30', 'pointer-events-none');
+            fx.mark(chip, 'ok', '✓');
+          }
+        });
+      } else if (question.type === 'ORDERING') {
+        const zone = document.getElementById('sentence-construction-zone');
+        fx.mark(zone, result.is_correct ? 'ok' : 'bad');
+        const order = Array.isArray(result.correct_answer) ? result.correct_answer : [];
+        zone?.querySelectorAll('button').forEach((chip, idx) => {
+          chip.disabled = true;
+          chip.classList.add('ans-still');
+          fx.mark(chip, (chip.textContent.replace('✕', '').trim() === String(order[idx] ?? '').trim()) ? 'ok' : 'bad');
+        });
+      }
     }
 
     async function handleMocPracticeAction() {
@@ -7345,14 +7438,15 @@
         button.onclick = async () => {
           const session = currentQuizSession;
           if (!session || session.currentAnswer || session.savingAnswer) return;
+          window.AnswerFx?.mark(button, 'pick');
           const result = await submitCourseAnswer(session, question, { selected_option_position: option.position });
-          if (!result) return;
-          for (const choice of grid.querySelectorAll('button')) {
-            choice.disabled = true;
-            const chosen = Number(choice.dataset.position);
-            if (chosen === result.correct_answer) choice.classList.add('border-emerald-500','bg-emerald-500/10');
-            else if (chosen === result.selected_option_position) choice.classList.add('border-rose-500','bg-rose-500/10');
+          if (!result) {
+            window.AnswerFx?.clear(button);
+            return;
           }
+          window.AnswerFx?.grade(grid.querySelectorAll('button'),
+            choice => Number(choice.dataset.position) === result.correct_answer,
+            choice => Number(choice.dataset.position) === option.position);
         };
         grid.appendChild(button);
       });
@@ -9631,51 +9725,11 @@
         const res = await fetchExtremeApi('/api/extreme/check-answer', session.pendingAnswer);
         if (!res.ok) throw new Error(res.error);
         if (extremeSession !== session || !session.active) return;
-        const { is_correct: isCorrect, correct_answer, correct_option_position, explanation, stats } = res.data;
+        const { is_correct: isCorrect, correct_answer, explanation, stats } = res.data;
         const sentAnswer = session.pendingAnswer;
-        const correctIdx = currentOpts.findIndex(option => q.type === 'MULTIPLE_CHOICE'
-          ? option.position === correct_option_position : option.text === correct_answer);
 
-        if (container && q.type !== 'MULTIPLE_CHOICE') showQuestionBoardResult(q, sentAnswer, res.data, container);
-        // Cập nhật giao diện các nút đáp án (xanh cho đáp án đúng, đỏ nếu chọn sai)
-        if (container && q.type === 'MULTIPLE_CHOICE') {
-          const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-          container.querySelectorAll('button').forEach((b, idx) => {
-            const optText = currentOpts[idx]?.text || b.innerText;
-            if (idx === choiceIdx) {
-              if (isCorrect) {
-                b.className = "w-full text-left px-3.5 py-2 sm:py-2.5 rounded-xl border-2 border-emerald-500 bg-emerald-500/15 text-emerald-600 transition flex items-center justify-between font-bold shadow-xs";
-                b.innerHTML = `
-                  <div class="flex items-center gap-2.5 min-w-0 pr-2">
-                    <span class="w-6 h-6 rounded-lg bg-emerald-500 text-white flex items-center justify-center text-[11px] font-bold font-mono shrink-0">${letters[idx] ?? idx + 1}</span>
-                    <span class="text-xs sm:text-[13px] text-emerald-600 dark:text-emerald-400 font-bold leading-snug break-words">${escapeHtml(optText)}</span>
-                  </div>
-                  <span class="px-2 py-0.5 rounded-lg bg-emerald-500/20 text-emerald-600 text-[11px] font-bold shrink-0 ml-2 whitespace-nowrap">✓ Đúng</span>
-                `;
-              } else {
-                b.className = "w-full text-left px-3.5 py-2 sm:py-2.5 rounded-xl border-2 border-rose-500 bg-rose-500/15 text-rose-600 transition flex items-center justify-between font-bold shadow-xs pair-shake-error";
-                b.innerHTML = `
-                  <div class="flex items-center gap-2.5 min-w-0 pr-2">
-                    <span class="w-6 h-6 rounded-lg bg-rose-500 text-white flex items-center justify-center text-[11px] font-bold font-mono shrink-0">${letters[idx] ?? idx + 1}</span>
-                    <span class="text-xs sm:text-[13px] text-rose-600 dark:text-rose-400 font-bold leading-snug break-words">${escapeHtml(optText)}</span>
-                  </div>
-                  <span class="px-2 py-0.5 rounded-lg bg-rose-500/20 text-rose-600 text-[11px] font-bold shrink-0 ml-2 whitespace-nowrap">✕ Sai</span>
-                `;
-              }
-            } else if (correctIdx !== null && idx === Number(correctIdx)) {
-              b.className = "w-full text-left px-3.5 py-2 sm:py-2.5 rounded-xl border-2 border-emerald-500/80 bg-emerald-500/10 text-emerald-600 transition flex items-center justify-between font-semibold shadow-xs";
-              b.innerHTML = `
-                <div class="flex items-center gap-2.5 min-w-0 pr-2">
-                  <span class="w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-600 border border-emerald-500/40 flex items-center justify-center text-[11px] font-bold font-mono shrink-0">${letters[idx] ?? idx + 1}</span>
-                  <span class="text-xs sm:text-[13px] text-emerald-600 dark:text-emerald-400 font-semibold leading-snug break-words">${escapeHtml(optText)}</span>
-                </div>
-                <span class="px-2 py-0.5 rounded-lg bg-emerald-500/20 text-emerald-600 text-[11px] font-bold shrink-0 ml-2 whitespace-nowrap">✓ Đáp án đúng</span>
-              `;
-            } else {
-              b.className = "w-full text-left px-3.5 py-2 sm:py-2.5 rounded-xl border border-[var(--border)] opacity-35 transition flex items-center justify-between";
-            }
-          });
-        }
+        // Xanh cho đáp án đúng, đỏ nổi nhẹ cho ô sai vừa chọn (kiểu chung trong question-board.js).
+        if (container) showQuestionBoardResult(q, sentAnswer, res.data, container);
 
         const healed = stats.lives > session.hp;
         session.soCauDung = stats.correct_count;
@@ -9705,6 +9759,7 @@
           document.getElementById('extreme-feedback-title').textContent = isTimeout
             ? 'Hết thời gian · −1 sinh mạng' : 'Chưa chính xác · −1 sinh mạng';
           document.getElementById('extreme-feedback-desc').textContent = explanation || correct_answer;
+          window.AnswerFx?.box(feedback, false);
           feedback.classList.remove('hidden');
         }
         setTimeout(() => {
