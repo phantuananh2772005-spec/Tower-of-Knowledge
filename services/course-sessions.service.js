@@ -4,6 +4,7 @@ const { calculateQuestionWeight } = require('../core/rules/adaptive.rules');
 const { getStudyQuestionExclusions, getStudyTheorySection } = require('../core/rules/seeded-study-content');
 const { applyMilestoneProgress, lockCourseUser, lockOpenMilestone } = require('./course.service');
 const { correctAnswer, getStepConfig, gradeQuestion, pairMatches, pickStudyQuestions, presentQuestion } = require('./study-questions');
+const { recordQuestionAnswer } = require('./question-stats');
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const validIndex = value => Number.isInteger(value) && value > 0 && value <= 2147483647;
@@ -237,6 +238,7 @@ async function answer(milestoneId, userId, sessionId, submission = {}) {
         graded.selected_option_position, graded.submitted_text, graded.response
       ]
     );
+    await recordQuestionAnswer(tx, userId, question.id, graded.is_correct);
     return feedback(saved, question, await saveLookups(tx, session, attempt_no, lookups));
   });
 }

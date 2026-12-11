@@ -1,11 +1,12 @@
 const { createHash, randomInt, randomUUID } = require('node:crypto');
 const db = require('../database/db');
 const { deriveUserLevel } = require('../core/rules/economy.rules');
-const { MAX_LIVES, replayExtreme, extremeSummary, extremeRewards, extremeBadge, extremePrompt } =
+const { MAX_LIVES, replayExtreme, extremeSummary, extremeRewards, extremeBadge } =
   require('../core/rules/extreme.rules');
 const { awardRepeatXpInTransaction } = require('./economy.service');
-const { correctAnswer, gradeQuestion, presentQuestion } = require('./study-questions');
+const { correctAnswer, gradeQuestion, presentQuestion, quickAnswer, quickQuestion } = require('./study-questions');
 const { mutateCoinsInTransaction } = require('./wallet.service');
+const { recordQuestionAnswer } = require('./question-stats');
 
 const SESSION_TTL_MS = 2 * 60 * 60 * 1000;
 const MAX_SESSIONS = 1000;
@@ -37,39 +38,11 @@ function shuffle(items) {
   return copy;
 }
 
-function quickChoices(question, sessionId) {
-  const { type, payload } = question;
-  let texts;
-  if (type === 'FILL_BLANK') {
-    texts = payload.options;
-  } else if (type === 'MATCHING') {
-    texts = payload.pairs.map(pair => pair.right);
-  } else {
-    const tokens = payload.correct_order;
-    const rotated = [...tokens.slice(1), tokens[0]];
-    const swapped = tokens.length > 1 ? [tokens[1], tokens[0], ...tokens.slice(2)] : tokens;
-    const variants = [tokens, [...tokens].reverse(), rotated, swapped];
-    variants.push(...payload.distractors.map(token => [token, ...tokens.slice(1)]));
-    texts = variants.map(variant => variant.join(' → '));
-  }
-
-  return [...new Set(texts)]
-    .map(text => ({
-      text,
-      order: createHash('sha256').update(JSON.stringify([sessionId, question.id, text])).digest('hex')
-    }))
-    .sort((a, b) => a.order.localeCompare(b.order))
-    .map(({ text }) => ({ text }));
-}
-
 function publicQuestion(question, sessionId) {
   if (question.type === 'MULTIPLE_CHOICE') return presentQuestion(question, sessionId);
   const { id, position, type, bloom_level, difficulty } = question;
-  return {
-    id, position, type, bloom_level, difficulty,
-    stem: extremePrompt(question),
-    options: quickChoices(question, sessionId)
-  };
+  const quick = quickQuestion(question, sessionId);
+  return { id, position, type, bloom_level, difficulty, stem: quick.prompt, options: quick.options };
 }
 
 async function resolveSubject(tx, selector = null) {
@@ -86,17 +59,15 @@ async function resolveSubject(tx, selector = null) {
   return subject;
 }
 
-const QUESTION_COLUMNS = "q.id, q.type, q.stem, q.bloom_level, q.difficulty, q.payload, q.explanation,"
-  + " COALESCE((SELECT jsonb_agg(jsonb_build_object('position', o.position, 'text', o.text,"
-  + " 'is_correct', o.is_correct) ORDER BY o.position) FROM question_options o WHERE o.question_id = q.id),"
-  + " '[]'::jsonb) AS options";
+const QUESTION_COLUMNS = 'q.id, q.type, q.stem, q.bloom_level, q.difficulty, q.payload, q.explanation, q.options';
 
 async function activeQuestions(tx, subjectId) {
   const rows = await tx.query(
-    'SELECT ' + QUESTION_COLUMNS + ' FROM chapters c JOIN milestones m ON m.chapter_id = c.id'
-      + ' JOIN questions q ON q.milestone_id = m.id'
-      + " WHERE c.subject_id = $1 AND c.status = 'ACTIVE' AND m.status = 'ACTIVE' AND q.status = 'ACTIVE'"
-      + ' ORDER BY c.id, m.id, q.id FOR SHARE OF c, m, q',
+    // Read from the shared bank; lock the base rows so the pool cannot be archived mid-start.
+    'SELECT ' + QUESTION_COLUMNS + ' FROM v_question_bank q'
+      + ' JOIN chapters c ON c.id = q.chapter_id JOIN milestones m ON m.id = q.milestone_id'
+      + ' JOIN questions base ON base.id = q.id'
+      + ' WHERE q.subject_id = $1 AND q.is_active ORDER BY q.chapter_id, q.milestone_id, q.id FOR SHARE OF c, m, base',
     [subjectId]
   );
   return shuffle(rows).map((question, index) => ({ ...question, position: index + 1 }));
@@ -189,7 +160,7 @@ async function databaseNow(tx, session, { allowFinished = false } = {}) {
 async function issuedQuestions(tx, sessionId, position = null, exclude = []) {
   return tx.query(
     'SELECT issued.position, ' + QUESTION_COLUMNS
-      + ' FROM study_session_questions issued JOIN questions q ON q.id = issued.question_id'
+      + ' FROM study_session_questions issued JOIN v_question_bank q ON q.id = issued.question_id'
       + ' WHERE issued.session_id = $1 AND ($2::integer IS NULL OR issued.position = $2)'
       + ' AND NOT (issued.position = ANY($3::integer[])) ORDER BY issued.position',
     [sessionId, position, exclude]
@@ -230,11 +201,10 @@ function gradeExtreme(question, sessionId, submission) {
   }
 
   if (selected_option_position != null || typeof submitted_text !== 'string'
-    || !quickChoices(question, sessionId).some(choice => choice.text === submitted_text)) {
+    || !quickQuestion(question, sessionId).options.some(choice => choice.text === submitted_text)) {
     throw new Error('Phương án không thuộc câu hỏi Cực Hạn.');
   }
-  const correct = correctAnswer(question);
-  const expected = question.type === 'MATCHING' ? correct[0].right : correct.join(' → ');
+  const expected = quickAnswer(question);
   return { selected_option_position: null, submitted_text, response: null, is_correct: submitted_text === expected };
 }
 
@@ -321,6 +291,7 @@ function gradeSession(userId, submission = {}) {
         [session.id, saved.attempt_no, saved.question_position, saved.is_correct,
           saved.selected_option_position, saved.submitted_text, saved.response]
       );
+      await recordQuestionAnswer(tx, userId, question.id, saved.is_correct);
     }
     return feedback;
   });

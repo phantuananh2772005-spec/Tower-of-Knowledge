@@ -46,11 +46,10 @@ function extremeBadge(correct) {
   return 'Tập Sự Cực Hạn';
 }
 
-function extremePrompt({ type, stem, payload }) {
-  if (type === 'FILL_BLANK') return payload.sentence_template.replace('{blank}', '______');
-  if (type === 'MATCHING') return 'Nội dung nào tương ứng với “' + payload.pairs[0].left + '”?';
-  if (type === 'ORDERING') return stem + ' (Đâu là trình tự đúng?)';
-  return stem;
+// The one-tap prompt of each question type lives with the other type rules.
+function extremePrompt(question) {
+  const { QUESTION_TYPES } = require('../../services/study-questions');
+  return QUESTION_TYPES[question.type]?.quickPrompt?.(question) ?? question.stem;
 }
 
 module.exports = { MAX_LIVES, replayExtreme, extremeSummary, extremeRewards, extremeBadge, extremePrompt };

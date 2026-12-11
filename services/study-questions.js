@@ -78,42 +78,6 @@ function shuffledPresentation(items, sessionId, questionId, field) {
     .map(entry => entry.item);
 }
 
-function presentQuestion(question, sessionId) {
-  const { position, id, type, stem, bloom_level, difficulty, payload } = question;
-  const dto = { position, id, type, stem, bloom_level, difficulty };
-  const reorder = (items, field) => shuffledPresentation(items, sessionId, id, field);
-
-  switch (type) {
-    case 'MULTIPLE_CHOICE':
-      if (question.options.length !== 4) throw new Error('Câu trắc nghiệm thiếu phương án hợp lệ.');
-      return { ...dto, options: reorder(question.options.map(option => ({
-        position: option.position,
-        text: option.text
-      })), 'options') };
-    case 'MATCHING':
-      return {
-        ...dto,
-        left_items: reorder(payload.pairs.map(pair => pair.left), 'left'),
-        right_items: reorder(payload.pairs.map(pair => pair.right), 'right')
-      };
-    case 'FILL_BLANK':
-      return {
-        ...dto,
-        sentence_template: payload.sentence_template,
-        options: reorder(payload.options, 'fill')
-      };
-    case 'ORDERING':
-      return {
-        ...dto,
-        prompt: payload.prompt,
-        tokens: reorder([...payload.correct_order, ...payload.distractors], 'tokens'),
-        token_count: payload.correct_order.length
-      };
-    default:
-      throw new Error('Dạng câu hỏi không hợp lệ.');
-  }
-}
-
 const isText = value => typeof value === 'string' && value.trim().length > 0;
 const trimmed = text => text.trim();
 
@@ -129,14 +93,137 @@ function fitsBank(values, available) {
   return true;
 }
 
-function correctAnswer(question) {
-  switch (question.type) {
-    case 'MULTIPLE_CHOICE': return question.options.find(option => option.is_correct)?.position;
-    case 'FILL_BLANK': return question.payload.blank_answer;
-    case 'MATCHING': return question.payload.pairs;
-    case 'ORDERING': return question.payload.correct_order;
-    default: throw new Error('Dạng câu hỏi không hợp lệ.');
+// Stable order for quick-choice texts, so a reopened question shows the same options.
+function hashedOrder(texts, sessionId, questionId) {
+  return [...new Set(texts)]
+    .map(text => ({
+      text,
+      order: createHash('sha256').update(JSON.stringify([sessionId, questionId, text])).digest('hex')
+    }))
+    .sort((a, b) => a.order.localeCompare(b.order))
+    .map(({ text }) => ({ text }));
+}
+
+/*
+ * One entry per question type. Adding a type means adding one entry here (plus its DB payload check
+ * in valid_question_payload and its screen on the client):
+ *   present(question, reorder) -> fields shown to the learner (never the answer)
+ *   answer(question)           -> the answer key
+ *   grade(question, submission, expected) -> { normalized fields, is_correct }
+ *   quickPrompt / quickChoices / quickAnswer -> the same question as one tap (used by Extreme)
+ */
+const QUESTION_TYPES = {
+  MULTIPLE_CHOICE: {
+    present(question, reorder) {
+      if (question.options.length !== 4) throw new Error('Câu trắc nghiệm thiếu phương án hợp lệ.');
+      return { options: reorder(question.options.map(option => ({ position: option.position, text: option.text })), 'options') };
+    },
+    answer: question => question.options.find(option => option.is_correct)?.position,
+    grade(question, { selected_option_position: position }, expected) {
+      if (!Number.isInteger(position) || !question.options.some(option => option.position === position)) {
+        throw new Error('Phương án trắc nghiệm không hợp lệ.');
+      }
+      return { selected_option_position: position, is_correct: position === expected };
+    }
+  },
+  MATCHING: {
+    present: ({ payload }, reorder) => ({
+      left_items: reorder(payload.pairs.map(pair => pair.left), 'left'),
+      right_items: reorder(payload.pairs.map(pair => pair.right), 'right')
+    }),
+    answer: question => question.payload.pairs,
+    grade(question, { response }, expected) {
+      const pairs = response?.pairs;
+      if (response?.kind !== 'MATCHING' || Object.keys(response).length !== 2 || !Array.isArray(pairs)
+          || !pairs.length || pairs.some(pair => !pair || !isText(pair.left) || !isText(pair.right)
+            || Object.keys(pair).length !== 2)
+          || !fitsBank(pairs.map(pair => pair.left), expected.map(pair => pair.left))
+          || !fitsBank(pairs.map(pair => pair.right), expected.map(pair => pair.right))) {
+        throw new Error('Cặp ghép không thuộc câu hỏi này.');
+      }
+      const encode = pair => JSON.stringify([trimmed(pair.left), trimmed(pair.right)]);
+      return {
+        response: { kind: 'MATCHING', pairs: pairs.map(({ left, right }) => ({ left, right })) },
+        is_correct: pairs.length === expected.length && fitsBank(pairs.map(encode), expected.map(encode))
+      };
+    },
+    quickPrompt: ({ payload }) => 'Nội dung nào tương ứng với “' + payload.pairs[0].left + '”?',
+    quickChoices: ({ payload }) => payload.pairs.map(pair => pair.right),
+    quickAnswer: question => question.payload.pairs[0].right
+  },
+  FILL_BLANK: {
+    present: ({ payload }, reorder) => ({
+      sentence_template: payload.sentence_template,
+      options: reorder(payload.options, 'fill')
+    }),
+    answer: question => question.payload.blank_answer,
+    grade(question, { submitted_text: text }, expected) {
+      const option = isText(text) && question.payload.options.find(item => trimmed(item) === trimmed(text));
+      if (!option) throw new Error('Từ đã chọn không thuộc ngân hàng của câu.');
+      return { submitted_text: option, is_correct: trimmed(option).toLowerCase() === trimmed(expected).toLowerCase() };
+    },
+    quickPrompt: ({ payload }) => payload.sentence_template.replace('{blank}', '______'),
+    quickChoices: ({ payload }) => payload.options,
+    quickAnswer: question => question.payload.blank_answer
+  },
+  ORDERING: {
+    present: ({ payload }, reorder) => ({
+      prompt: payload.prompt,
+      tokens: reorder([...payload.correct_order, ...payload.distractors], 'tokens'),
+      token_count: payload.correct_order.length
+    }),
+    answer: question => question.payload.correct_order,
+    grade(question, { response }, expected) {
+      const tokens = response?.tokens;
+      if (response?.kind !== 'ORDERING' || Object.keys(response).length !== 2 || !Array.isArray(tokens)
+          || !tokens.length || tokens.length > expected.length || tokens.some(token => !isText(token))
+          || !fitsBank(tokens, [...expected, ...question.payload.distractors])) {
+        throw new Error('Thẻ xếp từ không thuộc câu hỏi này.');
+      }
+      return {
+        response: { kind: 'ORDERING', tokens },
+        is_correct: tokens.length === expected.length
+          && tokens.every((token, index) => trimmed(token) === trimmed(expected[index]))
+      };
+    },
+    quickPrompt: ({ stem }) => stem + ' (Đâu là trình tự đúng?)',
+    quickChoices({ payload }) {
+      const tokens = payload.correct_order;
+      const rotated = [...tokens.slice(1), tokens[0]];
+      const swapped = tokens.length > 1 ? [tokens[1], tokens[0], ...tokens.slice(2)] : tokens;
+      const variants = [tokens, [...tokens].reverse(), rotated, swapped];
+      variants.push(...payload.distractors.map(token => [token, ...tokens.slice(1)]));
+      return variants.map(variant => variant.join(' → '));
+    },
+    quickAnswer: question => question.payload.correct_order.join(' → ')
   }
+};
+
+function questionType(type) {
+  const entry = QUESTION_TYPES[type];
+  if (!entry) throw new Error('Dạng câu hỏi không hợp lệ.');
+  return entry;
+}
+
+function presentQuestion(question, sessionId) {
+  const { position, id, type, stem, bloom_level, difficulty } = question;
+  const reorder = (items, field) => shuffledPresentation(items, sessionId, id, field);
+  return { position, id, type, stem, bloom_level, difficulty, ...questionType(type).present(question, reorder) };
+}
+
+function correctAnswer(question) {
+  return questionType(question.type).answer(question);
+}
+
+// Quick (single-tap) form of a question. Multiple choice keeps its own options.
+function quickQuestion(question, sessionId) {
+  const entry = questionType(question.type);
+  if (!entry.quickChoices) return null;
+  return { prompt: entry.quickPrompt(question), options: hashedOrder(entry.quickChoices(question), sessionId, question.id) };
+}
+
+function quickAnswer(question) {
+  return questionType(question.type).quickAnswer?.(question) ?? null;
 }
 
 function pairMatches(question, left, right) {
@@ -155,60 +242,17 @@ function gradeQuestion(question, submission) {
   if (provided.length !== 1) throw new Error('Mỗi lượt cần đúng một dạng câu trả lời.');
 
   const normalized = { selected_option_position: null, submitted_text: null, response: null };
-  const expected = correctAnswer(question);
-  let isCorrect;
+  const entry = questionType(question.type);
+  const expected = entry.answer(question);
 
   if (response?.kind === 'TIMEOUT' && Object.keys(response).length === 1) {
     normalized.response = { kind: 'TIMEOUT' };
     return { ...normalized, is_correct: false };
   }
-
-  switch (question.type) {
-    case 'MULTIPLE_CHOICE':
-      if (!Number.isInteger(position) || !question.options.some(option => option.position === position)) {
-        throw new Error('Phương án trắc nghiệm không hợp lệ.');
-      }
-      normalized.selected_option_position = position;
-      isCorrect = position === expected;
-      break;
-    case 'FILL_BLANK': {
-      const option = isText(text) && question.payload.options.find(item => trimmed(item) === trimmed(text));
-      if (!option) throw new Error('Từ đã chọn không thuộc ngân hàng của câu.');
-      normalized.submitted_text = option;
-      isCorrect = trimmed(option).toLowerCase() === trimmed(expected).toLowerCase();
-      break;
-    }
-    case 'MATCHING': {
-      const pairs = response?.pairs;
-      if (response?.kind !== 'MATCHING' || Object.keys(response).length !== 2 || !Array.isArray(pairs)
-          || !pairs.length || pairs.some(pair => !pair || !isText(pair.left) || !isText(pair.right)
-            || Object.keys(pair).length !== 2)
-          || !fitsBank(pairs.map(pair => pair.left), expected.map(pair => pair.left))
-          || !fitsBank(pairs.map(pair => pair.right), expected.map(pair => pair.right))) {
-        throw new Error('Cặp ghép không thuộc câu hỏi này.');
-      }
-      normalized.response = { kind: 'MATCHING', pairs: pairs.map(({ left, right }) => ({ left, right })) };
-      const encode = pair => JSON.stringify([trimmed(pair.left), trimmed(pair.right)]);
-      isCorrect = pairs.length === expected.length
-        && fitsBank(pairs.map(encode), expected.map(encode));
-      break;
-    }
-    case 'ORDERING': {
-      const tokens = response?.tokens;
-      if (response?.kind !== 'ORDERING' || Object.keys(response).length !== 2 || !Array.isArray(tokens)
-          || !tokens.length || tokens.length > expected.length || tokens.some(token => !isText(token))
-          || !fitsBank(tokens, [...expected, ...question.payload.distractors])) {
-        throw new Error('Thẻ xếp từ không thuộc câu hỏi này.');
-      }
-      normalized.response = { kind: 'ORDERING', tokens };
-      isCorrect = tokens.length === expected.length
-        && tokens.every((token, index) => trimmed(token) === trimmed(expected[index]));
-      break;
-    }
-    default:
-      throw new Error('Dạng câu hỏi không hợp lệ.');
-  }
-  return { ...normalized, is_correct: isCorrect };
+  return { ...normalized, ...entry.grade(question, submission, expected) };
 }
 
-module.exports = { correctAnswer, getStepConfig, gradeQuestion, pairMatches, pickStudyQuestions, presentQuestion };
+module.exports = {
+  QUESTION_TYPES, correctAnswer, getStepConfig, gradeQuestion, pairMatches, pickStudyQuestions,
+  presentQuestion, quickAnswer, quickQuestion
+};

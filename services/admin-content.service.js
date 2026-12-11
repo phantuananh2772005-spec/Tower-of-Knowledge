@@ -233,13 +233,14 @@ function validateOptions(type, options) {
 
 async function insertQuestion(tx, {
   milestone_id, type = 'MULTIPLE_CHOICE', bloom_level = 'REMEMBER', step_no = 1,
-  difficulty = 1, stem, explanation = null, payload = null, options = []
+  difficulty = 1, stem, explanation = null, payload = null, options = [], replaces_question_id = null
 }) {
   const normalized = validateOptions(type, options);
   const row = await tx.queryOne(`
-    INSERT INTO questions (milestone_id, type, bloom_level, step_no, difficulty, stem, explanation, payload)
-    VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING *
-  `, [milestone_id, type, bloom_level, step_no, difficulty, stem, explanation, payload]);
+    INSERT INTO questions (milestone_id, type, bloom_level, step_no, difficulty, stem, explanation, payload,
+      replaces_question_id)
+    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING *
+  `, [milestone_id, type, bloom_level, step_no, difficulty, stem, explanation, payload, replaces_question_id]);
   if (normalized.length > 0) {
     await tx.execute(`
       INSERT INTO question_options (question_id, position, text, is_correct)
@@ -287,7 +288,7 @@ function updateQuestion(id, data) {
     if (next.type !== current.type && !Object.hasOwn(updates, 'payload')) next.payload = null;
     const contentChanged = immutableQuestionFields.some(field => !isDeepStrictEqual(current[field], next[field]));
     if (contentChanged) {
-      const replacement = await insertQuestion(tx, next);
+      const replacement = await insertQuestion(tx, { ...next, replaces_question_id: id });
       await archive(tx, 'questions', id);
       return replacement;
     }

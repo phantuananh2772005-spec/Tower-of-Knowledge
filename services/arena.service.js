@@ -5,6 +5,7 @@ const { awardRepeatXpInTransaction } = require('./economy.service');
 const { formatPet } = require('./pet.service');
 const { correctAnswer, gradeQuestion, pairMatches, presentQuestion } = require('./study-questions');
 const { mutateCoinsInTransaction } = require('./wallet.service');
+const { recordQuestionAnswer } = require('./question-stats');
 
 const MAX_ROUNDS = 10;
 const MODES = ['RANKED', 'CASUAL', 'PRACTICE'];
@@ -34,10 +35,7 @@ function requireRound(roundNo) {
 
 async function selectActiveQuestions(tx, subjectId) {
   const questions = await tx.query(
-    "SELECT q.id FROM questions q JOIN milestones m ON m.id = q.milestone_id"
-      + " JOIN chapters c ON c.id = m.chapter_id JOIN subjects s ON s.id = c.subject_id"
-      + " WHERE s.id = $1 AND s.status = 'ACTIVE' AND c.status = 'ACTIVE' AND m.status = 'ACTIVE'"
-      + " AND q.status = 'ACTIVE' ORDER BY random() LIMIT $2",
+    'SELECT q.id FROM v_question_bank q WHERE q.subject_id = $1 AND q.is_active ORDER BY random() LIMIT $2',
     [subjectId, MAX_ROUNDS]
   );
   return questions.map(question => question.id);
@@ -86,11 +84,9 @@ async function playerStats(connection, matchId) {
 
 async function issuedRounds(connection, matchId, roundNo = null) {
   return connection.query(
-    "SELECT r.round_no, q.id, q.type, q.stem, q.bloom_level, q.difficulty, q.payload,"
-      + " COALESCE((SELECT jsonb_agg(jsonb_build_object('position', o.position, 'text', o.text,"
-      + " 'is_correct', o.is_correct) ORDER BY o.position) FROM question_options o WHERE o.question_id = q.id),"
-      + " '[]'::jsonb) AS options FROM match_rounds r JOIN questions q ON q.id = r.question_id"
-      + " WHERE r.match_id = $1 AND ($2::smallint IS NULL OR r.round_no = $2) ORDER BY r.round_no",
+    'SELECT r.round_no, q.id, q.type, q.stem, q.bloom_level, q.difficulty, q.payload, q.options'
+      + ' FROM match_rounds r JOIN v_question_bank q ON q.id = r.question_id'
+      + ' WHERE r.match_id = $1 AND ($2::smallint IS NULL OR r.round_no = $2) ORDER BY r.round_no',
     [matchId, roundNo]
   );
 }
@@ -381,6 +377,7 @@ function submitTurn(input, botAccuracy) {
         + ' VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING is_correct, damage, response_seconds',
       [match.id, round_no, player.slot, graded.is_correct, responseSeconds, damage, at]
     );
+    if (player.role !== 'SYSTEM') await recordQuestionAnswer(tx, player.user_id, question.id, graded.is_correct);
 
     const updatedMatch = await settleIfResolved(tx, match);
     return turnResult(player, round_no, saved, await matchState(tx, updatedMatch), timing, false);
