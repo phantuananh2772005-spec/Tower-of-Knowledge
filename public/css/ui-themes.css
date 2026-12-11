@@ -281,3 +281,78 @@ html.ui-themed .owned-pet-check { background: var(--ut-accent); }
 :is(.ut-grown, .ut-still) .ut-bud.ut-opens { display: none; }
 .dark .ut-seg[stroke="#3b2b22"] { stroke: #6a4c3b; }
 .dark .ut-seg[stroke="#4a372c"] { stroke: #7a5a46; }
+
+/* ---- Header stories: one-shot entrances driven by --k (keyframes), --d (delay), --dur, --e (easing). */
+.ut-in { transform-box: fill-box; transform-origin: var(--o, 50% 50%); animation: var(--k) var(--dur, .8s) var(--d, 0s) var(--e, cubic-bezier(.3, 1.3, .5, 1)) both; }
+@keyframes ut-k-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ut-k-swell { 0% { opacity: 0; transform: scale(0); } 8% { opacity: 1; transform: scale(.18); } 100% { opacity: 1; transform: none; } }
+@keyframes ut-k-scaley { from { transform: scaleY(0); } to { transform: none; } }
+@keyframes ut-k-rise { from { opacity: 0; transform: translateY(var(--dy, 30px)); } 30% { opacity: 1; } to { opacity: 1; transform: none; } }
+@keyframes ut-k-slide { from { opacity: 0; transform: translateX(var(--rx, -100px)); } 12% { opacity: 1; } to { opacity: 1; transform: none; } }
+@keyframes ut-k-roll { from { opacity: 0; transform: translateX(var(--rx, -120px)) rotate(-420deg); } 10% { opacity: 1; } to { opacity: 1; transform: none; } }
+@keyframes ut-k-drop { 0% { opacity: 0; transform: translateY(var(--dy, -40px)); } 15% { opacity: 1; } 62% { transform: none; } 78% { transform: translateY(-3px); } 100% { opacity: 1; transform: none; } }
+.ut-fade-out { animation: ut-fade-out var(--dur, 1s) var(--d, 0s) ease forwards; }
+@keyframes ut-fade-out { to { opacity: 0; } }
+.ut-wither { animation: ut-wither 2.2s var(--w, 0s) ease forwards; }
+@keyframes ut-wither { to { filter: sepia(1) saturate(.5) brightness(.72); opacity: .6; } }
+.ut-leaf-drop { transform-box: fill-box; transform-origin: 50% 100%; animation: ut-leaf-drop 1.6s var(--w, 0s) ease-in forwards; }
+@keyframes ut-leaf-drop { 40% { transform: rotate(28deg) scale(.85); opacity: 1; } 100% { transform: translateY(14px) rotate(80deg) scale(.5); opacity: 0; } }
+.ut-glow-lit { opacity: 0; animation: ut-k-fade .7s var(--d, 0s) ease forwards, ut-flicker 2.6s calc(var(--d, 0s) + .7s) ease-in-out infinite; }
+.ut-flame { transform-box: fill-box; transform-origin: 50% 100%; animation: ut-flame .45s ease-in-out infinite alternate; }
+@keyframes ut-flame { from { transform: scale(.88, 1.06) skewX(-5deg); } to { transform: scale(1.05, .92) skewX(5deg); } }
+.ut-blink { transform-box: view-box; animation: ut-blink 4.4s ease-in-out infinite; }
+@keyframes ut-blink { 0%, 90%, 100% { transform: scaleY(1); } 94% { transform: scaleY(.1); } }
+:is(.ut-grown, .ut-still) .ut-in { animation: none; opacity: 1; transform: none; }
+:is(.ut-grown, .ut-still) .ut-fade-out { animation: none; opacity: 0; }
+:is(.ut-grown, .ut-still) .ut-wither { animation: none; filter: sepia(1) saturate(.5) brightness(.72); opacity: .6; }
+:is(.ut-grown, .ut-still) .ut-leaf-drop { animation: none; opacity: 0; }
+.ut-grown .ut-glow-lit { animation: ut-flicker 2.6s ease-in-out infinite; opacity: 1; }
+.ut-still .ut-glow-lit { animation: none; opacity: 1; }
+.ut-still :is(.ut-flame, .ut-blink) { animation: none; }
+
+/* Bat / gull wing beats: wings swing up and down from the shoulders, the body only bobs. */
+.ut-bat2 .ut-wl { transform-box: view-box; transform-origin: 28px 19px; animation: ut-flap-l .24s ease-in-out infinite alternate; }
+.ut-bat2 .ut-wr { transform-box: view-box; transform-origin: 36px 19px; animation: ut-flap-r .24s ease-in-out infinite alternate; }
+.ut-bat2 .ut-bbody { animation: ut-bat-bob .24s ease-in-out infinite alternate; }
+@keyframes ut-flap-l { from { transform: rotate(40deg) scaleY(.85); } to { transform: rotate(-32deg); } }
+@keyframes ut-flap-r { from { transform: rotate(-40deg) scaleY(.85); } to { transform: rotate(32deg); } }
+@keyframes ut-bat-bob { from { transform: translateY(1.6px); } to { transform: translateY(-1.6px); } }
+.ut-gull .ut-wl, .ut-gull .ut-wr, .ut-gull .ut-bbody { animation-duration: .42s; }
+.ut-batbox[data-mode="perch"] .ut-batfly, .ut-batbox:not([data-mode="perch"]) .ut-batperch { display: none; }
+
+/* Winter */
+.ut-drift-slow { animation: ut-drift 7s ease-in-out infinite alternate; }
+.ut-sm-arm { transform-box: view-box; }
+.ut-sm-arm.ut-waving { animation: ut-wave 1.8s ease-in-out; }
+@keyframes ut-wave { 0%, 100% { transform: none; } 20%, 60% { transform: rotate(-28deg); } 40%, 80% { transform: rotate(8deg); } }
+.ut-still .ut-drift-slow { animation: none; }
+
+/* Sakura wind chime */
+.ut-furin { transform-box: view-box; animation: ut-sway 3.4s ease-in-out infinite alternate; --a: 3deg; }
+.ut-furin.ut-ring { animation: ut-ring 2.6s ease-out; }
+@keyframes ut-ring { 0% { transform: rotate(0); } 12% { transform: rotate(18deg); } 30% { transform: rotate(-13deg); } 48% { transform: rotate(8deg); } 66% { transform: rotate(-4deg); } 84% { transform: rotate(2deg); } 100% { transform: rotate(0); } }
+.ut-tanzaku { transform-box: view-box; animation: ut-sway 1.8s ease-in-out infinite alternate; --a: 7deg; }
+.ut-still :is(.ut-furin, .ut-tanzaku) { animation: none; }
+.dark .ut-seg[stroke="#4a2a20"] { stroke: #7a4a3a; }
+.dark .ut-seg[stroke="#5e3527"] { stroke: #8a5846; }
+
+/* Ocean header */
+.ut-wave { animation: ut-wave-x 5s linear infinite; }
+.ut-wave-slow { animation-duration: 8s; animation-direction: reverse; }
+@keyframes ut-wave-x { from { transform: translateX(0); } to { transform: translateX(var(--wl, 50px)); } }
+.ut-boat-bob { transform-box: view-box; animation: ut-boat 2.8s ease-in-out infinite alternate; }
+@keyframes ut-boat { from { transform: translateY(-1.5px) rotate(-3deg); } to { transform: translateY(1.5px) rotate(3deg); } }
+.ut-spout { opacity: 0; transform-box: fill-box; transform-origin: 50% 100%; }
+.ut-spout.go { animation: ut-spout 2s ease-out; }
+@keyframes ut-spout { 0% { opacity: 0; transform: scale(.4, 0); } 15% { opacity: 1; } 45% { opacity: 1; transform: none; } 100% { opacity: 0; transform: scale(1.25, 1.1) translateY(-3px); } }
+.ut-still :is(.ut-wave, .ut-boat-bob) { animation: none; }
+
+/* Galaxy header */
+html.ui-themed { --ut-hstar: var(--ut-star); }
+html[data-ui-theme="galaxy"]:not(.dark) { --ut-hstar: #6a4cf0; }
+.ut-orbit-x { animation: ut-orbit-x 4s ease-in-out infinite alternate; }
+.ut-orbit-y { animation: ut-orbit-y 4s -2s ease-in-out infinite alternate; }
+@keyframes ut-orbit-x { from { transform: translateX(calc(var(--ox) * -1)); } to { transform: translateX(var(--ox)); } }
+@keyframes ut-orbit-y { from { transform: translateY(calc(var(--oy) * -1)); } to { transform: translateY(var(--oy)); } }
+.ut-thrust { transform-box: fill-box; transform-origin: 100% 50%; animation: ut-flame .12s linear infinite alternate; }
+.ut-still :is(.ut-orbit-x, .ut-orbit-y) { animation: none; }
