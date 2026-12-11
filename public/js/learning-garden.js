@@ -85,7 +85,6 @@ function renderLearningGarden(courseData) {
     container.appendChild(section);
   });
   const artQuery=matchMedia('(max-width:767px)'),loaded=new Set();
-  const theme=()=>'sky';
   const loadArt=scene=>{
     if(!scene)return;
     loaded.add(scene);
@@ -93,7 +92,7 @@ function renderLearningGarden(courseData) {
     scene.style.setProperty('--garden-scene-art',`url('${base}.webp')`);
   };
   const refreshIcons=()=>host.querySelectorAll('[data-garden-kind]').forEach(img=>{
-    const current=theme(),src=img.dataset.gardenKind==='boss'?'/assets/garden-v2/nodes/'+current+'-boss.webp':current==='sky'?'/assets/navigation/enrolled.webp':'/assets/seasonal-icons/'+current+'/enrolled.webp';
+    const src=img.dataset.gardenKind==='boss'?'/assets/garden-v2/nodes/sky-boss.webp':'/assets/navigation/enrolled.webp';
     if(img.getAttribute('src')!==src)img.src=src;
   });
   const refresh=()=>{if(currentAppView!=='saga')return;loaded.forEach(loadArt);refreshIcons()};
