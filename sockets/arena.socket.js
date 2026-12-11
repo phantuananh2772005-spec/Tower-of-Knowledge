@@ -9,6 +9,8 @@ const arenaStates = new WeakMap();
 const botUsernames = ['bot_tapsu', 'bot_luky', 'bot_caothu'];
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const queueTimeout = 15_000;
+// A dropped connection (network blip, socket reconnect) gets this long to rejoin before it counts as leaving.
+const disconnectGraceMs = 15_000;
 const introSeconds = 2.2;
 const allowedTurnFields = new Set(['match_id', 'round_no', 'selected_option_position', 'submitted_text', 'response']);
 
@@ -248,6 +250,18 @@ async function joinMatchRoom(state, socket, match) {
   if (previous && previous !== match.id) throw new Error('Bạn đang có một trận đấu.');
   await socket.join(matchRoom(match.id));
   if (socket.connected) state.matchBySocket.set(socket.id, match.id);
+  const leaveKey = socket.user.id + ':' + match.id;
+  const pendingLeave = state.leaveTimers.get(leaveKey);
+  if (pendingLeave) {
+    clearTimeout(pendingLeave);
+    state.leaveTimers.delete(leaveKey);
+    socket.to(matchRoom(match.id)).emit('opponent_connection', { user_id: socket.user.id, connected: true });
+  }
+}
+
+function stillInMatch(io, state, userId, matchId) {
+  return [...state.matchBySocket].some(([socketId, id]) =>
+    id === matchId && io.sockets.sockets.get(socketId)?.user.id === userId);
 }
 
 function busyInMatch(io, state, userId) {
@@ -299,7 +313,8 @@ function initArenaSocket(io) {
     pairing: new Set(),
     matchBySocket: new Map(),
     finished: new Set(),
-    botJobs: new Map()
+    botJobs: new Map(),
+    leaveTimers: new Map()
   };
   const reactionCooldowns = new Map();
   arenaStates.set(io, state);
@@ -495,14 +510,26 @@ function initArenaSocket(io) {
       }
       const activeMatch = state.matchBySocket.get(socket.id);
       state.matchBySocket.delete(socket.id);
-      if (!activeMatch || [...state.matchBySocket].some(([id, matchId]) =>
-        matchId === activeMatch && io.sockets.sockets.get(id)?.user.id === userId)) return;
-      try {
-        const match = await arenaService.getMatchState(activeMatch, userId);
-        if (match.status === 'ACTIVE') finishBroadcast(io, await arenaService.surrenderMatch(activeMatch, userId));
-      } catch (error) {
-        console.warn('[ARENA] Không thể xử lý ngắt kết nối:', error.message);
-      }
+      if (!activeMatch || stillInMatch(io, state, userId, activeMatch)) return;
+      const leaveKey = userId + ':' + activeMatch;
+      if (state.leaveTimers.has(leaveKey)) return;
+      // Do not forfeit at once: socket.io reconnects after short network drops and the client rejoins the room.
+      io.to(matchRoom(activeMatch)).emit('opponent_connection', {
+        user_id: userId, connected: false, grace_seconds: disconnectGraceMs / 1000
+      });
+      const timer = setTimeout(async () => {
+        if (state.leaveTimers.get(leaveKey) !== timer) return;
+        state.leaveTimers.delete(leaveKey);
+        if (stillInMatch(io, state, userId, activeMatch)) return;
+        try {
+          const match = await arenaService.getMatchState(activeMatch, userId);
+          if (match.status === 'ACTIVE') finishBroadcast(io, await arenaService.surrenderMatch(activeMatch, userId));
+        } catch (error) {
+          console.warn('[ARENA] Không thể xử lý ngắt kết nối:', error.message);
+        }
+      }, disconnectGraceMs);
+      timer.unref?.();
+      state.leaveTimers.set(leaveKey, timer);
     });
   });
 }

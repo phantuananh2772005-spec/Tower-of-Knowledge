@@ -13,6 +13,14 @@ const answerFields = new Set([
   'match_id', 'user_id', 'round_no', 'selected_option_position', 'submitted_text', 'response'
 ]);
 const matchColumns = 'id, subject_id, mode, status, started_at, finished_at, finish_reason, season_no';
+// Seconds a player has to answer each round, by question type (the battle screen shows the same timer).
+const ROUND_SECONDS = { MULTIPLE_CHOICE: 10, FILL_BLANK: 12, ORDERING: 16, MATCHING: 18 };
+// Extra time for the intro animation on the client and network delay before a round counts as missed.
+const ROUND_GRACE_SECONDS = 5;
+
+const introSecondsFor = roundNo => (roundNo === 1 ? 2.2 : 0.6);
+const roundDeadlineSeconds = question => (ROUND_SECONDS[question.type] ?? 10) + ROUND_GRACE_SECONDS;
+const secondsBetween = (from, to) => (new Date(to).getTime() - new Date(from).getTime()) / 1000;
 
 function requireUuid(value, message) {
   if (typeof value !== 'string' || !UUID.test(value)) throw new Error(message);
@@ -362,10 +370,11 @@ function submitTurn(input, botAccuracy) {
     const submission = botAccuracy === undefined ? input : botSubmission(question, botAccuracy);
     const graded = gradeQuestion(question, submission);
     const { at } = await tx.queryOne('SELECT clock_timestamp() AS at');
-    const introSeconds = round_no === 1 ? 2.2 : 0.6;
     const reference = previousAt ?? match.started_at;
-    const elapsed = Math.max(0, (new Date(at).getTime() - new Date(reference).getTime()) / 1000 - introSeconds);
+    const elapsed = Math.max(0, secondsBetween(reference, at) - introSecondsFor(round_no));
     const responseSeconds = Math.round(elapsed * 1000) / 1000;
+    // An answer that arrives after the round's timer ran out counts as a timeout, not a hit.
+    if (responseSeconds > roundDeadlineSeconds(question)) graded.is_correct = false;
     const damage = graded.is_correct ? timing.damage + (responseSeconds <= timing.fast_seconds ? timing.bonus : 0) : 0;
     const saved = await tx.queryOne(
       'INSERT INTO match_answers (match_id, round_no, slot, is_correct, response_seconds, damage, answered_at)'
@@ -398,10 +407,45 @@ function surrenderMatch(matchId, userId) {
   });
 }
 
+// When the open round is past its deadline, record a timeout for whoever has not answered,
+// so a player who stops answering (but stays connected) cannot stall the match forever.
+async function expireOverdueRound(tx, match) {
+  if (match.status !== 'ACTIVE') return [];
+  const open = await tx.queryOne(
+    'SELECT r.round_no FROM match_rounds r WHERE r.match_id = $1 AND (SELECT count(*) FROM match_answers a'
+      + ' WHERE a.match_id = r.match_id AND a.round_no = r.round_no) < 2 ORDER BY r.round_no LIMIT 1',
+    [match.id]
+  );
+  if (!open) return [];
+  const previousAt = await precedingTurns(tx, match.id, open.round_no);
+  const question = await requireRoundQuestion(tx, match.id, open.round_no);
+  const { at } = await tx.queryOne('SELECT clock_timestamp() AS at');
+  const deadline = roundDeadlineSeconds(question);
+  const elapsed = secondsBetween(previousAt ?? match.started_at, at) - introSecondsFor(open.round_no);
+  if (elapsed <= deadline) return [];
+
+  const missing = await tx.query(
+    'SELECT p.slot, p.user_id FROM match_players p WHERE p.match_id = $1 AND NOT EXISTS ('
+      + 'SELECT 1 FROM match_answers a WHERE a.match_id = p.match_id AND a.round_no = $2 AND a.slot = p.slot)'
+      + ' ORDER BY p.slot',
+    [match.id, open.round_no]
+  );
+  for (const player of missing) {
+    await tx.execute(
+      'INSERT INTO match_answers (match_id, round_no, slot, is_correct, response_seconds, damage, answered_at)'
+        + ' VALUES ($1, $2, $3, false, $4, 0, $5)',
+      [match.id, open.round_no, player.slot, deadline, at]
+    );
+  }
+  return missing.map(player => ({ user_id: player.user_id, round_no: open.round_no }));
+}
+
 function concludeIfResolved(matchId, userId) {
   return withMatchLock(matchId, async (tx, match) => {
     await requirePlayer(tx, match.id, userId);
-    return matchState(tx, await settleIfResolved(tx, match));
+    const expiredTurns = await expireOverdueRound(tx, match);
+    const state = await matchState(tx, await settleIfResolved(tx, match));
+    return { ...state, expired_turns: expiredTurns };
   });
 }
 

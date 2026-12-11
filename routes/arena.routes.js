@@ -269,9 +269,16 @@ router.post('/:matchId/surrender', authenticate, async (req, res) => {
 router.post('/:matchId/conclude', authenticate, async (req, res) => {
   try {
     expectKeys(req.body ?? {}, []);
-    const match = await arena.concludeIfResolved(req.params.matchId, req.user.id);
-    if (match.status === 'FINISHED') broadcastMatchEnded(req.app.get('io'), match);
-    return res.apiSuccess(match);
+    const { expired_turns: expiredTurns = [], ...match } = await arena.concludeIfResolved(req.params.matchId, req.user.id);
+    const io = req.app.get('io');
+    for (const turn of expiredTurns) {
+      broadcastTurn(io, {
+        ...turn, match_id: match.id, is_correct: false, damage: 0, is_critical: false,
+        replayed: false, match_ended: false, match_state: match
+      });
+    }
+    if (match.status === 'FINISHED') broadcastMatchEnded(io, match);
+    return res.apiSuccess({ ...match, expired_turns: expiredTurns });
   } catch (error) {
     return res.apiError(error.message, 'CONCLUDE_MATCH_FAILED', 400);
   }

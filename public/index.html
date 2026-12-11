@@ -4550,9 +4550,27 @@
       setBattleHealth(finished);
       checkEnd();
     };
+    // After a network drop socket.io reconnects with a new connection: rejoin the match room
+    // (the server waits a few seconds before counting it as leaving) and catch up on missed turns.
+    B.onSocketReconnect = () => {
+      if (B.over || currentLiveMatch?.id !== match.id) return;
+      liveSocket.emit('join_match_room', { match_id: match.id }, reply => {
+        if (reply?.ok) syncBattleFromServer(reply.data?.match);
+        else fetchBattleState(match.id).then(syncBattleFromServer).catch(() => {});
+      });
+    };
+    B.onOpponentConnection = event => {
+      if (B.over || event?.user_id === B.myUserId) return;
+      const status = document.getElementById('b-bot-status');
+      if (status) status.textContent = event.connected
+        ? 'Đối thủ đã kết nối lại'
+        : `Đối thủ mất kết nối · chờ ${event.grace_seconds || 15}s`;
+    };
     if (liveSocket) {
       liveSocket.on('turn_resolved', B.onTurnResolved);
       liveSocket.on('match_ended', B.onMatchEnded);
+      liveSocket.on('connect', B.onSocketReconnect);
+      liveSocket.on('opponent_connection', B.onOpponentConnection);
       if (liveSocket.connected) liveSocket.emit('join_match_room', { match_id: match.id });
     }
 
@@ -4580,8 +4598,59 @@
     window.BattleReactions?.stop();
     clearInterval(B.tick);
     clearTimeout(B.roundTransition);
+    clearTimeout(B.overdueCheck);
     if (B.onTurnResolved) liveSocket?.off('turn_resolved', B.onTurnResolved);
     if (B.onMatchEnded) liveSocket?.off('match_ended', B.onMatchEnded);
+    if (B.onSocketReconnect) liveSocket?.off('connect', B.onSocketReconnect);
+    if (B.onOpponentConnection) liveSocket?.off('opponent_connection', B.onOpponentConnection);
+  }
+
+  // Bring the battle screen in line with the match as the server has it (after a reconnect,
+  // a failed answer, or an overdue round), replaying any turns this screen has not shown yet.
+  function syncBattleFromServer(match) {
+    if (!match || match.id !== currentLiveMatch?.id || B.over) return;
+    if (match.status !== 'ACTIVE') {
+      currentLiveMatch = match;
+      setBattleHealth(match);
+      checkEnd();
+      return;
+    }
+    for (const turn of match.turns) {
+      if (turn.round_no < B.qi) continue;
+      B.onTurnResolved({
+        match, user_id: turn.user_id, round_no: turn.round_no,
+        is_correct: turn.is_correct, damage: turn.damage, is_critical: false
+      });
+    }
+  }
+
+  async function fetchBattleState(matchId) {
+    const response = await fetch('/api/arena/' + matchId, {
+      headers: { Authorization: 'Bearer ' + localStorage.getItem('tok_token') }, cache: 'no-store'
+    });
+    const result = await response.json();
+    if (!result.success) throw new Error(result.error?.message || 'Không tải được trận đấu.');
+    return result.data;
+  }
+
+  // The opponent has not answered well past the round timer: ask the server to close the round as a timeout.
+  function scheduleOverdueCheck(delayMs, attempt = 0) {
+    clearTimeout(B.overdueCheck);
+    const matchId = currentLiveMatch?.id;
+    const round = B.qi;
+    B.overdueCheck = setTimeout(async () => {
+      if (B.over || currentLiveMatch?.id !== matchId || B.qi !== round || (B.pDone && B.bDone)) return;
+      try {
+        const response = await fetch('/api/arena/' + matchId + '/conclude', {
+          method: 'POST', headers: { Authorization: 'Bearer ' + localStorage.getItem('tok_token') }
+        });
+        const result = await response.json();
+        if (result.success) syncBattleFromServer(result.data);
+      } catch {}
+      if (!B.over && currentLiveMatch?.id === matchId && B.qi === round && !(B.pDone && B.bDone) && attempt < 6) {
+        scheduleOverdueCheck(4000, attempt + 1);
+      }
+    }, delayMs);
   }
 
   function leaveBattle() {
@@ -4884,6 +4953,8 @@
         if (!B.pDone && !B.answerPending && !document.getElementById('b-retry-answer')) playerAnswer({ response: { kind: 'TIMEOUT' } });
       }
     }, 100);
+    // Server closes an unanswered round 5s after its timer; check a little later in case the opponent froze.
+    scheduleOverdueCheck(roundDurationMs + 7000);
 
     const botStatus = document.getElementById('b-bot-status');
     if (botStatus) {
@@ -4940,6 +5011,12 @@
         if (active()) B.onTurnResolved(result.data);
       } catch (error) {
         if (!active() || B.pDone) return;
+        // The match may have ended or moved on meanwhile (opponent left, round timed out): sync before offering a retry.
+        try {
+          const latest = await fetchBattleState(matchId);
+          if (active()) syncBattleFromServer(latest);
+          if (!active() || B.pDone) return;
+        } catch {}
         if (status) status.textContent = error.message;
         const retry = document.createElement('button');
         retry.id = 'b-retry-answer';
@@ -5044,7 +5121,7 @@
         showToast(coinsReward||expReward?`Kết thúc trận: +${coinsReward} Xu · +${expReward} EXP`:'Kết thúc trận đấu.','info');
       } else if (win) {
         if (koBadge) koBadge.className = "inline-block bg-gradient-to-r from-fuchsia-600 via-rose-500 to-cyan-400 text-white px-5 py-2 rounded-2xl transform -rotate-1 shadow-xl border-2 border-white animate-bounce";
-        if (koTitle) koTitle.textContent = "🏆 K.O. CHIẾN THẮNG!";
+        if (koTitle) koTitle.textContent = settled.finish_reason === 'KNOCKOUT' ? "🏆 K.O. CHIẾN THẮNG!" : "🏆 CHIẾN THẮNG!";
         if (koSub) koSub.textContent = isCasual
           ? "Đấu tập luyện · Không tính rank"
           : "Đấu Xếp Hạng · Thăng hạng xuất sắc";
@@ -5052,7 +5129,7 @@
         showToast(coinsReward||expReward?`Kết thúc trận: +${coinsReward} Xu · +${expReward} EXP`:'Kết thúc trận đấu.','info');
       } else {
         if (koBadge) koBadge.className = "inline-block bg-gradient-to-r from-rose-700 to-red-600 text-white px-5 py-2 rounded-2xl transform rotate-1 shadow-xl border-2 border-white/80";
-        if (koTitle) koTitle.textContent = "💀 K.O. THẤT BẠI";
+        if (koTitle) koTitle.textContent = settled.finish_reason === 'KNOCKOUT' ? "💀 K.O. THẤT BẠI" : "💀 THUA CUỘC";
         if (koSub) koSub.textContent = isCasual
           ? "Đấu tập luyện · Cần cố gắng hơn"
           : "Đấu Xếp Hạng · Cần rèn luyện thêm";
