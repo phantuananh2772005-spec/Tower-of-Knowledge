@@ -9168,7 +9168,7 @@
     let extremeTimerInterval = null;
     let pendingExtremeNavView = null;
     let startingExtreme = false;
-    const extremeStorageKey = 'tok_extreme_session_v1';
+    const extremeStorageKey = 'tok_extreme_session_v2';
 
     /**
      * Helper gọi API chuẩn cho Thi Đấu Cực Hạn (có Bearer Token & Tự động thử lại khi mạng di động chập chờn)
@@ -9322,10 +9322,15 @@
      * Tính toán thời gian làm bài động theo mức Bloom và độ dài đề bài (Pedagogical Balance)
      */
     function getExtremeQuestionTime(q) {
-      if (q.stem.length > 140) return 35;
-      if (q.bloom_level === 'APPLY' || q.stem.length > 80) return 30;
-      if (q.bloom_level === 'UNDERSTAND') return 25;
-      return 20;
+      // Nối cặp và sắp xếp được chơi đúng dạng gốc nên cần thêm thời gian thao tác.
+      if (q.type === 'MATCHING') return Math.min(60, 15 + 6 * (q.left_items?.length || 4));
+      if (q.type === 'ORDERING') return Math.min(60, 14 + 4 * (q.token_count || 4));
+      const stem = q.stem || '';
+      const extra = q.type === 'FILL_BLANK' ? 5 : 0;
+      if (stem.length > 140) return 35 + extra;
+      if (q.bloom_level === 'APPLY' || stem.length > 80) return 30 + extra;
+      if (q.bloom_level === 'UNDERSTAND') return 25 + extra;
+      return 20 + extra;
     }
 
     async function startExtremeSurvival(subjectId) {
@@ -9549,42 +9554,266 @@
 
       const bloomLabels = { REMEMBER: 'NHỚ', UNDERSTAND: 'HIỂU', APPLY: 'VẬN DỤNG' };
       document.getElementById('extreme-q-bloom').textContent = `${bloomLabels[q.bloom_level]} · ${qTime}s`;
-      document.getElementById('extreme-q-prompt').textContent = q.stem;
+      document.getElementById('extreme-q-prompt').textContent = q.type === 'ORDERING' ? (q.prompt || q.stem) : q.stem;
       document.getElementById('extreme-feedback-box').classList.add('hidden');
       document.getElementById('extreme-heart-heal-notice').classList.add('hidden');
 
       const optionsContainer = document.getElementById('extreme-options-container');
       optionsContainer.replaceChildren();
+      session.shuffledOptions = [];
+      if (q.type === 'FILL_BLANK') renderExtremeFillBlank(session, q, optionsContainer);
+      else if (q.type === 'MATCHING') renderExtremeMatching(session, q, optionsContainer);
+      else if (q.type === 'ORDERING') renderExtremeOrdering(session, q, optionsContainer);
+      else renderExtremeChoices(session, q, optionsContainer);
+
+      saveExtremeSessionToStorage();
+      if (session.pendingAnswer) {
+        const pending = session.pendingAnswer;
+        const index = session.shuffledOptions.findIndex(option => q.type === 'MULTIPLE_CHOICE'
+          ? option.position === pending.selected_option_position : option.text === pending.submitted_text);
+        handleExtremeAnswer(index < 0 ? null : index, pending.response?.kind === 'TIMEOUT');
+      } else {
+        startExtremeQuestionTimer();
+      }
+    }
+
+
+    const extremeChipClass = 'px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--card)] hover:border-rose-500/60 hover:bg-rose-500/5 text-xs font-bold text-[var(--foreground)] transition cursor-pointer shadow-2xs';
+    const extremeSubmitClass = 'px-4 py-1.5 rounded-lg bg-rose-600 text-white font-bold text-xs hover:bg-rose-500 transition shadow cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed';
+
+    function canAnswerExtreme(session, q) {
+      return extremeSession === session && session.active && session.currentQuestion === q && !session.isGrading;
+    }
+
+    function renderExtremeChoices(session, q, container) {
       const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
       const opts = shuffleArray(q.options);
       session.shuffledOptions = opts;
-
       opts.forEach((option, idx) => {
-        const optText = option.text;
         const btn = document.createElement('button');
         btn.id = `btn_extreme_opt_${idx}`;
         btn.className = "w-full text-left px-3.5 py-2 sm:py-2.5 rounded-xl border border-[var(--border)] hover:border-rose-500/60 hover:bg-rose-500/5 transition flex items-center justify-between cursor-pointer group shadow-2xs";
         btn.innerHTML = `
           <div class="flex items-center gap-2.5 min-w-0 pr-2">
             <span class="w-6 h-6 rounded-lg border border-[var(--border)] flex items-center justify-center text-[11px] font-bold font-mono text-[var(--muted-foreground)] group-hover:border-rose-500 group-hover:text-rose-500 group-hover:bg-rose-500/10 shrink-0 transition-colors">${letters[idx] ?? idx + 1}</span>
-            <span class="text-xs sm:text-[13px] text-[var(--foreground)] group-hover:text-rose-500 font-medium leading-snug break-words">${escapeHtml(optText)}</span>
+            <span class="text-xs sm:text-[13px] text-[var(--foreground)] group-hover:text-rose-500 font-medium leading-snug break-words">${escapeHtml(option.text)}</span>
           </div>
         `;
         btn.onclick = () => handleExtremeAnswer(idx);
-        optionsContainer.appendChild(btn);
+        container.appendChild(btn);
       });
-
-      saveExtremeSessionToStorage();
-      if (session.pendingAnswer) {
-        const pending = session.pendingAnswer;
-        const index = opts.findIndex(option => q.type === 'MULTIPLE_CHOICE'
-          ? option.position === pending.selected_option_position : option.text === pending.submitted_text);
-        handleExtremeAnswer(index < 0 ? null : index, Boolean(pending.response));
-      } else {
-        startExtremeQuestionTimer();
-      }
     }
 
+    // Điền khuyết: chạm một từ trong ngân hàng để điền vào chỗ trống.
+    function renderExtremeFillBlank(session, q, container) {
+      const template = q.sentence_template || '{blank}';
+      const sentence = document.createElement('div');
+      sentence.className = 'p-3 rounded-xl bg-[var(--muted)]/40 border border-[var(--border)] text-xs sm:text-[13px] leading-relaxed';
+      sentence.innerHTML = escapeHtml(template).replace(/\{blank\}/g,
+        '<span data-extreme-blank class="inline-block px-3 py-0.5 mx-1 rounded-lg border-2 border-dashed border-rose-400 font-bold min-w-[80px] text-center">_____</span>');
+      const chips = document.createElement('div');
+      chips.className = 'flex flex-wrap gap-2';
+      session.shuffledOptions = q.options.map(text => ({ text }));
+      session.shuffledOptions.forEach((option, idx) => {
+        const btn = document.createElement('button');
+        btn.className = extremeChipClass;
+        btn.dataset.extremeChip = option.text;
+        btn.textContent = option.text;
+        btn.onclick = () => {
+          if (!canAnswerExtreme(session, q)) return;
+          const blank = sentence.querySelector('[data-extreme-blank]');
+          if (blank) blank.textContent = option.text;
+          handleExtremeAnswer(idx);
+        };
+        chips.appendChild(btn);
+      });
+      container.append(sentence, chips);
+    }
+
+    // Nối cặp: chọn mục bên trái rồi chọn mục bên phải; chạm lại để đổi cặp, đủ cặp thì xác nhận.
+    function renderExtremeMatching(session, q, container) {
+      const pairs = new Map();
+      let selectedLeft = null;
+      const grid = document.createElement('div');
+      grid.className = 'grid grid-cols-2 gap-2 text-xs';
+      const leftCol = document.createElement('div');
+      const rightCol = document.createElement('div');
+      leftCol.className = rightCol.className = 'flex flex-col gap-2';
+      leftCol.innerHTML = '<p class="text-[10px] font-bold uppercase tracking-wider text-[var(--muted-foreground)]">Thuật ngữ</p>';
+      rightCol.innerHTML = '<p class="text-[10px] font-bold uppercase tracking-wider text-[var(--muted-foreground)]">Định nghĩa</p>';
+      grid.append(leftCol, rightCol);
+      const actions = document.createElement('div');
+      actions.className = 'flex items-center justify-between pt-1';
+      actions.innerHTML = `<span data-extreme-match-count class="text-[11px] text-[var(--muted-foreground)]"></span>`;
+      const submit = document.createElement('button');
+      submit.className = extremeSubmitClass;
+      submit.textContent = 'Xác nhận nối ✓';
+      actions.appendChild(submit);
+
+      const card = (text, side, idx) => {
+        const btn = document.createElement('button');
+        btn.dataset.side = side;
+        btn.dataset.idx = idx;
+        btn.dataset.text = text;
+        btn.className = 'relative w-full text-left p-2 rounded-xl border border-[var(--border)] bg-[var(--card)] transition cursor-pointer leading-snug break-words min-h-[42px] ' + (side === 'L' ? 'font-bold' : 'font-medium');
+        btn.innerHTML = `<span data-badge class="hidden absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center"></span><span>${escapeHtml(text)}</span>`;
+        return btn;
+      };
+      const lefts = q.left_items.map((text, idx) => card(text, 'L', idx));
+      const rights = q.right_items.map((text, idx) => card(text, 'R', idx));
+      leftCol.append(...lefts);
+      rightCol.append(...rights);
+
+      const paint = () => {
+        const order = [...pairs.keys()];
+        lefts.forEach((btn, idx) => {
+          const n = order.indexOf(idx);
+          const badge = btn.querySelector('[data-badge]');
+          badge.classList.toggle('hidden', n < 0);
+          badge.textContent = n + 1;
+          btn.classList.toggle('border-rose-500', selectedLeft === idx);
+          btn.classList.toggle('ring-2', selectedLeft === idx);
+          btn.classList.toggle('ring-rose-500/30', selectedLeft === idx);
+          btn.classList.toggle('bg-rose-500/10', n >= 0);
+        });
+        rights.forEach((btn, idx) => {
+          const owner = order.find(left => pairs.get(left) === idx);
+          const badge = btn.querySelector('[data-badge]');
+          badge.classList.toggle('hidden', owner === undefined);
+          badge.textContent = order.indexOf(owner) + 1;
+          btn.classList.toggle('bg-rose-500/10', owner !== undefined);
+        });
+        actions.querySelector('[data-extreme-match-count]').textContent = `Đã nối ${pairs.size}/${lefts.length} cặp`;
+        submit.disabled = pairs.size !== lefts.length;
+      };
+      lefts.forEach((btn, idx) => {
+        btn.onclick = () => {
+          if (!canAnswerExtreme(session, q)) return;
+          selectedLeft = selectedLeft === idx ? null : idx;
+          paint();
+        };
+      });
+      rights.forEach((btn, idx) => {
+        btn.onclick = () => {
+          if (!canAnswerExtreme(session, q) || selectedLeft === null) return;
+          for (const [left, right] of pairs) if (right === idx) pairs.delete(left);
+          pairs.set(selectedLeft, idx);
+          selectedLeft = lefts.findIndex((_, left) => !pairs.has(left));
+          if (selectedLeft < 0) selectedLeft = null;
+          if (audioSettings?.quiz) playAdvancedSound('click');
+          paint();
+        };
+      });
+      submit.onclick = () => {
+        if (!canAnswerExtreme(session, q) || pairs.size !== lefts.length) return;
+        handleExtremeAnswer(null, false, { response: { kind: 'MATCHING', pairs: [...pairs].map(([left, right]) => ({
+          left: q.left_items[left], right: q.right_items[right]
+        })) } });
+      };
+      selectedLeft = 0;
+      paint();
+      container.append(grid, actions);
+    }
+
+    // Sắp xếp: chạm thẻ để đưa vào hàng, chạm thẻ trong hàng để gỡ ra.
+    function renderExtremeOrdering(session, q, container) {
+      let placed = [];
+      const drop = document.createElement('div');
+      drop.dataset.extremeDrop = '';
+      drop.className = 'min-h-[48px] p-2 rounded-xl border-2 border-dashed border-[var(--border)] flex flex-wrap gap-1.5 items-center';
+      const bank = document.createElement('div');
+      bank.className = 'flex flex-wrap gap-1.5';
+      const actions = document.createElement('div');
+      actions.className = 'flex items-center justify-between pt-1';
+      const reset = document.createElement('button');
+      reset.className = 'px-3 py-1.5 rounded-lg border border-[var(--border)] text-xs text-[var(--muted-foreground)] cursor-pointer';
+      reset.textContent = '↺ Làm lại';
+      const submit = document.createElement('button');
+      submit.className = extremeSubmitClass;
+      submit.textContent = 'Xác nhận thứ tự ✓';
+      actions.append(reset, submit);
+
+      const paint = () => {
+        drop.replaceChildren();
+        if (!placed.length) {
+          drop.innerHTML = `<span class="text-xs italic text-[var(--muted-foreground)]">Chạm các thẻ bên dưới theo đúng thứ tự (${q.token_count} thẻ)...</span>`;
+        }
+        placed.forEach((tokenIdx, slot) => {
+          const chip = document.createElement('button');
+          chip.className = 'px-2.5 py-1.5 rounded-lg bg-rose-500/15 border border-rose-400 text-xs font-bold cursor-pointer';
+          chip.textContent = `${slot + 1}. ${q.tokens[tokenIdx]} ✕`;
+          chip.onclick = () => {
+            if (!canAnswerExtreme(session, q)) return;
+            placed.splice(slot, 1);
+            paint();
+          };
+          drop.appendChild(chip);
+        });
+        bank.replaceChildren();
+        q.tokens.forEach((token, tokenIdx) => {
+          if (placed.includes(tokenIdx)) return;
+          const chip = document.createElement('button');
+          chip.className = extremeChipClass;
+          chip.textContent = token;
+          chip.disabled = placed.length >= q.token_count;
+          chip.onclick = () => {
+            if (!canAnswerExtreme(session, q) || placed.length >= q.token_count) return;
+            placed.push(tokenIdx);
+            paint();
+          };
+          bank.appendChild(chip);
+        });
+        submit.disabled = placed.length !== q.token_count;
+      };
+      reset.onclick = () => {
+        if (!canAnswerExtreme(session, q)) return;
+        placed = [];
+        paint();
+      };
+      submit.onclick = () => {
+        if (!canAnswerExtreme(session, q) || placed.length !== q.token_count) return;
+        handleExtremeAnswer(null, false, { response: { kind: 'ORDERING', tokens: placed.map(index => q.tokens[index]) } });
+      };
+      paint();
+      container.append(drop, bank, actions);
+    }
+
+    // Sau khi chấm: tô màu câu trả lời và hiện đáp án đúng cho các dạng không phải trắc nghiệm.
+    function showExtremeNativeResult(q, answer, result, container) {
+      const good = 'border-emerald-500 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300';
+      const bad = 'border-rose-500 bg-rose-500/15 text-rose-700 dark:text-rose-300';
+      if (q.type === 'FILL_BLANK') {
+        const correct = (result.correct_answer || '').trim().toLowerCase();
+        container.querySelectorAll('[data-extreme-chip]').forEach(chip => {
+          const text = chip.dataset.extremeChip;
+          if (text.trim().toLowerCase() === correct) chip.className = 'px-3 py-2 rounded-xl border-2 text-xs font-bold ' + good;
+          else if (text === answer?.submitted_text) chip.className = 'px-3 py-2 rounded-xl border-2 text-xs font-bold pair-shake-error ' + bad;
+          else chip.classList.add('opacity-35');
+        });
+        return;
+      }
+      const key = document.createElement('div');
+      key.className = 'rounded-xl border p-2.5 text-xs space-y-1 ' + (result.is_correct ? good : 'border-[var(--border)]');
+      if (q.type === 'MATCHING' && Array.isArray(result.correct_pairs)) {
+        const mine = new Map((answer?.response?.pairs || []).map(pair => [pair.left.trim(), pair.right.trim()]));
+        key.innerHTML = '<p class="font-bold">Cặp đúng</p>' + result.correct_pairs.map(pair => {
+          const ok = mine.get(pair.left.trim()) === pair.right.trim();
+          return `<p class="${ok ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${ok ? '✓' : '✕'} ${escapeHtml(pair.left)} → ${escapeHtml(pair.right)}</p>`;
+        }).join('');
+      } else if (q.type === 'ORDERING' && Array.isArray(result.correct_order)) {
+        const mine = answer?.response?.tokens || [];
+        key.innerHTML = '<p class="font-bold">Thứ tự đúng</p><div class="flex flex-wrap gap-1.5">' + result.correct_order.map((token, idx) => {
+          const ok = (mine[idx] || '').trim() === token.trim();
+          return `<span class="px-2 py-1 rounded-lg border ${ok ? good : bad}">${idx + 1}. ${escapeHtml(token)}</span>`;
+        }).join('') + '</div>';
+        const drop = container.querySelector('[data-extreme-drop]');
+        if (drop) drop.className += ' ' + (result.is_correct ? 'border-emerald-500' : 'border-rose-500');
+      } else {
+        return;
+      }
+      container.querySelectorAll('button').forEach(button => button.classList.add('opacity-60'));
+      container.appendChild(key);
+    }
     /**
      * Xử lý chấm điểm và phản hồi câu hỏi
      */
@@ -9601,14 +9830,14 @@
       container.appendChild(button);
     }
 
-    async function handleExtremeAnswer(choiceIdx, isTimeout = false) {
+    async function handleExtremeAnswer(choiceIdx, isTimeout = false, nativeAnswer = null) {
       const session = extremeSession;
       if (!session?.active || session.isGrading || !session.currentQuestion ||
           session.owner !== currentUserAccount.userId) return;
       const q = session.currentQuestion;
       const currentOpts = session.shuffledOptions;
       const choice = currentOpts[choiceIdx];
-      if (!session.pendingAnswer && !isTimeout && !choice) return;
+      if (!session.pendingAnswer && !isTimeout && !choice && !nativeAnswer) return;
       session.isGrading = true;
       stopExtremeQuestionTimer();
 
@@ -9616,6 +9845,7 @@
       container.querySelectorAll('button').forEach(button => { button.disabled = true; });
       if (!session.pendingAnswer) {
         const answer = isTimeout ? { response: { kind: 'TIMEOUT' } }
+          : nativeAnswer ? nativeAnswer
           : q.type === 'MULTIPLE_CHOICE' ? { selected_option_position: choice.position }
           : { submitted_text: choice.text };
         session.pendingAnswer = {
@@ -9632,11 +9862,13 @@
         if (!res.ok) throw new Error(res.error);
         if (extremeSession !== session || !session.active) return;
         const { is_correct: isCorrect, correct_answer, correct_option_position, explanation, stats } = res.data;
+        const sentAnswer = session.pendingAnswer;
         const correctIdx = currentOpts.findIndex(option => q.type === 'MULTIPLE_CHOICE'
           ? option.position === correct_option_position : option.text === correct_answer);
 
+        if (container && q.type !== 'MULTIPLE_CHOICE') showExtremeNativeResult(q, sentAnswer, res.data, container);
         // Cập nhật giao diện các nút đáp án (xanh cho đáp án đúng, đỏ nếu chọn sai)
-        if (container) {
+        if (container && q.type === 'MULTIPLE_CHOICE') {
           const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
           container.querySelectorAll('button').forEach((b, idx) => {
             const optText = currentOpts[idx]?.text || b.innerText;
@@ -9710,14 +9942,14 @@
               !document.getElementById('modal-extreme-quit-confirm').classList.contains('hidden')) return;
           if (!session.hp) finishExtremeGame(true);
           else renderNextExtremeQuestion();
-        }, isCorrect ? 700 : 1400);
+        }, isCorrect ? 700 : (['MATCHING', 'ORDERING'].includes(q.type) ? 2600 : 1400));
       } catch (err) {
         console.error('handleExtremeAnswer error:', err);
         if (extremeSession !== session || session.currentQuestion !== q || !session.active) return;
         showExtremeRetry(err.message || 'Chưa xác nhận được câu trả lời.', () => {
           if (extremeSession !== session) return;
           session.isGrading = false;
-          handleExtremeAnswer(choiceIdx, isTimeout);
+          handleExtremeAnswer(choiceIdx, isTimeout, nativeAnswer);
         });
       }
     }

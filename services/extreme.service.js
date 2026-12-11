@@ -4,7 +4,7 @@ const { deriveUserLevel } = require('../core/rules/economy.rules');
 const { MAX_LIVES, replayExtreme, extremeSummary, extremeRewards, extremeBadge } =
   require('../core/rules/extreme.rules');
 const { awardRepeatXpInTransaction } = require('./economy.service');
-const { correctAnswer, gradeQuestion, presentQuestion, quickAnswer, quickQuestion } = require('./study-questions');
+const { correctAnswer, gradeQuestion, presentQuestion } = require('./study-questions');
 const { mutateCoinsInTransaction } = require('./wallet.service');
 const { recordQuestionAnswer } = require('./question-stats');
 
@@ -38,11 +38,9 @@ function shuffle(items) {
   return copy;
 }
 
+// Extreme plays every question in its own form: matching is matched, ordering is ordered.
 function publicQuestion(question, sessionId) {
-  if (question.type === 'MULTIPLE_CHOICE') return presentQuestion(question, sessionId);
-  const { id, position, type, bloom_level, difficulty } = question;
-  const quick = quickQuestion(question, sessionId);
-  return { id, position, type, bloom_level, difficulty, stem: quick.prompt, options: quick.options };
+  return presentQuestion(question, sessionId);
 }
 
 async function resolveSubject(tx, selector = null) {
@@ -190,29 +188,25 @@ async function getNextBatch(userId, { session_id, exclude_positions = [] } = {})
   return { session_id, exhausted: !questions.length, questions: questions.map(q => publicQuestion(q, session_id)) };
 }
 
-function gradeExtreme(question, sessionId, submission) {
+function gradeExtreme(question, submission) {
   const { selected_option_position, submitted_text, response } = submission;
-  if (question.type === 'MULTIPLE_CHOICE' || question.type === 'FILL_BLANK' || response != null) {
-    const graded = gradeQuestion(question, submission);
-    if (graded.response && graded.response.kind !== 'TIMEOUT') {
-      throw new Error('Cực Hạn nhận đáp án dạng lựa chọn nhanh.');
-    }
-    return graded;
-  }
+  return gradeQuestion(question, { selected_option_position, submitted_text, response });
+}
 
-  if (selected_option_position != null || typeof submitted_text !== 'string'
-    || !quickQuestion(question, sessionId).options.some(choice => choice.text === submitted_text)) {
-    throw new Error('Phương án không thuộc câu hỏi Cực Hạn.');
+// Key order differs between JSONB and JS objects, so compare responses with sorted keys.
+function canonical(value) {
+  if (Array.isArray(value)) return '[' + value.map(canonical).join(',') + ']';
+  if (value && typeof value === 'object') {
+    return '{' + Object.keys(value).sort().map(key => JSON.stringify(key) + ':' + canonical(value[key])).join(',') + '}';
   }
-  const expected = quickAnswer(question);
-  return { selected_option_position: null, submitted_text, response: null, is_correct: submitted_text === expected };
+  return JSON.stringify(value ?? null);
 }
 
 function sameSubmission(previous, position, graded) {
   return previous.question_position === position
     && previous.selected_option_position === graded.selected_option_position
     && previous.submitted_text === graded.submitted_text
-    && (previous.response?.kind ?? null) === (graded.response?.kind ?? null);
+    && canonical(previous.response) === canonical(graded.response);
 }
 
 function answerResult(question, attempts, poolSize) {
@@ -220,11 +214,13 @@ function answerResult(question, attempts, poolSize) {
   const key = correctAnswer(question);
   let text = key;
   if (question.type === 'MULTIPLE_CHOICE') text = question.options.find(option => option.position === key).text;
-  if (question.type === 'MATCHING') text = key[0].right;
+  if (question.type === 'MATCHING') text = key.map(pair => pair.left + ' → ' + pair.right).join('; ');
   if (question.type === 'ORDERING') text = key.join(' → ');
   return {
     attempt_no: attempt.attempt_no, position: attempt.question_position, is_correct: attempt.is_correct,
     correct_option_position: question.type === 'MULTIPLE_CHOICE' ? key : null,
+    correct_pairs: question.type === 'MATCHING' ? key.map(({ left, right }) => ({ left, right })) : null,
+    correct_order: question.type === 'ORDERING' ? [...key] : null,
     correct_answer: text, explanation: question.explanation,
     stats: replayExtreme(attempts, poolSize)
   };
@@ -232,7 +228,7 @@ function answerResult(question, attempts, poolSize) {
 
 function submitAttempt(sessionId, question, attempts, poolSize, submission, finished) {
   const { attempt_no, position } = submission;
-  const graded = gradeExtreme(question, sessionId, submission);
+  const graded = gradeExtreme(question, submission);
   const previous = attempts[attempt_no - 1];
   if (previous) {
     if (!sameSubmission(previous, position, graded)) throw new Error('Lượt này đã lưu với câu trả lời khác.');

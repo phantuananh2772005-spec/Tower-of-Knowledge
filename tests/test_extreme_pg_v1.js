@@ -282,3 +282,59 @@ test('Extreme guest can play and time out, with no persisted attempts or rewards
     });
   });
 });
+
+test('Extreme plays matching and ordering in their own form', async () => {
+  const slug = 'extreme-native-' + randomUUID().slice(0, 8);
+  await withRolledBackDatabase(async tx => {
+    const { milestone } = await bank(slug);
+    const matching = await adminContent.createQuestion({
+      milestone_id: milestone.id, type: 'MATCHING', stem: 'Nối khái niệm', explanation: 'Ghép đúng nghĩa.',
+      payload: { pairs: [
+        { left: 'Khóa chính', right: 'Định danh duy nhất' },
+        { left: 'Khóa ngoại', right: 'Tham chiếu bảng khác' },
+        { left: 'Chỉ mục', right: 'Tăng tốc truy vấn' }
+      ] }
+    });
+    const ordering = await adminContent.createQuestion({
+      milestone_id: milestone.id, type: 'ORDERING', stem: 'Sắp xếp câu lệnh', explanation: 'SELECT trước FROM.',
+      payload: { prompt: 'Xếp thành câu truy vấn', correct_order: ['SELECT', '*', 'FROM', 'bang'], distractors: ['WHERE'] }
+    });
+    await tx.execute('SET CONSTRAINTS ALL IMMEDIATE');
+    await withExtremeApi(async send => {
+      const issued = ok(await send('/start', { subject_id: slug }));
+      verifyNoAnswerKeys(issued);
+      const match = issued.questions.find(question => question.id === matching.id);
+      const order = issued.questions.find(question => question.id === ordering.id);
+      assert.equal(match.type, 'MATCHING');
+      assert.deepEqual([...match.left_items].sort(), ['Chỉ mục', 'Khóa chính', 'Khóa ngoại']);
+      assert.equal(match.right_items.length, 3);
+      assert.equal(match.options, undefined);
+      assert.equal(order.type, 'ORDERING');
+      assert.equal(order.token_count, 4);
+      assert.equal(order.tokens.length, 5);
+
+      const answer = (attempt_no, position, body) => send('/check-answer', {
+        session_id: issued.session_id, attempt_no, position, ...body
+      });
+      // The old one-tap form is no longer accepted for a matching question.
+      reject(await answer(1, match.position, { submitted_text: 'Định danh duy nhất' }));
+      const pairs = [
+        { left: 'Khóa chính', right: 'Định danh duy nhất' },
+        { left: 'Khóa ngoại', right: 'Tăng tốc truy vấn' },
+        { left: 'Chỉ mục', right: 'Tham chiếu bảng khác' }
+      ];
+      const wrongMatch = ok(await answer(1, match.position, { response: { kind: 'MATCHING', pairs } }));
+      assert.equal(wrongMatch.is_correct, false);
+      assert.equal(wrongMatch.correct_pairs.length, 3);
+      assert.deepEqual(ok(await answer(1, match.position, { response: { kind: 'MATCHING', pairs } })), wrongMatch);
+      reject(await answer(1, match.position, { response: { kind: 'MATCHING', pairs: [...pairs].reverse().map((pair, index) => ({ left: pair.left, right: pairs[index].right })) } }));
+
+      const rightOrder = ok(await answer(2, order.position, {
+        response: { kind: 'ORDERING', tokens: ['SELECT', '*', 'FROM', 'bang'] }
+      }));
+      assert.equal(rightOrder.is_correct, true);
+      assert.deepEqual(rightOrder.correct_order, ['SELECT', '*', 'FROM', 'bang']);
+      assert.equal(rightOrder.correct_answer, 'SELECT → * → FROM → bang');
+    });
+  });
+});
