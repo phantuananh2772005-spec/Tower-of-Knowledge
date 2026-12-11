@@ -4,7 +4,7 @@ const { deriveUserLevel } = require('../core/rules/economy.rules');
 const { MAX_LIVES, replayExtreme, extremeSummary, extremeRewards, extremeBadge } =
   require('../core/rules/extreme.rules');
 const { awardRepeatXpInTransaction } = require('./economy.service');
-const { correctAnswer, gradeQuestion, presentQuestion } = require('./study-questions');
+const { answerFeedback, gradeQuestion, presentQuestion } = require('./study-questions');
 const { mutateCoinsInTransaction } = require('./wallet.service');
 const { recordQuestionAnswer } = require('./question-stats');
 
@@ -211,17 +211,9 @@ function sameSubmission(previous, position, graded) {
 
 function answerResult(question, attempts, poolSize) {
   const attempt = attempts.at(-1);
-  const key = correctAnswer(question);
-  let text = key;
-  if (question.type === 'MULTIPLE_CHOICE') text = question.options.find(option => option.position === key).text;
-  if (question.type === 'MATCHING') text = key.map(pair => pair.left + ' → ' + pair.right).join('; ');
-  if (question.type === 'ORDERING') text = key.join(' → ');
   return {
     attempt_no: attempt.attempt_no, position: attempt.question_position, is_correct: attempt.is_correct,
-    correct_option_position: question.type === 'MULTIPLE_CHOICE' ? key : null,
-    correct_pairs: question.type === 'MATCHING' ? key.map(({ left, right }) => ({ left, right })) : null,
-    correct_order: question.type === 'ORDERING' ? [...key] : null,
-    correct_answer: text, explanation: question.explanation,
+    ...answerFeedback(question),
     stats: replayExtreme(attempts, poolSize)
   };
 }

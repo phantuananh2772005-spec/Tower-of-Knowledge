@@ -226,6 +226,22 @@ function quickAnswer(question) {
   return questionType(question.type).quickAnswer?.(question) ?? null;
 }
 
+// What a learner sees after answering: the key in a form each question board can show.
+function answerFeedback(question) {
+  const key = correctAnswer(question);
+  let text = key;
+  if (question.type === 'MULTIPLE_CHOICE') text = question.options.find(option => option.position === key).text;
+  if (question.type === 'MATCHING') text = key.map(pair => pair.left + ' → ' + pair.right).join('; ');
+  if (question.type === 'ORDERING') text = key.join(' → ');
+  return {
+    correct_option_position: question.type === 'MULTIPLE_CHOICE' ? key : null,
+    correct_pairs: question.type === 'MATCHING' ? key.map(({ left, right }) => ({ left, right })) : null,
+    correct_order: question.type === 'ORDERING' ? [...key] : null,
+    correct_answer: text,
+    explanation: question.explanation ?? null
+  };
+}
+
 function pairMatches(question, left, right) {
   if (question.type !== 'MATCHING' || !isText(left) || !isText(right)
       || !question.payload.pairs.some(pair => trimmed(pair.left) === trimmed(left))
@@ -253,6 +269,6 @@ function gradeQuestion(question, submission) {
 }
 
 module.exports = {
-  QUESTION_TYPES, correctAnswer, getStepConfig, gradeQuestion, pairMatches, pickStudyQuestions,
+  QUESTION_TYPES, answerFeedback, correctAnswer, getStepConfig, gradeQuestion, pairMatches, pickStudyQuestions,
   presentQuestion, quickAnswer, quickQuestion
 };

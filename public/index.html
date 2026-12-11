@@ -847,7 +847,7 @@
       </div>
 
       <!-- Thanh Chọn Chế Độ Chơi (Game Mode Cards) -->
-      <div id="arena-modes-bar" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div id="arena-modes-bar" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
         <!-- Chế độ 1: Đấu Hạng 1v1 (Đang mở) -->
         <div id="card-mode-ranked" data-tour="ranked" onclick="selectArenaMode('ranked')" class="cursor-pointer rounded-2xl border border-[var(--border)] bg-[var(--card)] hover:border-emerald-500/50 p-4 space-y-2.5 transition relative overflow-hidden group shadow-xs">
           <div class="flex items-center justify-between">
@@ -875,6 +875,21 @@
           </div>
           <div id="card-status-casual" class="text-[10px] font-semibold text-cyan-600 flex items-center gap-1 pt-1">
             <span>Bấm để vào phòng giao hữu →</span>
+          </div>
+        </div>
+
+        <!-- Chế độ 4: Thử thách hằng ngày (ôn lại các môn đang học) -->
+        <div id="card-mode-daily" onclick="openDailyChallenge()" class="cursor-pointer rounded-2xl border border-amber-500/40 bg-[var(--card)] hover:border-amber-500/70 p-4 space-y-2.5 transition relative overflow-hidden group shadow-xs">
+          <div class="flex items-center justify-between">
+            <span class="text-[34px] leading-none" aria-hidden="true">📅</span>
+            <span id="card-daily-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500 text-white uppercase tracking-wider">Mỗi ngày</span>
+          </div>
+          <div>
+            <h3 class="text-sm font-bold text-[var(--foreground)] group-hover:text-amber-600 transition">Thử Thách Hằng Ngày</h3>
+            <p class="text-[11px] text-[var(--muted-foreground)] leading-snug mt-0.5">Gói 10/20/30 câu từ các môn bạn đang học, ưu tiên câu từng sai, xếp hạng theo độ chính xác</p>
+          </div>
+          <div id="card-status-daily" class="text-[10px] font-semibold text-amber-600 flex items-center gap-1 pt-1">
+            <span>Bấm để nhận gói hôm nay →</span>
           </div>
         </div>
 
@@ -2640,6 +2655,21 @@
     </div>
 
     <!-- ================= MODAL CẤU HÌNH THI ĐẤU CỰC HẠN ================= -->
+
+    <!-- Thử thách hằng ngày -->
+    <div id="modal-daily" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-sm" onclick="if(event.target===this)closeDailyChallenge()">
+      <div class="bg-[var(--card)] border border-amber-500/40 rounded-3xl max-w-xl w-full max-h-[92vh] overflow-y-auto p-5 sm:p-7 space-y-4 shadow-2xl relative">
+        <button id="btn_close_daily" onclick="closeDailyChallenge()" class="absolute top-4 right-4 text-[var(--muted-foreground)] hover:text-[var(--foreground)] text-lg cursor-pointer" aria-label="Đóng">✕</button>
+        <div class="flex items-center gap-3 pr-8">
+          <span class="w-11 h-11 rounded-2xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-center text-2xl" aria-hidden="true">📅</span>
+          <div class="min-w-0">
+            <h3 class="font-bold text-base text-[var(--foreground)]">Thử Thách Hằng Ngày</h3>
+            <p id="daily-subtitle" class="text-[11px] text-[var(--muted-foreground)]">Ôn lại kiến thức các môn bạn đang leo tháp</p>
+          </div>
+        </div>
+        <div id="daily-body" class="space-y-4"><p class="text-xs text-[var(--muted-foreground)]">Đang tải…</p></div>
+      </div>
+    </div>
     <div id="modal-extreme-setup" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm" onclick="if(event.target===this)closeExtremeSetupModal()">
       <div class="bg-[var(--card)] border border-rose-500/40 rounded-3xl max-w-md w-full p-6 sm:p-8 space-y-5 shadow-2xl relative animate-in zoom-in-95 duration-200">
         <button id="btn_close_extreme_setup" onclick="closeExtremeSetupModal()" class="absolute top-4 right-4 text-[var(--muted-foreground)] hover:text-[var(--foreground)] text-lg cursor-pointer">✕</button>
@@ -9560,11 +9590,10 @@
 
       const optionsContainer = document.getElementById('extreme-options-container');
       optionsContainer.replaceChildren();
-      session.shuffledOptions = [];
-      if (q.type === 'FILL_BLANK') renderExtremeFillBlank(session, q, optionsContainer);
-      else if (q.type === 'MATCHING') renderExtremeMatching(session, q, optionsContainer);
-      else if (q.type === 'ORDERING') renderExtremeOrdering(session, q, optionsContainer);
-      else renderExtremeChoices(session, q, optionsContainer);
+      session.shuffledOptions = renderQuestionBoard(q, optionsContainer, {
+        canAnswer: () => canAnswerExtreme(session, q),
+        answer: (nativeAnswer, choiceIdx) => handleExtremeAnswer(choiceIdx, false, nativeAnswer)
+      });
 
       saveExtremeSessionToStorage();
       if (session.pendingAnswer) {
@@ -9578,242 +9607,10 @@
     }
 
 
-    const extremeChipClass = 'px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--card)] hover:border-rose-500/60 hover:bg-rose-500/5 text-xs font-bold text-[var(--foreground)] transition cursor-pointer shadow-2xs';
-    const extremeSubmitClass = 'px-4 py-1.5 rounded-lg bg-rose-600 text-white font-bold text-xs hover:bg-rose-500 transition shadow cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed';
-
     function canAnswerExtreme(session, q) {
       return extremeSession === session && session.active && session.currentQuestion === q && !session.isGrading;
     }
 
-    function renderExtremeChoices(session, q, container) {
-      const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-      const opts = shuffleArray(q.options);
-      session.shuffledOptions = opts;
-      opts.forEach((option, idx) => {
-        const btn = document.createElement('button');
-        btn.id = `btn_extreme_opt_${idx}`;
-        btn.className = "w-full text-left px-3.5 py-2 sm:py-2.5 rounded-xl border border-[var(--border)] hover:border-rose-500/60 hover:bg-rose-500/5 transition flex items-center justify-between cursor-pointer group shadow-2xs";
-        btn.innerHTML = `
-          <div class="flex items-center gap-2.5 min-w-0 pr-2">
-            <span class="w-6 h-6 rounded-lg border border-[var(--border)] flex items-center justify-center text-[11px] font-bold font-mono text-[var(--muted-foreground)] group-hover:border-rose-500 group-hover:text-rose-500 group-hover:bg-rose-500/10 shrink-0 transition-colors">${letters[idx] ?? idx + 1}</span>
-            <span class="text-xs sm:text-[13px] text-[var(--foreground)] group-hover:text-rose-500 font-medium leading-snug break-words">${escapeHtml(option.text)}</span>
-          </div>
-        `;
-        btn.onclick = () => handleExtremeAnswer(idx);
-        container.appendChild(btn);
-      });
-    }
-
-    // Điền khuyết: chạm một từ trong ngân hàng để điền vào chỗ trống.
-    function renderExtremeFillBlank(session, q, container) {
-      const template = q.sentence_template || '{blank}';
-      const sentence = document.createElement('div');
-      sentence.className = 'p-3 rounded-xl bg-[var(--muted)]/40 border border-[var(--border)] text-xs sm:text-[13px] leading-relaxed';
-      sentence.innerHTML = escapeHtml(template).replace(/\{blank\}/g,
-        '<span data-extreme-blank class="inline-block px-3 py-0.5 mx-1 rounded-lg border-2 border-dashed border-rose-400 font-bold min-w-[80px] text-center">_____</span>');
-      const chips = document.createElement('div');
-      chips.className = 'flex flex-wrap gap-2';
-      session.shuffledOptions = q.options.map(text => ({ text }));
-      session.shuffledOptions.forEach((option, idx) => {
-        const btn = document.createElement('button');
-        btn.className = extremeChipClass;
-        btn.dataset.extremeChip = option.text;
-        btn.textContent = option.text;
-        btn.onclick = () => {
-          if (!canAnswerExtreme(session, q)) return;
-          const blank = sentence.querySelector('[data-extreme-blank]');
-          if (blank) blank.textContent = option.text;
-          handleExtremeAnswer(idx);
-        };
-        chips.appendChild(btn);
-      });
-      container.append(sentence, chips);
-    }
-
-    // Nối cặp: chọn mục bên trái rồi chọn mục bên phải; chạm lại để đổi cặp, đủ cặp thì xác nhận.
-    function renderExtremeMatching(session, q, container) {
-      const pairs = new Map();
-      let selectedLeft = null;
-      const grid = document.createElement('div');
-      grid.className = 'grid grid-cols-2 gap-2 text-xs';
-      const leftCol = document.createElement('div');
-      const rightCol = document.createElement('div');
-      leftCol.className = rightCol.className = 'flex flex-col gap-2';
-      leftCol.innerHTML = '<p class="text-[10px] font-bold uppercase tracking-wider text-[var(--muted-foreground)]">Thuật ngữ</p>';
-      rightCol.innerHTML = '<p class="text-[10px] font-bold uppercase tracking-wider text-[var(--muted-foreground)]">Định nghĩa</p>';
-      grid.append(leftCol, rightCol);
-      const actions = document.createElement('div');
-      actions.className = 'flex items-center justify-between pt-1';
-      actions.innerHTML = `<span data-extreme-match-count class="text-[11px] text-[var(--muted-foreground)]"></span>`;
-      const submit = document.createElement('button');
-      submit.className = extremeSubmitClass;
-      submit.textContent = 'Xác nhận nối ✓';
-      actions.appendChild(submit);
-
-      const card = (text, side, idx) => {
-        const btn = document.createElement('button');
-        btn.dataset.side = side;
-        btn.dataset.idx = idx;
-        btn.dataset.text = text;
-        btn.className = 'relative w-full text-left p-2 rounded-xl border border-[var(--border)] bg-[var(--card)] transition cursor-pointer leading-snug break-words min-h-[42px] ' + (side === 'L' ? 'font-bold' : 'font-medium');
-        btn.innerHTML = `<span data-badge class="hidden absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center"></span><span>${escapeHtml(text)}</span>`;
-        return btn;
-      };
-      const lefts = q.left_items.map((text, idx) => card(text, 'L', idx));
-      const rights = q.right_items.map((text, idx) => card(text, 'R', idx));
-      leftCol.append(...lefts);
-      rightCol.append(...rights);
-
-      const paint = () => {
-        const order = [...pairs.keys()];
-        lefts.forEach((btn, idx) => {
-          const n = order.indexOf(idx);
-          const badge = btn.querySelector('[data-badge]');
-          badge.classList.toggle('hidden', n < 0);
-          badge.textContent = n + 1;
-          btn.classList.toggle('border-rose-500', selectedLeft === idx);
-          btn.classList.toggle('ring-2', selectedLeft === idx);
-          btn.classList.toggle('ring-rose-500/30', selectedLeft === idx);
-          btn.classList.toggle('bg-rose-500/10', n >= 0);
-        });
-        rights.forEach((btn, idx) => {
-          const owner = order.find(left => pairs.get(left) === idx);
-          const badge = btn.querySelector('[data-badge]');
-          badge.classList.toggle('hidden', owner === undefined);
-          badge.textContent = order.indexOf(owner) + 1;
-          btn.classList.toggle('bg-rose-500/10', owner !== undefined);
-        });
-        actions.querySelector('[data-extreme-match-count]').textContent = `Đã nối ${pairs.size}/${lefts.length} cặp`;
-        submit.disabled = pairs.size !== lefts.length;
-      };
-      lefts.forEach((btn, idx) => {
-        btn.onclick = () => {
-          if (!canAnswerExtreme(session, q)) return;
-          selectedLeft = selectedLeft === idx ? null : idx;
-          paint();
-        };
-      });
-      rights.forEach((btn, idx) => {
-        btn.onclick = () => {
-          if (!canAnswerExtreme(session, q) || selectedLeft === null) return;
-          for (const [left, right] of pairs) if (right === idx) pairs.delete(left);
-          pairs.set(selectedLeft, idx);
-          selectedLeft = lefts.findIndex((_, left) => !pairs.has(left));
-          if (selectedLeft < 0) selectedLeft = null;
-          if (audioSettings?.quiz) playAdvancedSound('click');
-          paint();
-        };
-      });
-      submit.onclick = () => {
-        if (!canAnswerExtreme(session, q) || pairs.size !== lefts.length) return;
-        handleExtremeAnswer(null, false, { response: { kind: 'MATCHING', pairs: [...pairs].map(([left, right]) => ({
-          left: q.left_items[left], right: q.right_items[right]
-        })) } });
-      };
-      selectedLeft = 0;
-      paint();
-      container.append(grid, actions);
-    }
-
-    // Sắp xếp: chạm thẻ để đưa vào hàng, chạm thẻ trong hàng để gỡ ra.
-    function renderExtremeOrdering(session, q, container) {
-      let placed = [];
-      const drop = document.createElement('div');
-      drop.dataset.extremeDrop = '';
-      drop.className = 'min-h-[48px] p-2 rounded-xl border-2 border-dashed border-[var(--border)] flex flex-wrap gap-1.5 items-center';
-      const bank = document.createElement('div');
-      bank.className = 'flex flex-wrap gap-1.5';
-      const actions = document.createElement('div');
-      actions.className = 'flex items-center justify-between pt-1';
-      const reset = document.createElement('button');
-      reset.className = 'px-3 py-1.5 rounded-lg border border-[var(--border)] text-xs text-[var(--muted-foreground)] cursor-pointer';
-      reset.textContent = '↺ Làm lại';
-      const submit = document.createElement('button');
-      submit.className = extremeSubmitClass;
-      submit.textContent = 'Xác nhận thứ tự ✓';
-      actions.append(reset, submit);
-
-      const paint = () => {
-        drop.replaceChildren();
-        if (!placed.length) {
-          drop.innerHTML = `<span class="text-xs italic text-[var(--muted-foreground)]">Chạm các thẻ bên dưới theo đúng thứ tự (${q.token_count} thẻ)...</span>`;
-        }
-        placed.forEach((tokenIdx, slot) => {
-          const chip = document.createElement('button');
-          chip.className = 'px-2.5 py-1.5 rounded-lg bg-rose-500/15 border border-rose-400 text-xs font-bold cursor-pointer';
-          chip.textContent = `${slot + 1}. ${q.tokens[tokenIdx]} ✕`;
-          chip.onclick = () => {
-            if (!canAnswerExtreme(session, q)) return;
-            placed.splice(slot, 1);
-            paint();
-          };
-          drop.appendChild(chip);
-        });
-        bank.replaceChildren();
-        q.tokens.forEach((token, tokenIdx) => {
-          if (placed.includes(tokenIdx)) return;
-          const chip = document.createElement('button');
-          chip.className = extremeChipClass;
-          chip.textContent = token;
-          chip.disabled = placed.length >= q.token_count;
-          chip.onclick = () => {
-            if (!canAnswerExtreme(session, q) || placed.length >= q.token_count) return;
-            placed.push(tokenIdx);
-            paint();
-          };
-          bank.appendChild(chip);
-        });
-        submit.disabled = placed.length !== q.token_count;
-      };
-      reset.onclick = () => {
-        if (!canAnswerExtreme(session, q)) return;
-        placed = [];
-        paint();
-      };
-      submit.onclick = () => {
-        if (!canAnswerExtreme(session, q) || placed.length !== q.token_count) return;
-        handleExtremeAnswer(null, false, { response: { kind: 'ORDERING', tokens: placed.map(index => q.tokens[index]) } });
-      };
-      paint();
-      container.append(drop, bank, actions);
-    }
-
-    // Sau khi chấm: tô màu câu trả lời và hiện đáp án đúng cho các dạng không phải trắc nghiệm.
-    function showExtremeNativeResult(q, answer, result, container) {
-      const good = 'border-emerald-500 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300';
-      const bad = 'border-rose-500 bg-rose-500/15 text-rose-700 dark:text-rose-300';
-      if (q.type === 'FILL_BLANK') {
-        const correct = (result.correct_answer || '').trim().toLowerCase();
-        container.querySelectorAll('[data-extreme-chip]').forEach(chip => {
-          const text = chip.dataset.extremeChip;
-          if (text.trim().toLowerCase() === correct) chip.className = 'px-3 py-2 rounded-xl border-2 text-xs font-bold ' + good;
-          else if (text === answer?.submitted_text) chip.className = 'px-3 py-2 rounded-xl border-2 text-xs font-bold pair-shake-error ' + bad;
-          else chip.classList.add('opacity-35');
-        });
-        return;
-      }
-      const key = document.createElement('div');
-      key.className = 'rounded-xl border p-2.5 text-xs space-y-1 ' + (result.is_correct ? good : 'border-[var(--border)]');
-      if (q.type === 'MATCHING' && Array.isArray(result.correct_pairs)) {
-        const mine = new Map((answer?.response?.pairs || []).map(pair => [pair.left.trim(), pair.right.trim()]));
-        key.innerHTML = '<p class="font-bold">Cặp đúng</p>' + result.correct_pairs.map(pair => {
-          const ok = mine.get(pair.left.trim()) === pair.right.trim();
-          return `<p class="${ok ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${ok ? '✓' : '✕'} ${escapeHtml(pair.left)} → ${escapeHtml(pair.right)}</p>`;
-        }).join('');
-      } else if (q.type === 'ORDERING' && Array.isArray(result.correct_order)) {
-        const mine = answer?.response?.tokens || [];
-        key.innerHTML = '<p class="font-bold">Thứ tự đúng</p><div class="flex flex-wrap gap-1.5">' + result.correct_order.map((token, idx) => {
-          const ok = (mine[idx] || '').trim() === token.trim();
-          return `<span class="px-2 py-1 rounded-lg border ${ok ? good : bad}">${idx + 1}. ${escapeHtml(token)}</span>`;
-        }).join('') + '</div>';
-        const drop = container.querySelector('[data-extreme-drop]');
-        if (drop) drop.className += ' ' + (result.is_correct ? 'border-emerald-500' : 'border-rose-500');
-      } else {
-        return;
-      }
-      container.querySelectorAll('button').forEach(button => button.classList.add('opacity-60'));
-      container.appendChild(key);
-    }
     /**
      * Xử lý chấm điểm và phản hồi câu hỏi
      */
@@ -9866,7 +9663,7 @@
         const correctIdx = currentOpts.findIndex(option => q.type === 'MULTIPLE_CHOICE'
           ? option.position === correct_option_position : option.text === correct_answer);
 
-        if (container && q.type !== 'MULTIPLE_CHOICE') showExtremeNativeResult(q, sentAnswer, res.data, container);
+        if (container && q.type !== 'MULTIPLE_CHOICE') showQuestionBoardResult(q, sentAnswer, res.data, container);
         // Cập nhật giao diện các nút đáp án (xanh cho đáp án đúng, đỏ nếu chọn sai)
         if (container && q.type === 'MULTIPLE_CHOICE') {
           const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
@@ -10099,7 +9896,7 @@
   <script src="/js/password-recovery.js"></script>
   <script src="/js/tour-steps.js"></script>
   <script src="/js/guided-tour.js"></script>
-<script src="/js/battle-reactions.js"></script><script src="/js/personal-journey.js"></script>
+<script src="/js/question-board.js"></script><script src="/js/daily-challenge.js"></script><script src="/js/battle-reactions.js"></script><script src="/js/personal-journey.js"></script>
 <script src="/js/season-switch.js"></script>
 <script src="/js/halloween-visitor.js"></script>
 <script id="tt-header-pumpkin-mount">(window.PageReady?PageReady.then.bind(PageReady):f=>f())(()=>{'use strict';if(window.TT_HEADER_PUMPKIN_ENABLED===false||window.SeasonSwitch?.seasonal()!=='halloween')return;const header=document.getElementById('app-topbar'),left=document.getElementById('topbar-title')?.parentElement,right=document.getElementById('topbar-right');if(!header||!left||!right)return;const slot=document.createElement('div');slot.className='tt-halloween';slot.setAttribute('aria-hidden','true');slot.innerHTML="<svg class=\"pk play\" viewBox=\"0 0 120 120\" aria-hidden=\"true\" focusable=\"false\">\n  <defs>\n    <radialGradient id=\"ha-tt-header-pumpkin\"><stop offset=\"0\" stop-color=\"#FFB454\" stop-opacity=\".6\"/><stop offset=\"1\" stop-color=\"#FF8A1F\" stop-opacity=\"0\"/></radialGradient>\n    <radialGradient id=\"gl-tt-header-pumpkin\" gradientUnits=\"userSpaceOnUse\" cx=\"60\" cy=\"76\" r=\"38\"><stop offset=\"0\" stop-color=\"#FFF3B0\"/><stop offset=\".4\" stop-color=\"#FFC83D\"/><stop offset=\"1\" stop-color=\"#FF8A1F\"/></radialGradient>\n    <g id=\"lb-tt-header-pumpkin\" stroke-width=\"1.6\" stroke-linejoin=\"round\">\n      <ellipse cx=\"32\" cy=\"85\" rx=\"12\" ry=\"19\"/><ellipse cx=\"88\" cy=\"85\" rx=\"12\" ry=\"19\"/>\n      <ellipse cx=\"44\" cy=\"83\" rx=\"17\" ry=\"24\"/><ellipse cx=\"76\" cy=\"83\" rx=\"17\" ry=\"24\"/>\n      <ellipse cx=\"60\" cy=\"82\" rx=\"17\" ry=\"26\"/>\n    </g>\n    <g id=\"ct-tt-header-pumpkin\">\n      <path pathLength=\"1\" d=\"M37 73L48 62L54 74Z\"/>\n      <path pathLength=\"1\" d=\"M83 73L72 62L66 74Z\"/>\n      <path pathLength=\"1\" d=\"M60 76L56 83L64 83Z\"/>\n      <path pathLength=\"1\" d=\"M38 88Q60 104 82 88L76 91L71 88L66 93L60 89L54 93L49 88L44 91Z\"/>\n    </g>\n    <mask id=\"mk-tt-header-pumpkin\"><use href=\"#ct-tt-header-pumpkin\" fill=\"#fff\"/></mask>\n  </defs>\n  <path class=\"gr\" d=\"M5 108.5H115\"/>\n  <g class=\"scene\">\n    <circle class=\"halo\" cx=\"60\" cy=\"82\" r=\"42\" fill=\"url(#ha-tt-header-pumpkin)\"/>\n    <g class=\"vine\">\n      <path class=\"vn\" pathLength=\"1\" d=\"M12 108C10 86 16 62 34 50C46 42 56 40 63 41\"/>\n      <path class=\"vn tn\" pathLength=\"1\" d=\"M66 42C72 37 80 38 81 44C82 49 76 50 75 46\"/>\n    </g>\n    <g transform=\"translate(12 95) rotate(-120) scale(.75)\"><g class=\"lf lA\"><path d=\"M0 0C6-9 17-10 24 0C17 10 6 9 0 0Z\"/><path d=\"M2 0H19\"/></g></g>\n    <g transform=\"translate(21 64) rotate(-112) scale(.85)\"><g class=\"lf lA\"><path d=\"M0 0C6-9 17-10 24 0C17 10 6 9 0 0Z\"/><path d=\"M2 0H19\"/></g></g>\n    <g transform=\"translate(68 44) rotate(-24) scale(1.1)\"><g class=\"lf lB\"><path d=\"M0 0C6-9 17-10 24 0C17 10 6 9 0 0Z\"/><path d=\"M2 0H19\"/></g></g>\n    <g class=\"pump\">\n      <use href=\"#lb-tt-header-pumpkin\" class=\"bg\"/>\n      <use href=\"#lb-tt-header-pumpkin\" class=\"bo\"/>\n      <path class=\"shine\" d=\"M33 76C34 70 38 66 42 64\"/>\n      <path class=\"stem\" d=\"M56 60C55 50 58 44 63 39L69 43C65 47 64 52 65 60Z\"/>\n      <use href=\"#ct-tt-header-pumpkin\" class=\"carve\"/>\n      <g class=\"in\" mask=\"url(#mk-tt-header-pumpkin)\">\n        <rect x=\"20\" y=\"50\" width=\"80\" height=\"60\" fill=\"#25110A\"/>\n        <rect class=\"glow\" x=\"20\" y=\"50\" width=\"80\" height=\"60\" fill=\"url(#gl-tt-header-pumpkin)\"/>\n        <rect x=\"56\" y=\"84\" width=\"8\" height=\"22\" fill=\"#F4E7C8\"/>\n        <path d=\"M60 84V80\" stroke=\"#3A2A1A\" stroke-width=\"1.2\"/>\n        <g class=\"fw\"><g class=\"fl\">\n          <path d=\"M60 64C65 71 67 76 65 80C64 83 56 83 55 80C53 76 56 71 60 64Z\" fill=\"#FFB020\"/>\n          <path d=\"M60 72C62 75 63 78 62 80C61 82 59 82 58 80C57 78 58 75 60 72Z\" fill=\"#FFF6C8\"/>\n        </g></g>\n      </g>\n    </g>\n  </g>\n</svg>";header.classList.add('tt-pumpkin-host');header.appendChild(slot);function textRight(el){const range=document.createRange();range.selectNodeContents(el);return Math.min(el.getBoundingClientRect().right,range.getBoundingClientRect().right)}function layout(){const h=header.getBoundingClientRect(),r=right.getBoundingClientRect();const textEnd=Math.max(...[...left.children].map(textRight));const start=Math.max(0,textEnd-h.left+16),end=r.left-h.left-16;slot.style.left=start+'px';slot.style.width=Math.max(0,end-start)+'px';const size=Math.min(104,Math.max(0,(h.height-11)/.63));slot.style.setProperty('--s',size+'px');}const resize=new ResizeObserver(layout);resize.observe(header);resize.observe(left);resize.observe(right);new MutationObserver(layout).observe(left,{childList:true,subtree:true,characterData:true});layout();});</script>

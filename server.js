@@ -69,6 +69,7 @@ app.use('/api/arena', arenaRoutes);
 app.use('/api/economy', economyRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/extreme', extremeRoutes);
+app.use('/api/daily', require('./routes/daily-challenge.routes'));
 app.use('/api/pet-studio', petStudioRoutes);
 app.use('/api/items', require('./routes/inventory.routes'));
 app.use('/api/collection', require('./routes/collection.routes'));
