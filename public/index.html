@@ -8649,6 +8649,7 @@
       if (summary) {
         summary.textContent = `${completedCount}/3 hoàn thành`;
       }
+      window.renderGardenRail?.();
 
       const moreBadge = document.getElementById('more-sheet-quest-badge');
       if (moreBadge) {
@@ -9946,6 +9947,8 @@
   <script src="/js/app-motion.js"></script>
   <script src="/js/sidebar-navigation.js"></script>
   <script src="/js/sidebar-grabber.js" defer></script>
+  <script src="/js/pixel-pedestal.js"></script>
+  <script src="/js/pixel-map.js"></script>
   <script src="/js/learning-garden.js"></script>
   <script src="/js/hub-tower.js"></script>
   <script src="/js/lesson-state.js"></script>
