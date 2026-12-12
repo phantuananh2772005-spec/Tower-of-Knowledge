@@ -335,3 +335,18 @@
 .is-simple-ground.pm-night .garden-stars small { color: #c9c3e6; }
 .pm-night .garden-stop-label > span:not(.garden-stars) { color: #e6ebff; text-shadow: 0 1px 2px #000a; }
 .garden-map.pm-night .garden-finish { color: #e6ebff; }
+
+/* ---------- Liền khối: menu trái, bản đồ và cột phải nằm sát nhau, không chừa khoảng trống ---------- */
+@media (min-width: 768px) {
+  #view-saga:has(.garden-layout) { padding: 0; }
+  #app-main-scroll:has(> #view-saga:not(.hidden) .garden-layout) { padding-bottom: 0; }
+  #view-saga .garden-map { border-radius: 0; border-width: 0; min-height: calc(100dvh - 64px); }
+}
+@media (min-width: 1180px) {
+  #view-saga .garden-layout { gap: 0; }
+  #view-saga .garden-map { border-right-width: 1px; }
+  /* Cột phải thành một tấm liền, các phần ngăn bằng một đường kẻ */
+  #view-saga .garden-rail { gap: 0; padding: 0; min-height: calc(100dvh - 64px); background: var(--card, #fff); }
+  #view-saga .gr-card { border-width: 0 0 1px; border-radius: 0; padding: 18px 18px 20px; background: transparent; }
+  .dark #view-saga .garden-rail { background: #1f2b29; }
+}
