@@ -72,3 +72,10 @@
 @media(prefers-reduced-motion:reduce){
   .season-switch *{transition:none!important;animation:none!important}
 }
+
+/* During the page's day/night transition (toggleTheme in index.html) the switch is its own group:
+   it is cut out of the page snapshots and stays live on top, so its sunset/moonrise keeps playing. */
+html.theme-vt #btn-theme-toggle{view-transition-name:theme-switch}
+::view-transition-group(theme-switch){animation:none;z-index:3}
+::view-transition-old(theme-switch){display:none}
+::view-transition-new(theme-switch){animation:none}
