@@ -220,7 +220,7 @@
   }
   function disc(ctx, cx, cy, r) { for (let dy = -r; dy <= r; dy++) { const w = Math.floor(Math.sqrt(r * r - dy * dy + .3)); ctx.fillRect(Math.round(cx - w), Math.round(cy + dy), w * 2 + 1, 1); } }
 
-  function paintSection(section, subject, index) {
+  function paintSection(section, subject, index, detail) {
     const season = section.dataset.season || 'spring', P = SEASONS[season];
     const W = Math.ceil(section.clientWidth / S), H = Math.ceil(section.clientHeight / S);
     if (!W || !H) return;
@@ -228,10 +228,11 @@
     if (!canvas) { canvas = document.createElement('canvas'); canvas.className = 'pm-ground'; canvas.setAttribute('aria-hidden', 'true'); section.prepend(canvas); }
     canvas.width = W; canvas.height = H; canvas.style.width = W * S + 'px'; canvas.style.height = H * S + 'px';
     const ctx = canvas.getContext('2d');
-    ctx.fillStyle = ctx.createPattern(groundTile(season), 'repeat'); ctx.fillRect(0, 0, W, H);
+    ctx.clearRect(0, 0, W, H);
+    if (detail) ctx.fillStyle = ctx.createPattern(groundTile(season), 'repeat'), ctx.fillRect(0, 0, W, H);
     // Seasons meet in a dithered band instead of a hard line.
     const prev = section.previousElementSibling?.classList.contains('garden-chapter') ? section.previousElementSibling.dataset.season : null;
-    if (prev && prev !== season) {
+    if (detail && prev && prev !== season) {
       const tile = groundTile(prev).getContext('2d').getImageData(0, 0, 32, 32).data, band = 28;
       for (let y = 0; y < band; y++) for (let x = 0; x < W; x++) {
         if (hash(x, y, 5) < (1 - y / band) * .95) { const i = ((y % 32) * 32 + (x % 32)) * 4; ctx.fillStyle = `rgb(${tile[i]},${tile[i + 1]},${tile[i + 2]})`; ctx.fillRect(x, y, 1, 1); }
@@ -252,6 +253,13 @@
       const a = all[i - 1], b = all[i], my = (a.y + b.y) / 2, n = Math.max(8, Math.ceil(Math.abs(b.y - a.y) / 2));
       for (let k = 0; k <= n; k++) { const t = k / n, u = 1 - t;
         samples.push({ x: u * u * u * a.x + 3 * u * u * t * a.x + 3 * u * t * t * b.x + t * t * t * b.x, y: u * u * u * a.y + 3 * u * u * t * my + 3 * u * t * t * my + t * t * t * b.y }); }
+    }
+    if (!detail) {
+      // Simple style: the ground is a plain colour from CSS; only a calm pixel path is drawn.
+      // Drawn opaque; CSS sets its strength (and flips it to light in dark mode).
+      ctx.fillStyle = '#1d2b4d'; samples.forEach(p => disc(ctx, p.x, p.y + 1, 6));
+      section.querySelector(':scope > .pm-fx')?.remove();
+      return;
     }
     ctx.fillStyle = P.edge; samples.forEach(p => disc(ctx, p.x, p.y + 1, 7));
     ctx.fillStyle = P.path[2]; samples.forEach(p => disc(ctx, p.x, p.y, 6));
@@ -326,9 +334,10 @@
   }
 
   let io = null, ro = null;
-  function paint(container, slug) {
+  function paint(container, slug, detail = false) {
     const subject = subjectOf(slug);
     container.classList.add('is-pixel-ground');
+    container.classList.toggle('is-simple-ground', !detail);
     io?.disconnect();
     const root = document.getElementById('app-main-scroll');
     const sections = [...container.querySelectorAll('.garden-chapter')];
@@ -337,7 +346,7 @@
       const s = rec.target;
       s.classList.toggle('pm-live', rec.isIntersecting);
       if (rec.isIntersecting && s.dataset.pmPainted !== String(container.clientWidth)) {
-        paintSection(s, subject, sections.indexOf(s));
+        paintSection(s, subject, sections.indexOf(s), detail);
         s.dataset.pmPainted = String(container.clientWidth);
       }
     }), { root, rootMargin: '400px 0px' });

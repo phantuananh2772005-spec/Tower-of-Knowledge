@@ -8637,6 +8637,7 @@
       if (summary) {
         summary.textContent = `${completedCount}/3 hoàn thành`;
       }
+      window.renderGardenRail?.();
 
       const moreBadge = document.getElementById('more-sheet-quest-badge');
       if (moreBadge) {

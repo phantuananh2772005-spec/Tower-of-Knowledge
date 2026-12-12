@@ -55,16 +55,43 @@ function renderLearningGarden(courseData) {
   function updateChapter(ch){
     currentSagaChapterId=ch.id;
     host.querySelectorAll('.garden-chip').forEach(chip=>chip.classList.toggle('is-viewing',chip.dataset.chapterJump===ch.id));
+    renderRail(ch);
     if(currentAppView!=='saga')return;
     document.getElementById('sidebar-saga-course-tag').textContent=courseCode+' · C'+(ch.sort_order||chapters.indexOf(ch)+1);
   }
+  // Cột phải: việc đang học, chương đang xem, nhiệm vụ hằng ngày. Chỉ dùng dữ liệu đã tải sẵn.
+  let railChapter=active.chapter;
+  function renderRail(ch=railChapter){
+    railChapter=ch;
+    const rail=host.querySelector('.garden-rail');
+    if(!rail)return;
+    const m=active.m, info=chapterInfo[chapters.indexOf(ch)]||chapterInfo[0];
+    const allDone=entries.every(e=>done(e.m));
+    const stepNo=m.kind==='THEORY'?null:(done(m)?m.step_count:m.current_step||1);
+    const where='Mục '+gardenTopicNumber(active.chapter,m)+(stepNo?' · Chặng '+stepNo:' · Lý thuyết');
+    const boss=[...(ch.milestones||[])].reverse().find(x=>x.kind==='BOSS');
+    const bossState=!boss?'':done(boss)?'Đã vượt qua':boss.status==='OPEN'?'Đang mở':'Chưa mở';
+    const q=(typeof dailyQuestsState!=='undefined'&&dailyQuestsState)||{progress:{},claimed:{},rewards:{}};
+    const quests=[['STUDY','📘','Học 1 chặng'],['BATTLE','⚔️','Thi đấu 1 trận'],['PET_CARE','🐾','Chăm sóc pet']].map(([code,icon,label])=>{
+      const isDone=Boolean(q.progress?.[code]), claimed=Boolean(q.claimed?.[code]), reward=q.rewards?.[code];
+      const action=claimed?'<span class="gr-done">✓ Đã nhận</span>':isDone?`<button type="button" class="gr-claim" data-claim="${code}">Nhận ${reward?'+'+reward.reward_coins+' Xu':''}</button>`:`<span class="gr-count">0/1</span>`;
+      return `<li class="${claimed||isDone?'is-done':''}"><span class="gr-qicon" aria-hidden="true">${icon}</span><span class="gr-qname">${esc(reward?.title||label)}<i class="gr-bar"><span style="width:${claimed||isDone?100:0}%"></span></i></span>${action}</li>`;
+    }).join('');
+    rail.innerHTML=`<section class="gr-card gr-now"><span class="gr-eyebrow">${allDone?'Đã xong cả môn':'Đang học'}</span><h4>${esc(allDone?'Bạn đã qua hết '+course.total+' chặng':where)}</h4><p>${esc(gardenLessonTitle(m))}</p><button type="button" class="gr-primary" data-rail="continue">${allDone?'Ôn tập':m.completed_steps?'Học tiếp':'Bắt đầu'}</button></section>`
+      +`<section class="gr-card"><div class="gr-head"><span class="gr-eyebrow">Chương ${ch.sort_order||chapters.indexOf(ch)+1}</span><span class="gr-stars">★ ${info.stars}/${info.total*3}</span></div><h4>${esc((ch.title||'').replace(/^Chương\s*\d+\s*[:.\-–]\s*/i,''))}</h4><i class="gr-bar gr-bar-lg"><span style="width:${pct(info.done,info.total)}%"></span></i><p class="gr-meta">${info.done}/${info.total} chặng${info.unlocked?'':' · chưa mở'}</p>${boss?`<div class="gr-boss"><span aria-hidden="true">🏆</span><div><strong>Thử thách cuối chương</strong><span>${bossState} · +${boss.reward_xp??0} EXP · +${boss.reward_coins??0} Xu</span></div></div>`:''}</section>`
+      +`<section class="gr-card"><div class="gr-head"><h4>Nhiệm vụ hằng ngày</h4><button type="button" class="gr-link" data-rail="quests">Xem tất cả</button></div><ul class="gr-quests">${quests}</ul></section>`;
+    rail.querySelector('[data-rail="continue"]').onclick=()=>document.querySelector('#active-learning-node .garden-node')?.click();
+    rail.querySelector('[data-rail="quests"]').onclick=()=>openDailyQuestsModal();
+    rail.querySelectorAll('[data-claim]').forEach(b=>b.onclick=()=>claimDailyQuest(b.dataset.claim));
+  }
+  window.renderGardenRail=()=>renderRail();
   const [, mainName=name, subName=''] = name.match(/^(.*?)\s*\(([^()]+)\)\s*$/) || [];
   const pct=(a,b)=>b?Math.round(a/b*100):0;
   const chips=chapterInfo.map(({ch,index,done:d,total,unlocked,finished,current})=>{
     const no=ch.sort_order||index+1, state=finished?'is-done':current?'is-current':unlocked?'is-open':'is-locked';
     return `<button type="button" class="garden-chip ${state}" data-chapter-jump="${esc(ch.id)}" title="${esc((ch.title||'Chương '+no)+' · '+d+'/'+total+' chặng'+(unlocked?'':' · Chưa mở'))}" aria-label="${esc((ch.title||'Chương '+no)+', '+d+' trên '+total+' chặng'+(unlocked?'':', chưa mở'))}"><span>${finished?'✓':no}</span><i style="--p:${pct(d,total)}%"></i></button>`;
   }).join('');
-  host.innerHTML=`<div class="garden-map is-pixel"><header class="garden-intro"><div class="garden-course"><span class="garden-code">${esc(courseCode)}</span><div class="garden-name"><h2 title="${esc(name)}">${esc(mainName)}</h2>${subName?`<span>${esc(subName)}</span>`:''}</div></div><nav class="garden-chips" aria-label="Chuyển nhanh tới chương">${chips}</nav><div class="garden-summary" title="${complete}/${entries.length} mốc đã hoàn thành"><div class="garden-figures"><span class="garden-progress"><b>${course.done}</b>/${course.total} chặng</span><span class="garden-course-stars" aria-label="${course.stars} trên ${course.total*3} sao">★ ${course.stars}/${course.total*3}</span></div><div class="garden-course-progress" role="progressbar" aria-label="Chặng đã qua trong môn" aria-valuenow="${course.done}" aria-valuemin="0" aria-valuemax="${course.total}"><span style="width:${pct(course.done,course.total)}%"></span></div></div><button id="btn_garden_change_course" type="button" title="Đổi môn học"><span aria-hidden="true">⇄</span><span class="garden-change-text">Đổi môn</span></button></header><div class="garden-chapters"></div><div class="garden-finish"><span aria-hidden="true">🏁</span><strong>Đích đến của hành trình</strong><span>Qua hết ${course.total} chặng để chinh phục môn học.</span></div></div><div class="garden-jump-wrap"><button id="btn_garden_current" type="button"><span class="garden-jump-arrow" aria-hidden="true">↓</span> Về chặng đang học</button></div>`;
+  host.innerHTML=`<div class="garden-layout"><div class="garden-main"><div class="garden-map is-pixel"><header class="garden-intro"><div class="garden-course"><span class="garden-code">${esc(courseCode)}</span><div class="garden-name"><h2 title="${esc(name)}">${esc(mainName)}</h2>${subName?`<span>${esc(subName)}</span>`:''}</div></div><nav class="garden-chips" aria-label="Chuyển nhanh tới chương">${chips}</nav><div class="garden-summary" title="${complete}/${entries.length} mốc đã hoàn thành"><div class="garden-figures"><span class="garden-progress"><b>${course.done}</b>/${course.total} chặng</span><span class="garden-course-stars" aria-label="${course.stars} trên ${course.total*3} sao">★ ${course.stars}/${course.total*3}</span></div><div class="garden-course-progress" role="progressbar" aria-label="Chặng đã qua trong môn" aria-valuenow="${course.done}" aria-valuemin="0" aria-valuemax="${course.total}"><span style="width:${pct(course.done,course.total)}%"></span></div></div><button id="btn_garden_change_course" type="button" title="Đổi môn học"><span aria-hidden="true">⇄</span><span class="garden-change-text">Đổi môn</span></button></header><div class="garden-chapters"></div><div class="garden-finish"><span aria-hidden="true">🏁</span><strong>Đích đến của hành trình</strong><span>Qua hết ${course.total} chặng để chinh phục môn học.</span></div></div><div class="garden-jump-wrap"><button id="btn_garden_current" type="button"><span class="garden-jump-arrow" aria-hidden="true">↓</span> Về chặng đang học</button></div></div><aside class="garden-rail" aria-label="Thông tin hành trình"></aside></div>`;
   updateChapter(active.chapter);
   const container=host.querySelector('.garden-chapters');
   chapters.forEach((ch,index)=>{
@@ -134,7 +161,7 @@ function renderLearningGarden(courseData) {
     sceneWidth=width;
     window.gardenArtObserver.disconnect();loaded.clear();
     // Nền pixel vẽ bằng code (js/pixel-map.js) thay cho tranh màu nước.
-    if(window.PixelMap){container.querySelector('.garden-scenery')?.remove();window.PixelMap.paint(container,courseData.slug);return;}
+    if(window.PixelMap){container.querySelector('.garden-scenery')?.remove();window.PixelMap.paint(container,courseData.slug,false);return;}
     const sceneHeight=width*1.5;
     container.querySelector('.garden-scenery')?.remove();
     const scenery=document.createElement('div');

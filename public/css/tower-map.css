@@ -239,3 +239,73 @@
 .dark .pm-window { opacity: .85; }
 /* Bệ chưa học: đá xanh trời, khỏi lẫn với cỏ */
 .is-pixel .is-open .garden-node:not([aria-current]):not(.is-boss) { --pp-t: #8fd0ef; --pp-h: #c4ecff; --pp-r: #5aa9d6; --pp-s: #3f86b8; --pp-d: #2a5f8c; --pp-sh: #73bde3; }
+
+/* ---------- Bản đồ gọn: nền trơn, lối đi nhạt, vạch tách chương ---------- */
+.is-simple-ground, .is-simple-ground .garden-chapters { background: #f6f7f0; }
+.dark .is-simple-ground, .dark .garden-map .is-simple-ground { background: #1c2624; }
+.garden-map:has(> .is-simple-ground) { background: #f6f7f0; }
+.dark .garden-map:has(> .is-simple-ground) { background: #1c2624; }
+.is-simple-ground .pm-ground { opacity: .07; }
+.dark .is-simple-ground .pm-ground { filter: invert(1); opacity: .09; }
+.is-simple-ground .pm-fx { display: none; }
+/* Tên chương thành một vạch ngang có chữ ở giữa */
+.is-simple-ground .garden-chapter-heading {
+  left: 24px; right: 24px; top: 22px; padding: 0; gap: 12px; justify-content: center;
+  background: none; border: 0; box-shadow: none; color: var(--garden-muted);
+}
+.is-simple-ground .garden-chapter-heading::before, .is-simple-ground .garden-chapter-heading::after {
+  content: ''; flex: 1; height: 2px; background: currentColor; opacity: .22;
+}
+.is-simple-ground .garden-chapter-heading > div { flex: none; max-width: 60%; }
+.is-simple-ground .garden-chapter-heading h3 { font-size: 13px; color: var(--garden-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.is-simple-ground .garden-chapter-steps, .is-simple-ground .garden-chapter-score { order: 0; background: none; padding: 0; }
+.is-simple-ground .garden-chapter:first-child .garden-chapter-heading { top: 14px; }
+/* Nhãn chặng trên nền trơn: bớt khung */
+.is-simple-ground .garden-stop-label > span:not(.garden-stars) { background: transparent; }
+.is-simple-ground .garden-stars, .is-simple-ground .garden-stop-label strong { background: #fff; }
+.dark .is-simple-ground .garden-stars, .dark .is-simple-ground .garden-stop-label strong { background: #263532; }
+
+/* ---------- Bố cục 2 cột: bản đồ + cột thông tin ---------- */
+.garden-layout { display: block; }
+.garden-rail { display: none; }
+@media (min-width: 1180px) {
+  .garden-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 22px; align-items: start; }
+  .garden-rail { display: flex; flex-direction: column; gap: 14px; position: sticky; top: 0; padding-bottom: 16px; }
+}
+.gr-card { border: 1px solid var(--garden-line, #dfe4d3); border-radius: 18px; background: var(--card, #fff); padding: 16px; color: var(--foreground); }
+.gr-card h4 { font-size: 15px; font-weight: 800; line-height: 1.35; margin: 4px 0 0; }
+.gr-card p { font-size: 12px; color: var(--muted-foreground); margin: 4px 0 0; line-height: 1.45; }
+.gr-eyebrow { font-size: 11px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; color: #159b6c; }
+.gr-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.gr-head h4 { margin: 0; }
+.gr-stars { font-size: 12px; font-weight: 800; color: #a87924; }
+.gr-primary { margin-top: 12px; width: 100%; height: 42px; border: 0; border-radius: 12px; background: #159b6c; color: #fff; font-size: 14px; font-weight: 800; cursor: pointer; box-shadow: inset 0 -3px 0 #0b7a53; }
+.gr-primary:hover { background: #12885f; }
+.gr-link { font-size: 12px; font-weight: 800; color: #159b6c; background: none; border: 0; cursor: pointer; }
+.gr-link:hover { text-decoration: underline; }
+.gr-bar { position: relative; display: block; height: 6px; border-radius: 6px; background: #15916a22; overflow: hidden; margin-top: 6px; }
+.gr-bar > span { position: absolute; inset: 0 auto 0 0; background: #159b6c; border-radius: inherit; }
+.gr-bar-lg { height: 9px; margin-top: 12px; }
+.gr-meta { font-weight: 700; }
+.gr-boss { display: flex; gap: 10px; align-items: center; margin-top: 12px; padding: 10px; border-radius: 12px; background: #d6a13e14; }
+.gr-boss > span { font-size: 22px; }
+.gr-boss strong { display: block; font-size: 12px; }
+.gr-boss div span { font-size: 11px; color: var(--muted-foreground); }
+.gr-quests { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.gr-quests li { display: flex; align-items: center; gap: 10px; }
+.gr-qicon { font-size: 18px; width: 26px; text-align: center; }
+.gr-qname { flex: 1; min-width: 0; font-size: 12px; font-weight: 700; }
+.gr-count, .gr-done { font-size: 11px; font-weight: 800; color: var(--muted-foreground); white-space: nowrap; }
+.gr-done { color: #159b6c; }
+.gr-claim { border: 0; border-radius: 10px; padding: 6px 10px; background: #159b6c; color: #fff; font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap; }
+.dark .gr-card { background: #1f2b29; border-color: #33443f; }
+/* Thanh đầu theo bề rộng cột bản đồ (khi có cột phải, cột bản đồ hẹp hơn màn hình) */
+.garden-main { container-type: inline-size; container-name: gmap; min-width: 0; }
+@media (min-width: 768px) {
+@container gmap (max-width: 980px) {
+  .garden-map .garden-intro { grid-template-columns: minmax(0, 1fr) minmax(130px, 190px) auto; row-gap: 8px; }
+  .garden-chips { grid-column: 1 / -1; grid-row: 2; }
+  .garden-name > span { display: none; }
+  #view-saga .garden-chapter { scroll-margin-top: 118px; }
+}
+}
