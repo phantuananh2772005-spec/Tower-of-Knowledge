@@ -301,6 +301,7 @@
 <link rel="stylesheet" href="/css/dark-soft.css">
 <link rel="stylesheet" href="/css/hub-dashboard.css">
 <link rel="stylesheet" href="/css/answer-feedback.css">
+<link rel="stylesheet" href="/css/boss-battle.css">
 <script src="/js/ui-themes.js"></script>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen flex font-sans">
@@ -3308,6 +3309,7 @@
     // Legacy startPlay(mNum) replaced by DB-driven startPlay(mocId, tieuDe, loaiMoc) at line ~4000
 
     function closePlay() {
+      window.BossBattle?.stop();
       if (currentQuizSession) {
         // Chốt phiên luyện chặng đã có lượt làm trước khi rời màn hình.
         autoSaveQuizAndNavigate('saga');
@@ -6959,6 +6961,7 @@
         mocId: milestone.id,
         title: milestone.title,
         kind,
+        milestoneKind: milestone.kind,
         step: data?.step_no ?? null,
         totalSteps: milestone.step_count,
         previousRecord: milestone.record?.steps?.[data?.step_no] ?? null,
@@ -7133,6 +7136,7 @@
         session.currentAnswer = result;
         session.isCurrentQuestionChecked = true;
         showCourseFeedback(question, result);
+        window.BossBattle?.answer(session, result, question);
         if (result.boss_hit) window.notifyBossHit?.(result.boss_hit);
         return result;
       } catch (error) {
@@ -7392,6 +7396,7 @@
       const number = Math.max(1, total - remaining + 1);
       document.getElementById('play-theory-container').classList.add('hidden');
       document.getElementById('play-practice-container').classList.remove('hidden');
+      window.BossBattle?.sync(session); // pixel boss fight on the last step of a chapter challenge
       document.getElementById('play-title').textContent = session.title;
       document.getElementById('play-progress').style.width = Math.round((number - 1) / total * 100) + '%';
       document.getElementById('play-step-badge').textContent = session.kind === 'STEP'
@@ -8118,6 +8123,7 @@
         const result = await sessionRequest(session, '/finish', { finish_kind: 'SUBMITTED' });
         if (session !== currentQuizSession) return;
         if (audioSettings.quiz) playAdvancedSound(result.passed ? 'quiz-correct' : 'quiz-wrong');
+        await window.BossBattle?.finish(session, result.passed); // let the boss melt or gloat first
         currentQuizSession = null;
         currentMocSession = null;
         closePlay();
@@ -9940,7 +9946,7 @@
   <script src="/js/password-recovery.js"></script>
   <script src="/js/tour-steps.js"></script>
   <script src="/js/guided-tour.js"></script>
-<script src="/js/mistake-review.js"></script><script src="/js/question-board.js"></script><script src="/js/daily-challenge.js"></script><script src="/js/memory-cards.js"></script>
+<script src="/js/mistake-review.js"></script><script src="/js/question-board.js"></script><script src="/js/boss-battle.js"></script><script src="/js/daily-challenge.js"></script><script src="/js/memory-cards.js"></script>
   <script src="/js/world-boss.js"></script>
   <script src="/js/pet-skill.js"></script>
   <script src="/js/battle-reactions.js"></script><script src="/js/personal-journey.js"></script>
