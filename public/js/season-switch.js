@@ -60,4 +60,33 @@ function sync(){const dark=document.documentElement.classList.contains('dark');f
 function render(){document.querySelectorAll('.season-switch').forEach(el=>{el.dataset.theme='pixel';el.innerHTML=svg;el.title='Ngày & đêm'});sync();
 // Transitions are switched on only after the first paint, so loading a page never replays the sunset.
 requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll('.season-switch').forEach(el=>el.classList.add('ps-ready'))))}
+// Whole-page day/night change, paced with the switch. The page never slides: colours shift like the sky.
+// Styles (picked for previews with localStorage 'tok-theme-sky'): sky = the page warms to golden hour and dusk
+// and night deepens over everything at once (default); glow = night/day spreads softly from the switch like moonlight
+// or sunlight; zenith = night darkens from the top of the sky down (day brightens from the horizon up) with a very soft edge;
+// vignette = dusk closes in from the corners, dawn opens from the middle.
+const DUSK_OLD=[{filter:'none'},{filter:'sepia(.32) saturate(1.3) brightness(.97)',offset:.4},{filter:'sepia(.4) saturate(1.15) brightness(.6) hue-rotate(-25deg)'}];
+const DAWN_OLD=[{filter:'none'},{filter:'sepia(.28) saturate(1.25) brightness(1.18) hue-rotate(-15deg)'}];
+window.playThemeSky=function(toDark,button,apply){
+  const root=document.documentElement;
+  if(!document.startViewTransition||matchMedia('(prefers-reduced-motion: reduce)').matches){apply();return Promise.resolve()}
+  const style=localStorage.getItem('tok-theme-sky')||'sky',D=1500;
+  const r=button?.getBoundingClientRect?.();const x=r?.width?r.left+r.width/2:innerWidth/2,y=r?.height?r.top+r.height/2:0;
+  const far=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y)),half=Math.hypot(innerWidth,innerHeight)/2;
+  root.style.setProperty('--vt-x',x+'px');root.style.setProperty('--vt-y',y+'px');
+  root.dataset.vt=style;root.dataset.vtDir=toDark?'dark':'light';root.classList.add('theme-vt');
+  const t=document.startViewTransition(apply);
+  t.ready.then(()=>{
+    const opt=(extra)=>Object.assign({duration:D,easing:'ease-in-out',fill:'both'},extra);
+    root.animate(toDark?DUSK_OLD:DAWN_OLD,opt({pseudoElement:'::view-transition-old(root)'}));
+    const warm=toDark?'sepia(.3) saturate(1.2) brightness(.85) hue-rotate(-20deg)':'sepia(.35) saturate(1.3) brightness(1.06)';
+    let nw;
+    if(style==='glow')nw={'--vt-r':['0px',far*2.4+'px'],filter:[warm,'none']};
+    else if(style==='zenith')nw={'--vt-p':['0%','160%'],filter:[warm,'none']};
+    else if(style==='vignette')nw=toDark?{'--vt-r':[half*1.2+'px',(-half*.9)+'px'],filter:[warm,'none']}:{'--vt-r':['0px',half*2.2+'px'],filter:[warm,'none']};
+    else nw={opacity:[0,0,1],filter:[warm,warm,'none'],offset:[0,.25,1]};
+    root.animate(nw,opt({pseudoElement:'::view-transition-new(root)'}));
+  }).catch(()=>{});
+  return t.finished.catch(()=>{}).finally(()=>{root.classList.remove('theme-vt');delete root.dataset.vt;delete root.dataset.vtDir});
+};
 new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['class']});render();})();

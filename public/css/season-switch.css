@@ -79,3 +79,12 @@ html.theme-vt #btn-theme-toggle{view-transition-name:theme-switch}
 ::view-transition-group(theme-switch){animation:none;z-index:3}
 ::view-transition-old(theme-switch){display:none}
 ::view-transition-new(theme-switch){animation:none}
+
+/* Soft masks for the page transition styles (window.playThemeSky). The registered properties let them animate smoothly. */
+@property --vt-r{syntax:'<length>';inherits:false;initial-value:0px}
+@property --vt-p{syntax:'<percentage>';inherits:false;initial-value:0%}
+html[data-vt=glow]::view-transition-new(root){-webkit-mask-image:radial-gradient(circle at var(--vt-x) var(--vt-y),#000 calc(var(--vt-r)*.45),transparent var(--vt-r));mask-image:radial-gradient(circle at var(--vt-x) var(--vt-y),#000 calc(var(--vt-r)*.45),transparent var(--vt-r))}
+html[data-vt=zenith][data-vt-dir=dark]::view-transition-new(root){-webkit-mask-image:linear-gradient(to bottom,#000 calc(var(--vt-p) - 60%),transparent var(--vt-p));mask-image:linear-gradient(to bottom,#000 calc(var(--vt-p) - 60%),transparent var(--vt-p))}
+html[data-vt=zenith][data-vt-dir=light]::view-transition-new(root){-webkit-mask-image:linear-gradient(to top,#000 calc(var(--vt-p) - 60%),transparent var(--vt-p));mask-image:linear-gradient(to top,#000 calc(var(--vt-p) - 60%),transparent var(--vt-p))}
+html[data-vt=vignette][data-vt-dir=dark]::view-transition-new(root){-webkit-mask-image:radial-gradient(circle at 50% 50%,transparent var(--vt-r),#000 calc(var(--vt-r) + 45vmax));mask-image:radial-gradient(circle at 50% 50%,transparent var(--vt-r),#000 calc(var(--vt-r) + 45vmax))}
+html[data-vt=vignette][data-vt-dir=light]::view-transition-new(root){-webkit-mask-image:radial-gradient(circle at 50% 50%,#000 calc(var(--vt-r) - 45vmax),transparent var(--vt-r));mask-image:radial-gradient(circle at 50% 50%,#000 calc(var(--vt-r) - 45vmax),transparent var(--vt-r))}
