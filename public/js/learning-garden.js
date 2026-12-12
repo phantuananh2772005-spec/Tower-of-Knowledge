@@ -133,6 +133,8 @@ function renderLearningGarden(courseData) {
     if(!width || Math.abs(width-sceneWidth)<1)return;
     sceneWidth=width;
     window.gardenArtObserver.disconnect();loaded.clear();
+    // Nền pixel vẽ bằng code (js/pixel-map.js) thay cho tranh màu nước.
+    if(window.PixelMap){container.querySelector('.garden-scenery')?.remove();window.PixelMap.paint(container,courseData.slug);return;}
     const sceneHeight=width*1.5;
     container.querySelector('.garden-scenery')?.remove();
     const scenery=document.createElement('div');

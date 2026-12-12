@@ -202,3 +202,40 @@
 }
 /* Bỏ nền tròn cũ ở mọi trạng thái (kể cả thử thách đang khoá) */
 .is-pixel .garden-stop .garden-node, .is-pixel .garden-stop .garden-node.is-boss { background: none; border: 0; box-shadow: none; }
+
+/* ---------- Nền pixel (js/pixel-map.js) ---------- */
+.is-pixel-ground { background: #a6d873; }
+.is-pixel-ground .garden-trail { display: none; }
+.is-pixel-ground .garden-chapter { overflow: hidden; }
+.pm-ground { position: absolute; left: 0; top: 0; z-index: 0; image-rendering: pixelated; pointer-events: none; }
+.pm-fx { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+.pm-fx > i { position: absolute; display: block; animation-play-state: paused; }
+.pm-live .pm-fx > i { animation-play-state: running; }
+/* Đèn máy chủ nháy, sóng ăng-ten, đèn đường */
+.pm-led { width: 3px; height: 3px; background: #5dff8a; box-shadow: 0 0 6px #5dff8a; animation: pm-blink 1.4s steps(1) var(--d) infinite; }
+.pm-wave { width: 21px; height: 9px; margin-left: -10px; margin-top: -12px; border: 3px solid #4aa3ff; border-bottom: 0; border-radius: 0; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); opacity: 0; animation: pm-wave 1.8s steps(3) infinite; }
+.pm-glow { width: 36px; height: 36px; margin: -18px 0 0 -18px; background: radial-gradient(#ffe27a88, transparent 70%); opacity: 0; }
+/* Theo mùa: bướm, lấp lánh, lá rơi, tuyết */
+.pm-butterfly { width: 6px; height: 3px; background: linear-gradient(90deg, #f7a8c8 33%, #1d2b4d 33% 66%, #f7a8c8 66%); animation: pm-flutter var(--s) steps(8) var(--d) infinite; }
+.pm-sparkle { width: 3px; height: 3px; background: #fffbe0; opacity: 0; animation: pm-twinkle 3s steps(2) var(--d) infinite; }
+.pm-leaf { width: 6px; height: 3px; background: #f08a2c; animation: pm-fall var(--s) steps(10) var(--d) infinite; }
+.pm-snow { width: 3px; height: 3px; background: #fff; box-shadow: 0 0 0 1px #c9d6e055; animation: pm-fall var(--s) steps(12) var(--d) infinite; }
+.pm-firefly { display: none !important; width: 3px; height: 3px; background: #fff38a; box-shadow: 0 0 8px 2px #fff38a99; animation: pm-firefly 4s steps(6) var(--d) infinite; }
+@keyframes pm-blink { 0%, 60% { opacity: 1 } 61%, 100% { opacity: .15 } }
+@keyframes pm-wave { 0% { opacity: 0; transform: scale(.6) } 40% { opacity: 1 } 100% { opacity: 0; transform: scale(1.3) } }
+@keyframes pm-flutter { 0% { transform: translate(0, 0) scaleX(1) } 25% { transform: translate(9px, -6px) scaleX(.4) } 50% { transform: translate(18px, 0) scaleX(1) } 75% { transform: translate(9px, 6px) scaleX(.4) } 100% { transform: translate(0, 0) scaleX(1) } }
+@keyframes pm-twinkle { 0%, 70% { opacity: 0 } 80% { opacity: 1 } 100% { opacity: 0 } }
+@keyframes pm-fall { 0% { transform: translate(0, -30px); opacity: 0 } 15% { opacity: 1 } 100% { transform: translate(24px, 120px); opacity: 0 } }
+@keyframes pm-firefly { 0%, 100% { opacity: .2; transform: translate(0, 0) } 50% { opacity: 1; transform: translate(6px, -9px) } }
+/* Đêm: nền tối lại, đèn sáng, đom đóm */
+.dark .is-pixel-ground { background: #2d4a3a; }
+.dark .pm-ground { filter: brightness(.5) saturate(.85) hue-rotate(8deg); }
+.dark .pm-firefly { display: block !important; }
+.dark .pm-glow { opacity: 1; }
+.dark .pm-butterfly, .dark .pm-sparkle { display: none; }
+@media (prefers-reduced-motion: reduce) { .pm-fx > i { animation: none !important; } .pm-butterfly, .pm-leaf, .pm-snow, .pm-sparkle, .pm-wave { display: none; } }
+
+.pm-window { width: 12px; height: 12px; background: #ffd34d; opacity: 0; box-shadow: 0 0 10px #ffd34d; }
+.dark .pm-window { opacity: .85; }
+/* Bệ chưa học: đá xanh trời, khỏi lẫn với cỏ */
+.is-pixel .is-open .garden-node:not([aria-current]):not(.is-boss) { --pp-t: #8fd0ef; --pp-h: #c4ecff; --pp-r: #5aa9d6; --pp-s: #3f86b8; --pp-d: #2a5f8c; --pp-sh: #73bde3; }
