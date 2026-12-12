@@ -38,6 +38,7 @@
   <link rel="stylesheet" href="/css/page-layout.css">
   <link rel="stylesheet" href="/css/lesson-layout.css">
   <link rel="stylesheet" href="/css/learning-garden.css">
+  <link rel="stylesheet" href="/css/tower-map.css">
   <style>
     @keyframes lunge { 0%,100%{transform:translateX(0)} 40%{transform:translateX(60px) scale(1.15)} }
     @keyframes lungeL { 0%,100%{transform:translateX(0) scaleX(var(--op-facing,-1))} 40%{transform:translateX(-60px) scaleX(var(--op-facing,-1)) scale(1.15)} }
@@ -3235,7 +3236,7 @@
       }
       if (viewName === 'saga') {
         window.refreshLearningGardenArt?.();
-        scrollToActiveNode(true);
+        scrollToActiveNode(false);
       }
       updateTopbarUI(viewName);
       updateMobileBottomBar(viewName);
@@ -3378,7 +3379,6 @@
       currentMocSession = null;
       pendingQuizNavView = null;
       navTo(target);
-      if (target === 'saga') scrollToActiveNode(true);
     }
 
     window.openQuitQuizModal = openQuitQuizModal;
@@ -3403,7 +3403,6 @@
       const target = pendingQuizNavView || 'saga';
       pendingQuizNavView = null;
       navTo(target);
-      if (target === 'saga') scrollToActiveNode(true);
     }
 
     // ================= BẢO VỆ ĐÓNG TAB HOẶC TẢI LẠI TRANG (BEFOREUNLOAD GUARD) =================
@@ -3902,32 +3901,18 @@
       try {
         const headers = token ? { 'Authorization': 'Bearer ' + token } : {};
         
-        // 1. Fetch system catalog
+        // 1 + 2. Kho môn và môn đã đăng ký tải song song (trước đây chờ nhau, thêm một lượt mạng trước khi có bản đồ).
+        const myRequest = token
+          ? fetch('/api/my-courses', { headers }).then(r => r.json()).catch(() => null)
+          : Promise.resolve(null);
         const respCatalog = await fetch('/api/courses', { headers });
         const resCatalog = await respCatalog.json();
+        const resMy = await myRequest;
         if(request !== catalogRequest || token !== localStorage.getItem('tok_token')) return;
         if (!respCatalog.ok || !resCatalog.success || !Array.isArray(resCatalog.data)) throw new Error('Không tải được kho môn.');
-        if (resCatalog.success && Array.isArray(resCatalog.data)) {
-          allSystemCourses = resCatalog.data;
-          syncArenaSubjectSelects();
-        }
-
-        // 2. Fetch user's active enrolled courses
-        if (token) {
-          try {
-            const respMy = await fetch('/api/my-courses', { headers });
-            const resMy = await respMy.json();
-            if (resMy.success && Array.isArray(resMy.data)) {
-              myEnrolledCourses = resMy.data;
-            } else {
-              myEnrolledCourses = [];
-            }
-          } catch (e) {
-            myEnrolledCourses = [];
-          }
-        } else {
-          myEnrolledCourses = [];
-        }
+        allSystemCourses = resCatalog.data;
+        syncArenaSubjectSelects();
+        myEnrolledCourses = resMy?.success && Array.isArray(resMy.data) ? resMy.data : [];
 
         // 3. Update sidebar badge
         const badgeEl = document.getElementById('sidebar-enrolled-count');
@@ -4174,10 +4159,14 @@
     }
 
     async function openCourseRoadmap(slug = 'co-so-du-lieu') {
-      currentActiveCourseSlug = slug;
+      // Đổi môn: mở trang ngay với khung chờ thay vì đứng yên tới khi tải xong, và không cuộn hai lần.
+      if (liveCourseData?.slug !== slug) {
+        document.getElementById('saga-roadmap-track').innerHTML = '<div class="tt-skel-roadmap" role="status" aria-label="Đang tải bản đồ môn học..."><i class="tt-skel"></i><i class="tt-skel"></i><i class="tt-skel"></i></div>';
+        navTo('saga');
+      }
       await loadCourseRoadmap(slug);
-      navTo('saga');
-      scrollToActiveNode(true);
+      if (currentAppView !== 'saga') navTo('saga');
+      else scrollToActiveNode(false);
     }
 
     function renderUserProfileModal() {
@@ -6289,8 +6278,7 @@
 
       // 2. Nạp mới toàn bộ dữ liệu từ máy chủ ứng với tài khoản mới
       await Promise.all([
-        typeof loadAllCourses === 'function' ? loadAllCourses() : Promise.resolve(),
-        typeof loadCourseRoadmap === 'function' ? loadCourseRoadmap() : Promise.resolve(),
+        typeof loadAllCourses === 'function' ? loadAllCourses() : Promise.resolve(), // tự tải bản đồ khi đã biết môn đã đăng ký
         typeof loadRealPets === 'function' ? loadRealPets() : Promise.resolve(),
         loadRealItems(),
         typeof loadRealLeaderboard === 'function' ? loadRealLeaderboard() : Promise.resolve()
@@ -6795,7 +6783,9 @@
 
     async function loadCourseRoadmap(preferredChapterIdOrSlug = null) {
       if (!preferredChapterIdOrSlug && !myEnrolledCourses.some(course => course.slug === currentActiveCourseSlug)) {
-        currentActiveCourseSlug = myEnrolledCourses[0]?.slug || null;
+        // Mở lại môn đã chọn lần trước (trước đây luôn quay về môn đầu danh sách sau mỗi lần tải lại trang).
+        const remembered = localStorage.getItem('tok-active-course');
+        currentActiveCourseSlug = myEnrolledCourses.some(course => course.slug === remembered) ? remembered : myEnrolledCourses[0]?.slug || null;
       }
       if (!preferredChapterIdOrSlug && !currentActiveCourseSlug) {
         currentFocusMoc = null;
@@ -6803,6 +6793,7 @@
         return;
       }
       const request = ++roadmapRequest;
+      milestoneCache = null;
       const token = localStorage.getItem('tok_token');
       try {
         let preferredChapterId = null;
@@ -6814,6 +6805,7 @@
               currentActiveCourseSlug = preferredChapterIdOrSlug;
               userManuallyNavigatedChapter = false;
             }
+            localStorage.setItem('tok-active-course', preferredChapterIdOrSlug);
           }
         }
         const activeSlug = currentActiveCourseSlug || 'co-so-du-lieu';
@@ -6939,8 +6931,16 @@
       return formattedLines.join('');
     }
 
+    // Chi tiết mốc vừa tải cho hộp Chặng được dùng lại khi bấm "Làm bài"/"Xem lý thuyết" ngay sau đó
+    // (trước đây mỗi lần bấm lại gọi GET cùng một mốc). Mọi lần ghi (POST) xóa bản nhớ này.
+    let milestoneCache = null;
     async function courseRequest(milestoneId, path = '', body) {
       const token = localStorage.getItem('tok_token');
+      const isDetail = path === '' && body === undefined;
+      if (isDetail && milestoneCache?.id === milestoneId && milestoneCache.token === token && Date.now() - milestoneCache.at < 60000) {
+        return milestoneCache.data;
+      }
+      if (!isDetail) milestoneCache = null;
       const response = await fetch('/api/checkpoints/' + encodeURIComponent(milestoneId) + path, {
         method: body === undefined ? 'GET' : 'POST',
         headers: {
@@ -6952,6 +6952,7 @@
       const result = await response.json();
       if (token !== localStorage.getItem('tok_token')) throw Error('Tài khoản đã thay đổi.');
       if (!response.ok || !result.success) throw Error(result.error?.message || 'Không xử lý được bài học.');
+      if (isDetail) milestoneCache = { id: milestoneId, token, at: Date.now(), data: result.data };
       return result.data;
     }
 

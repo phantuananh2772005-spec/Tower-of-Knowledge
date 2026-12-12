@@ -1,0 +1,140 @@
+/* Bản đồ leo tháp — thanh đầu gọn, dính trên cùng khi cuộn, có chip chuyển chương.
+   Nạp sau learning-garden.css; giữ nguyên tranh nền, đường đi và các nút chặng. */
+
+#view-saga { --gm-head: 68px; }
+
+/* ---------- Thanh đầu ---------- */
+.garden-map .garden-intro {
+  position: sticky; top: 0; z-index: 8;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(150px, 210px) auto;
+  align-items: center; gap: 18px;
+  min-height: var(--gm-head); padding: 10px 18px 10px 14px;
+  background: color-mix(in srgb, var(--scene-paper, #fffdf1) 94%, transparent);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--garden-line);
+  border-radius: 28px 28px 0 0;
+}
+.garden-course { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.garden-code {
+  flex: none; display: grid; place-items: center; min-width: 46px; height: 46px; padding: 0 8px;
+  border-radius: 14px; background: #159b6c; color: #fff;
+  font-size: 12px; font-weight: 800; letter-spacing: .5px;
+  box-shadow: inset 0 -3px 0 #0b7a53;
+}
+.garden-name { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.garden-map .garden-intro h2 {
+  margin: 0; font-family: inherit; font-size: 16px; font-weight: 800; line-height: 1.3;
+  color: var(--garden-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.garden-name > span { font-size: 11px; font-weight: 600; color: var(--garden-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Chip chương: số chương + vạch tiến độ nhỏ bên dưới */
+.garden-chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 2px; }
+.garden-chips::-webkit-scrollbar { display: none; }
+.garden-chip {
+  position: relative; flex: none; width: 36px; height: 36px; border-radius: 12px;
+  display: grid; place-items: center; overflow: hidden;
+  border: 1px solid var(--garden-line); background: #ffffffb3; color: var(--garden-ink);
+  font-size: 13px; font-weight: 800; cursor: pointer;
+  transition: background .15s, border-color .15s, transform .15s;
+}
+.garden-chip:hover { transform: translateY(-1px); border-color: #8fbf9f; }
+.garden-chip:focus-visible { outline: 3px solid #ef9b37; outline-offset: 2px; }
+.garden-chip > i { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: #15916a26; }
+.garden-chip > i::after { content: ''; position: absolute; inset: 0 auto 0 0; width: var(--p); background: #159b6c; }
+.garden-chip.is-done { background: #e3f2e6; color: #23774f; }
+.garden-chip.is-current { border-color: #159b6c; }
+.garden-chip.is-locked { color: #9aa597; background: #f3f3ea; }
+.garden-chip.is-locked > i { display: none; }
+.garden-chip.is-viewing { background: #159b6c; border-color: #159b6c; color: #fff; }
+.garden-chip.is-viewing > i { background: #ffffff40; }
+.garden-chip.is-viewing > i::after { background: #fff; }
+
+/* Tiến độ môn: cùng đơn vị "chặng" với sao và dấu tích trên bản đồ */
+.garden-map .garden-summary { flex: none; display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+.garden-figures { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; white-space: nowrap; }
+.garden-map .garden-summary .garden-progress { font-size: 12px; font-weight: 700; color: var(--garden-muted); text-align: left; }
+.garden-progress b { font-size: 16px; color: var(--garden-ink); }
+.garden-course-stars { font-size: 12px; font-weight: 800; color: #a87924; }
+.garden-map .garden-course-progress { height: 6px; }
+
+.garden-map #btn_garden_change_course {
+  display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 13px;
+  border: 1px solid var(--garden-line); border-radius: 12px; background: #ffffffb3;
+  font-size: 12px; font-weight: 700; color: var(--garden-ink); white-space: nowrap; text-decoration: none;
+}
+.garden-map #btn_garden_change_course:hover { background: #fff; border-color: #8fbf9f; text-decoration: none; }
+
+/* Khi bấm chip, chương dừng ngay dưới thanh đầu chứ không bị che */
+.garden-chapter { scroll-margin-top: calc(var(--gm-head) + 6px); }
+
+/* ---------- Nhãn chương trong bản đồ ---------- */
+.garden-chapter-heading { top: 16px; }
+.garden-chapter-steps { flex: none; font-size: 10px; font-weight: 700; color: #4f6a55; white-space: nowrap; }
+
+/* ---------- Nhãn chặng: ghi rõ "Chặng N" cạnh sao ---------- */
+.garden-stars { display: inline-flex; align-items: center; gap: 5px; letter-spacing: 1px; }
+.garden-stars small { font-size: 10px; font-weight: 800; letter-spacing: 0; color: #3f5a46; }
+.is-locked .garden-stars { opacity: .8; }
+
+/* ---------- Nút về chặng đang học ---------- */
+/* Trước đây nằm dưới lớp lá cây (lá có z-index) nên bị che mất một nửa ở góc phải. */
+.garden-jump-wrap {
+  z-index: 9; justify-content: center; padding: 0 16px 10px;
+  opacity: 0; visibility: hidden; transform: translateY(8px);
+  transition: opacity .2s, transform .2s, visibility 0s .2s;
+}
+.garden-jump-wrap.is-away { opacity: 1; visibility: visible; transform: none; transition: opacity .2s, transform .2s; }
+.garden-map ~ .garden-jump-wrap #btn_garden_current {
+  display: inline-flex; align-items: center; gap: 7px;
+  border: 0; border-radius: 999px; padding: 11px 18px;
+  background: #159b6c; color: #fff; font-size: 13px; font-weight: 800;
+  box-shadow: 0 6px 18px #0b4d3540, inset 0 -3px 0 #0b7a53;
+}
+.garden-map ~ .garden-jump-wrap #btn_garden_current:hover { background: #12885f; }
+.garden-jump-arrow { font-size: 15px; line-height: 1; }
+
+/* ---------- Tối ---------- */
+.dark .garden-map .garden-intro { background: color-mix(in srgb, #202c2b 94%, transparent); }
+.dark .garden-chip, .dark .garden-map #btn_garden_change_course { background: #ffffff0d; color: var(--garden-ink); }
+.dark .garden-chip.is-done { background: #1f4a37; color: #bfe8cc; }
+.dark .garden-chip.is-locked { background: #ffffff06; color: #7d8d80; }
+.dark .garden-chip.is-viewing { background: #159b6c; color: #fff; }
+.dark .garden-chapter-steps { color: #b9cdbb; }
+.dark .garden-stars small { color: #d5e5d4; }
+.dark .garden-course-stars { color: #e2b45a; }
+
+/* ---------- Màn vừa ---------- */
+@media (max-width: 1180px) {
+  .garden-map .garden-intro { grid-template-columns: minmax(0, 1fr) minmax(130px, 180px) auto; row-gap: 8px; }
+  .garden-chips { grid-column: 1 / -1; grid-row: 2; }
+  .garden-name > span { display: none; }
+}
+
+/* ---------- Điện thoại ---------- */
+@media (max-width: 767px) {
+  #view-saga { --gm-head: 92px; }
+  .garden-map .garden-intro {
+    grid-template-columns: minmax(0, 1fr) auto; gap: 8px 10px;
+    padding: 9px 10px 11px; border-radius: 20px 20px 0 0;
+  }
+  .garden-code { min-width: 38px; height: 38px; border-radius: 12px; font-size: 11px; }
+  .garden-map .garden-intro h2 { font-size: 14px; }
+  /* Hàng 2: chip chương bên trái, số chặng + sao bên phải; vạch tiến độ thành viền dưới của thanh đầu. */
+  .garden-chips { grid-column: 1; grid-row: 2; }
+  .garden-map .garden-summary { grid-column: 2; grid-row: 2; justify-content: center; }
+  .garden-figures { flex-direction: column; align-items: flex-end; gap: 1px; }
+  .garden-map .garden-summary .garden-progress { font-size: 11px; }
+  .garden-course-stars { font-size: 11px; }
+  .garden-map .garden-course-progress { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; border-radius: 0; }
+  .garden-progress b { font-size: 13px; }
+  .garden-chip { width: 32px; height: 32px; border-radius: 10px; font-size: 12px; }
+  .garden-change-text { display: none; }
+  .garden-map #btn_garden_change_course { justify-self: end; justify-content: center; width: 40px; padding: 0; font-size: 15px; }
+  .garden-chapter-steps { display: none; }
+  .garden-map ~ .garden-jump-wrap #btn_garden_current { font-size: 12px; padding: 10px 15px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .garden-chip, .garden-jump-wrap, .garden-jump-wrap.is-away { transition: none; }
+}
