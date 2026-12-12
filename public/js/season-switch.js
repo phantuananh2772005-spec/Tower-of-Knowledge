@@ -89,4 +89,11 @@ window.playThemeSky=function(toDark,button,apply){
   }).catch(()=>{});
   return t.finished.catch(()=>{}).finally(()=>{root.classList.remove('theme-vt');delete root.dataset.vt;delete root.dataset.vtDir});
 };
+// TEMPORARY try-out panel (remove once a style is chosen): open the app with ?skydemo to pick A/B/C/D and play it.
+if(/[?&]skydemo\b/.test(location.search))addEventListener('load',()=>{const names={sky:'A. Trời chuyển',glow:'B. Ánh sáng từ nút',zenith:'C. Đêm buông từ đỉnh trời',vignette:'D. Hoàng hôn khép vào'};
+  const box=document.createElement('div');box.id='sky-demo';box.style.cssText='position:fixed;left:16px;bottom:16px;z-index:9999;display:flex;flex-direction:column;gap:6px;padding:12px;border-radius:14px;background:#1d2b4d;color:#fff;font:600 13px system-ui;box-shadow:0 8px 24px #0005';
+  box.innerHTML='<div style="opacity:.8">Thử kiểu chuyển sáng/tối</div>'+Object.entries(names).map(([k,v])=>`<button data-k="${k}" style="text-align:left;padding:7px 10px;border-radius:9px;border:0;cursor:pointer;font:inherit">${v}</button>`).join('');
+  const paint=()=>{const cur=localStorage.getItem('tok-theme-sky')||'sky';box.querySelectorAll('button').forEach(b=>{const on=b.dataset.k===cur;b.style.background=on?'#ffd23a':'#2f4078';b.style.color=on?'#1d2b4d':'#fff'})};
+  box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;localStorage.setItem('tok-theme-sky',b.dataset.k);paint();const t=document.getElementById('btn-theme-toggle');if(t)t.click()});
+  document.body.appendChild(box);paint()});
 new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['class']});render();})();
