@@ -2530,7 +2530,7 @@
               <!-- Tap ripple wave -->
               <span class="absolute -top-2 -left-2 w-8 h-8 rounded-full border-2 border-amber-300/80 animate-ping pointer-events-none"></span>
             </div>
-            <span class="mt-1 px-3 py-1 rounded-full bg-linear-to-r from-amber-500 to-emerald-600 text-white font-extrabold text-[11px] uppercase tracking-wider shadow-lg border border-amber-300/40 animate-pulse whitespace-nowrap">
+            <span class="mt-1 px-3 py-1 rounded-full bg-amber-500 text-white font-extrabold text-[11px] uppercase tracking-wider shadow-lg border border-amber-300/40 animate-pulse whitespace-nowrap">
               Tap vào đây!
             </span>
           </div>
@@ -8607,7 +8607,7 @@
           } else if (isDone) {
             btn.innerHTML = '<span>Nhận quà 🎁</span>';
             btn.disabled = false;
-            btn.className = 'w-full sm:w-auto px-3 py-1.5 rounded-lg bg-gradient-to-r from-amber-500 to-emerald-600 hover:opacity-90 text-white text-xs font-bold shadow-md cursor-pointer transition text-center';
+            btn.className = 'w-full sm:w-auto px-3 py-1.5 quest-claim rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm cursor-pointer transition text-center';
           } else {
             btn.innerHTML = `<span>${q.shortcut}</span>`;
             btn.disabled = false;
@@ -8624,7 +8624,7 @@
           } else if (isDone) {
             modalBtn.innerHTML = '<span>Nhận 🎁</span>';
             modalBtn.disabled = false;
-            modalBtn.className = 'shrink-0 px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-emerald-600 hover:opacity-90 text-white text-xs font-bold shadow-md cursor-pointer transition text-center animate-pulse';
+            modalBtn.className = 'shrink-0 px-3 py-1.5 quest-claim rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm cursor-pointer transition text-center';
           } else {
             modalBtn.disabled = false;
             modalBtn.className = 'shrink-0 px-3 py-1.5 rounded-xl border border-[var(--border)] hover:bg-[var(--card)] text-xs font-bold transition cursor-pointer text-center';

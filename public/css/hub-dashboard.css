@@ -455,13 +455,14 @@
   box-shadow: none;
 }
 #view-hub #daily-quests-list button:not(:disabled):hover { border-color: #10b981; color: var(--hd-accent); }
-#view-hub #daily-quests-list button.bg-gradient-to-r {
+/* Reward ready: one plain solid colour (the user disliked the orange-to-green gradient, 2026-12-12). */
+#view-hub #daily-quests-list button.quest-claim {
   border-color: transparent;
   color: #fff;
-  background: linear-gradient(90deg, #f59e0b, #059669);
-  box-shadow: 0 3px 10px rgb(245 158 11 / .28);
+  background: #059669;
+  box-shadow: 0 2px 6px rgb(5 150 105 / .25);
 }
-#view-hub #daily-quests-list button.bg-gradient-to-r:hover { color: #fff; filter: brightness(1.06); }
+#view-hub #daily-quests-list button.quest-claim:hover { color: #fff; background: #047857; border-color: transparent; }
 #view-hub #daily-quests-list button:disabled { border-color: transparent; color: var(--hd-accent); background: var(--hd-accent-soft); }
 
 /* Linh thú: một dải gọn */
