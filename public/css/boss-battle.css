@@ -80,3 +80,5 @@
 /* The lesson screen is a 2-row grid (questions | buttons); the arena adds a fixed row on top. */
 #view-play.has-boss-battle #play-practice-container{grid-template-rows:auto minmax(0,1fr) auto}
 @media (max-height:700px){.bb-stage{height:112px}.bb-pet{width:60px;height:60px;bottom:18px}.bb-boss-art{width:90px;height:72px}.bb-boss{bottom:16px}.bb-hud{padding:4px 8px}}
+/* The world-boss damage chip normally sits top right, right on top of the arena: move it to the bottom corner. */
+body:has(#view-play.has-boss-battle:not(.hidden)) .boss-hit-chip{top:auto;bottom:16px}

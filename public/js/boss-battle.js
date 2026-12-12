@@ -13,8 +13,9 @@
 //   shot                     one frame (rows) for the boss's projectile
 //   scene                    { sky, hill, ground, grass, nightSky, nightHill, nightGround, nightGrass }
 //   lines                    { intro, hurt, attack, dazed, lose, win }: what the boss says
-// Which boss shows up: chapter 1 gets the 1st boss in the roster, chapter 2 the 2nd, and so on (wrapping
-// when there are fewer bosses than chapters). A course can pin its own order with BossBattle.order(slug, ids).
+// Which boss shows up: the last chapter of a course meets the final boss (final: true, the dragon); chapter 1
+// gets the 1st other boss, chapter 2 the 2nd, and so on (wrapping when there are more chapters than bosses).
+// A course can pin its own order with BossBattle.order(slug, ids).
 (() => {
   const SCALE = 3;
   const OUTLINE = '#1d2b4d'; // same navy as the pixel day/night switch and the map pedestals
@@ -140,6 +141,77 @@
     };
   }
 
+  // ---------- any other boss: one draw function, every pose from it ----------
+  // draw(d, P) paints the boss with the helpers on d (px, rect, ellipse, rows, face); P is the pose:
+  // { frame 0|1, dx, dy, eyes, mouth, windup, attack, hurt, laugh }. creature() applies the shifts,
+  // the white hit flash, sinking into the ground for the defeat frames, and the navy outline.
+  const EYES = {
+    open: ['.ww.', 'wwww', 'ppww', 'pkww', '.ww.'],
+    angry: ['kk..', '.wkk', 'wwww', 'ppww', 'pkw.'],
+    angryR: ['..kk', 'kkw.', 'wwww', 'ppww', 'pkw.'],
+    x: ['k..k', '.kk.', '.kk.', 'k..k'],
+    happy: ['....', '.kk.', 'k..k'],
+    dazed: ['kkkk', '...k', '.kk.', 'k...', 'kkkk'],
+    sleepy: ['....', 'kkkk', 'wwww', 'ppww', '.ww.'],
+    dot: ['....', '.pp.', '.pp.', '....']
+  };
+  const MOUTHS = {
+    smile: ['k...k', '.kkk.'],
+    open: ['kkkkk', 'kmmmk', 'kmtmk', '.kkk.'],
+    grin: ['kkkkkk', 'kmmmmk', '.kkkk.'],
+    flat: ['.kkk.'],
+    wobble: ['.k.k.', 'k.k.k']
+  };
+  const POSES = {
+    idle: [{ frame: 0 }, { frame: 1, dy: 1 }],
+    windup: [{ dy: -2, eyes: 'angry', mouth: 'flat', windup: true }],
+    attack: [{ dx: -2, eyes: 'angry', mouth: 'open', attack: true, frame: 1 }],
+    flash: [{ flash: true }],
+    hurt: [{ dx: 2, eyes: 'x', mouth: 'wobble', hurt: true }],
+    dazed: [{ eyes: 'dazed', mouth: 'wobble', hurt: true }, { eyes: 'dazed', mouth: 'wobble', hurt: true, dy: 1, frame: 1 }],
+    defeat: [{ eyes: 'x', mouth: 'wobble', hurt: true, sink: 4 }, { eyes: 'x', mouth: 'flat', hurt: true, sink: 11 }, { eyes: 'x', hurt: true, sink: 19 }],
+    laugh: [{ eyes: 'happy', mouth: 'grin', dy: -1, laugh: true }, { eyes: 'happy', mouth: 'open', laugh: true, frame: 1 }]
+  };
+
+  function creaturePose(draw, P, look) {
+    const W = 40, H = 32, base = H - 2;
+    const grid = Array.from({ length: H }, () => Array(W).fill('.'));
+    const sx = P.dx || 0, sy = (P.dy || 0) + (P.sink || 0);
+    const d = {
+      W, H, base, cx: 20,
+      px(x, y, c) { x = Math.round(x + sx); y = Math.round(y + sy); if (y >= 0 && y <= base && x >= 0 && x < W) grid[y][x] = c; },
+      rect(x, y, w, h, c) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) d.px(x + i, y + j, c); },
+      // Filled ellipse: light colour b, darker d on the right side (light comes from the upper left).
+      ellipse(cx, cy, rx, ry, b, dk = b, from = -Infinity, to = Infinity) {
+        for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++) {
+          if (y < from || y > to) continue;
+          for (let x = Math.floor(cx - rx); x <= Math.ceil(cx + rx); x++) {
+            if (((x + .5 - cx) / rx) ** 2 + ((y + .5 - cy) / ry) ** 2 <= 1) d.px(x, y, x + .5 >= cx + rx * .45 ? dk : b);
+          }
+        }
+      },
+      rows(x, y, art) { art.forEach((row, j) => [...row].forEach((c, i) => { if (c !== '.') d.px(x + i, y + j, c); })); },
+      face(cx, ey, { mouthDy = 5, mouths = {}, gap = 0 } = {}) {
+        const eyes = P.eyes || look.eyes || 'open';
+        const left = EYES[eyes] || EYES.open;
+        const right = eyes === 'angry' ? EYES.angryR : left;
+        d.rows(cx - 7 - gap, ey, left);
+        d.rows(cx + 3 + gap, ey, right);
+        const mouth = { ...MOUTHS, ...mouths }[P.mouth || look.mouth || 'smile'];
+        if (mouth) d.rows(cx - Math.floor(mouth[0].length / 2), ey + mouthDy, mouth);
+      }
+    };
+    draw(d, P);
+    if (P.flash) for (const row of grid) for (let x = 0; x < W; x++) if (!'.kp'.includes(row[x])) row[x] = 'f';
+    return toRows(outline(grid));
+  }
+
+  function creature(draw, look = {}) {
+    const frames = {};
+    for (const [name, list] of Object.entries(POSES)) frames[name] = list.map(P => creaturePose(draw, { frame: 0, ...P }, look));
+    return frames;
+  }
+
   const STAR = ['..y..', '.yyy.', 'yyhyy', '.yyy.', '..y..'];
   const STAR_PAL = { y: '#ffd23f', h: '#fff7c2' };
   const HEART = ['.rr.rr.', 'rhrrrrr', 'rrrrrrr', '.rrrrr.', '..rrr..', '...r...'];
@@ -173,13 +245,18 @@
 
   function order(courseSlug, ids) { courseOrder.set(courseSlug, ids); }
 
-  function pick({ chapterIndex = 0, courseSlug } = {}) {
+  // The last chapter of a course always meets the final boss (final: true); the other chapters take the
+  // remaining bosses in roster order, wrapping if the course has more chapters than bosses.
+  function pick({ chapterIndex = 0, chapterCount = 0, courseSlug } = {}) {
     const ids = courseOrder.get(courseSlug);
     if (ids?.length) {
       const found = roster.find(b => b.id === ids[chapterIndex % ids.length]);
       if (found) return found;
     }
-    return roster[Math.max(0, chapterIndex) % roster.length];
+    const finalBoss = roster.find(b => b.final);
+    if (finalBoss && chapterCount > 1 && chapterIndex === chapterCount - 1) return finalBoss;
+    const regular = roster.filter(b => !b.final);
+    return regular.length ? regular[Math.max(0, chapterIndex) % regular.length] : roster[0];
   }
 
   // ---------- one battle ----------
@@ -449,7 +526,7 @@
   function chapterOf(mocId) {
     const course = typeof liveCourseData !== 'undefined' ? liveCourseData : null;
     const index = course?.chapters?.findIndex(ch => (ch.milestones || []).some(m => m.id === mocId)) ?? -1;
-    return { index: Math.max(0, index), number: index >= 0 ? index + 1 : null, slug: course?.slug };
+    return { index: Math.max(0, index), number: index >= 0 ? index + 1 : null, count: course?.chapters?.length ?? 0, slug: course?.slug };
   }
 
   function petInfo() {
@@ -469,7 +546,7 @@
     const host = document.getElementById('play-practice-container');
     if (!host) return;
     const chapter = opts.chapter ?? chapterOf(session.mocId);
-    const boss = opts.boss ? roster.find(b => b.id === opts.boss) || pick(chapter) : pick({ chapterIndex: chapter.index, courseSlug: chapter.slug });
+    const boss = opts.boss ? roster.find(b => b.id === opts.boss) || pick(chapter) : pick({ chapterIndex: chapter.index, chapterCount: chapter.count, courseSlug: chapter.slug });
     const pet = petInfo();
     const battle = new Battle(host, boss, { total: session.questions.length, chapterNumber: chapter.number, petImage: opts.petImage || pet.image, petName: pet.name });
     // Resuming a half-played step: replay the score so far without the animations.
@@ -500,5 +577,5 @@
     document.getElementById('view-play')?.classList.remove('has-boss-battle');
   }
 
-  window.BossBattle = { register, order, pick, sync, answer, finish, stop, isBossStep, makeSlimeFrames, slimePose, get roster() { return roster.slice(); }, get active() { return current; } };
+  window.BossBattle = { register, order, pick, sync, answer, finish, stop, isBossStep, makeSlimeFrames, slimePose, creature, OUTLINE, get roster() { return roster.slice(); }, get active() { return current; } };
 })();
