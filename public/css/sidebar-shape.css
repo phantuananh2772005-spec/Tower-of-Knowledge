@@ -40,3 +40,20 @@
 @media (min-width: 768px) and (min-height: 761px) {
   #app-sidebar.collapsed { border-width: 1px; }
 }
+
+/* The logo block's bottom line must sit exactly on the top bar's bottom line (user, 2026-12-12).
+   The top bar is 64px tall on desktop. The floating card starts 11px down (10px margin + 1px border),
+   so its logo block is 53px; on shorter windows the card starts at the top, so the block is 64px.
+   Very short windows shrink both the top bar and the logo block to 44px together. */
+@media (min-width: 768px) {
+  #app-sidebar #sidebar-brand { height: 64px; }
+  #app-sidebar #sidebar-brand .sidebar-brand-logo { width: 44px; height: 44px; }
+}
+@media (min-width: 768px) and (min-height: 761px) {
+  #app-sidebar #sidebar-brand { height: 53px; }
+  #app-sidebar #sidebar-brand .sidebar-brand-logo { width: 40px; height: 40px; }
+}
+@media (min-width: 768px) and (max-height: 520px) {
+  #app-sidebar #sidebar-brand, #app-topbar { height: 44px; }
+  #app-sidebar #sidebar-brand .sidebar-brand-logo { width: 32px; height: 32px; }
+}
