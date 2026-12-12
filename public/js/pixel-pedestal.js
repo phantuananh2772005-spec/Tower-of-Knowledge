@@ -465,5 +465,82 @@
     return cache.get(key);
   }
 
-  window.PixelPedestal = { pedestal: themedPedestal, themes: Object.keys(THEMED), book, trophy, check, lock };
+  // ---------- Sách (chặng) và cúp (thử thách) theo chủ đề ----------
+  // Vẽ không viền rồi tự thêm viền 1px, cùng cỡ với sách/cúp gốc để đặt đúng giữa mặt bệ.
+  function icon(rows, pal, cls, outline, live = {}) {
+    const w = Math.max(...rows.map(r => r.length)), h = rows.length;
+    const g = blank(w + 2, h + 2);
+    rows.forEach((r, y) => [...r].forEach((c, x) => { if (c !== '.' && c !== ' ') g[y + 1][x + 1] = c; }));
+    ring(g, w + 2, h + 2);
+    return paintSvg(g, { ...pal, o: outline }, 'pp-icon ' + cls, '', live);
+  }
+  // Open book: two pages, spine, cover; themes add wings, snow, an eye...
+  function openBookRows(mark) {
+    const rows = [];
+    for (let y = 0; y < 6; y++) {
+      let r = '';
+      for (let x = 0; x < 13; x++) {
+        if (x === 6) r += y === 0 ? '.' : 's';
+        else if (mark && x === 11 && y < 5) r += 'm';
+        else if ((y === 2 || y === 4) && ((x > 0 && x < 5) || (x > 7 && x < 11))) r += 'l';
+        else r += 'p';
+      }
+      rows.push(r);
+    }
+    rows.push('ccccccccccccc', '.kkkkkkkkkkk.');
+    return rows;
+  }
+  const scrollRows = ['.kk.........kk.', 'kEEpppppppppEEk', 'kEEplllplllpEEk', 'kEEpppppppppEEk', 'kEEpllplllllEEk', 'kEEpppppppppEEk', '.kk.........kk.'];
+  const starRows = ['.....y.....', '....yyy....', '....yhy....', 'yyyyyhyyyyy', '.yyyhhhyyy.', '..yyyyyyy..', '...yyyyy...', '..yyy.yyy..', '.yy.....yy.'];
+  const cupRows = ['yyyyyyyyy', 'yhyyyyyyd', 'yhyyyyyyd', '.yhyyyyd.', '..yyyyd..', '...yyd...', '...yyd...', '..yyyyd..', '.ddddddd.'];
+
+  const ICONS = {
+    sky: {
+      book: () => { const b = openBookRows(false), wl = ['WW..', 'WWW.', '.WWW', '..WW', '...w'], wr = ['..WW', '.WWW', 'WWW.', 'WW..', 'w...'];
+        return icon(b.map((r, y) => (wl[y] || '....') + r + (wr[y] || '....')), { p: '#fbf8ee', l: '#9fb3d6', s: '#7f9fc6', c: '#4aa3ff', k: '#2f7fd0', W: '#ffffff', w: '#dbe8f6' }, 'pp-book', '#1d2b4d'); },
+      trophy: () => icon(['rb.......br', '.rb.....br.', '..rb...br..', '...rb.br...', '....rbr....', ...starRows], { y: '#f6c445', h: '#fff1a8', r: '#e94b4b', b: '#4aa3ff' }, 'pp-trophy', '#1d2b4d')
+    },
+    sakura: {
+      book: () => icon(scrollRows, { p: '#fff6ee', l: '#e57fa8', E: '#f7a8c8', k: '#8a4a5e' }, 'pp-book', '#3b2433'),
+      trophy: () => {
+        const n = 13, rows = Array.from({ length: n }, () => Array(n).fill('.'));
+        for (let a = 0; a < 5; a++) { const cx = 6.5 + Math.cos(a * 1.2566 - 1.57) * 3.4, cy = 6 + Math.sin(a * 1.2566 - 1.57) * 3.4;
+          for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const d = Math.hypot(x + .5 - cx, y + .5 - cy); if (d < 2.7) rows[y][x] = d < 1.2 ? 'P' : 'p'; } }
+        for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const d = Math.hypot(x + .5 - 6.5, y + .5 - 6); if (d < 2.2) rows[y][x] = d < 1 ? 'h' : 'y'; }
+        return icon(rows.map(r => r.join('')), { p: '#f7a8c8', P: '#ffd6e6', y: '#f6c445', h: '#fff1a8' }, 'pp-trophy', '#3b2433');
+      }
+    },
+    winter: {
+      book: () => { const b = openBookRows(true); b.unshift('.nnn.n..nnnn.'); b[1] = 'nnnnnp.pnnnnn'; b.push('..i...i...i..');
+        return icon(b, { n: '#ffffff', p: '#fbf8ee', l: '#9fb3d6', s: '#7f9fc6', m: '#e94b4b', c: '#5fa8d9', k: '#3b7fb8', i: '#bfe3ff' }, 'pp-book', '#1d2b4d'); },
+      trophy: () => icon(['.n.......n.', 'nyyyyyyyyyn', ...cupRows.map(r => '.' + r + '.').slice(1)], { y: '#9fd8ff', h: '#ffffff', d: '#5fa8d9', n: '#ffffff' }, 'pp-trophy', '#1d2b4d')
+    },
+    ocean: {
+      book: () => icon(['..gggggggg...', '.gGpppppppgcc', '.gGplllllpgcc', '.gGpppppppgcc', '..gggggggg...'], { g: '#5fb08f', G: '#bde8d4', p: '#fbf3dc', l: '#c9a05a', c: '#a0703f' }, 'pp-book', '#174b52'),
+      trophy: () => icon(['.cCc.cCc.cCc.', '.bbbbbbbbbbb.', 'bBBBBBBBBBBBb', 'yyyyyyyyyyyyy', 'bbbbbykybbbbb', 'bBBBByyyBBBBb', 'bBBBBBBBBBBBb', 'bBBBBBBBBBBBb', 'yyyyyyyyyyyyy'],
+        { b: '#7d5430', B: '#a0703f', y: '#f2c14e', k: '#3b2a1a', c: '#f6c445', C: '#fff1a8' }, 'pp-trophy', '#174b52')
+    },
+    halloween: {
+      book: () => { const b = openBookRows(true); b[2] = b[2].slice(0, 8) + 'eex' + b[2].slice(11); b[3] = b[3].slice(0, 8) + 'exe' + b[3].slice(11);
+        return icon(b, { p: '#efe3c2', l: '#8a6a45', s: '#6b4f8a', m: '#5fd38a', c: '#5b2a86', k: '#3b1a5a', e: '#ffffff', x: '#e94b4b' }, 'pp-book', '#0d0814'); },
+      trophy: () => icon(['...kkkkkkk...', '..k.......k..', '.k..c.C.c..k.', 'ooooooooooooo', 'oOyyOOOOOyyOo', 'oOOyOOOOOyOOo', 'oOOOOOyOOOOOo', 'oOyyyyyyyyyOo', '.oOyOyOyOyOo.', '..ooooooooo..'],
+        { o: '#c95a26', O: '#f08a2c', y: '#ffe27a', k: '#3b2a1a', c: '#a173e6', C: '#5fd38a' }, 'pp-trophy', '#0d0814', { y: 'pp-flicker' })
+    },
+    tet: {
+      book: () => icon(scrollRows, { p: '#e2332f', l: '#f2b705', E: '#f2b705', k: '#5e080c' }, 'pp-book', '#2a0a0a'),
+      trophy: () => icon(['..yy.....yy..', '.yHHy...yHHy.', '.yHHHyyyHHHy.', 'yyHHHHHHHHHyy', 'yYYYYYYYYYYYy', 'yYYYYYYYYYYYy', '.ddddddddddd.'], { y: '#f2b705', H: '#fff1a8', Y: '#f6c445', d: '#c48a1d' }, 'pp-trophy', '#2a0a0a')
+    },
+    galaxy: {
+      book: () => icon(['kkkkkkkkkkkkk', 'kbbbbbbbbbbbk', 'kbCCbbbbbbbbk', 'kbbbbCCCCbbbk', 'kbCCbbbbbbbbk', 'kbbbbCCCbbbbk', 'kbbbbbbbbbbbk', 'kkkkkkwkkkkkk'], { k: '#4a5272', b: '#2a4fa8', C: '#7fe6ff', w: '#eef1fb' }, 'pp-book', '#05051a', { C: 'pp-blink' }),
+      trophy: () => icon([...starRows, '....ppp....', '...ppppp...'], { y: '#b9a6ff', h: '#eef1fb', p: '#6b7598' }, 'pp-trophy', '#05051a')
+    }
+  };
+  function themedIcon(kind, theme) {
+    if (!theme || !ICONS[theme]) return kind === 'trophy' ? trophy() : book();
+    const key = 'icon-' + theme + kind;
+    if (!cache.has(key)) cache.set(key, ICONS[theme][kind]());
+    return cache.get(key);
+  }
+
+  window.PixelPedestal = { pedestal: themedPedestal, themes: Object.keys(THEMED), book: t => themedIcon('book', t), trophy: t => themedIcon('trophy', t), check, lock };
 })();

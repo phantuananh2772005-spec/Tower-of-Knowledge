@@ -446,6 +446,8 @@
     container.querySelectorAll('.garden-node').forEach(node => {
       node.querySelectorAll(':scope > .pp-base, :scope > .pp-extra').forEach(el => el.remove());
       node.insertAdjacentHTML('afterbegin', PX.pedestal(node.classList.contains('is-boss'), name));
+      const old = node.querySelector(':scope > .pp-icon');
+      if (old) old.outerHTML = node.classList.contains('is-boss') ? PX.trophy(name) : PX.book(name);
     });
   }
   function dress(container, name) {
