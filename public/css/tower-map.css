@@ -204,50 +204,67 @@
 .is-pixel .garden-stop .garden-node, .is-pixel .garden-stop .garden-node.is-boss { background: none; border: 0; box-shadow: none; }
 
 /* ---------- Nền pixel (js/pixel-map.js) ---------- */
-.is-pixel-ground { background: #a6d873; }
+/* ---------- Nền bản đồ theo chủ đề (js/pixel-map.js) ---------- */
 .is-pixel-ground .garden-trail { display: none; }
 .is-pixel-ground .garden-chapter { overflow: hidden; }
 .pm-ground { position: absolute; left: 0; top: 0; z-index: 0; image-rendering: pixelated; pointer-events: none; }
 .pm-fx { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
-.pm-fx > i { position: absolute; display: block; animation-play-state: paused; }
-.pm-live .pm-fx > i { animation-play-state: running; }
-/* Đèn máy chủ nháy, sóng ăng-ten, đèn đường */
-.pm-led { width: 3px; height: 3px; background: #5dff8a; box-shadow: 0 0 6px #5dff8a; animation: pm-blink 1.4s steps(1) var(--d) infinite; }
-.pm-wave { width: 21px; height: 9px; margin-left: -10px; margin-top: -12px; border: 3px solid #4aa3ff; border-bottom: 0; border-radius: 0; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); opacity: 0; animation: pm-wave 1.8s steps(3) infinite; }
-.pm-glow { width: 36px; height: 36px; margin: -18px 0 0 -18px; background: radial-gradient(#ffe27a88, transparent 70%); opacity: 0; }
-/* Theo mùa: bướm, lấp lánh, lá rơi, tuyết */
-.pm-butterfly { width: 6px; height: 3px; background: linear-gradient(90deg, #f7a8c8 33%, #1d2b4d 33% 66%, #f7a8c8 66%); animation: pm-flutter var(--s) steps(8) var(--d) infinite; }
-.pm-sparkle { width: 3px; height: 3px; background: #fffbe0; opacity: 0; animation: pm-twinkle 3s steps(2) var(--d) infinite; }
-.pm-leaf { width: 6px; height: 3px; background: #f08a2c; animation: pm-fall var(--s) steps(10) var(--d) infinite; }
-.pm-snow { width: 3px; height: 3px; background: #fff; box-shadow: 0 0 0 1px #c9d6e055; animation: pm-fall var(--s) steps(12) var(--d) infinite; }
-.pm-firefly { display: none !important; width: 3px; height: 3px; background: #fff38a; box-shadow: 0 0 8px 2px #fff38a99; animation: pm-firefly 4s steps(6) var(--d) infinite; }
-@keyframes pm-blink { 0%, 60% { opacity: 1 } 61%, 100% { opacity: .15 } }
-@keyframes pm-wave { 0% { opacity: 0; transform: scale(.6) } 40% { opacity: 1 } 100% { opacity: 0; transform: scale(1.3) } }
-@keyframes pm-flutter { 0% { transform: translate(0, 0) scaleX(1) } 25% { transform: translate(9px, -6px) scaleX(.4) } 50% { transform: translate(18px, 0) scaleX(1) } 75% { transform: translate(9px, 6px) scaleX(.4) } 100% { transform: translate(0, 0) scaleX(1) } }
-@keyframes pm-twinkle { 0%, 70% { opacity: 0 } 80% { opacity: 1 } 100% { opacity: 0 } }
-@keyframes pm-fall { 0% { transform: translate(0, -30px); opacity: 0 } 15% { opacity: 1 } 100% { transform: translate(24px, 120px); opacity: 0 } }
-@keyframes pm-firefly { 0%, 100% { opacity: .2; transform: translate(0, 0) } 50% { opacity: 1; transform: translate(6px, -9px) } }
-/* Đêm: nền tối lại, đèn sáng, đom đóm */
-.dark .is-pixel-ground { background: #2d4a3a; }
-.dark .pm-style-seasons .pm-ground { filter: brightness(.5) saturate(.85) hue-rotate(8deg); }
-.dark .pm-firefly { display: block !important; }
-.dark .pm-glow { opacity: 1; }
-.dark .pm-butterfly, .dark .pm-sparkle { display: none; }
-@media (prefers-reduced-motion: reduce) { .pm-fx > i { animation: none !important; } .pm-butterfly, .pm-leaf, .pm-snow, .pm-sparkle, .pm-wave { display: none; } }
+.pm-fx > i { position: absolute; display: block; animation-play-state: paused !important; }
+.pm-live .pm-fx > i { animation-play-state: running !important; }
+.pm-a { image-rendering: pixelated; background-repeat: no-repeat; }
+/* đi ngang qua màn hình; vỗ cánh = đổi khung hình */
+.pm-drift { animation: pm-drift var(--s) linear var(--d) infinite; }
+.pm-drift.pm-flap { animation: pm-drift var(--s) linear var(--d) infinite, pm-flap .5s steps(2) infinite; }
+.pm-ghost { opacity: .75; animation: pm-drift var(--s) linear var(--d) infinite, pm-bob 3s ease-in-out infinite; }
+.pm-ufo { animation: pm-drift var(--s) linear var(--d) infinite, pm-bob 2.4s steps(4) infinite; }
+.pm-bat { filter: drop-shadow(0 0 1px #c9b6f2) drop-shadow(0 0 3px #b59be066); }
+.pm-float { animation: pm-bob 4s ease-in-out var(--d) infinite; }
+@keyframes pm-drift { from { transform: translateX(0); } to { transform: translateX(var(--dx)); } }
+@keyframes pm-flap { from { background-position-x: 0; } to { background-position-x: var(--fw); } }
+@keyframes pm-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -8px; } }
+/* rơi: cánh hoa, tuyết, cánh mai */
+.pm-petal, .pm-snow, .pm-mai { width: 6px; height: 3px; opacity: 0; animation: pm-fall var(--s) linear var(--d) infinite; }
+.pm-petal { background: #f7a8c8; box-shadow: 3px 3px 0 -0px #ffc6db00; }
+.pm-snow { width: 3px; height: 3px; background: #fff; box-shadow: 0 0 0 1px #a9c3d955; }
+.pm-mai { width: 3px; height: 3px; background: #ffd23f; }
+@keyframes pm-fall { 0% { transform: translate(0, -40px); opacity: 0 } 12% { opacity: 1 } 50% { transform: translate(18px, 60px) } 88% { opacity: 1 } 100% { transform: translate(0, 160px); opacity: 0 } }
+/* lấp lánh */
+.pm-star, .pm-glint { width: 3px; height: 3px; background: #fff; opacity: .2; animation: pm-twinkle 3s steps(2) var(--d) infinite; }
+.pm-glint { width: 6px; background: #e9fbff; }
+@keyframes pm-twinkle { 0%, 60% { opacity: .15 } 70%, 85% { opacity: 1 } 100% { opacity: .15 } }
+.pm-flame { width: 30px; height: 30px; margin: -15px 0 0 -15px; background: radial-gradient(#ffd34d66, transparent 65%); animation: pm-flick 1.6s steps(3) var(--d) infinite; }
+@keyframes pm-flick { 0%, 100% { opacity: .9 } 40% { opacity: .55 } 70% { opacity: 1 } }
+/* cá nhảy lên khỏi mặt nước */
+.pm-jump { opacity: 0; animation: pm-jump 7s steps(14) var(--d) infinite; }
+@keyframes pm-jump { 0%, 70% { opacity: 0; transform: translate(0, 0) rotate(-30deg) } 72% { opacity: 1 } 85% { transform: translate(24px, -30px) rotate(0deg) } 98% { opacity: 1; transform: translate(48px, 0) rotate(40deg) } 100% { opacity: 0 } }
+/* sao băng */
+.pm-shoot { width: 48px; height: 3px; background: linear-gradient(90deg, transparent, #ffffff); opacity: 0; transform: rotate(-24deg); animation: pm-shoot 9s linear var(--d) infinite; }
+@keyframes pm-shoot { 0%, 88% { opacity: 0; translate: 0 0 } 90% { opacity: 1 } 100% { opacity: 0; translate: 160px 70px } }
+/* pháo hoa (Tết, chế độ tối) */
+.pm-firework { width: 3px; height: 3px; border-radius: 0; opacity: 0; animation: pm-burst 6s steps(6) var(--d) infinite;
+  box-shadow: 0 -18px #ffd23f, 0 18px #ffd23f, -18px 0 #ff6b6b, 18px 0 #ff6b6b, 13px 13px #ffe27a, -13px -13px #ffe27a, 13px -13px #ff6b6b, -13px 13px #ff6b6b; }
+@keyframes pm-burst { 0%, 80% { opacity: 0; transform: scale(.3) } 85% { opacity: 1 } 100% { opacity: 0; transform: scale(1.4) } }
+@media (prefers-reduced-motion: reduce) { .pm-fx > i { animation: none !important; } .pm-drift, .pm-petal, .pm-snow, .pm-mai, .pm-jump, .pm-shoot, .pm-firework { display: none; } }
 
-.pm-window { width: 12px; height: 12px; background: #ffd34d; opacity: 0; box-shadow: 0 0 10px #ffd34d; }
-.dark .pm-window { opacity: .85; }
+/* Bệ theo chủ đề: màu nằm trong hình; chưa mở thì xám đi, đang hover thì sáng lên */
+.is-pixel .pp-themed { filter: drop-shadow(0 3px 0 #0000002a); }
+.is-pixel .pp-extra { position: absolute; left: 50%; transform: translateX(-50%); pointer-events: none; }
+.is-pixel .is-locked .pp-themed, .is-pixel .is-locked .pp-extra { filter: saturate(.3) brightness(.97); opacity: .85; }
+.pp-flicker { animation: pp-flicker 1.8s steps(3) infinite; }
+.pp-blink { animation: pp-blink 1.4s steps(1) infinite; }
+.pp-blink2 { animation: pp-blink 1.4s steps(1) .7s infinite; }
+.is-locked .pp-flicker, .is-locked .pp-blink, .is-locked .pp-blink2 { animation: none; opacity: .4; }
+@keyframes pp-flicker { 0%, 100% { opacity: 1 } 50% { opacity: .55 } }
+@keyframes pp-blink { 0%, 49% { opacity: 1 } 50%, 100% { opacity: .2 } }
+.is-pixel .pp-balloon { animation: pp-sway 4s ease-in-out infinite; transform-origin: 50% 100%; }
+@keyframes pp-sway { 0%, 100% { transform: translateX(-50%) translateY(0) } 50% { transform: translateX(-50%) translateY(-3px) } }
+.is-pixel .pp-dome { opacity: .55; }
+@media (prefers-reduced-motion: reduce) { .pp-flicker, .pp-blink, .pp-blink2, .is-pixel .pp-balloon { animation: none; } }
 /* Bệ chưa học: đá xanh trời, khỏi lẫn với cỏ */
 .is-pixel .is-open .garden-node:not([aria-current]):not(.is-boss) { --pp-t: #8fd0ef; --pp-h: #c4ecff; --pp-r: #5aa9d6; --pp-s: #3f86b8; --pp-d: #2a5f8c; --pp-sh: #73bde3; }
 
 /* ---------- Bản đồ gọn: nền trơn, lối đi nhạt, vạch tách chương ---------- */
-.is-simple-ground, .is-simple-ground .garden-chapters { background: #f6f7f0; }
-.dark .is-simple-ground, .dark .garden-map .is-simple-ground { background: #1c2624; }
-.garden-map:has(> .is-simple-ground) { background: #f6f7f0; }
-.dark .garden-map:has(> .is-simple-ground) { background: #1c2624; }
-.pm-style-simple .pm-ground { opacity: .07; }
-.dark .pm-style-simple .pm-ground { filter: invert(1); opacity: .09; }
-.is-simple-ground .pm-fx { display: none; }
+.is-simple-ground, .is-simple-ground .garden-chapters, .garden-map:has(> .is-simple-ground) { background: var(--pm-bg, #cfe8fb); }
 /* Tên chương thành một vạch ngang có chữ ở giữa */
 .is-simple-ground .garden-chapter-heading {
   left: 24px; right: 24px; top: 22px; padding: 0; gap: 12px; justify-content: center;
@@ -310,7 +327,11 @@
 }
 }
 
-/* Kiểu C: bầu trời theo chương. Chương ban đêm đổi chữ vạch chương sang màu sáng. */
-.pm-style-sky .garden-chapter.pm-night .garden-chapter-heading { color: #c9d3ff; }
-.pm-style-sky .garden-chapter.pm-night .garden-chapter-heading h3 { color: #fff; }
-.pm-style-sky .garden-chapter.pm-night .garden-stop-label > span:not(.garden-stars) { color: #e6ebff; text-shadow: 0 1px 2px #0008; }
+/* Nền tối (đêm, Bí Ngô, Ngân Hà): chữ sáng, nhãn chặng nền tối */
+.pm-night .garden-chapter-heading { color: #c9d3ff; }
+.pm-night .garden-chapter-heading h3 { color: #fff; }
+.pm-night .garden-chapter-heading::before, .pm-night .garden-chapter-heading::after { opacity: .35; }
+.is-simple-ground.pm-night .garden-stars, .is-simple-ground.pm-night .garden-stop-label strong { background: #1b1830; color: #f2eeff; box-shadow: 0 0 0 1px #ffffff22; }
+.is-simple-ground.pm-night .garden-stars small { color: #c9c3e6; }
+.pm-night .garden-stop-label > span:not(.garden-stars) { color: #e6ebff; text-shadow: 0 1px 2px #000a; }
+.garden-map.pm-night .garden-finish { color: #e6ebff; }
