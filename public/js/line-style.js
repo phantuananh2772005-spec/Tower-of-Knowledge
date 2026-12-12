@@ -1,6 +1,6 @@
-// Kiểu đường ngăn giữa các khối (css/line-styles.css). Xem thử: ?lines=tone | shadow | fade | pixel (được nhớ lại).
+// Kiểu đường ngăn giữa các khối (css/line-styles.css). Xem thử: ?lines=tone | shadow | fade | pixel | theme (được nhớ lại).
 (() => {
-  const STYLES = ['tone', 'shadow', 'fade', 'pixel'], KEY = 'tok-line-style';
+  const STYLES = ['tone', 'shadow', 'fade', 'pixel', 'theme'], KEY = 'tok-line-style';
   let pick = null;
   try {
     const asked = new URLSearchParams(location.search).get('lines');
