@@ -220,7 +220,8 @@
   }
   function disc(ctx, cx, cy, r) { for (let dy = -r; dy <= r; dy++) { const w = Math.floor(Math.sqrt(r * r - dy * dy + .3)); ctx.fillRect(Math.round(cx - w), Math.round(cy + dy), w * 2 + 1, 1); } }
 
-  function paintSection(section, subject, index, detail) {
+  function paintSection(section, subject, index, style) {
+    const detail = style === 'seasons';
     const season = section.dataset.season || 'spring', P = SEASONS[season];
     const W = Math.ceil(section.clientWidth / S), H = Math.ceil(section.clientHeight / S);
     if (!W || !H) return;
@@ -255,10 +256,13 @@
         samples.push({ x: u * u * u * a.x + 3 * u * u * t * a.x + 3 * u * t * t * b.x + t * t * t * b.x, y: u * u * u * a.y + 3 * u * u * t * my + 3 * u * t * t * my + t * t * t * b.y }); }
     }
     if (!detail) {
+      section.querySelector(':scope > .pm-fx')?.remove();
+      const dark = document.documentElement.classList.contains('dark');
+      if (style === 'sky') { paintSky(ctx, W, H, index, dark, samples, section); return; }
+      if (style === 'notebook') { paintNotebook(ctx, W, H, index, dark, samples); return; }
       // Simple style: the ground is a plain colour from CSS; only a calm pixel path is drawn.
       // Drawn opaque; CSS sets its strength (and flips it to light in dark mode).
       ctx.fillStyle = '#1d2b4d'; samples.forEach(p => disc(ctx, p.x, p.y + 1, 6));
-      section.querySelector(':scope > .pm-fx')?.remove();
       return;
     }
     ctx.fillStyle = P.edge; samples.forEach(p => disc(ctx, p.x, p.y + 1, 7));
@@ -333,11 +337,71 @@
     canvas.after(layer);
   }
 
-  let io = null, ro = null;
-  function paint(container, slug, detail = false) {
+  // C. Sky: each chapter is a time of day, from dawn to night, as you climb. Stepped bands, a few clouds or stars.
+  const SKY = [
+    ['#ffe3c4', '#ffeed6', '#fff6e8'],   // dawn
+    ['#cdeaff', '#def2ff', '#eef8ff'],   // day
+    ['#f8c7a5', '#e9b6c6', '#cfaed9'],   // dusk
+    ['#2d3770', '#262f63', '#1f2754']    // night
+  ];
+  const SKY_DARK = [['#26305e', '#222a55', '#1d244b'], ['#1f2a52', '#1b2549', '#172041'], ['#2a2450', '#251f48', '#201a40'], ['#151a3a', '#121633', '#0f132c']];
+  function cloudAt(ctx, x, y, w, color) {
+    ctx.fillStyle = color;
+    ctx.fillRect(x + 2, y, w - 4, 1); ctx.fillRect(x, y + 1, w, 3); ctx.fillRect(x + 1, y + 4, w - 2, 1);
+    ctx.fillRect(x + Math.floor(w / 3), y - 2, Math.floor(w / 3), 2);
+  }
+  function paintSky(ctx, W, H, index, dark, samples, section) {
+    const pal = (dark ? SKY_DARK : SKY)[index % 4], night = dark || index % 4 === 3;
+    section.classList.toggle('pm-night', night);
+    const band = Math.ceil(H / pal.length);
+    pal.forEach((c, i) => { ctx.fillStyle = c; ctx.fillRect(0, i * band, W, band + 1); });
+    // dithered seams between bands
+    for (let i = 1; i < pal.length; i++) for (let y = -3; y < 3; y++) for (let x = 0; x < W; x++)
+      if ((x + y) % 2 === 0 && hash(x, y, i) < .5) { ctx.fillStyle = y < 0 ? pal[i] : pal[i - 1]; ctx.fillRect(x, i * band + y, 1, 1); }
+    const r = rng(index * 31 + W);
+    if (night) for (let i = 0; i < W * H / 900; i++) { ctx.fillStyle = r() < .8 ? '#ffffff' : '#ffe27a'; const x = Math.floor(r() * W), y = Math.floor(r() * H); ctx.fillRect(x, y, 1, 1); if (r() < .15) { ctx.fillRect(x - 1, y, 3, 1); ctx.fillRect(x, y - 1, 1, 3); } }
+    else for (let i = 0; i < W * H / 14000 + 2; i++) { const w = 10 + Math.floor(r() * 12); cloudAt(ctx, Math.floor(r() * (W - w)), 30 + Math.floor(r() * (H - 40)), w, '#ffffff'); }
+    // the path as floating stepping stones
+    ctx.fillStyle = night ? '#ffffff30' : '#ffffffb0';
+    samples.forEach((p, i) => { if (i % 4 === 0) { ctx.fillRect(Math.round(p.x) - 3, Math.round(p.y), 6, 2); } });
+  }
+  // D. Notebook: squared paper, a red margin line and the path drawn as a pencil dash line.
+  function paintNotebook(ctx, W, H, index, dark, samples) {
+    ctx.fillStyle = dark ? '#1f2422' : '#fbf8ef'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = dark ? '#2b3330' : '#e9e3cf';
+    for (let x = 4; x < W; x += 8) ctx.fillRect(x, 0, 1, H);
+    for (let y = 4; y < H; y += 8) ctx.fillRect(0, y, W, 1);
+    ctx.fillStyle = dark ? '#6b3a3a' : '#f1a7a0'; ctx.fillRect(Math.min(26, Math.floor(W * .06)), 0, 1, H);
+    ctx.fillStyle = dark ? '#8fa0bf' : '#5b6b8c';
+    samples.forEach((p, i) => { if (i % 6 < 3) ctx.fillRect(Math.round(p.x) - 1, Math.round(p.y), 2, 2); });
+    // a few pencil doodles in the margins
+    const r = rng(index * 53 + W), doodles = [
+      ['..x..', '.xxx.', 'xxxxx', '.x.x.'], ['....x', '...x.', 'x.x..', '.x...'], ['.xx.', 'x..x', 'x..x', '.xx.'], ['x...x', '.x.x.', '..x..', '.x.x.', 'x...x']
+    ];
+    ctx.fillStyle = dark ? '#55625d' : '#c9c1a6';
+    for (let i = 0; i < Math.max(3, W * H / 9000); i++) {
+      const d = doodles[Math.floor(r() * doodles.length)], side = r() < .5, x = side ? Math.floor(r() * W * .22) + 30 : W - Math.floor(r() * W * .22) - 8, y = 34 + Math.floor(r() * (H - 44));
+      d.forEach((row, yy) => [...row].forEach((c, xx) => { if (c === 'x') ctx.fillRect(x + xx, y + yy, 1, 1); }));
+    }
+  }
+
+  let io = null, ro = null, mo = null;
+  const STYLES = ['simple', 'seasons', 'sky', 'notebook'];
+  function paint(container, slug, style) {
+    // Xem thử kiểu khác: thêm ?mapstyle=sky (simple | seasons | sky | notebook) vào địa chỉ, lựa chọn được nhớ lại.
+    const asked = new URLSearchParams(location.search).get('mapstyle');
+    if (STYLES.includes(asked)) localStorage.setItem('tok-map-style', asked);
+    style = STYLES.includes(style) ? style : (STYLES.includes(localStorage.getItem('tok-map-style')) ? localStorage.getItem('tok-map-style') : 'simple');
     const subject = subjectOf(slug);
     container.classList.add('is-pixel-ground');
-    container.classList.toggle('is-simple-ground', !detail);
+    container.classList.toggle('is-simple-ground', style !== 'seasons');
+    STYLES.forEach(name => container.classList.toggle('pm-style-' + name, name === style));
+    // Sky and notebook choose their colours when painting, so repaint on light/dark change.
+    mo?.disconnect();
+    if (style === 'sky' || style === 'notebook') {
+      mo = new MutationObserver(() => container.querySelectorAll('.garden-chapter').forEach(s => { s.dataset.pmPainted = ''; if (s.classList.contains('pm-live')) { paintSection(s, subject, [...container.querySelectorAll('.garden-chapter')].indexOf(s), style); s.dataset.pmPainted = String(container.clientWidth); } }));
+      mo.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    }
     io?.disconnect();
     const root = document.getElementById('app-main-scroll');
     const sections = [...container.querySelectorAll('.garden-chapter')];
@@ -346,12 +410,12 @@
       const s = rec.target;
       s.classList.toggle('pm-live', rec.isIntersecting);
       if (rec.isIntersecting && s.dataset.pmPainted !== String(container.clientWidth)) {
-        paintSection(s, subject, sections.indexOf(s), detail);
+        paintSection(s, subject, sections.indexOf(s), style);
         s.dataset.pmPainted = String(container.clientWidth);
       }
     }), { root, rootMargin: '400px 0px' });
     sections.forEach(s => io.observe(s));
   }
 
-  window.PixelMap = { paint };
+  window.PixelMap = { paint, STYLES };
 })();

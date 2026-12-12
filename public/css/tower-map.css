@@ -229,7 +229,7 @@
 @keyframes pm-firefly { 0%, 100% { opacity: .2; transform: translate(0, 0) } 50% { opacity: 1; transform: translate(6px, -9px) } }
 /* Đêm: nền tối lại, đèn sáng, đom đóm */
 .dark .is-pixel-ground { background: #2d4a3a; }
-.dark .pm-ground { filter: brightness(.5) saturate(.85) hue-rotate(8deg); }
+.dark .pm-style-seasons .pm-ground { filter: brightness(.5) saturate(.85) hue-rotate(8deg); }
 .dark .pm-firefly { display: block !important; }
 .dark .pm-glow { opacity: 1; }
 .dark .pm-butterfly, .dark .pm-sparkle { display: none; }
@@ -245,8 +245,8 @@
 .dark .is-simple-ground, .dark .garden-map .is-simple-ground { background: #1c2624; }
 .garden-map:has(> .is-simple-ground) { background: #f6f7f0; }
 .dark .garden-map:has(> .is-simple-ground) { background: #1c2624; }
-.is-simple-ground .pm-ground { opacity: .07; }
-.dark .is-simple-ground .pm-ground { filter: invert(1); opacity: .09; }
+.pm-style-simple .pm-ground { opacity: .07; }
+.dark .pm-style-simple .pm-ground { filter: invert(1); opacity: .09; }
 .is-simple-ground .pm-fx { display: none; }
 /* Tên chương thành một vạch ngang có chữ ở giữa */
 .is-simple-ground .garden-chapter-heading {
@@ -309,3 +309,8 @@
   #view-saga .garden-chapter { scroll-margin-top: 118px; }
 }
 }
+
+/* Kiểu C: bầu trời theo chương. Chương ban đêm đổi chữ vạch chương sang màu sáng. */
+.pm-style-sky .garden-chapter.pm-night .garden-chapter-heading { color: #c9d3ff; }
+.pm-style-sky .garden-chapter.pm-night .garden-chapter-heading h3 { color: #fff; }
+.pm-style-sky .garden-chapter.pm-night .garden-stop-label > span:not(.garden-stars) { color: #e6ebff; text-shadow: 0 1px 2px #0008; }
