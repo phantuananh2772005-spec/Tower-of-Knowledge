@@ -27,3 +27,10 @@ html.scenic-skin.dark{--background:#1f2a2e;--card:#29363b;--foreground:#ece6da;-
 .scenic-skin:not([data-scenic-theme="halloween"]) #app-sidebar{background-size:256px auto}
 .scenic-skin:not([data-scenic-theme="halloween"]) #hub-courses-card:after{background-size:auto 125%;background-position:right bottom}
 @media(max-width:767px){.scenic-skin:not([data-scenic-theme="halloween"]) #hub-welcome-card:before{background-size:150px auto,125px auto;background-position:right top,right bottom}.scenic-skin:not([data-scenic-theme="halloween"]) #hub-courses-card:after{background-size:150px auto;background-position:right top}}
+/* Menu trái và thanh trên cùng: màu trơn, không ảnh nền (người dùng muốn gọn, đỡ rối mắt). */
+.scenic-skin #app-topbar,.scenic-skin.dark #app-topbar{background-image:none}
+.scenic-skin #app-topbar{background-color:#faf6ed;border-color:#e6ddcc}
+.scenic-skin.dark #app-topbar{background-color:#1d2927;border-color:#33443f}
+.scenic-skin.dark #app-topbar #topbar-title{text-shadow:none}
+.scenic-skin #app-sidebar,.scenic-skin.dark #app-sidebar{background-image:none}
+.scenic-skin.dark #app-sidebar{background-color:#1d2927}
