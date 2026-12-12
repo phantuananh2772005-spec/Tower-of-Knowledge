@@ -2348,12 +2348,17 @@
           <p id="step-review-label"></p>
           <h2 id="step-review-title"></h2>
           <div id="result-book-stars"></div>
-          <strong id="step-review-score"></strong>
-          <p id="step-review-detail"></p>
-          <p id="step-review-record" class="text-sm mt-2" role="status"></p>
-          <button type="button" id="step-review-action"></button>
-          <details id="step-review-mistakes"><summary></summary><ol></ol></details>
-          <form method="dialog"><button>Về bản đồ</button></form>
+          <div class="result-score">
+            <strong id="step-review-score"></strong>
+            <div id="result-book-meter" class="result-meter" aria-hidden="true"><i></i><b style="--at:70%" data-label="70%"></b><b style="--at:80%" data-label="80%"></b><b style="--at:95%" data-label="95%"></b></div>
+            <p id="step-review-detail"></p>
+            <p id="step-review-record" class="text-sm mt-2" role="status"></p>
+          </div>
+          <div class="result-actions">
+            <button type="button" id="step-review-action"></button>
+            <details id="step-review-mistakes"><summary></summary><ol></ol></details>
+            <form method="dialog"><button>Về bản đồ</button></form>
+          </div>
         </section>
       </div>
     </dialog>
@@ -7901,7 +7906,7 @@
       const starRow = document.getElementById('result-book-stars');
       starRow.replaceChildren(...[0, 1, 2].map(index => {
         const star = document.createElement('span');
-        star.textContent = index < stars ? '★' : '☆';
+        star.textContent = '★';
         star.className = index < stars ? 'result-star earned' : 'result-star';
         star.style.setProperty('--star-delay', (index * 120 + 160) + 'ms');
         star.setAttribute('aria-hidden', 'true');
@@ -7909,6 +7914,8 @@
       }));
       starRow.setAttribute('aria-label', stars + ' trên 3 sao');
       document.getElementById('step-review-score').textContent = `${result.correct_count}/${result.question_count} câu đúng`;
+      const meterPercent = result.question_count ? Math.round(result.correct_count / result.question_count * 100) : 0;
+      document.getElementById('result-book-meter').style.setProperty('--score', Math.min(100, Math.max(0, meterPercent)) + '%');
       document.getElementById('step-review-detail').textContent = result.passed
         ? (next ? 'Có thể vào chặng ' + result.current_step + '.' : result.completed ? 'Mục này đã hoàn thành.' : 'Đã ghi nhận kết quả.')
         : `Cần đúng ${required}/${result.question_count} câu trong một lượt (70%). Còn thiếu ${required - result.correct_count} câu.`;
