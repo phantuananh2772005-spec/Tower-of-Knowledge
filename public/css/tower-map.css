@@ -138,3 +138,67 @@
 @media (prefers-reduced-motion: reduce) {
   .garden-chip, .garden-jump-wrap, .garden-jump-wrap.is-away { transition: none; }
 }
+
+/* ---------- Bệ pixel (js/pixel-pedestal.js) ----------
+   Bệ đá nhìn nghiêng: mặt trên hình elip, thân bên dưới, viền 1px cùng màu với nút sáng/tối pixel.
+   Pet đứng hẳn trên mặt bệ, chân chạm bóng đổ; sách và cúp đặt trên mặt bệ chứ không lơ lửng. */
+.is-pixel .garden-node {
+  display: block; position: relative; width: 96px; height: 51px; padding: 0;
+  background: none; border: 0; border-radius: 0; box-shadow: none; overflow: visible;
+  --pp-o: #1d2b4d;
+  --pp-t: #8acb6a; --pp-h: #b8e68e; --pp-r: #5ea24e; --pp-s: #4b8a43; --pp-d: #33673a; --pp-sh: #6cae58;
+}
+.is-pixel .garden-node:hover { filter: brightness(1.06); transform: translateY(-2px); }
+.is-pixel .garden-node.is-boss { width: 114px; height: 57px; }
+.is-pixel .pp-base { position: absolute; left: 0; top: 0; filter: drop-shadow(0 3px 0 #2a3a2240); }
+.pp-o { fill: var(--pp-o); } .pp-t { fill: var(--pp-t); } .pp-h { fill: var(--pp-h); } .pp-r { fill: var(--pp-r); }
+.pp-s { fill: var(--pp-s); } .pp-d { fill: var(--pp-d); } .pp-sh { fill: var(--pp-sh); }
+
+/* Trạng thái: đã qua = đá kem ấm, chưa mở = đá xám, đang học = ngọc lục bảo, thử thách = vàng */
+.is-pixel .is-done .garden-node { --pp-t: #f1dc9c; --pp-h: #fff3c4; --pp-r: #d8b863; --pp-s: #bf9850; --pp-d: #8f6c34; --pp-sh: #dfc47e; }
+.is-pixel .is-locked .garden-node { --pp-t: #c9cebe; --pp-h: #e1e4d8; --pp-r: #aab09e; --pp-s: #959b87; --pp-d: #737966; --pp-sh: #b6bca9; }
+.is-pixel .garden-node[aria-current] { --pp-t: #34c48b; --pp-h: #7ae6b6; --pp-r: #17a06d; --pp-s: #138058; --pp-d: #0b5e40; --pp-sh: #22a575; }
+.is-pixel .garden-node.is-boss { --pp-t: #efbd52; --pp-h: #ffe08a; --pp-r: #cc932d; --pp-s: #a87522; --pp-d: #77521a; --pp-sh: #d9a23e; }
+.is-pixel .is-locked .garden-node.is-boss { --pp-t: #cfcbb2; --pp-h: #e6e3cf; --pp-r: #b0ab8f; --pp-s: #9a957a; --pp-d: #77735d; --pp-sh: #bcb79c; }
+.is-pixel .garden-node[aria-current]::after { display: none; }
+
+/* Sách, cúp: đặt trên mặt bệ */
+.pi-o { fill: var(--pp-o); } .pi-c { fill: #2f62c0; } .pi-k { fill: #1f4590; } .pi-p { fill: #fbf8ee; } .pi-l { fill: #9fb3d6; } .pi-m { fill: #f08a2c; }
+.pt-y { fill: #f6c445; } .pt-h { fill: #fff1a8; } .pt-d { fill: #c48a1d; }
+.is-pixel .pp-icon { position: absolute; left: 50%; transform: translateX(-50%); bottom: 28px; pointer-events: none; }
+.is-pixel .is-boss .pp-icon { bottom: 32px; }
+.is-pixel .is-locked .pp-icon { filter: grayscale(.85) brightness(1.05); opacity: .75; }
+
+/* Pet đang học: to gấp rưỡi, đứng trên bóng đổ giữa mặt bệ */
+.is-pixel .garden-node .garden-pet {
+  position: absolute; inset: auto; left: 50%; bottom: 22px; width: 104px; height: 104px;
+  transform: translateX(-50%); display: block; pointer-events: none;
+}
+.is-pixel .garden-node .garden-pet #roadmap-pet-avatar {
+  position: absolute; inset: 0; width: 100%; height: 100%; transform: none; display: block;
+}
+.is-pixel .garden-node .garden-pet #roadmap-pet-avatar > img {
+  width: 100% !important; height: 100% !important; object-fit: contain; object-position: 50% 100%;
+  filter: drop-shadow(0 1px 0 #1d2b4d40);
+}
+.is-pixel .garden-current-speech {
+  left: calc(50% + 44px); bottom: 62px; transform: none; border-radius: 0; border: 2px solid var(--pp-o);
+  background: #fffdf1; color: #1d2b4d; box-shadow: 3px 3px 0 #1d2b4d33; padding: 4px 8px;
+}
+.dark .is-pixel .garden-current-speech { background: #20392d; color: #eeeadd; }
+
+/* Huy hiệu pixel: dấu tích, ổ khoá */
+.is-pixel .garden-node-badge { right: -6px; bottom: 6px; width: auto; height: auto; border: 0; border-radius: 0; background: none; }
+.is-pixel .garden-node-badge svg { width: 27px; height: auto; display: block; fill: initial; stroke: none; }
+.pb-g { fill: #3f9a4f; } .pb-w { fill: #fff; } .pb-l { fill: #e9e3c8; }
+
+/* Tối */
+.dark .is-pixel .garden-node { --pp-o: #0b1222; filter: brightness(.92); }
+.dark .is-pixel .pp-base { filter: drop-shadow(0 3px 0 #00000055); }
+
+@media (max-width: 767px) {
+  .is-pixel .garden-node { transform: scale(.9); }
+  .is-pixel .garden-node:hover { transform: scale(.9) translateY(-2px); }
+}
+/* Bỏ nền tròn cũ ở mọi trạng thái (kể cả thử thách đang khoá) */
+.is-pixel .garden-stop .garden-node, .is-pixel .garden-stop .garden-node.is-boss { background: none; border: 0; box-shadow: none; }
