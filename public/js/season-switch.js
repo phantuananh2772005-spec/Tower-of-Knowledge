@@ -1,6 +1,63 @@
-// Day/night switch art (sun and moon). The old holiday variants were removed with the holiday-theme picker:
-// purchasable UI themes (js/ui-themes.js) replace them.
-(()=>{'use strict';const root='/assets/theme-switches/';
+// Day/night switch drawn as pixel art in one small inline SVG (no images to download).
+// The art is a 47x18 pixel grid shown at 2x; the motion is CSS (stepped transitions) in css/season-switch.css.
+// Light -> dark: the sun sets behind the hills, the sky goes through dusk to night,
+// a crescent moon rises and waxes to a full moon, stars come out, the tower window lights up.
+// Dark -> light plays it back: the moon wanes and sets, dawn, the sun rises, the clouds return.
+(()=>{'use strict';
+const W=47,H=18;
+const SUN={x:9.5,y:8.5},MOON={x:38.5,y:8.5};
+
+// Merge each row into runs of one colour so the SVG stays small.
+function px(fn,x0=0,x1=W-1,y0=0,y1=H-1){let s='';for(let y=y0;y<=y1;y++){let cur=null,start=0;for(let x=x0;x<=x1+1;x++){const c=x<=x1?fn(x,y):null;if(c!==cur){if(cur)s+=`<rect x="${start}" y="${y}" width="${x-start}" height="1" fill="${cur}"/>`;cur=c;start=x}}}return s}
+const dist=(x,y,c)=>Math.hypot(x+.5-c.x,y+.5-c.y);
+const dot=(x,y,c,o)=>`<rect x="${x}" y="${y}" width="1" height="1" fill="${c}"${o?` opacity="${o}"`:''}/>`;
+
+// Sky: six bands of three rows, the last row of each band dithered into the next.
+function sky(bands){return px((x,y)=>{const b=Math.floor(y/3);if(y%3===2&&b<bands.length-1&&(x+y)%2)return bands[b+1];return bands[Math.min(b,bands.length-1)]})}
+const DAY=['#3f97e3','#58a9ec','#73bcf2','#93cff6','#b5e0f8','#d4eefa'];
+const DUSK=['#2c2f78','#5a3e92','#9a4f9a','#d9637f','#f58c5c','#ffbb6a'];
+const NIGHT=['#0b1030','#111a3f','#17234f','#1e2d5f','#26386d','#30447a'];
+
+// Hills along the bottom, with the little tower of knowledge standing on them.
+const top=[];for(let x=0;x<W;x++)top[x]=H-Math.max(2,Math.round(3+Math.sin(x*.42)*.9+Math.sin(x*.17+2)*.9));
+const TX=[26,27,28],tBase=Math.min(...TX.map(x=>top[x]));
+function hills(hi,lo,tower){return px((x,y)=>{if(TX.includes(x)&&y>=tBase-4&&y<top[x])return tower;if(x===27&&y===tBase-5)return tower;if(y>=top[x])return y===top[x]?hi:lo;return null})}
+const WIN={x:27,y:tBase-3};
+
+// Sun: round disk with a highlight, a happy face, a dithered glow and two ray frames that blink in turn.
+function sunDisk(){return px((x,y)=>{const d=dist(x,y,SUN);if(d>4.6)return null;const dx=x+.5-SUN.x,dy=y+.5-SUN.y;if(d>3.8)return '#f39a1f';if(dx<-1&&dy<-1&&d<3.4)return '#fff4a8';return '#ffd23a'},3,16,2,15)}
+const FACE=[[7,7,'#8a4a12'],[11,7,'#8a4a12'],[7,9,'#8a4a12'],[11,9,'#8a4a12'],[8,10,'#8a4a12'],[9,10,'#8a4a12'],[10,10,'#8a4a12'],[6,8,'#ff8f6b'],[12,8,'#ff8f6b']];
+const sunGlow=px((x,y)=>{const d=dist(x,y,SUN);return d>4.6&&d<=5.8&&(x+y)%2===0?'#fff2a6':null},2,17,1,16);
+const RAY='#ffc52e';
+const raysA=[[9,1],[9,2],[9,15],[9,16],[2,8],[3,8],[15,8],[16,8],[4,3],[14,3],[4,13],[14,13]];
+const raysB=[[9,0],[9,17],[1,8],[17,8],[3,2],[4,3],[15,2],[14,3],[3,14],[4,13],[15,14],[14,13]];
+
+// Moon: lit pixels for four phases (crescent, half, gibbous, full). Each phase contains the one before,
+// so they stack without hiding each other. Craters are drawn only where a phase is lit.
+const R=5.4,CRATER=new Set(['36,6','37,6','36,7','40,10','39,4','37,11','38,11','41,7']);
+function moonPhase(t){return px((x,y)=>{const d=dist(x,y,MOON);if(d>R)return null;const dx=x+.5-MOON.x,dy=y+.5-MOON.y;const edge=t*R*Math.sqrt(Math.max(0,1-(dy/R)**2));if(dx<=edge)return null;if(CRATER.has(x+','+y))return '#cdc196';return d>4.5?'#d8cea0':'#f4edca'},32,45,2,15)}
+const moonDark=px((x,y)=>dist(x,y,MOON)<=R?'#34416f':null,32,45,2,15);
+const moonGlow=px((x,y)=>{const d=dist(x,y,MOON);return d>R&&d<=6.6&&(x+y)%2===0?'#9fb3e6':null},31,46,1,16);
+
+// Clouds (day) and stars (night). Stars 1, 4 and 6 twinkle.
+function cloud(x0,y0,rows){return px((x,y)=>{const r=rows[y-y0],c=r&&r[x-x0];return c==='#'?'#ffffff':c==='s'?'#d6ecfb':null},x0,x0+rows[0].length-1,y0,y0+rows.length-1)}
+const C1=['  ###    ',' ####### ','#########','sssssssss'],C2=[' ## ','####','ssss'];
+const STARS=[[3,2],[14,1],[21,6],[26,2],[17,11],[7,12],[30,4],[23,10],[44,15]];
+const plus=(x,y)=>dot(x,y,'#fffbe0')+dot(x-1,y,'#9fc4ff')+dot(x+1,y,'#9fc4ff')+dot(x,y-1,'#9fc4ff')+dot(x,y+1,'#9fc4ff');
+const star=([x,y],i)=>{const art=i===1||i===4?plus(x,y):dot(x,y,i%2?'#cfe6ff':'#fff6c8');return `<g class="ps-star" style="--i:${i}">${i===1||i===4||i===6?`<g class="ps-tw" style="--i:${i}">${art}</g>`:art}</g>`};
+
+const svg=`<svg class="ps-art" viewBox="0 0 ${W} ${H}" shape-rendering="crispEdges" aria-hidden="true" focusable="false">
+<g class="ps-sky-day">${sky(DAY)}</g><g class="ps-sky-dusk">${sky(DUSK)}</g><g class="ps-sky-night">${sky(NIGHT)}</g>
+<g class="ps-stars">${STARS.map(star).join('')}<g class="ps-shoot">${dot(20,3,'#ffffff')}${dot(21,2,'#cfe6ff',.8)}${dot(22,1,'#9fc4ff',.55)}${dot(23,0,'#9fc4ff',.3)}</g></g>
+<g class="ps-sun-rise"><g class="ps-bob"><g class="ps-sun-glow">${sunGlow}</g><g class="ps-rays-a">${raysA.map(([x,y])=>dot(x,y,RAY)).join('')}</g><g class="ps-rays-b">${raysB.map(([x,y])=>dot(x,y,RAY)).join('')}</g>${sunDisk()}${FACE.map(([x,y,c])=>dot(x,y,c)).join('')}</g></g>
+<g class="ps-moon-slot"><g class="ps-moon-rise"><g class="ps-bob"><g class="ps-moon-glow">${moonGlow}</g>${moonDark}<g class="ps-ph1">${moonPhase(.55)}</g><g class="ps-ph2">${moonPhase(0)}</g><g class="ps-ph3">${moonPhase(-.55)}</g><g class="ps-ph4">${moonPhase(-1.01)}</g></g></g></g>
+<g class="ps-clouds"><g class="ps-cloud1">${cloud(19,2,C1)}</g><g class="ps-cloud2">${cloud(13,11,C2)}</g><g class="ps-cloud3">${cloud(31,9,C2)}</g></g>
+<g class="ps-hills-day">${hills('#86d872','#5bb65a','#7466c4')}</g><g class="ps-hills-night">${hills('#2a3d66','#1a2747','#251f4d')}</g>
+<g class="ps-window-day">${dot(WIN.x,WIN.y,'#d7ecff')}</g><g class="ps-window">${dot(WIN.x,WIN.y,'#ffd96a')}</g>
+</svg>`;
+
 function sync(){const dark=document.documentElement.classList.contains('dark');for(const id of ['btn-theme-toggle','btn_m_more_theme']){const b=document.getElementById(id);if(!b)continue;b.setAttribute('role','switch');b.setAttribute('aria-checked',String(dark));b.setAttribute('aria-label',dark?'Đang tối, chuyển sang sáng':'Đang sáng, chuyển sang tối')}}
-function render(){document.querySelectorAll('.season-switch').forEach(el=>{el.dataset.theme='sky';el.style.setProperty('--switch-day',`url("${root}day.webp")`);el.style.setProperty('--switch-night',`url("${root}night.webp")`);el.innerHTML=`<span class="season-day"></span><span class="season-night"></span><span class="season-stars"></span><span class="season-thumb"><img class="season-off" src="${root}sun.webp" alt="" width="40" height="40"><img class="season-on" src="${root}moon.webp" alt="" width="40" height="40"></span>`;el.title='Ngày & đêm'});sync()}
+function render(){document.querySelectorAll('.season-switch').forEach(el=>{el.dataset.theme='pixel';el.innerHTML=svg;el.title='Ngày & đêm'});sync();
+// Transitions are switched on only after the first paint, so loading a page never replays the sunset.
+requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll('.season-switch').forEach(el=>el.classList.add('ps-ready'))))}
 new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['class']});render();})();

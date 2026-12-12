@@ -1,1 +1,74 @@
-.season-switch{position:relative;display:block;flex-shrink:0;width:94px;height:36px;padding:0;border:1px solid #a8cdd6;border-radius:24px;overflow:hidden;background:#acd9ed;isolation:isolate;cursor:pointer;box-shadow:inset 0 1px 3px #183d4130}.season-switch:focus-visible{outline:3px solid #d6a448;outline-offset:4px}.season-day,.season-night{position:absolute;inset:0;background-position:center;background-size:cover;pointer-events:none}.season-day{background-image:var(--switch-day)}.season-night{background-image:var(--switch-night);opacity:0}.season-thumb{position:absolute;left:3px;top:2px;width:30px;height:30px;transition:transform .48s cubic-bezier(.22,.65,.3,1);pointer-events:none;filter:drop-shadow(0 1px 2px #10263830)}.season-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:opacity .2s;pointer-events:none}.season-on{opacity:0}.dark .season-switch{border-color:#415773}.dark .season-night{opacity:1}.dark .season-off{opacity:0}.dark .season-on{opacity:1}.dark .season-thumb{transform:translateX(56px)}.season-stars{position:absolute;left:12px;top:8px;width:2px;height:2px;border-radius:50%;background:#fff5b9;box-shadow:12px 13px 0 #ddf8ff,24px -2px 0 #fff;opacity:0;pointer-events:none}.dark .season-stars{animation:season-twinkle 3.4s ease-in-out infinite}.season-switch.single{width:40px;height:40px;border-radius:13px}.single .season-thumb{inset:3px;width:32px;height:32px;transform:none!important}@keyframes season-twinkle{0%,100%{opacity:.2}50%{opacity:.9}}@media(max-width:767px){#btn-theme-toggle.season-switch{width:34px;height:34px;border-radius:11px}#btn-theme-toggle .season-thumb{inset:2px;width:28px;height:28px;transform:none!important}#btn-theme-toggle .season-stars{display:none}}@media(prefers-reduced-motion:reduce){.season-thumb,.season-thumb img{transition:none}.dark .season-stars{animation:none;opacity:.6}}
+/* Pixel-art day/night switch. The art is built by js/season-switch.js (47x18 grid shown at 2x).
+   Every move uses steps() so it snaps pixel by pixel like a sprite. Only opacity and transform change:
+   cheap enough for slow machines, and nothing runs while the page shows reduced motion. */
+.season-switch{position:relative;display:block;flex-shrink:0;width:94px;height:36px;padding:0;border:0;background:none;cursor:pointer;isolation:isolate;
+  /* 2px pixel outline that follows the stepped corners */
+  filter:drop-shadow(2px 0 0 #1d2b4d) drop-shadow(-2px 0 0 #1d2b4d) drop-shadow(0 2px 0 #1d2b4d) drop-shadow(0 -2px 0 #1d2b4d)}
+.season-switch:focus-visible{outline:3px solid #d6a448;outline-offset:5px}
+.ps-art{position:absolute;left:0;top:0;width:94px;height:36px;display:block;pointer-events:none;
+  clip-path:polygon(8px 0,86px 0,86px 2px,90px 2px,90px 4px,92px 4px,92px 8px,94px 8px,94px 28px,92px 28px,92px 32px,90px 32px,90px 34px,86px 34px,86px 36px,8px 36px,8px 34px,4px 34px,4px 32px,2px 32px,2px 28px,0 28px,0 8px,2px 8px,2px 4px,4px 4px,4px 2px,8px 2px)}
+
+/* Resting states */
+.ps-sky-dusk,.ps-sky-night,.ps-hills-night,.ps-window,.ps-star,.ps-shoot,.ps-moon-glow,.ps-ph2,.ps-ph3,.ps-ph4,.ps-rays-b{opacity:0}
+.ps-moon-rise{transform:translateY(15px)}
+.dark .ps-sky-dusk,.dark .ps-sky-night,.dark .ps-hills-night,.dark .ps-window,.dark .ps-star,.dark .ps-moon-glow,.dark .ps-ph2,.dark .ps-ph3,.dark .ps-ph4{opacity:1}
+.dark .ps-clouds,.dark .ps-window-day{opacity:0}
+.dark .ps-sun-rise{transform:translateY(15px)}
+.dark .ps-moon-rise{transform:none}
+
+/* Dark -> light (these rules hold while .dark is OFF): moon wanes, sets, dawn, sunrise, clouds */
+.ps-ready .ps-ph4{transition:opacity 0s 0s}
+.ps-ready .ps-ph3{transition:opacity 0s .15s}
+.ps-ready .ps-ph2{transition:opacity 0s .3s}
+.ps-ready .ps-moon-glow{transition:opacity 0s 0s}
+.ps-ready .ps-moon-rise{transition:transform .42s steps(15) .42s}
+.ps-ready .ps-star{transition:opacity 0s calc(var(--i)*50ms)}
+.ps-ready .ps-window,.ps-ready .ps-window-day{transition:opacity 0s .3s}
+.ps-ready .ps-sky-night{transition:opacity .4s steps(4) .35s}
+.ps-ready .ps-hills-night{transition:opacity .4s steps(4) .55s}
+.ps-ready .ps-sky-dusk{transition:opacity .45s steps(4) .85s}
+.ps-ready .ps-sun-rise{transition:transform .5s steps(15) .75s}
+.ps-ready .ps-clouds{transition:opacity .3s steps(3) 1.15s}
+
+/* Light -> dark: sunset, dusk, night, moonrise, crescent -> full, stars, lit window */
+.dark .ps-ready .ps-sun-rise{transition:transform .52s steps(15) 0s}
+.dark .ps-ready .ps-clouds{transition:opacity .3s steps(3) 0s}
+.dark .ps-ready .ps-sky-dusk{transition:opacity .36s steps(4) .12s}
+.dark .ps-ready .ps-hills-night{transition:opacity .4s steps(4) .4s}
+.dark .ps-ready .ps-sky-night{transition:opacity .48s steps(5) .5s}
+.dark .ps-ready .ps-moon-rise{transition:transform .48s steps(15) .6s}
+.dark .ps-ready .ps-star{transition:opacity 0s calc(.95s + var(--i)*110ms)}
+.dark .ps-ready .ps-window,.dark .ps-ready .ps-window-day{transition:opacity 0s 1.05s}
+.dark .ps-ready .ps-ph2{transition:opacity 0s 1.15s}
+.dark .ps-ready .ps-ph3{transition:opacity 0s 1.35s}
+.dark .ps-ready .ps-ph4{transition:opacity 0s 1.55s}
+.dark .ps-ready .ps-moon-glow{transition:opacity .2s steps(2) 1.55s}
+
+/* Idle life: sun rays blink, clouds drift by a pixel or three, some stars twinkle, now and then a shooting star */
+.ps-rays-a{animation:ps-blink 1.4s linear infinite}
+.ps-rays-b{animation:ps-blink 1.4s linear -.7s infinite}
+.ps-cloud1{animation:ps-drift 9s steps(3) infinite alternate}
+.ps-cloud2{animation:ps-drift 7s steps(3) -3s infinite alternate-reverse}
+.ps-cloud3{animation:ps-drift 8s steps(3) -5s infinite alternate}
+.dark .ps-rays-a,.dark .ps-rays-b,.dark .ps-cloud1,.dark .ps-cloud2,.dark .ps-cloud3{animation:none}
+.dark .ps-tw{animation:ps-twinkle 2.6s linear calc(var(--i)*-.7s) infinite}
+.dark .ps-shoot{animation:ps-shoot 9s linear 3s infinite}
+.ps-bob{transition:transform .12s steps(1)}
+.season-switch:hover .ps-bob{transform:translateY(-1px)}
+@keyframes ps-blink{0%,49.9%{opacity:1}50%,100%{opacity:0}}
+@keyframes ps-drift{from{transform:translateX(0)}to{transform:translateX(3px)}}
+@keyframes ps-twinkle{0%,59.9%{opacity:1}60%,74.9%{opacity:.35}75%,84.9%{opacity:1}85%,100%{opacity:.6}}
+@keyframes ps-shoot{0%,90%{opacity:0;transform:none}90.1%{opacity:1;transform:none}95%{opacity:1;transform:translate(-9px,9px)}95.1%,100%{opacity:0;transform:translate(-9px,9px)}}
+
+/* Square versions (mobile header, "Chế độ giao diện" row): sun and moon share the left slot */
+.season-switch.single{width:36px;height:36px}
+.season-switch.single .ps-art{clip-path:polygon(6px 0,30px 0,30px 2px,34px 2px,34px 6px,36px 6px,36px 30px,34px 30px,34px 34px,30px 34px,30px 36px,6px 36px,6px 34px,2px 34px,2px 30px,0 30px,0 6px,2px 6px,2px 2px,6px 2px)}
+.season-switch.single .ps-moon-slot{transform:translateX(-29px)}
+@media(max-width:767px){
+  #btn-theme-toggle.season-switch{width:36px;height:36px}
+  #btn-theme-toggle .ps-art{clip-path:polygon(6px 0,30px 0,30px 2px,34px 2px,34px 6px,36px 6px,36px 30px,34px 30px,34px 34px,30px 34px,30px 36px,6px 36px,6px 34px,2px 34px,2px 30px,0 30px,0 6px,2px 6px,2px 2px,6px 2px)}
+  #btn-theme-toggle .ps-moon-slot{transform:translateX(-29px)}
+}
+@media(prefers-reduced-motion:reduce){
+  .season-switch *{transition:none!important;animation:none!important}
+}
