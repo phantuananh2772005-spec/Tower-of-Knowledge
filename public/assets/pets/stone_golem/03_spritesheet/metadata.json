@@ -13,14 +13,14 @@
   "states": {
     "idle": {
       "frame_count": 24,
-      "strip": "stone_golem_idle_strip.png",
-      "gif": "stone_golem_idle.gif"
+      "strip": "stone_golem_idle_strip.webp",
+      "gif": "stone_golem_idle.webp"
     },
     "attack": {
       "frame_count": 24,
-      "strip": "stone_golem_attack_strip.png",
-      "gif": "stone_golem_attack.gif"
+      "strip": "stone_golem_attack_strip.webp",
+      "gif": "stone_golem_attack.webp"
     }
   },
-  "still": "stone_golem_still.png"
+  "still": "stone_golem_still.webp"
 }

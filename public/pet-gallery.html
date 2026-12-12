@@ -44,7 +44,7 @@
   <header class="max-w-7xl mx-auto mb-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-b border-slate-800 pb-6">
     <div>
       <div class="flex items-center gap-3">
-        <img src="/assets/logo_transparent.png" alt="Tháp Tri Thức Logo" class="w-10 h-10 object-contain shrink-0 drop-shadow select-none" />
+        <img src="/assets/logo_transparent.webp" alt="Tháp Tri Thức Logo" class="w-10 h-10 object-contain shrink-0 drop-shadow select-none" />
         <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight bg-gradient-to-r from-amber-400 via-rose-400 to-indigo-400 bg-clip-text text-transparent">
           Phòng Trưng Bày Hoạt Họa 16 Linh Thú (24 Frames Mượt Mà)
         </h1>
@@ -327,7 +327,7 @@
         if (currentMode === 'idle') {
           canvasContent = `
             <div class="flex flex-col items-center justify-center p-4">
-              <img src="/assets/pets/${pet.id}/03_spritesheet/${pet.id}_idle.gif?v=${Date.now()}" 
+              <img src="/assets/pets/${pet.id}/03_spritesheet/${pet.id}_idle.webp?v=${Date.now()}" 
                    alt="${pet.name} Idle" 
                    style="width:${sizePx}px; height:${sizePx}px;"
                    class="pixel-art drop-shadow-md transition-all" />
@@ -337,7 +337,7 @@
         } else if (currentMode === 'attack') {
           canvasContent = `
             <div class="flex flex-col items-center justify-center p-4">
-              <img src="/assets/pets/${pet.id}/03_spritesheet/${pet.id}_attack.gif?v=${Date.now()}" 
+              <img src="/assets/pets/${pet.id}/03_spritesheet/${pet.id}_attack.webp?v=${Date.now()}" 
                    alt="${pet.name} Attack" 
                    style="width:${sizePx}px; height:${sizePx}px;"
                    class="pixel-art drop-shadow-md transition-all" />
@@ -349,13 +349,13 @@
           canvasContent = `
             <div class="grid grid-cols-2 gap-3 items-center justify-items-center p-3">
               <div class="flex flex-col items-center">
-                <img src="/assets/pets/${pet.id}/03_spritesheet/${pet.id}_idle.gif?v=${Date.now()}" 
+                <img src="/assets/pets/${pet.id}/03_spritesheet/${pet.id}_idle.webp?v=${Date.now()}" 
                      style="width:${halfPx}px; height:${halfPx}px;"
                      class="pixel-art drop-shadow-md" />
                 <span class="text-[10px] font-mono text-emerald-400 mt-1">💤 Idle (24f)</span>
               </div>
               <div class="flex flex-col items-center">
-                <img src="/assets/pets/${pet.id}/03_spritesheet/${pet.id}_attack.gif?v=${Date.now()}" 
+                <img src="/assets/pets/${pet.id}/03_spritesheet/${pet.id}_attack.webp?v=${Date.now()}" 
                      style="width:${halfPx}px; height:${halfPx}px;"
                      class="pixel-art drop-shadow-md" />
                 <span class="text-[10px] font-mono text-rose-400 mt-1">⚔️ Attack (24f)</span>
@@ -391,7 +391,7 @@
           <div class="pt-3 border-t border-slate-800/60 flex items-center justify-between text-[11px]">
             <span class="font-mono text-slate-500">100x100 · 24f (70ms)</span>
             <div class="flex items-center gap-2">
-              <a href="/assets/pets/${pet.id}/03_spritesheet/${pet.id}_idle_strip.png" target="_blank" class="text-indigo-400 hover:text-indigo-300 font-medium">Strip PNG ↗</a>
+              <a href="/assets/pets/${pet.id}/03_spritesheet/${pet.id}_idle_strip.webp" target="_blank" class="text-indigo-400 hover:text-indigo-300 font-medium">Strip PNG ↗</a>
               <span class="text-slate-700">·</span>
               <a href="/assets/pets/${pet.id}/03_spritesheet/metadata.json" target="_blank" class="text-slate-400 hover:text-white font-mono">meta.json ↗</a>
             </div>

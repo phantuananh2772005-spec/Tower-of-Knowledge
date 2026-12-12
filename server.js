@@ -49,6 +49,18 @@ app.get('/admin.html', (req, res) => {
   res.redirect('/admin/');
 });
 
+// Images are WebP now. Old .gif/.png/.jpg links (pet rows in an older database, cached pages)
+// get the WebP file with the same name when the old file is gone.
+const publicDir = path.join(__dirname, 'public');
+app.get(/\.(?:gif|png|jpe?g|avif)$/i, (req, res, next) => {
+  const fs = require('fs');
+  let wanted;
+  try { wanted = path.join(publicDir, decodeURIComponent(req.path)); } catch { return next(); }
+  if (!wanted.startsWith(publicDir + path.sep) || fs.existsSync(wanted)) return next();
+  const webp = wanted.replace(/\.[a-z]+$/i, '.webp');
+  if (!fs.existsSync(webp)) return next();
+  res.sendFile(webp, { maxAge: '7d' });
+});
 app.use(express.static(path.join(__dirname, 'public')));
 
 // Health check endpoint

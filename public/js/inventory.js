@@ -1,10 +1,10 @@
 const sparkyWitchHatId = 'sparky_witch_hat';
 const sparkyWitchAssets = '/assets/accessories/sparky-witch-v7/';
-const sparkyWitchIdle = sparkyWitchAssets + 'sparky-witch-v7.gif';
+const sparkyWitchIdle = sparkyWitchAssets + 'sparky-witch-v7.webp';
 
 function createWitchHatIcon() {
   const image = document.createElement('img');
-  image.src = sparkyWitchAssets + 'witch-hat-v7.png';
+  image.src = sparkyWitchAssets + 'witch-hat-v7.webp';
   image.alt = '';
   image.className = 'sparky-witch-item-icon';
   return image;
@@ -64,10 +64,10 @@ function createAuraLayer(item){
   return layer;
 }
 
-// Sparky's hat is drawn into its own animation (sparky-witch-v7.gif: the idle frames with 24px of
+// Sparky's hat is drawn into its own animation (sparky-witch-v7.webp: the idle frames with 24px of
 // hat room on top, 84x108). Wearing it swaps the image wherever Sparky appears and grows the image
 // upward by that hat room, so the body stays exactly where it was at every size.
-const SPARKY_IDLE_RE=/\/assets\/sparky_idle\.gif(?:[?#].*)?$/;
+const SPARKY_IDLE_RE=/\/assets\/sparky_idle\.(?:webp|gif)(?:[?#].*)?$/;
 const HAT_ROOM=24/84;
 const hatSizer=typeof ResizeObserver==='function'?new ResizeObserver(entries=>entries.forEach(e=>fitHatImage(e.target))):null;
 function fitHatImage(img){

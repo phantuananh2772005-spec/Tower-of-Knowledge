@@ -13,14 +13,14 @@
   "states": {
     "idle": {
       "frame_count": 24,
-      "strip": "pyra_phoenix_idle_strip.png",
-      "gif": "pyra_phoenix_idle.gif"
+      "strip": "pyra_phoenix_idle_strip.webp",
+      "gif": "pyra_phoenix_idle.webp"
     },
     "attack": {
       "frame_count": 24,
-      "strip": "pyra_phoenix_attack_strip.png",
-      "gif": "pyra_phoenix_attack.gif"
+      "strip": "pyra_phoenix_attack_strip.webp",
+      "gif": "pyra_phoenix_attack.webp"
     }
   },
-  "still": "pyra_phoenix_still.png"
+  "still": "pyra_phoenix_still.webp"
 }

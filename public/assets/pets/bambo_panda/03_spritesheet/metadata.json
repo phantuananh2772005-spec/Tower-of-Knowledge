@@ -13,14 +13,14 @@
   "states": {
     "idle": {
       "frame_count": 24,
-      "strip": "bambo_panda_idle_strip.png",
-      "gif": "bambo_panda_idle.gif"
+      "strip": "bambo_panda_idle_strip.webp",
+      "gif": "bambo_panda_idle.webp"
     },
     "attack": {
       "frame_count": 24,
-      "strip": "bambo_panda_attack_strip.png",
-      "gif": "bambo_panda_attack.gif"
+      "strip": "bambo_panda_attack_strip.webp",
+      "gif": "bambo_panda_attack.webp"
     }
   },
-  "still": "bambo_panda_still.png"
+  "still": "bambo_panda_still.webp"
 }

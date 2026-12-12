@@ -19,14 +19,14 @@
   "states": {
     "idle": {
       "frame_count": 24,
-      "strip": "bot_dracobot_idle_strip.png",
-      "gif": "bot_dracobot_idle.gif"
+      "strip": "bot_dracobot_idle_strip.webp",
+      "gif": "bot_dracobot_idle.webp"
     },
     "attack": {
       "frame_count": 24,
-      "strip": "bot_dracobot_attack_strip.png",
-      "gif": "bot_dracobot_attack.gif"
+      "strip": "bot_dracobot_attack_strip.webp",
+      "gif": "bot_dracobot_attack.webp"
     }
   },
-  "still": "bot_dracobot_still.png"
+  "still": "bot_dracobot_still.webp"
 }

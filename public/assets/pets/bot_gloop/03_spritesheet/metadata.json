@@ -19,14 +19,14 @@
   "states": {
     "idle": {
       "frame_count": 24,
-      "strip": "bot_gloop_idle_strip.png",
-      "gif": "bot_gloop_idle.gif"
+      "strip": "bot_gloop_idle_strip.webp",
+      "gif": "bot_gloop_idle.webp"
     },
     "attack": {
       "frame_count": 24,
-      "strip": "bot_gloop_attack_strip.png",
-      "gif": "bot_gloop_attack.gif"
+      "strip": "bot_gloop_attack_strip.webp",
+      "gif": "bot_gloop_attack.webp"
     }
   },
-  "still": "bot_gloop_still.png"
+  "still": "bot_gloop_still.webp"
 }

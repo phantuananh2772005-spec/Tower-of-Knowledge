@@ -13,14 +13,14 @@
   "states": {
     "idle": {
       "frame_count": 24,
-      "strip": "maneki_neko_idle_strip.png",
-      "gif": "maneki_neko_idle.gif"
+      "strip": "maneki_neko_idle_strip.webp",
+      "gif": "maneki_neko_idle.webp"
     },
     "attack": {
       "frame_count": 24,
-      "strip": "maneki_neko_attack_strip.png",
-      "gif": "maneki_neko_attack.gif"
+      "strip": "maneki_neko_attack_strip.webp",
+      "gif": "maneki_neko_attack.webp"
     }
   },
-  "still": "maneki_neko_still.png"
+  "still": "maneki_neko_still.webp"
 }

@@ -5,7 +5,7 @@
     "icon": "🐉",
     "buff": "Rồng con tinh nghịch · Cổ vũ bạn học",
     "price": 0,
-    "image": "/assets/sparky_idle.gif",
+    "image": "/assets/sparky_idle.webp",
     "serverId": "pet_sparky",
     "requiredLevel": 1,
     "damageMultiplier": 1.15
@@ -16,7 +16,7 @@
     "icon": "🦊",
     "buff": "Hiệp sĩ cáo · Lém lỉnh & trung thành",
     "price": 150,
-    "image": "/assets/kitsune_idle.gif",
+    "image": "/assets/kitsune_idle.webp",
     "serverId": "pet_kitsune",
     "requiredLevel": 1,
     "damageMultiplier": 1.2
@@ -27,7 +27,7 @@
     "icon": "🔥",
     "buff": "Hỏa Phượng Hoàng · Thắp sáng niềm tin",
     "price": 300,
-    "image": "/assets/pets/pyra_phoenix/03_spritesheet/pyra_phoenix_idle.gif",
+    "image": "/assets/pets/pyra_phoenix/03_spritesheet/pyra_phoenix_idle.webp",
     "serverId": "pet_pyra_phoenix",
     "requiredLevel": 1,
     "damageMultiplier": 1
@@ -38,7 +38,7 @@
     "icon": "🐢",
     "buff": "Cụ Rùa thông thái · Vững vàng kiên trì",
     "price": 180,
-    "image": "/assets/pets/kim_quy_turtle/03_spritesheet/kim_quy_turtle_idle.gif",
+    "image": "/assets/pets/kim_quy_turtle/03_spritesheet/kim_quy_turtle_idle.webp",
     "serverId": "pet_kim_quy_turtle",
     "requiredLevel": 1,
     "damageMultiplier": 1
@@ -49,7 +49,7 @@
     "icon": "🗿",
     "buff": "Vệ binh cổ đại · Tinh thần thép",
     "price": 300,
-    "image": "/assets/pets/stone_golem/03_spritesheet/stone_golem_idle.gif",
+    "image": "/assets/pets/stone_golem/03_spritesheet/stone_golem_idle.webp",
     "serverId": "pet_golem",
     "requiredLevel": 2,
     "damageMultiplier": 1.1
@@ -60,7 +60,7 @@
     "icon": "🐱",
     "buff": "Mèo may mắn · Niềm vui học tập",
     "price": 150,
-    "image": "/assets/pets/maneki_neko/03_spritesheet/maneki_neko_idle.gif",
+    "image": "/assets/pets/maneki_neko/03_spritesheet/maneki_neko_idle.webp",
     "serverId": "pet_maneki_neko",
     "requiredLevel": 1,
     "damageMultiplier": 1
@@ -71,7 +71,7 @@
     "icon": "🐼",
     "buff": "Trúc vương lười biếng · Điềm tĩnh ôn hòa",
     "price": 160,
-    "image": "/assets/pets/bambo_panda/03_spritesheet/bambo_panda_idle.gif",
+    "image": "/assets/pets/bambo_panda/03_spritesheet/bambo_panda_idle.webp",
     "serverId": "pet_bambo_panda",
     "requiredLevel": 1,
     "damageMultiplier": 1
@@ -82,7 +82,7 @@
     "icon": "🤖",
     "buff": "Trợ lý AI nhí · Phân tích chuẩn xác",
     "price": 200,
-    "image": "/assets/pets/byte_robot/03_spritesheet/byte_robot_idle.gif",
+    "image": "/assets/pets/byte_robot/03_spritesheet/byte_robot_idle.webp",
     "serverId": "pet_byte_robot",
     "requiredLevel": 1,
     "damageMultiplier": 1
@@ -93,7 +93,7 @@
     "icon": "🦌",
     "buff": "Tuần lộc sao băng · Soi đường tri thức",
     "price": 250,
-    "image": "/assets/pets/astra_stag/03_spritesheet/astra_stag_idle.gif",
+    "image": "/assets/pets/astra_stag/03_spritesheet/astra_stag_idle.webp",
     "serverId": "pet_astra_stag",
     "requiredLevel": 1,
     "damageMultiplier": 1
@@ -104,7 +104,7 @@
     "icon": "🦄",
     "buff": "Thánh thú ngũ sắc · Mang lại điềm lành",
     "price": 280,
-    "image": "/assets/pets/kylin_qilin/03_spritesheet/kylin_qilin_idle.gif",
+    "image": "/assets/pets/kylin_qilin/03_spritesheet/kylin_qilin_idle.webp",
     "serverId": "pet_kylin_qilin",
     "requiredLevel": 1,
     "damageMultiplier": 1
@@ -115,7 +115,7 @@
     "icon": "🐙",
     "buff": "Bậc thầy thảo văn · Nét mực uyển chuyển",
     "price": 170,
-    "image": "/assets/pets/inky_octopus/03_spritesheet/inky_octopus_idle.gif",
+    "image": "/assets/pets/inky_octopus/03_spritesheet/inky_octopus_idle.webp",
     "serverId": "pet_inky_octopus",
     "requiredLevel": 1,
     "damageMultiplier": 1
@@ -126,7 +126,7 @@
     "icon": "🦔",
     "buff": "Ghi nhớ thần tốc · Chăm chỉ cần mẫn",
     "price": 140,
-    "image": "/assets/pets/spike_hedgehog/03_spritesheet/spike_hedgehog_idle.gif",
+    "image": "/assets/pets/spike_hedgehog/03_spritesheet/spike_hedgehog_idle.webp",
     "serverId": "pet_spike_hedgehog",
     "requiredLevel": 1,
     "damageMultiplier": 1
@@ -138,7 +138,7 @@
     "buff": "Thần thú Hoàng Kim Tối Thượng · Dành riêng Quản trị viên",
     "price": 9999,
     "role": "admin",
-    "image": "/assets/pets/admin_aurum/03_spritesheet/admin_aurum_idle.gif",
+    "image": "/assets/pets/admin_aurum/03_spritesheet/admin_aurum_idle.webp",
     "serverId": "pet_admin_aurum",
     "requiredLevel": 1,
     "damageMultiplier": 1
@@ -150,7 +150,7 @@
     "buff": "Quyền trượng Công lý Pháp đình · Dành riêng Quản trị viên",
     "price": 9999,
     "role": "admin",
-    "image": "/assets/pets/admin_nguyet/03_spritesheet/admin_nguyet_idle.gif",
+    "image": "/assets/pets/admin_nguyet/03_spritesheet/admin_nguyet_idle.webp",
     "serverId": "pet_admin_nguyet",
     "requiredLevel": 1,
     "damageMultiplier": 1

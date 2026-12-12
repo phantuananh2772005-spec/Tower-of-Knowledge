@@ -119,19 +119,19 @@ def main():
         if not os.path.isdir(d):
             continue
         for state in ('idle', 'attack'):
-            gif = os.path.join(d, f'{pet}_{state}.gif')
-            strip = os.path.join(d, f'{pet}_{state}_strip.png')
+            gif = os.path.join(d, f'{pet}_{state}.webp')
+            strip = os.path.join(d, f'{pet}_{state}_strip.webp')
             if os.path.exists(gif) and os.path.exists(strip):
                 jobs.append((pet, state, gif, strip, f'/assets/pets/{pet}/03_spritesheet/'))
     # Sparky and Kitsune: their strips are not the GIF's exact frames, so a strip is cut from the GIF.
     for pet in ('sparky', 'kitsune'):
-        gif = os.path.join(ROOT, 'assets', f'{pet}_idle.gif')
+        gif = os.path.join(ROOT, 'assets', f'{pet}_idle.webp')
         jobs.append((pet, 'idle', gif, None, '/assets/'))
     for pet, state, gif, strip, url in jobs:
         frames, durations = gif_frames(gif)
         if strip is None:
-            strip = os.path.join(ROOT, 'assets', f'{pet}_idle_gear_strip.png')
-            Image.fromarray(np.concatenate(frames, axis=1)).save(strip, optimize=True)
+            strip = os.path.join(ROOT, 'assets', f'{pet}_idle_gear_strip.webp')
+            Image.fromarray(np.concatenate(frames, axis=1)).save(strip, lossless=True, method=6)
         found = clean(offsets(frames, pet))
         for frame, fix in FIXES.get(f'{pet}/{state}', {}).items():
             found[int(frame)] = tuple(fix)

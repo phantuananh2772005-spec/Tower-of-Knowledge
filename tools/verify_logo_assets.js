@@ -3,8 +3,8 @@ const http = require('http');
 const files = [
   '/favicon.ico',
   '/assets/favicon-32x32.png',
-  '/assets/logo.png',
-  '/assets/logo_transparent.png',
+  '/assets/logo.webp',
+  '/assets/logo_transparent.webp',
   '/assets/logo_original.jpg',
   '/assets/icon-192.png',
   '/assets/icon-512.png'

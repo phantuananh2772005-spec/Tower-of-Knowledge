@@ -13,14 +13,14 @@
   "states": {
     "idle": {
       "frame_count": 24,
-      "strip": "byte_robot_idle_strip.png",
-      "gif": "byte_robot_idle.gif"
+      "strip": "byte_robot_idle_strip.webp",
+      "gif": "byte_robot_idle.webp"
     },
     "attack": {
       "frame_count": 24,
-      "strip": "byte_robot_attack_strip.png",
-      "gif": "byte_robot_attack.gif"
+      "strip": "byte_robot_attack_strip.webp",
+      "gif": "byte_robot_attack.webp"
     }
   },
-  "still": "byte_robot_still.png"
+  "still": "byte_robot_still.webp"
 }

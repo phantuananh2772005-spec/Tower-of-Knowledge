@@ -37,10 +37,10 @@
     box.setAttribute('role', 'dialog');
     box.setAttribute('aria-label', title);
     const image = document.createElement('img');
-    image.src = matchMedia('(prefers-reduced-motion:reduce)').matches ? '/assets/sparky_still.png' : '/assets/sparky_idle.gif';
+    image.src = matchMedia('(prefers-reduced-motion:reduce)').matches ? '/assets/sparky_still.webp' : '/assets/sparky_idle.webp';
     image.onerror = () => {
       if (image.dataset.fallback) { image.style.visibility='hidden'; return; }
-      image.dataset.fallback='true'; image.src='/assets/sparky_still.png';
+      image.dataset.fallback='true'; image.src='/assets/sparky_still.webp';
     };
     image.alt = 'Sparky';
     image.width = 56;
@@ -283,9 +283,9 @@
     pet.onload = () => pet.style.opacity = '1';
     pet.onerror = () => {
       if (pet.dataset.fallback) { pet.style.opacity='0'; return; }
-      pet.dataset.fallback='true'; pet.src='/assets/sparky_still.png';
+      pet.dataset.fallback='true'; pet.src='/assets/sparky_still.webp';
     };
-    pet.src = reduced()?'/assets/sparky_still.png':'/assets/sparky_idle.gif';
+    pet.src = reduced()?'/assets/sparky_still.webp':'/assets/sparky_idle.webp';
     petBox.append(pet);
     const message = document.createElement('p');
     const letters = [...step.text].map(character => {

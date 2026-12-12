@@ -13,14 +13,14 @@
   "states": {
     "idle": {
       "frame_count": 24,
-      "strip": "kylin_qilin_idle_strip.png",
-      "gif": "kylin_qilin_idle.gif"
+      "strip": "kylin_qilin_idle_strip.webp",
+      "gif": "kylin_qilin_idle.webp"
     },
     "attack": {
       "frame_count": 24,
-      "strip": "kylin_qilin_attack_strip.png",
-      "gif": "kylin_qilin_attack.gif"
+      "strip": "kylin_qilin_attack_strip.webp",
+      "gif": "kylin_qilin_attack.webp"
     }
   },
-  "still": "kylin_qilin_still.png"
+  "still": "kylin_qilin_still.webp"
 }

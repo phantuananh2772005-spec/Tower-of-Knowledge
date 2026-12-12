@@ -32,7 +32,7 @@
       img.onerror = () => img.replaceWith(el('span', 'collection-emoji', entry.icon));
       box.appendChild(img);
     } else if (kind === 'items' && entry.id === 'sparky_witch_hat') {
-      const img = el('img'); img.src = '/assets/accessories/sparky-witch-v7/witch-hat-v7.png'; img.alt = '';
+      const img = el('img'); img.src = '/assets/accessories/sparky-witch-v7/witch-hat-v7.webp'; img.alt = '';
       box.appendChild(img);
     } else if (kind === 'items' && window.PetGear?.has(entry.id)) {
       const img = el('img'); img.src = PetGear.src(entry.id); img.alt = ''; img.className = 'collection-gear';

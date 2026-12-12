@@ -19,14 +19,14 @@
   "states": {
     "idle": {
       "frame_count": 24,
-      "strip": "admin_nguyet_idle_strip.png",
-      "gif": "admin_nguyet_idle.gif"
+      "strip": "admin_nguyet_idle_strip.webp",
+      "gif": "admin_nguyet_idle.webp"
     },
     "attack": {
       "frame_count": 24,
-      "strip": "admin_nguyet_attack_strip.png",
-      "gif": "admin_nguyet_attack.gif"
+      "strip": "admin_nguyet_attack_strip.webp",
+      "gif": "admin_nguyet_attack.webp"
     }
   },
-  "still": "admin_nguyet_still.png"
+  "still": "admin_nguyet_still.webp"
 }

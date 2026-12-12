@@ -20,16 +20,16 @@
     "states": {
       "idle": {
         "frame_count": 24,
-        "strip": "bot_gloop_idle_strip.png",
-        "gif": "bot_gloop_idle.gif"
+        "strip": "bot_gloop_idle_strip.webp",
+        "gif": "bot_gloop_idle.webp"
       },
       "attack": {
         "frame_count": 24,
-        "strip": "bot_gloop_attack_strip.png",
-        "gif": "bot_gloop_attack.gif"
+        "strip": "bot_gloop_attack_strip.webp",
+        "gif": "bot_gloop_attack.webp"
       }
     },
-    "still": "bot_gloop_still.png"
+    "still": "bot_gloop_still.webp"
   },
   {
     "pet_id": "bot_tickbot",
@@ -52,16 +52,16 @@
     "states": {
       "idle": {
         "frame_count": 24,
-        "strip": "bot_tickbot_idle_strip.png",
-        "gif": "bot_tickbot_idle.gif"
+        "strip": "bot_tickbot_idle_strip.webp",
+        "gif": "bot_tickbot_idle.webp"
       },
       "attack": {
         "frame_count": 24,
-        "strip": "bot_tickbot_attack_strip.png",
-        "gif": "bot_tickbot_attack.gif"
+        "strip": "bot_tickbot_attack_strip.webp",
+        "gif": "bot_tickbot_attack.webp"
       }
     },
-    "still": "bot_tickbot_still.png"
+    "still": "bot_tickbot_still.webp"
   },
   {
     "pet_id": "bot_glitchy",
@@ -84,16 +84,16 @@
     "states": {
       "idle": {
         "frame_count": 24,
-        "strip": "bot_glitchy_idle_strip.png",
-        "gif": "bot_glitchy_idle.gif"
+        "strip": "bot_glitchy_idle_strip.webp",
+        "gif": "bot_glitchy_idle.webp"
       },
       "attack": {
         "frame_count": 24,
-        "strip": "bot_glitchy_attack_strip.png",
-        "gif": "bot_glitchy_attack.gif"
+        "strip": "bot_glitchy_attack_strip.webp",
+        "gif": "bot_glitchy_attack.webp"
       }
     },
-    "still": "bot_glitchy_still.png"
+    "still": "bot_glitchy_still.webp"
   },
   {
     "pet_id": "bot_dracobot",
@@ -116,16 +116,16 @@
     "states": {
       "idle": {
         "frame_count": 24,
-        "strip": "bot_dracobot_idle_strip.png",
-        "gif": "bot_dracobot_idle.gif"
+        "strip": "bot_dracobot_idle_strip.webp",
+        "gif": "bot_dracobot_idle.webp"
       },
       "attack": {
         "frame_count": 24,
-        "strip": "bot_dracobot_attack_strip.png",
-        "gif": "bot_dracobot_attack.gif"
+        "strip": "bot_dracobot_attack_strip.webp",
+        "gif": "bot_dracobot_attack.webp"
       }
     },
-    "still": "bot_dracobot_still.png"
+    "still": "bot_dracobot_still.webp"
   },
   {
     "pet_id": "admin_aurum",
@@ -148,16 +148,16 @@
     "states": {
       "idle": {
         "frame_count": 24,
-        "strip": "admin_aurum_idle_strip.png",
-        "gif": "admin_aurum_idle.gif"
+        "strip": "admin_aurum_idle_strip.webp",
+        "gif": "admin_aurum_idle.webp"
       },
       "attack": {
         "frame_count": 24,
-        "strip": "admin_aurum_attack_strip.png",
-        "gif": "admin_aurum_attack.gif"
+        "strip": "admin_aurum_attack_strip.webp",
+        "gif": "admin_aurum_attack.webp"
       }
     },
-    "still": "admin_aurum_still.png"
+    "still": "admin_aurum_still.webp"
   },
   {
     "pet_id": "admin_nguyet",
@@ -180,15 +180,15 @@
     "states": {
       "idle": {
         "frame_count": 24,
-        "strip": "admin_nguyet_idle_strip.png",
-        "gif": "admin_nguyet_idle.gif"
+        "strip": "admin_nguyet_idle_strip.webp",
+        "gif": "admin_nguyet_idle.webp"
       },
       "attack": {
         "frame_count": 24,
-        "strip": "admin_nguyet_attack_strip.png",
-        "gif": "admin_nguyet_attack.gif"
+        "strip": "admin_nguyet_attack_strip.webp",
+        "gif": "admin_nguyet_attack.webp"
       }
     },
-    "still": "admin_nguyet_still.png"
+    "still": "admin_nguyet_still.webp"
   }
 ]

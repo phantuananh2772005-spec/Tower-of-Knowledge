@@ -13,14 +13,14 @@
   "states": {
     "idle": {
       "frame_count": 24,
-      "strip": "spike_hedgehog_idle_strip.png",
-      "gif": "spike_hedgehog_idle.gif"
+      "strip": "spike_hedgehog_idle_strip.webp",
+      "gif": "spike_hedgehog_idle.webp"
     },
     "attack": {
       "frame_count": 24,
-      "strip": "spike_hedgehog_attack_strip.png",
-      "gif": "spike_hedgehog_attack.gif"
+      "strip": "spike_hedgehog_attack_strip.webp",
+      "gif": "spike_hedgehog_attack.webp"
     }
   },
-  "still": "spike_hedgehog_still.png"
+  "still": "spike_hedgehog_still.webp"
 }
