@@ -1,0 +1,60 @@
+/* Đường ngăn giữa các khối (menu trái, thanh trên, bản đồ, cột phải). Có vài kiểu để chọn, đặt bằng
+   html[data-lines] (js/line-style.js; xem thử: ?lines=tone | shadow | fade | pixel).
+   Các đường áp dụng: mép phải menu, dưới logo, trên ô thú cưng cuối menu, dưới thanh trên, dưới phần đầu bản đồ,
+   giữa bản đồ và cột phải, giữa các phần trong cột phải. */
+:root { --ln: color-mix(in srgb, var(--border, #d6ddc5) 78%, #1d2b4d 22%); }
+.dark { --ln: color-mix(in srgb, var(--border, #33443f) 70%, #ffffff 14%); }
+.garden-map .garden-intro .garden-course-progress { bottom: -1px; }
+
+/* ---------- Chung cho các kiểu không dùng nét liền: bỏ viền gốc ---------- */
+html[data-lines] #app-sidebar, html[data-lines] #app-topbar, html[data-lines] #sidebar-brand,
+html[data-lines] #app-sidebar .sidebar-footer, html[data-lines] .garden-map .garden-intro,
+html[data-lines] #view-saga .garden-map, html[data-lines] #view-saga .gr-card, html[data-lines] .garden-finish { border-color: transparent; }
+
+/* ---------- A. Tông nền: không đường kẻ, mỗi khu một sắc nền hơi khác ---------- */
+html[data-lines="tone"].scenic-skin #app-sidebar { background-color: #f1ebdd; }
+html[data-lines="tone"].scenic-skin #app-topbar { background-color: #faf6ed; }
+html[data-lines="tone"].scenic-skin.dark #app-sidebar { background-color: #16201e; }
+html[data-lines="tone"].scenic-skin.dark #app-topbar { background-color: #1f2b29; }
+html[data-lines="tone"] #sidebar-brand { background: transparent; }
+@media (min-width: 1180px) {
+  html[data-lines="tone"] #view-saga .garden-rail { background: color-mix(in srgb, var(--card, #fff) 55%, #f1ebdd 45%); gap: 10px; padding: 10px; }
+  html[data-lines="tone"].dark #view-saga .garden-rail { background: #16201e; }
+  html[data-lines="tone"] #view-saga .gr-card { border-radius: 14px; background: var(--card, #fff); }
+  html[data-lines="tone"].dark #view-saga .gr-card { background: #1f2b29; }
+}
+html[data-lines="tone"] .is-simple-ground .garden-chapter-heading::before, html[data-lines="tone"] .is-simple-ground .garden-chapter-heading::after { opacity: .12; }
+
+/* ---------- B. Bóng đổ mềm: không nét, các tấm như nằm chồng lên nhau ---------- */
+html[data-lines="shadow"] #app-sidebar { box-shadow: 6px 0 18px -12px #1d2b4d55; z-index: 30; }
+html[data-lines="shadow"] #app-topbar { box-shadow: 0 6px 16px -12px #1d2b4d55; position: relative; z-index: 20; }
+html[data-lines="shadow"] .garden-map .garden-intro { box-shadow: 0 8px 16px -14px #1d2b4d66; }
+@media (min-width: 1180px) {
+  html[data-lines="shadow"] #view-saga .garden-rail { box-shadow: -8px 0 18px -14px #1d2b4d55; position: sticky; z-index: 2; gap: 6px; }
+  html[data-lines="shadow"] #view-saga .gr-card { box-shadow: 0 6px 12px -12px #1d2b4d55; }
+}
+html[data-lines="shadow"].dark #app-sidebar, html[data-lines="shadow"].dark #app-topbar, html[data-lines="shadow"].dark .garden-map .garden-intro { --sh: #000; }
+html[data-lines="shadow"].dark #app-sidebar { box-shadow: 6px 0 18px -10px #000c; }
+html[data-lines="shadow"].dark #app-topbar { box-shadow: 0 6px 16px -10px #000c; }
+html[data-lines="shadow"].dark #view-saga .garden-rail { box-shadow: -8px 0 18px -12px #000c; }
+
+/* ---------- C. Nét mảnh mờ dần: 1px, đậm ở giữa và tan dần về hai đầu ---------- */
+html[data-lines="fade"] { --fade-h: linear-gradient(to right, transparent, var(--ln) 18%, var(--ln) 82%, transparent); --fade-v: linear-gradient(to bottom, transparent, var(--ln) 12%, var(--ln) 88%, transparent); }
+html[data-lines="fade"] #app-topbar, html[data-lines="fade"] #sidebar-brand, html[data-lines="fade"] .garden-map .garden-intro, html[data-lines="fade"] #view-saga .gr-card { border-style: solid; border-width: 0 0 1px; border-image: var(--fade-h) 1; }
+html[data-lines="fade"] #app-sidebar .sidebar-footer, html[data-lines="fade"] .garden-finish { border-style: solid; border-width: 1px 0 0; border-image: var(--fade-h) 1; }
+html[data-lines="fade"] #app-sidebar { border-style: solid; border-width: 0 1px 0 0; border-image: var(--fade-v) 1; }
+@media (min-width: 1180px) { html[data-lines="fade"] #view-saga .garden-map { border-style: solid; border-width: 0 1px 0 0; border-image: var(--fade-v) 1; } }
+html[data-lines="fade"] #view-saga .gr-card:last-child { border-image: none; border-width: 0; }
+
+/* ---------- D. Chấm pixel vuông 3px ---------- */
+html[data-lines="pixel"] { --px-h: repeating-linear-gradient(to right, var(--ln) 0 3px, transparent 3px 7px); --px-v: repeating-linear-gradient(to bottom, var(--ln) 0 3px, transparent 3px 7px); }
+html[data-lines="pixel"] #app-topbar, html[data-lines="pixel"] #sidebar-brand, html[data-lines="pixel"] .garden-map .garden-intro, html[data-lines="pixel"] #view-saga .gr-card { border-style: solid; border-width: 0 0 3px; border-image: var(--px-h) 3; }
+html[data-lines="pixel"] #app-sidebar .sidebar-footer, html[data-lines="pixel"] .garden-finish { border-style: solid; border-width: 3px 0 0; border-image: var(--px-h) 3; }
+html[data-lines="pixel"] #app-sidebar { border-style: solid; border-width: 0 3px 0 0; border-image: var(--px-v) 3; }
+@media (min-width: 1180px) { html[data-lines="pixel"] #view-saga .garden-map { border-style: solid; border-width: 0 3px 0 0; border-image: var(--px-v) 3; } }
+html[data-lines="pixel"] #view-saga .gr-card:last-child { border-image: none; border-width: 0; }
+html[data-lines="pixel"] .garden-map .garden-intro .garden-course-progress { bottom: -3px; }
+html[data-lines="pixel"] .is-simple-ground .garden-chapter-heading::before, html[data-lines="pixel"] .is-simple-ground .garden-chapter-heading::after {
+  height: 3px; opacity: .45; background: repeating-linear-gradient(to right, currentColor 0 3px, transparent 3px 7px);
+}
+@media (max-width: 767px) { html[data-lines] #app-sidebar { border-image: none; box-shadow: none; } }
