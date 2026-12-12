@@ -213,14 +213,27 @@
       d.rect(13, 28, 4, 3, 'd'); d.rect(24, 28, 4, 3, 'd');
       d.rows(12, 28, ['g.g']); d.rows(23, 28, ['g.g']);
       d.ellipse(20, 10, 8.5, 7.5, 'b', 'd');
+      // The mouth lives on the snout (no second mouth on the face): a closed jaw line with two fangs,
+      // or an open jaw with fire inside when it attacks or laughs.
       const sx = P.attack ? -2 : 0;
-      d.rect(6 + sx, 10, 8, 6, 'b'); d.rect(6 + sx, 15, 8, 1, 'd');
-      d.px(7 + sx, 11, 'n'); d.px(9 + sx, 11, 'n');
-      d.rows(7 + sx, 16, ['y.y']);
+      const mouth = P.mouth || 'smile';
+      const open = mouth === 'open' || mouth === 'grin';
+      if (open) {
+        d.rect(5 + sx, 9, 9, 4, 'b');
+        d.rect(6 + sx, 13, 8, 2, 'm'); d.rect(6 + sx, 13, 3, 1, 'r'); d.px(6 + sx, 14, 'r');
+        d.px(7 + sx, 13, 'y'); d.px(11 + sx, 13, 'y');
+        d.rect(6 + sx, 15, 8, 2, 'b'); d.rect(6 + sx, 16, 8, 1, 'd');
+      } else {
+        d.rect(6 + sx, 10, 8, 6, 'b'); d.rect(6 + sx, 15, 8, 1, 'd');
+        if (mouth === 'wobble') d.rows(6 + sx, 13, ['k.k.k.k', '.k.k.k.']);
+        else d.rect(6 + sx, 13, 7, 1, 'k');
+        d.px(8 + sx, 14, 'y'); d.px(11 + sx, 14, 'y');
+      }
+      d.px(6 + sx, 10, 'n'); d.px(8 + sx, 10, 'n');
       d.rows(12, 0, ['yy...', '.yy..', '..yyy']); d.rows(24, 0, ['...yy', '..yy.', 'yyy..']);
       d.rows(15, 4, ['hh', 'h.']);
-      d.face(20, 6, { mouthDy: 6, mouths: { open: ['kkkkkkk', 'kmrrrmk', 'kmmrmmk', '.kkkkk.'] } });
-    }, { eyes: 'angry', mouth: 'grin' }),
+      d.face(20, 6, { mouths: { smile: null, open: null, grin: null, flat: null, wobble: null } });
+    }, { eyes: 'angry', mouth: 'smile' }),
     shot: ['.gg.', 'grrg', 'grrg', '.gg.'],
     scene: { sky: '#ffc9a8', hill: '#d9826a', ground: '#8f4b3e', grass: '#6e3830', nightSky: '#1e0d18', nightHill: '#45182a', nightGround: '#4a2027', nightGrass: '#38171e' },
     lines: {
