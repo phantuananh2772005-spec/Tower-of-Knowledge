@@ -60,40 +60,24 @@ function sync(){const dark=document.documentElement.classList.contains('dark');f
 function render(){document.querySelectorAll('.season-switch').forEach(el=>{el.dataset.theme='pixel';el.innerHTML=svg;el.title='Ngày & đêm'});sync();
 // Transitions are switched on only after the first paint, so loading a page never replays the sunset.
 requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll('.season-switch').forEach(el=>el.classList.add('ps-ready'))))}
-// Whole-page day/night change, paced with the switch. The page never slides: colours shift like the sky.
-// Styles (picked for previews with localStorage 'tok-theme-sky'): sky = the page warms to golden hour and dusk
-// and night deepens over everything at once (default); glow = night/day spreads softly from the switch like moonlight
-// or sunlight; zenith = night darkens from the top of the sky down (day brightens from the horizon up) with a very soft edge;
-// vignette = dusk closes in from the corners, dawn opens from the middle.
+// Whole-page day/night change, paced with the switch (user's pick, 2026-12-12): the new theme spreads softly
+// out from the sun or moon on the switch, like moonlight or sunlight, while the old page warms to golden hour
+// and dusk (or glows with dawn). Nothing slides; the soft radial mask is in css/season-switch.css.
 const DUSK_OLD=[{filter:'none'},{filter:'sepia(.32) saturate(1.3) brightness(.97)',offset:.4},{filter:'sepia(.4) saturate(1.15) brightness(.6) hue-rotate(-25deg)'}];
 const DAWN_OLD=[{filter:'none'},{filter:'sepia(.28) saturate(1.25) brightness(1.18) hue-rotate(-15deg)'}];
 window.playThemeSky=function(toDark,button,apply){
   const root=document.documentElement;
   if(!document.startViewTransition||matchMedia('(prefers-reduced-motion: reduce)').matches){apply();return Promise.resolve()}
-  const style=localStorage.getItem('tok-theme-sky')||'sky',D=1500;
   const r=button?.getBoundingClientRect?.();const x=r?.width?r.left+r.width/2:innerWidth/2,y=r?.height?r.top+r.height/2:0;
-  const far=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y)),half=Math.hypot(innerWidth,innerHeight)/2;
-  root.style.setProperty('--vt-x',x+'px');root.style.setProperty('--vt-y',y+'px');
-  root.dataset.vt=style;root.dataset.vtDir=toDark?'dark':'light';root.classList.add('theme-vt');
+  const far=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
+  root.style.setProperty('--vt-x',x+'px');root.style.setProperty('--vt-y',y+'px');root.classList.add('theme-vt');
   const t=document.startViewTransition(apply);
   t.ready.then(()=>{
-    const opt=(extra)=>Object.assign({duration:D,easing:'ease-in-out',fill:'both'},extra);
-    root.animate(toDark?DUSK_OLD:DAWN_OLD,opt({pseudoElement:'::view-transition-old(root)'}));
+    const opt=pseudoElement=>({duration:1500,easing:'ease-in-out',fill:'both',pseudoElement});
+    root.animate(toDark?DUSK_OLD:DAWN_OLD,opt('::view-transition-old(root)'));
     const warm=toDark?'sepia(.3) saturate(1.2) brightness(.85) hue-rotate(-20deg)':'sepia(.35) saturate(1.3) brightness(1.06)';
-    let nw;
-    if(style==='glow')nw={'--vt-r':['0px',far*2.4+'px'],filter:[warm,'none']};
-    else if(style==='zenith')nw={'--vt-p':['0%','160%'],filter:[warm,'none']};
-    else if(style==='vignette')nw=toDark?{'--vt-r':[half*1.2+'px',(-half*.9)+'px'],filter:[warm,'none']}:{'--vt-r':['0px',half*2.2+'px'],filter:[warm,'none']};
-    else nw={opacity:[0,0,1],filter:[warm,warm,'none'],offset:[0,.25,1]};
-    root.animate(nw,opt({pseudoElement:'::view-transition-new(root)'}));
+    root.animate({'--vt-r':['0px',far*2.4+'px'],filter:[warm,'none']},opt('::view-transition-new(root)'));
   }).catch(()=>{});
-  return t.finished.catch(()=>{}).finally(()=>{root.classList.remove('theme-vt');delete root.dataset.vt;delete root.dataset.vtDir});
+  return t.finished.catch(()=>{}).finally(()=>root.classList.remove('theme-vt'));
 };
-// TEMPORARY try-out panel (remove once a style is chosen): open the app with ?skydemo to pick A/B/C/D and play it.
-if(/[?&]skydemo\b/.test(location.search))addEventListener('load',()=>{const names={sky:'A. Trời chuyển',glow:'B. Ánh sáng từ nút',zenith:'C. Đêm buông từ đỉnh trời',vignette:'D. Hoàng hôn khép vào'};
-  const box=document.createElement('div');box.id='sky-demo';box.style.cssText='position:fixed;left:16px;bottom:16px;z-index:9999;display:flex;flex-direction:column;gap:6px;padding:12px;border-radius:14px;background:#1d2b4d;color:#fff;font:600 13px system-ui;box-shadow:0 8px 24px #0005';
-  box.innerHTML='<div style="opacity:.8">Thử kiểu chuyển sáng/tối</div>'+Object.entries(names).map(([k,v])=>`<button data-k="${k}" style="text-align:left;padding:7px 10px;border-radius:9px;border:0;cursor:pointer;font:inherit">${v}</button>`).join('');
-  const paint=()=>{const cur=localStorage.getItem('tok-theme-sky')||'sky';box.querySelectorAll('button').forEach(b=>{const on=b.dataset.k===cur;b.style.background=on?'#ffd23a':'#2f4078';b.style.color=on?'#1d2b4d':'#fff'})};
-  box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;localStorage.setItem('tok-theme-sky',b.dataset.k);paint();const t=document.getElementById('btn-theme-toggle');if(t)t.click()});
-  document.body.appendChild(box);paint()});
 new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['class']});render();})();
