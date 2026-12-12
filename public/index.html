@@ -286,6 +286,7 @@
     }
   </style>
 <link rel="stylesheet" href="/css/result-book.css">
+<link rel="stylesheet" href="/css/mistake-review.css">
 <link rel="stylesheet" href="/css/guided-tour.css?v=2">
 <link rel="stylesheet" href="/css/app-motion.css">
 <link rel="stylesheet" href="/css/sidebar-navigation.css">
@@ -2356,7 +2357,7 @@
           </div>
           <div class="result-actions">
             <button type="button" id="step-review-action"></button>
-            <details id="step-review-mistakes"><summary></summary><ol></ol></details>
+            <button type="button" id="step-review-mistakes"></button>
             <form method="dialog"><button>Về bản đồ</button></form>
           </div>
         </section>
@@ -7939,16 +7940,21 @@
       };
       const toggle = document.getElementById('step-review-mistakes');
       toggle.hidden = mistakes.size === 0;
-      toggle.open = false;
-      toggle.querySelector('summary').textContent = `Ôn lại ${mistakes.size} câu sai`;
-      toggle.querySelector('ol').replaceChildren(...[...mistakes.values()].map(attempt => {
-        const item = document.createElement('li');
+      toggle.textContent = `Ôn lại ${mistakes.size} câu sai`;
+      const reviewItems = [...mistakes.values()].map((attempt, reviewIndex) => {
+        const item = document.createElement('article');
+        item.className = 'mr-question';
         const prompt = document.createElement('strong');
         const explanation = document.createElement('p');
         const question = questions.get(attempt.position);
         prompt.textContent = question?.stem || '';
+        prompt.className = 'mr-stem';
         explanation.textContent = attempt.explanation || 'Xem lại lý thuyết của mục này.';
-        item.append(prompt);
+        explanation.className = 'review-explanation';
+        const tag = document.createElement('p');
+        tag.className = 'review-tag';
+        tag.textContent = 'Câu sai ' + (reviewIndex + 1);
+        item.append(tag, prompt);
         if (question?.type === 'MULTIPLE_CHOICE') {
           const choices = document.createElement('div');
           choices.className = 'review-practice-choices';
@@ -7963,14 +7969,18 @@
               const correct = option.position === attempt.correct_answer;
               choice.dataset.correct = String(correct);
               feedback.textContent = correct ? 'Đúng rồi! Bạn có thể thử lại chặng để cải thiện sao.' : 'Chưa đúng, thử một đáp án khác nhé.';
+              feedback.dataset.correct = String(correct);
               if (correct) {
                 explanation.hidden = false;
                 for (const button of choices.children) button.disabled = true;
+                markReviewSolved(item);
               }
             };
             choices.append(choice);
           }
           const note = document.createElement('p');
+          note.className = 'review-note';
+          feedback.className = 'review-feedback';
           note.textContent = 'Luyện nhanh · Không tính sao hoặc thưởng';
           item.append(note, choices, feedback);
         }
@@ -8047,6 +8057,7 @@
           check.type = 'submit';
           check.textContent = 'Kiểm tra';
           const status = document.createElement('p');
+          status.className = 'review-feedback';
           status.setAttribute('role', 'status');
           form.append(check, status);
           form.className = 'review-practice-form';
@@ -8058,7 +8069,9 @@
             else if (question.type === 'ORDERING') correct = JSON.stringify(ordered.map(index => question.tokens[index].trim())) === JSON.stringify(expected.map(value => value.trim()));
             else correct = fields[0].input.value.trim().toLowerCase() === String(expected).trim().toLowerCase();
             status.textContent = correct ? 'Chính xác! Đã ôn xong câu này.' : 'Chưa đúng, bạn thử lại nhé.';
+            status.dataset.correct = String(correct);
             if (correct) {
+              markReviewSolved(item);
               explanation.hidden = false;
               fields.forEach(({input}) => input.disabled = true);
               check.disabled = true;
@@ -8072,32 +8085,32 @@
         theoryLink.className = 'review-theory-link';
         theoryLink.textContent = 'Đọc lại lý thuyết';
         theoryLink.onclick = async () => {
-          dialog.close();
+          // The review page sits under the theory modal, so it is still there when the theory closes.
           await openTheoryModal(session.mocId);
-          if (currentTheoryMoc?.id === session.mocId && !document.getElementById('modal-theory').classList.contains('hidden')) {
-            if (attempt.theory_section) {
-              const heading = [...document.querySelectorAll('#theory-content h2,#theory-content h3,#theory-content h4')]
-                .find(element => element.textContent.trim() === attempt.theory_section);
-              if (heading) {
-                heading.scrollIntoView({block:'start'});
-                heading.tabIndex = -1;
-                heading.focus({preventScroll:true});
-              }
+          if (attempt.theory_section && currentTheoryMoc?.id === session.mocId) {
+            const heading = [...document.querySelectorAll('#theory-content h2,#theory-content h3,#theory-content h4')]
+              .find(element => element.textContent.trim() === attempt.theory_section);
+            if (heading) {
+              heading.scrollIntoView({block:'start'});
+              heading.tabIndex = -1;
+              heading.focus({preventScroll:true});
             }
-            const theoryDialog = document.getElementById('modal-theory');
-            const restore = () => {
-              if (!theoryDialog.classList.contains('hidden')) return;
-              observer.disconnect();
-              if (!dialog.open) dialog.showModal();
-              item.scrollIntoView({block:'nearest'});
-            };
-            const observer = new MutationObserver(restore);
-            observer.observe(theoryDialog, {attributes:true, attributeFilter:['class']});
-          } else if (!dialog.open) dialog.showModal();
+          }
         };
         item.append(explanation, theoryLink);
         return item;
-      }));
+      });
+      toggle.onclick = () => {
+        dialog.close();
+        MistakeReview.open({
+          items: reviewItems,
+          kicker: document.getElementById('step-review-label').textContent,
+          petSrc: petImage.src,
+          petAlt: petImage.alt,
+          primary: session.kind === 'STEP' ? { label: action.textContent, run: action.onclick } : null,
+          onBack: () => { if (!dialog.open) dialog.showModal(); },
+        });
+      };
       if (!dialog.open) dialog.showModal();
     }
 
@@ -9932,7 +9945,7 @@
   <script src="/js/password-recovery.js"></script>
   <script src="/js/tour-steps.js"></script>
   <script src="/js/guided-tour.js"></script>
-<script src="/js/question-board.js"></script><script src="/js/daily-challenge.js"></script><script src="/js/memory-cards.js"></script>
+<script src="/js/mistake-review.js"></script><script src="/js/question-board.js"></script><script src="/js/daily-challenge.js"></script><script src="/js/memory-cards.js"></script>
   <script src="/js/world-boss.js"></script>
   <script src="/js/pet-skill.js"></script>
   <script src="/js/battle-reactions.js"></script><script src="/js/personal-journey.js"></script>

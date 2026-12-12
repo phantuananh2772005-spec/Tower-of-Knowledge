@@ -25,7 +25,7 @@ html.dark #step-review-dialog { --rb-accent: var(--ut-accent, #34d399); --rb-acc
 #step-review-dialog, #step-review-dialog * { box-sizing:border-box; }
 
 .result-spread { display:grid; grid-template-columns:minmax(0,38%) minmax(0,1fr); min-height:min(520px,86dvh); }
-/* The pet stays in view: only the right page scrolls when the mistake list is long. */
+/* The pet stays in view if the right page ever needs to scroll. */
 #step-review-dialog { overflow:hidden; }
 .result-spread { max-height:calc(94dvh - 2px); }
 
@@ -98,42 +98,17 @@ html.dark #step-review-dialog { --rb-accent: var(--ut-accent, #34d399); --rb-acc
 #step-review-action:hover { filter:brightness(1.06); transform:translateY(-1px); }
 #step-review-action:active { transform:translateY(1px); box-shadow:inset 0 -1px 0 #0000001f; }
 #step-review-action[hidden], #step-review-mistakes[hidden] { display:none; }
-#step-review-mistakes { min-width:0; }
-#step-review-mistakes summary, .result-actions form button {
+#step-review-mistakes, .result-actions form button {
   display:flex; align-items:center; justify-content:center; gap:8px; width:100%; min-height:46px; padding:10px 14px;
   border:1.5px solid var(--rb-border); border-radius:14px; background:var(--rb-card); color:var(--rb-fg);
   font-size:14px; font-weight:700; cursor:pointer; list-style:none; transition:border-color .15s, background .15s;
 }
-#step-review-mistakes summary::-webkit-details-marker { display:none; }
-#step-review-mistakes summary::after { content:''; width:7px; height:7px; border:solid currentColor; border-width:0 2px 2px 0; transform:translateY(-2px) rotate(45deg); transition:transform .15s; opacity:.7; }
-#step-review-mistakes[open] summary::after { transform:translateY(2px) rotate(225deg); }
-#step-review-mistakes summary:hover, .result-actions form button:hover { border-color:var(--rb-accent); background:var(--rb-soft); }
+#step-review-mistakes::after { content:'→'; opacity:.7; }
+#step-review-mistakes:hover, .result-actions form button:hover { border-color:var(--rb-accent); background:var(--rb-soft); }
 .result-actions form { margin:0; }
-/* No mistakes to review: "Về bản đồ" takes the whole row. Review list open: it gets the whole row too. */
+/* No mistakes to review: "Về bản đồ" takes the whole row. */
 #step-review-mistakes[hidden] + form { grid-column:1/-1; }
-#step-review-mistakes[open] { grid-column:1/-1; order:2; }
-#step-review-mistakes[open] + form { grid-column:1/-1; order:1; }
-#step-review-action:focus-visible, #step-review-mistakes summary:focus-visible, .result-actions form button:focus-visible { outline:3px solid color-mix(in srgb, var(--rb-accent) 45%, transparent); outline-offset:2px; }
-
-#step-review-mistakes ol {
-  margin:10px 0 0; padding:14px 16px 14px 34px; list-style:decimal; text-align:left; font-size:14px; line-height:1.5;
-  border:1px solid var(--rb-border); border-radius:16px; background:var(--rb-soft); color:var(--rb-fg);
-}
-#step-review-mistakes li + li { margin-top:12px; padding-top:12px; border-top:1px dashed var(--rb-border); }
-#step-review-mistakes li > p { color:var(--rb-muted); font-size:13px; }
-
-.review-practice-choices { display:grid; gap:8px; margin:10px 0; }
-.review-practice-choices button { text-align:left; padding:10px 12px; border:1px solid var(--rb-border); border-radius:10px; background:var(--rb-card); color:var(--rb-fg); min-height:44px; cursor:pointer; }
-.review-practice-choices button:hover { border-color:var(--rb-accent); }
-.review-practice-choices button[data-correct="false"] { border-color:#dc2626; background:color-mix(in srgb, #dc2626 12%, var(--rb-card)); }
-.review-practice-choices button[data-correct="true"] { border-color:#16a34a; background:color-mix(in srgb, #16a34a 14%, var(--rb-card)); }
-
-.review-practice-form { display:grid; gap:10px; margin:12px 0; }
-.review-practice-form label { display:grid; gap:5px; }
-.review-practice-form input,.review-practice-form select,.review-practice-form textarea { width:100%; min-width:0; max-width:100%; min-height:44px; padding:8px 10px; background:var(--rb-card); color:var(--rb-fg); border:1px solid var(--rb-border); border-radius:10px; }
-.review-practice-form textarea { min-height:100px; }
-.review-practice-form button { min-height:44px; border-radius:12px; background:var(--rb-accent); color:var(--rb-accent-ink); font-weight:700; cursor:pointer; }
-.review-theory-link { display:inline-block; margin-top:8px; min-height:44px; padding:8px 0; color:var(--rb-accent); font-weight:600; text-decoration:underline; cursor:pointer; }
+#step-review-action:focus-visible, #step-review-mistakes:focus-visible, .result-actions form button:focus-visible { outline:3px solid color-mix(in srgb, var(--rb-accent) 45%, transparent); outline-offset:2px; }
 
 /* ---- Phones: stage on top, smaller ---- */
 @media(max-width:640px) {
