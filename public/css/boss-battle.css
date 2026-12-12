@@ -64,21 +64,45 @@
 .bb-banner.is-win{background:#059669}
 .bb-banner.is-lose{background:#b4324a}
 
-@media (max-width:480px){
-  .bb-stage{height:126px}
-  .bb-pet{width:66px;height:66px;left:8%}
-  .bb-boss{right:6%}
-  .bb-boss-art{width:96px;height:77px}
-  .bb-say{right:calc(6% + 90px);max-width:50%;font-size:10px}
-  .bb-chip{display:none}
-  .bb-hud{grid-template-columns:1fr 1fr}
-}
 @media (prefers-reduced-motion:reduce){
   .bb-bar.is-low i.is-on{animation:none}
   .bb-pet.is-tired img{transition:none}
 }
 /* The lesson screen is a 2-row grid (questions | buttons); the arena adds a fixed row on top. */
-#view-play.has-boss-battle #play-practice-container{grid-template-rows:auto minmax(0,1fr) auto}
-@media (max-height:700px){.bb-stage{height:112px}.bb-pet{width:60px;height:60px;bottom:18px}.bb-boss-art{width:90px;height:72px}.bb-boss{bottom:16px}.bb-hud{padding:4px 8px}}
+#view-play.has-boss-battle #play-practice-container{grid-template-rows:auto minmax(0,max-content) auto;align-content:start}
 /* The world-boss damage chip normally sits top right, right on top of the arena: move it to the bottom corner. */
 body:has(#view-play.has-boss-battle:not(.hidden)) .boss-hit-chip{top:auto;bottom:16px}
+
+/* ---- Fit the whole lesson on one screen ----
+   The HUD is one slim row and the stage takes whatever height the question can spare: 128px on tall screens,
+   down to 64px on short ones. Everything inside the stage is sized in container units (cqh), so the boss, the pet
+   and the ground shrink together with it. */
+.bb-hud{padding:3px 8px;gap:10px}
+.bb-side{flex-direction:row;align-items:center;gap:8px}
+.bb-foe{justify-content:flex-end}
+.bb-foe .bb-name{order:2}
+.bb-hearts{flex-wrap:nowrap}
+.bb-heart-art{width:12px;height:10px}
+.bb-bar{width:min(150px,40%)}
+.bb-bar i{height:7px}
+.bb-stage{height:clamp(64px,calc(100dvh - 600px),128px);container-type:size}
+.bb-ground{height:22cqh;border-top-width:3px;background-position:0 5px}
+.bb-hills{bottom:20cqh;height:28cqh}
+.bb-pet{left:12%;bottom:14cqh;width:62cqh;height:62cqh}
+.bb-boss{right:11%;bottom:13cqh}
+.bb-boss-art{width:85cqh;height:68cqh}
+.bb-shadow{height:4px}
+.bb-say{top:6px;right:calc(11% + 90cqh);font-size:11px;padding:3px 7px}
+.bb-banner{font-size:15px;padding:6px 12px}
+.bb-pop{font-size:16px}
+@media (max-width:560px){
+  .bb-stage{height:clamp(60px,calc(100dvh - 760px),96px)}
+  .bb-hud{grid-template-columns:1fr 1fr}
+  .bb-chip{display:none}
+  .bb-name{max-width:90px}
+  .bb-bar{width:min(110px,50%)}
+  .bb-pet{left:6%}
+  .bb-boss{right:5%}
+  .bb-say{right:calc(5% + 86cqh);max-width:52%;font-size:10px}
+}
+@media (max-height:620px){.bb-hud .bb-name{display:none}}

@@ -7164,6 +7164,12 @@
       box.className = `rounded-2xl p-4 border border-${tone}-500/40 bg-${tone}-500/10 text-xs space-y-1.5`;
       window.AnswerFx?.box(box, valid);
       markCourseBoard(question, result);
+      // If the explanation landed below the fold, bring it into view (only the question area scrolls).
+      requestAnimationFrame(() => {
+        const region = document.getElementById('practice-scroll-region');
+        const over = region ? box.getBoundingClientRect().bottom - region.getBoundingClientRect().bottom : 0;
+        if (over > 0) region.scrollBy({ top: over + 8, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      });
       if (audioSettings.quiz) playAdvancedSound(valid ? 'quiz-correct' : 'quiz-wrong');
 
       button.textContent = !valid && currentQuizSession.kind === 'MILESTONE'

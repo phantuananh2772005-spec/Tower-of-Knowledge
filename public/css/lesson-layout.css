@@ -25,3 +25,18 @@ body:has(#view-play:not(.hidden)) #btn_floating_help_tour{display:none!important
 @media(max-width:767px){#app-main-scroll #view-play{padding:10px 12px;gap:8px}#view-play #play-practice-container,#view-play #play-theory-container{gap:8px}#view-play #q-prompt{font-size:16px}#view-play #lesson-actions{padding-top:8px}#play-theory-container>div:nth-child(2){padding:14px}#view-play #q-feedback-box{padding:10px}}
 @media(max-height:650px){#app-main-scroll #view-play{padding-block:8px;gap:6px}#view-play #lesson-actions{padding-top:6px}#lesson-actions #btn-next-step{min-height:42px;padding-block:8px}}
 #lesson-actions #btn-next-step:disabled{opacity:.45!important;cursor:default}
+/* Tighter spacing so question, four answers, the explanation and the button fit one screen without scrolling. */
+#app-main-scroll #view-play{padding-block:12px;gap:10px}
+#view-play #play-practice-container{gap:10px}
+#practice-scroll-region{padding:4px 8px 4px 0}
+#practice-scroll-region>#q-options-container{padding:8px 0}
+#q-options-container>.grid{gap:8px}
+#q-options-container>.grid>button{padding-block:10px}
+#view-play #q-feedback-box{padding:10px 14px;margin-top:4px}
+#view-play #lesson-actions{padding-top:10px}
+#lesson-actions #btn-next-step{min-height:44px;padding-block:9px}
+#lesson-actions #btn-quiz-theory-hint{min-height:28px;padding-block:3px}
+@media(max-height:720px){#q-options-container>.grid>button{padding-block:8px}#lesson-actions #btn-quiz-theory-hint{min-height:24px;padding-block:2px}#view-play #q-prompt{font-size:16px}}
+/* The button sits right under the answers instead of at the bottom of the window; the question area still
+   shrinks and scrolls when the screen is too short. */
+#view-play #play-practice-container{grid-template-rows:minmax(0,max-content) auto;align-content:start}
