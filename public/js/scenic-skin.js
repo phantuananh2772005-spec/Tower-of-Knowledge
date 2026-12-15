@@ -2,7 +2,7 @@
 // The old holiday variants and their picker were removed: purchasable UI themes (js/ui-themes.js) replace them.
 (()=>{'use strict';
 const root=document.documentElement;
-const palette=['#fdf6df','#fffdf4','#ecdcae','#3b2f16'];
+const palette=['#f2f9fe','#ffffff','#d0e3f2','#1b2f4b'];
 root.dataset.scenicTheme='sky';
 ['--scene-bg','--scene-paper','--scene-border','--scene-ink'].forEach((key,i)=>root.style.setProperty(key,palette[i]));
 // Function and navigation icons use their standard art.

@@ -1,24 +1,24 @@
 :root {
   color-scheme: light;
-  --bg: #fdf6df;
-  --surface: #fffdf4;
+  --bg: #f2f9fe;
+  --surface: #ffffff;
   --raised: #ffffff;
-  --line: #ecdcae;
-  --ink: #33270f;
-  --mute: #6d5d3a;
-  --accent: #f5c74d;
-  --accent-strong: #855400;
-  --accent-soft: #fdeebb;
+  --line: #d0e3f2;
+  --ink: #172a44;
+  --mute: #4f647b;
+  --accent: #2173b8;
+  --accent-strong: #1a5f9c;
+  --accent-soft: #e3f1fc;
   --warm: #f0a830;
   --warm-ink: #8a5a00;
   --warm-soft: #fdf0d3;
-  --deep: #4a3208;
-  --shadow: 0 1px 2px rgba(70, 48, 8, .06), 0 12px 32px -12px rgba(110, 76, 10, .2);
+  --deep: #143a5e;
+  --shadow: 0 1px 2px rgba(20, 50, 80, .06), 0 12px 32px -12px rgba(30, 80, 130, .2);
   --radius: 22px;
-  --sc-sky-top:#fbe6a6; --sc-sky-bot:#fffaea; --sc-sun:#f4b73c; --sc-cloud:#ffffff;
-  --sc-far:#ece3ab; --sc-mid:#d3d58c; --sc-front:#a9bd66; --sc-tree:#7f9a45; --sc-tree-hi:#b3c672; --sc-trunk:#8a6a48;
-  --sc-path:#fff6e2; --sc-path-line:#e0a23a; --sc-wall:#fffaf0; --sc-wall-line:#ded3ba; --sc-roof:#a8641c;
-  --sc-window:#f4b73c; --sc-gold:#f0a830; --sc-node-ring:#ffffff; --sc-node-next:#fdf0c8; --sc-shadow:rgba(90,60,10,.18);
+  --sc-sky-top:#b9defa; --sc-sky-bot:#eef8ff; --sc-sun:#f7c35a; --sc-cloud:#ffffff;
+  --sc-far:#c5e2ee; --sc-mid:#a3d3c4; --sc-front:#79bd9a; --sc-tree:#4a9a78; --sc-tree-hi:#86cba6; --sc-trunk:#8a6a48;
+  --sc-path:#fff6e2; --sc-path-line:#e9b75a; --sc-wall:#fffdf8; --sc-wall-line:#cfdbe6; --sc-roof:#2a6aa5;
+  --sc-window:#f7c35a; --sc-gold:#f0a830; --sc-node-ring:#ffffff; --sc-node-next:#e3f1fc; --sc-shadow:rgba(20,60,100,.18);
   --sc-flower:#ffffff; --sc-flower-2:#f7c35a;
 }
 html.dark {
@@ -285,10 +285,10 @@ html.dark .cta { background: linear-gradient(120deg, #156b4b, #1f8f63); }
 .link-light { color: #fff; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 [hidden] { display: none !important; }
 
-/* Chế độ sáng: tông vàng kem, nút vàng mật ong chữ nâu. */
-html:not(.dark) .btn-primary { color: #3d2c08; background: var(--accent); box-shadow: 0 8px 18px -10px rgba(168, 118, 10, .7); }
-html:not(.dark) .btn-primary:hover { background: #efba33; }
-html:not(.dark) .pet-band { background: radial-gradient(500px 300px at 85% 20%, rgba(245, 199, 77, .24), transparent 70%), linear-gradient(135deg, #4a3208, #76500f); }
-html:not(.dark) .cta { color: #3d2c08; background: #f8d678; }
-html:not(.dark) .cta p { color: #5c4513; }
-html:not(.dark) .cta .link-light { color: #3d2c08; }
+/* Chế độ sáng: tông xanh da trời nhạt, nút xanh chữ trắng. */
+html:not(.dark) .btn-primary { color: #fff; background: var(--accent); box-shadow: 0 8px 18px -10px rgba(33, 115, 184, .7); }
+html:not(.dark) .btn-primary:hover { background: #1a609c; }
+html:not(.dark) .pet-band { background: radial-gradient(500px 300px at 85% 20%, rgba(245, 199, 77, .2), transparent 70%), linear-gradient(135deg, #173f66, #245f95); }
+html:not(.dark) .cta { color: #17304d; background: #c4e2fa; }
+html:not(.dark) .cta p { color: #35506d; }
+html:not(.dark) .cta .link-light { color: #17304d; }
