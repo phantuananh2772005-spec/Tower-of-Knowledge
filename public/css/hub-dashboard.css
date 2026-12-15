@@ -526,9 +526,8 @@
   cursor: pointer;
 }
 
-/* ---------- Lớp trang trí theo mùa (scenic-skin): giữ nhưng không đẩy lệch nội dung ---------- */
+/* ---------- Giao diện mặc định (scenic-skin): nền trơn, không ảnh; giữ lề chung của bố cục ---------- */
 .scenic-skin #view-hub #hub-welcome-card { padding: var(--hd-pad); }
-.scenic-skin #view-hub #hub-welcome-card::before { opacity: .55; }
 .scenic-skin #view-hub #hub-companion-card { gap: 20px; }
 .scenic-skin #view-hub #hub-continue-learning-card.hd-focus { margin: 0; padding: 20px; background: color-mix(in srgb, var(--card) 94%, transparent); }
 .scenic-skin #view-hub #hub-continue-learning-card #hub-focus-desc { background: var(--hd-accent-soft); border-radius: 999px; }
@@ -536,7 +535,7 @@
 .scenic-skin #view-hub .hd-tower,
 .scenic-skin #view-hub .hd-pet,
 .scenic-skin #view-hub .hd-mode,
-.scenic-skin #view-hub #daily-quests-list > .hd-quest { margin: 0; background: color-mix(in srgb, var(--card) 90%, transparent); backdrop-filter: blur(2px); }
+.scenic-skin #view-hub #daily-quests-list > .hd-quest { margin: 0; background: var(--card); }
 .scenic-skin #view-hub #btn_hub_tieptuc_csdl { background: var(--card); }
 .scenic-skin.dark #view-hub #hub-continue-learning-card.hd-focus { background: color-mix(in srgb, var(--card) 94%, transparent); }
 
@@ -546,6 +545,8 @@
   #view-hub .hd-hero-head { flex-direction: column; gap: 8px; }
   #view-hub #hub-welcome-title.hd-title { white-space: normal; }
   #view-hub .hd-sub { white-space: normal; }
+  #view-hub .hd-hello { width: 100%; }
+  #view-hub #hub-welcome-title :is(.hub-greeting-line, .hub-greeting-name, .user-display-name) { white-space: normal; overflow-wrap: anywhere; }
   #view-hub #hub-level-progress.hd-level { grid-template-columns: auto minmax(60px, 1fr) auto; height: auto; padding: 10px 12px; }
   #view-hub #hub-next-level.hd-level-next { display: none; }
   #view-hub .hd-focus-foot { flex-direction: column; align-items: stretch; }
@@ -576,15 +577,6 @@
   #view-hub .hd-mode { height: 48px; }
   #view-hub #hub-continue-learning-card.hd-focus { padding: 16px; }
 }
-
-/* Ảnh trang trí nằm sát mép phải: các khối chữ đè lên ảnh có nền riêng để luôn đọc rõ. */
-.scenic-skin #view-hub #hub-courses-card.hd-courses {
-  padding: 4px 4px 4px 12px !important;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--card) 92%, transparent) !important;
-  backdrop-filter: blur(3px);
-}
-.scenic-skin #view-hub #hub-streak-badge.hd-streak { background: color-mix(in srgb, var(--card) 88%, #fde68a); backdrop-filter: blur(3px); }
 
 /* ---------- Sửa lỗi 2026-12-12: thẻ mốc bị tháp đè, màn thấp/zoom lớn bị cuộn ---------- */
 /* Ô lưới mặc định min-width:auto nên chữ dài làm thẻ mốc phình sang cột tháp. */
