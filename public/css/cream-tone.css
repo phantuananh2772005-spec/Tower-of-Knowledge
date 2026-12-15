@@ -1,0 +1,112 @@
+/* Tông màu chính: vàng kem (chế độ sáng, giao diện mặc định).
+   Nền, menu, thẻ lấy sắc kem ấm; nút chính và mục đang chọn là vàng mật ong với chữ nâu đậm.
+   Không đụng tới chế độ tối và các bộ giao diện mua trong Shop (html.ui-themed bỏ lớp scenic-skin).
+   Nạp sau các tệp khác nhưng trước answer-feedback.css: đúng/sai vẫn giữ xanh lá/đỏ. */
+html.scenic-skin:where(:not(.dark)) {
+  --cream-bar: #fceec4;        /* menu trái, thanh trên */
+  --cream-soft: #fdeebb;       /* nền nhấn nhẹ: nhãn, mục phụ */
+  --cream-pick: #fadf93;       /* mục đang chọn */
+  --honey: #f5c74d;            /* nút chính */
+  --honey-deep: #efba33;       /* khi rê chuột */
+  --honey-fill: #e0a01c;       /* thanh tiến độ, chấm */
+  --honey-line: #e3c26b;       /* viền nhấn */
+  --honey-text: #855400;       /* chữ nhấn trên nền kem */
+  --cocoa: #3d2c08;            /* chữ trên nút vàng */
+  --muted-foreground: #6d5d3a;
+  accent-color: #b97a08;
+}
+
+/* ---------- Khung chung ---------- */
+html.scenic-skin:where(:not(.dark)) :is(#app-sidebar, #app-topbar) { background-color: var(--cream-bar); border-color: var(--border); color: var(--foreground); }
+html.scenic-skin:where(:not(.dark)) #app-topbar #topbar-title { color: var(--foreground); text-shadow: none; }
+html.scenic-skin:where(:not(.dark)) :is(#topbar-breadcrumb, #sidebar-toggle-btn) { color: var(--muted-foreground); }
+html.scenic-skin:where(:not(.dark)) #btn-topbar-settings { background: var(--card); border-color: var(--border); color: var(--foreground); }
+html.scenic-skin:where(:not(.dark)) #sidebar-brand { background: transparent; }
+html.scenic-skin:where(:not(.dark)) #app-sidebar .sidebar-footer { background: #fff5d6; color: var(--foreground); }
+html.scenic-skin:where(:not(.dark)) #tt-nav-pill { background: var(--cream-pick); box-shadow: inset 0 0 0 1px var(--honey-line); }
+html.scenic-skin.tt-motion-ready:where(:not(.dark)) #app-sidebar button.tt-sidebar-active { color: #5f3d00; }
+html.scenic-skin.tt-motion-ready:where(:not(.dark)) #app-sidebar :is(nav > button, .tt-sidebar-group-inner > button):hover { background: #f5c74d2e !important; }
+
+html.scenic-skin:where(:not(.dark)) #app-sidebar :is(nav button, [class*="text-[var(--foreground)]"]) { color: var(--foreground); }
+
+/* ---------- Các lớp màu xanh ngọc của Tailwind ---------- */
+html.scenic-skin:where(:not(.dark)) :is(.text-emerald-400, .text-emerald-500, .text-emerald-600, .text-emerald-700, .text-teal-600, .text-green-600) { color: var(--honey-text) !important; }
+html.scenic-skin:where(:not(.dark)) [class*="hover:text-emerald"]:hover { color: var(--honey-text) !important; }
+html.scenic-skin:where(:not(.dark)) :is([class*=" bg-emerald-500/"], [class^="bg-emerald-500/"], .bg-emerald-50, .bg-emerald-100) { background: #f5c74d3d !important; }
+html.scenic-skin:where(:not(.dark)) [class*="hover:bg-emerald-"]:hover { background: #f5c74d3d !important; }
+html.scenic-skin:where(:not(.dark)) [class*="border-emerald"] { border-color: var(--honey-line) !important; }
+html.scenic-skin:where(:not(.dark)) :is(.bg-emerald-500, .bg-emerald-600, .bg-emerald-700, .bg-teal-600, [class*=" from-emerald-"]:not([class*="from-emerald-500/"]), [class^="from-emerald-"]) { background: var(--honey) !important; color: var(--cocoa) !important; }
+html.scenic-skin:where(:not(.dark)) button:is(.bg-emerald-500, .bg-emerald-600, .bg-emerald-700, [class*=" from-emerald-"]):hover { background: var(--honey-deep) !important; }
+html.scenic-skin:where(:not(.dark)) .app-page :is(button, [onclick]):focus-visible { outline-color: #a86c00; }
+
+/* Chữ vàng/cam/xanh nhạt cần đậm hơn để đọc được trên nền kem. */
+html.scenic-skin:where(:not(.dark)) :is(.text-amber-400, .text-amber-500, .text-amber-600) { color: #995000 !important; }
+html.scenic-skin:where(:not(.dark)) :is(.text-cyan-500, .text-cyan-600) { color: #0e6f87 !important; }
+html.scenic-skin:where(:not(.dark)) .text-sky-600 { color: #0369a1 !important; }
+html.scenic-skin:where(:not(.dark)) :is(.text-purple-400, .text-purple-500) { color: #7e22ce !important; }
+html.scenic-skin:where(:not(.dark)) .bg-amber-600 { background-color: #ad5208 !important; }
+html.scenic-skin:where(:not(.dark)) .bg-amber-500 { color: var(--cocoa) !important; }
+
+/* ---------- Trang Tổng quan ---------- */
+html.scenic-skin:where(:not(.dark)) #view-hub {
+  --hd-accent: var(--honey-text);
+  --hd-accent-soft: #f5c74d45;
+  --hd-gold: #974600;
+}
+html.scenic-skin:where(:not(.dark)) #view-hub :is(.hd-level-fill, .hd-quest-fill, .hd-steps i.done, .hd-dot.done) { background: var(--honey-fill); }
+html.scenic-skin:where(:not(.dark)) #view-hub .hd-dot.open { background: #ecd08a; }
+html.scenic-skin:where(:not(.dark)) #view-hub :is(.hd-steps i.here, .hd-dot.here) { background: #d9660f; }
+html.scenic-skin:where(:not(.dark)) #view-hub #hub-continue-learning-card.hd-focus { background: #fff6d8; border-color: var(--honey-line); }
+html.scenic-skin:where(:not(.dark)) #view-hub #btn_hub_start_focus_moc.hd-cta { background: var(--honey); color: var(--cocoa); box-shadow: 0 6px 16px -6px #a8760a73; }
+html.scenic-skin:where(:not(.dark)) #view-hub #btn_hub_start_focus_moc.hd-cta:hover { background: var(--honey-deep); filter: none; }
+html.scenic-skin:where(:not(.dark)) #view-hub #btn_hub_start_focus_moc.hd-cta:focus-visible { outline-color: #a86c00; }
+html.scenic-skin:where(:not(.dark)) #view-hub :is(.hd-floor-flag, .hd-floor.is-done .hd-floor-no, .hd-floor.is-here .hd-floor-no) { background: var(--honey); color: var(--cocoa); }
+html.scenic-skin:where(:not(.dark)) #view-hub :is(.hd-floor.is-here > button, .hd-course.is-active) { background: var(--cream-soft); border-color: var(--honey-line); }
+html.scenic-skin:where(:not(.dark)) #view-hub :is(.hd-floor > button, .hd-tower-open, .hd-course, .hd-chip-btn, .hd-mode-daily, .hd-mode-memory, #daily-quests-list button:not(:disabled)):hover { border-color: var(--honey-fill); }
+html.scenic-skin:where(:not(.dark)) #view-hub #daily-quests-list button.quest-claim { background: var(--honey); color: var(--cocoa); box-shadow: 0 2px 6px #a8760a40; }
+html.scenic-skin:where(:not(.dark)) #view-hub #daily-quests-list button.quest-claim:hover { background: var(--honey-deep); }
+html.scenic-skin:where(:not(.dark)) #view-hub :is(#hub-pet-name.hd-pet-name, .hd-pet-tag, .hd-pet-go) { color: #0e6f87; }
+
+/* ---------- Bản đồ leo tháp (giữ nguyên bầu trời; đổi thanh đầu, cột phải, nút) ---------- */
+html.scenic-skin:where(:not(.dark)) .garden-map { --garden-muted: var(--muted-foreground); }
+html.scenic-skin:where(:not(.dark)) .garden-code { background: #f5c74d59; color: #6f4700; }
+html.scenic-skin:where(:not(.dark)) .garden-map #btn_garden_change_course:hover { background: #f5c74d3d; color: var(--honey-text); }
+html.scenic-skin:where(:not(.dark)) .garden-chip:hover { background: #f5c74d3d; }
+html.scenic-skin:where(:not(.dark)) .garden-chip.is-locked { color: #7d6c47; }
+html.scenic-skin:where(:not(.dark)) .garden-chip.is-viewing { background: var(--honey); color: var(--cocoa); }
+html.scenic-skin:where(:not(.dark)) .garden-chip > i { background: #a8760a2e; }
+html.scenic-skin:where(:not(.dark)) :is(.garden-chip > i::after, .garden-map .garden-course-progress > span, .gr-bar > span) { background: var(--honey-fill); }
+html.scenic-skin:where(:not(.dark)) .garden-chip.is-viewing > i::after { background: #8a5a00; }
+html.scenic-skin:where(:not(.dark)) .garden-chip.is-done::after { background: #8a5a00; color: #fff; }
+html.scenic-skin:where(:not(.dark)) :is(.garden-course-stars, .gr-stars, .garden-chapter-score) { color: #7d5200; }
+html.scenic-skin:where(:not(.dark)) .gr-bar { background: #a8760a24; }
+html.scenic-skin:where(:not(.dark)) :is(.gr-eyebrow, .gr-link, .gr-done) { color: var(--honey-text); }
+html.scenic-skin:where(:not(.dark)) :is(.gr-primary, .gr-claim, .garden-map ~ .garden-jump-wrap #btn_garden_current) { background: var(--honey); color: var(--cocoa); }
+html.scenic-skin:where(:not(.dark)) .gr-primary { box-shadow: inset 0 -3px 0 #d79d1c; }
+html.scenic-skin:where(:not(.dark)) .garden-map ~ .garden-jump-wrap #btn_garden_current { box-shadow: 0 6px 18px #7a540840, inset 0 -3px 0 #d79d1c; }
+html.scenic-skin:where(:not(.dark)) :is(.gr-primary, .gr-claim, .garden-map ~ .garden-jump-wrap #btn_garden_current):hover { background: var(--honey-deep); }
+
+/* ---------- Linh vật, tủ đồ ---------- */
+html.scenic-skin:where(:not(.dark)) :is(#wardrobe-count, .pet-side-tabs [role="tab"] span) { color: #6f4700; background: #f5c74d45; }
+html.scenic-skin:where(:not(.dark)) :is(.wardrobe-tile.is-worn, .owned-pet-tile.is-current) { border-color: var(--honey-fill); background: var(--cream-soft); box-shadow: inset 0 0 0 1px var(--honey-fill); }
+html.scenic-skin:where(:not(.dark)) :is(.wardrobe-tile.is-worn small, .wardrobe-tile.is-worn::after, .owned-pet-tile.is-current .owned-pet-name) { color: var(--honey-text); }
+html.scenic-skin:where(:not(.dark)) :is(.wardrobe-chip[aria-pressed="true"], .owned-pet-check) { background: var(--honey); border-color: var(--honey); color: var(--cocoa); }
+
+html.scenic-skin:where(:not(.dark)) .acc-action[data-state="buy"] { background: #ad5208; border-color: #ad5208 !important; color: #fff !important; }
+html.scenic-skin:where(:not(.dark)) .acc-action:is([data-state="owned"], [data-state="worn"]) { background: var(--cream-soft); }
+
+/* ---------- Kết quả chặng, ôn câu sai, hướng dẫn ---------- */
+html.scenic-skin:where(:not(.dark)) :is(#step-review-dialog, #mistake-review) { --rb-accent: var(--honey); --rb-accent-ink: var(--cocoa); }
+html.scenic-skin:where(:not(.dark)) :is(.tour-chapter, #tour-resume-banner button) { color: var(--honey-text); }
+html.scenic-skin:where(:not(.dark)) :is(.tour-progress-fill, .tour-offer-small::after) { background: var(--honey-fill); }
+html.scenic-skin:where(:not(.dark)) :is(.tour-spot, .tour-spot::after, #pet-tour-spotlight) { border-color: var(--honey); }
+html.scenic-skin:where(:not(.dark)) .companion-guide button:first-child { background: var(--honey); border-color: var(--honey); color: var(--cocoa); }
+html.scenic-skin:where(:not(.dark)) .companion-guide button:focus-visible { outline-color: #a86c00; }
+html.scenic-skin:where(:not(.dark)) .accent-emerald-600 { accent-color: #a86c00; }
+
+/* Nhãn chữ trên các khung này dùng nâu vàng đậm, vì vàng mật ong chỉ hợp làm nền. */
+html.scenic-skin:where(:not(.dark)) :is(.mr-count, .review-tag, .review-theory-link, .mr-summary-score) { color: var(--honey-text); }
+html.scenic-skin:where(:not(.dark)) #step-review-dialog:not([data-stars="0"]) #step-review-label { color: var(--honey-text); background: var(--cream-soft); }
+html.scenic-skin:where(:not(.dark)) .ut-chip[aria-pressed="true"]:not([style*="--sw-accent"]) { border-color: var(--honey-fill); box-shadow: inset 0 0 0 1px var(--honey-fill); color: var(--honey-text); }
+html.scenic-skin:where(:not(.dark)) .ut-chip:not([style*="--sw-btn"]) .ut-dot { background: var(--honey); }
+html.scenic-skin:where(:not(.dark)) :is(.collection-state.is-open, .collection-event-claim:disabled, .kind-achievement .collection-kind, .kind-level .collection-kind) { background: var(--cream-soft); color: #6f4700; }

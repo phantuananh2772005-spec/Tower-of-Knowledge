@@ -1,24 +1,24 @@
 :root {
   color-scheme: light;
-  --bg: #eef4ec;
-  --surface: #fffefa;
+  --bg: #fdf6df;
+  --surface: #fffdf4;
   --raised: #ffffff;
-  --line: #dfe7d8;
-  --ink: #1b2a22;
-  --mute: #5f7268;
-  --accent: #14a06f;
-  --accent-strong: #0e7d56;
-  --accent-soft: #dff3e8;
+  --line: #ecdcae;
+  --ink: #33270f;
+  --mute: #6d5d3a;
+  --accent: #f5c74d;
+  --accent-strong: #855400;
+  --accent-soft: #fdeebb;
   --warm: #f0a830;
   --warm-ink: #8a5a00;
   --warm-soft: #fdf0d3;
-  --deep: #0f3d2b;
-  --shadow: 0 1px 2px rgba(20, 40, 30, .06), 0 12px 32px -12px rgba(20, 60, 40, .18);
+  --deep: #4a3208;
+  --shadow: 0 1px 2px rgba(70, 48, 8, .06), 0 12px 32px -12px rgba(110, 76, 10, .2);
   --radius: 22px;
-  --sc-sky-top:#cdeedc; --sc-sky-bot:#f5fbf1; --sc-sun:#f7c35a; --sc-cloud:#ffffff;
-  --sc-far:#bfe4cb; --sc-mid:#83cba2; --sc-front:#46ab7b; --sc-tree:#2f8f60; --sc-tree-hi:#62c491; --sc-trunk:#8a6a48;
-  --sc-path:#fff6e2; --sc-path-line:#e9b75a; --sc-wall:#fffaf0; --sc-wall-line:#ded3ba; --sc-roof:#0f6e4c;
-  --sc-window:#f7c35a; --sc-gold:#f0a830; --sc-node-ring:#ffffff; --sc-node-next:#e6f4ea; --sc-shadow:rgba(10,60,40,.18);
+  --sc-sky-top:#fbe6a6; --sc-sky-bot:#fffaea; --sc-sun:#f4b73c; --sc-cloud:#ffffff;
+  --sc-far:#ece3ab; --sc-mid:#d3d58c; --sc-front:#a9bd66; --sc-tree:#7f9a45; --sc-tree-hi:#b3c672; --sc-trunk:#8a6a48;
+  --sc-path:#fff6e2; --sc-path-line:#e0a23a; --sc-wall:#fffaf0; --sc-wall-line:#ded3ba; --sc-roof:#a8641c;
+  --sc-window:#f4b73c; --sc-gold:#f0a830; --sc-node-ring:#ffffff; --sc-node-next:#fdf0c8; --sc-shadow:rgba(90,60,10,.18);
   --sc-flower:#ffffff; --sc-flower-2:#f7c35a;
 }
 html.dark {
@@ -284,3 +284,11 @@ html.dark .cta { background: linear-gradient(120deg, #156b4b, #1f8f63); }
 }
 .link-light { color: #fff; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 [hidden] { display: none !important; }
+
+/* Chế độ sáng: tông vàng kem, nút vàng mật ong chữ nâu. */
+html:not(.dark) .btn-primary { color: #3d2c08; background: var(--accent); box-shadow: 0 8px 18px -10px rgba(168, 118, 10, .7); }
+html:not(.dark) .btn-primary:hover { background: #efba33; }
+html:not(.dark) .pet-band { background: radial-gradient(500px 300px at 85% 20%, rgba(245, 199, 77, .24), transparent 70%), linear-gradient(135deg, #4a3208, #76500f); }
+html:not(.dark) .cta { color: #3d2c08; background: #f8d678; }
+html:not(.dark) .cta p { color: #5c4513; }
+html:not(.dark) .cta .link-light { color: #3d2c08; }

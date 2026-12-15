@@ -2,20 +2,20 @@
    Markup keeps every id and handler of the old modal; only structure and look change. */
 
 #modal-auth {
-  --auth-surface: #fffefa;
-  --auth-field: #f4f8f1;
-  --auth-line: #dfe7d8;
-  --auth-ink: #1b2a22;
-  --auth-mute: #6f8077;
-  --auth-accent: #14a06f;
-  --auth-accent-strong: #0e7d56;
-  --auth-accent-soft: #dff3e8;
+  --auth-surface: #fffdf4;
+  --auth-field: #fdf6df;
+  --auth-line: #ecdcae;
+  --auth-ink: #33270f;
+  --auth-mute: #6d5d3a;
+  --auth-accent: #f5c74d;
+  --auth-accent-strong: #855400;
+  --auth-accent-soft: #fdeebb;
   --auth-warm: #f0a830;
-  --auth-ring: rgba(20, 160, 111, .22);
-  --sc-sky-top:#cdeedc; --sc-sky-bot:#f5fbf1; --sc-sun:#f7c35a; --sc-cloud:#ffffff;
-  --sc-far:#bfe4cb; --sc-mid:#83cba2; --sc-front:#46ab7b; --sc-tree:#2f8f60; --sc-tree-hi:#62c491; --sc-trunk:#8a6a48;
-  --sc-path:#fff6e2; --sc-path-line:#e9b75a; --sc-wall:#fffaf0; --sc-wall-line:#ded3ba; --sc-roof:#0f6e4c;
-  --sc-window:#f7c35a; --sc-gold:#f0a830; --sc-node-ring:#ffffff; --sc-node-next:#e6f4ea; --sc-shadow:rgba(10,60,40,.18);
+  --auth-ring: rgba(224, 160, 28, .3);
+  --sc-sky-top:#fbe6a6; --sc-sky-bot:#fffaea; --sc-sun:#f4b73c; --sc-cloud:#ffffff;
+  --sc-far:#ece3ab; --sc-mid:#d3d58c; --sc-front:#a9bd66; --sc-tree:#7f9a45; --sc-tree-hi:#b3c672; --sc-trunk:#8a6a48;
+  --sc-path:#fff6e2; --sc-path-line:#e0a23a; --sc-wall:#fffaf0; --sc-wall-line:#ded3ba; --sc-roof:#a8641c;
+  --sc-window:#f4b73c; --sc-gold:#f0a830; --sc-node-ring:#ffffff; --sc-node-next:#fdf0c8; --sc-shadow:rgba(90,60,10,.18);
   --sc-flower:#ffffff; --sc-flower-2:#f7c35a;
   background: rgba(16, 32, 24, .55);
 }
@@ -407,3 +407,11 @@ html.dark #modal-auth #auth-submit-btn { color: #0b1f16; }
 @media (prefers-reduced-motion: reduce) {
   #modal-auth * { transition: none !important; }
 }
+
+/* Chế độ sáng: tông vàng kem, nút vàng mật ong chữ nâu. */
+html:not(.dark) #modal-auth { background: rgba(52, 38, 10, .5); }
+html:not(.dark) #modal-auth :is(.auth-art, .auth-art-chips li) { color: #3d2c08; }
+html:not(.dark) #modal-auth .auth-eyebrow { color: #7d4f00; }
+html:not(.dark) #modal-auth #auth-submit-btn { color: #3d2c08; background: var(--auth-accent); box-shadow: 0 8px 18px -10px rgba(168, 118, 10, .7); }
+html:not(.dark) #modal-auth #auth-submit-btn:hover { background: #efba33; }
+html:not(.dark) #modal-auth input[type="checkbox"] { accent-color: #a86c00; }
