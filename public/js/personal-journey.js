@@ -17,14 +17,6 @@ const ICON={
  peak:'<path d="M3 19 10 7l4 6 2-3 5 9z"/>',
  medal:'<circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 21.5l5-3 5 3L15.5 14"/>'
 };
-// Mỗi cấp là một bậc thang; linh vật đang đồng hành đứng ở bậc hiện tại.
-function stairs(level){
- const pet=typeof currentEquippedPet!=='undefined'&&currentEquippedPet?.image;
- return `<ol class="journey-stairs" aria-label="Các cấp học">${LevelRules.thresholds.map(step=>{
-  const here=step.level===level.level,state=here?'is-here':step.level<level.level?'is-done':'';
-  return `<li class="${state}" style="--step:${step.level}"${here?' aria-current="step"':''} title="Cấp ${step.level} · ${step.label} · từ ${nf(step.minExp)} EXP">${here&&pet?`<img class="journey-pet" src="${esc(pet)}" alt="" decoding="async">`:''}<span class="journey-step">${step.level}</span><small>${step.label}</small></li>`;
- }).join('')}</ol>`;
-}
 function render(){
  const user=currentUserAccount||{},level=LevelRules.progress(user.exp),courses=data?.courses||[],total=courses.reduce((n,c)=>n+Number(c.completed_milestones),0);
  const streak=Number(userStreak)||0,activity=activityMap(),month=lastDays(30).reduce((n,d)=>n+(activity.get(d)||0),0);
@@ -50,7 +42,6 @@ function render(){
     <span class="journey-exp"><b>${nf(level.totalExp)}${level.nextExp?' / '+nf(level.nextExp):''} EXP</b><span>${level.nextExp?`Còn ${nf(level.remaining)} EXP lên cấp ${level.nextLevel}`:'Đã đạt cấp cao nhất'}</span></span>
    </div>
   </div>
-  ${stairs(level)}
   <dl class="journey-stats">
    <div class="journey-streak"><dt>Chuỗi học</dt><dd><strong>${nf(streak)}</strong> ngày liên tiếp</dd></div>
    <div><dt>Đã hoàn thành</dt><dd id="journey-course-summary">${data?`<strong>${nf(total)}</strong> mốc`:'Đang tải…'}</dd></div>
@@ -77,7 +68,6 @@ function render(){
   <section class="journey-panel journey-marks"><h2>Dấu ấn</h2><div class="journey-badges">${badges.map(badge).join('')}${(data?.season_awards||[]).map(award).join('')}</div></section>
  </div>`;
  applyAvatarUI();host.querySelector('.journey-avatar').onclick=openAvatarPopover;
- const pet=host.querySelector('.journey-pet');if(pet)pet.onerror=()=>pet.remove();
  // Giữ chiều cao khối khi đổi tab để trang không nhảy.
  host.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{const el=document.getElementById('journey-courses');el.style.minHeight=el.offsetHeight+'px';filter=b.dataset.filter;renderCourses()});
  host.querySelectorAll('[data-days]').forEach(b=>b.onclick=()=>renderChart(Number(b.dataset.days)));
