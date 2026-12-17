@@ -109,11 +109,12 @@ function renderLearningGarden(courseData) {
     oldIntro.replaceChildren(...newIntro.childNodes);
     existing.querySelector('.garden-finish').replaceWith(next.content.querySelector('.garden-finish'));
     existing.querySelector('.garden-jump-wrap').replaceWith(next.content.querySelector('.garden-jump-wrap'));
-    existing.querySelectorAll('.garden-chapters > :not(.garden-scenery)').forEach(el=>el.remove());
     existing.querySelector('.garden-rail')?.classList.remove('is-stale');
   }else host.innerHTML=layoutHtml;
   updateChapter(active.chapter);
   const container=host.querySelector('.garden-chapters');
+  // Dựng sẵn mọi chương rồi thay một lần; nền cũ còn nguyên tới lúc nền mới được vẽ ngay bên dưới.
+  const built=document.createDocumentFragment();
   chapters.forEach((ch,index)=>{
     const chapterTopics = entries.filter(entry => entry.index === index);
     const items = chapterTopics.flatMap(entry => {
@@ -154,8 +155,11 @@ function renderLearningGarden(courseData) {
       lane.appendChild(wrapper);
     });
     if(inPlace)section.classList.add('garden-chapter-enter');
-    container.appendChild(section);
+    built.appendChild(section);
   });
+  container.querySelectorAll(':scope > :not(.garden-scenery)').forEach(el=>el.remove());
+  container.appendChild(built);
+  container.dataset.pmPedestals=window.PixelMap?.theme()||'';
   container.style.minHeight='';
   const artQuery=matchMedia('(max-width:767px)'),loaded=new Set();
   const loadArt=scene=>{
@@ -266,7 +270,11 @@ function swapLearningGardenCourse(course, code){
   if(summary)summary.innerHTML='<span class="garden-progress">Đang tải các mốc…</span>';
   layout.querySelector('.garden-jump-wrap')?.classList.remove('is-away');
   layout.querySelector('.garden-rail')?.classList.add('is-stale');
-  container.querySelectorAll(':scope > :not(.garden-scenery)').forEach(el=>el.remove());
+  // Nền (trời sao, lối đi) nằm trong từng chương: giữ các chương cũ làm nền, chỉ gỡ mốc và tên chương.
+  // Ngừng theo dõi cuộn của môn cũ để nó không ghi đè tên chương và cột phải trong lúc chờ.
+  window.gardenChapterObserver?.disconnect();
+  window.gardenJumpObserver?.disconnect();
+  container.querySelectorAll('.garden-stop,.garden-chapter-heading,.garden-loading').forEach(el=>el.remove());
   const wait=document.createElement('div');
   wait.className='garden-loading';wait.setAttribute('role','status');wait.setAttribute('aria-label','Đang tải các mốc của môn học');
   wait.innerHTML='<i></i><i></i><i></i>';

@@ -462,7 +462,8 @@
     const name = theme();
     current = name; lastLook = name + root.classList.contains('dark');
     dress(container, name);
-    swapPedestals(container, name);
+    // The stops were just built with this theme's pedestals; only redraw them when the theme differs.
+    if (container.dataset.pmPedestals !== name) { swapPedestals(container, name); container.dataset.pmPedestals = name; }
     const sections = [...container.querySelectorAll('.garden-chapter')];
     const repaintAll = () => sections.forEach(s => { s.dataset.pmPainted = ''; if (s.classList.contains('pm-live')) { paintSection(s, current, sections.indexOf(s)); s.dataset.pmPainted = String(container.clientWidth); } });
     // Wearing another theme, or switching light/dark, redraws the map in place.
@@ -472,13 +473,17 @@
       const next = theme(), look = next + root.classList.contains('dark');
       if (look === lastLook) return;
       lastLook = look;
-      if (next !== current) { current = next; swapPedestals(container, next); }
+      if (next !== current) { current = next; swapPedestals(container, next); container.dataset.pmPedestals = next; }
       dress(container, current);
       repaintAll();
     });
     mo.observe(root, { attributes: true, attributeFilter: ['class', 'data-ui-theme'] });
     io?.disconnect();
     sections.forEach(s => { s.dataset.pmPainted = ''; });
+    // Observer callbacks run after the frame is shown. Paint what is on screen now, so the ground never blinks.
+    const view = document.getElementById('app-main-scroll')?.getBoundingClientRect() || { top: 0, bottom: innerHeight };
+    const onScreen = sections.filter(s => { const b = s.getBoundingClientRect(); return b.height && b.bottom > view.top && b.top < view.bottom; });
+    onScreen.forEach(s => { paintSection(s, current, sections.indexOf(s)); s.dataset.pmPainted = String(container.clientWidth); s.classList.add('pm-live'); });
     io = new IntersectionObserver(records => records.forEach(rec => {
       const s = rec.target;
       s.classList.toggle('pm-live', rec.isIntersecting);
