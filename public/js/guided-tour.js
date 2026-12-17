@@ -206,6 +206,15 @@
     } finally { claiming=false; }
   }
 
+  function closeSettingsIfOpen() {
+    const modal=document.getElementById('modal-settings');
+    if (!modal || modal.classList.contains('hidden')) return false;
+    ownsSettings=false;
+    if (typeof closeSettingsModal==='function') closeSettingsModal();
+    else { modal.classList.add('hidden'); document.body.style.overflow=''; }
+    return true;
+  }
+
   async function startStage(stage) {
     const config = window.SparkyTourSteps?.[stage];
     if (!config || blocked()) return;
@@ -214,6 +223,7 @@
     const index = resume?.stage === stage && Number.isInteger(resume.index)
       ? Math.max(0, Math.min(config.steps.length - 1, resume.index)) : 0;
     tour = {stage,index,missing:false,focus:document.activeElement};
+    if (config.view !== 'settings') closeSettingsIfOpen();
     if (config.view === 'settings') {
       const modal=document.getElementById('modal-settings');
       ownsSettings=!!modal?.classList.contains('hidden');
@@ -302,17 +312,39 @@
       letters[letterIndex++].style.visibility='visible';
     },18);
     message.onclick=()=>{clearInterval(typing);reveal();};
+    const head = document.createElement('div');
+    head.className = 'tour-head';
+    const label = document.createElement('div');
+    label.className = 'tour-label';
+    const name = document.createElement('strong');
+    name.textContent = 'Sparky';
     const counter = document.createElement('small');
-    counter.textContent = (active.index+1)+' / '+steps.length;
+    counter.textContent = 'Bước '+(active.index+1)+'/'+steps.length;
+    label.append(name,counter);
+    const exit = document.createElement('button');
+    exit.type = 'button';
+    exit.className = 'tour-exit';
+    exit.textContent = '×';
+    exit.title = 'Thoát hướng dẫn';
+    exit.setAttribute('aria-label','Thoát hướng dẫn');
+    exit.onclick = ()=>{ const focus=active.focus; tourClose(); focus?.focus(); };
+    head.append(petBox,label,exit);
+    const dots = document.createElement('div');
+    dots.className = 'tour-dots';
+    dots.setAttribute('aria-hidden','true');
+    steps.forEach((_,i)=>{ const dot=document.createElement('i'); if(i<=active.index) dot.className='on'; dots.append(dot); });
     const controls = document.createElement('div');
-    const button = (text,action) => {
-      const b=document.createElement('button'); b.type='button'; b.textContent=text; b.onclick=action; controls.append(b); return b;
+    controls.className = 'tour-controls';
+    const main = document.createElement('div');
+    main.className = 'tour-controls-main';
+    const button = (text,action,cls,parent=main) => {
+      const b=document.createElement('button'); b.type='button'; b.textContent=text; b.onclick=action; if(cls) b.className=cls; parent.append(b); return b;
     };
-    button('Thoát',()=>{ const focus=active.focus; tourClose(); focus?.focus(); });
-    button('Bỏ qua phần này',()=>advanceStage('skipped'));
-    if(active.index>0) button('Quay lại',()=>{active.index--;renderStep();});
-    const next=button('Tiếp →',()=>{active.index++;renderStep();});
-    unit.append(petBox,message,counter,controls);
+    button('Bỏ qua mục này',()=>advanceStage('skipped'),'tour-skip',controls);
+    controls.append(main);
+    if(active.index>0) button('Quay lại',()=>{active.index--;renderStep();},'tour-back');
+    const next=button('Tiếp →',()=>{active.index++;renderStep();},'tour-next');
+    unit.append(head,message,dots,controls);
     portal.append(spot,unit);
     document.body.append(portal);
     let frame=0;
@@ -350,7 +382,7 @@
       unit.dataset.side=side;
       unit.style.setProperty('--tour-tail-x',Math.max(18,Math.min(width-18,centerX-x))+'px');
       unit.style.setProperty('--tour-tail-y',Math.max(18,Math.min(height-18,centerY-y))+'px');
-      pet.style.transform=x>=right?'scaleX(-1)':'';
+      pet.style.transform='';
     };
     const schedule=()=>{
       cancelAnimationFrame(frame);
@@ -485,7 +517,11 @@
   window.startPetOnboardingTour=()=>{
     const context=progress().context||{};
     save({...context,tourState:{},tourCursor:null});
-    startStage('home');
+    close();
+    // Đóng Cài đặt trước, đợi giao diện ổn định rồi mới bắt đầu để khung sáng trỏ đúng chỗ.
+    const closedSettings=closeSettingsIfOpen();
+    if (typeof closeMobileMoreSheet==='function') closeMobileMoreSheet();
+    setTimeout(()=>startStage('home'),closedSettings?250:0);
   };
   window.skipPetTour=tourClose;
   window.nextPetTourStep=()=>{if(tour){tour.index++;renderStep();}};

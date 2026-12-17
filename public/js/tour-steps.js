@@ -28,7 +28,7 @@
       step('settings', 'Bạn có thể mở lại hướng dẫn từ Cài đặt.', true)
     ] },
     set: { view: 'settings', steps: [
-      step('replay', 'Chọn Hướng dẫn cùng Pet khi muốn xem lại từ đầu.')
+      step('replay', 'Muốn xem lại từ đầu thì bấm Hướng dẫn sử dụng ở đây nhé.')
     ] }
   };
 })();

@@ -1607,18 +1607,18 @@
             </div>
 
             <!-- Mục 3: Xem lại Hướng dẫn Tân thủ cùng Linh Thú -->
-            <div id="settings-open-guide" data-tour="replay" role="button" tabindex="0" onclick="startPetOnboardingTour()" class="p-3.5 rounded-2xl bg-[var(--background)] border border-[var(--border)] hover:border-emerald-500/50 hover:bg-[var(--card)] transition cursor-pointer flex items-center justify-between group shadow-2xs">
+            <div id="settings-open-guide" data-tour="replay" role="button" tabindex="0" onclick="startPetOnboardingTour()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();startPetOnboardingTour()}" class="p-3.5 rounded-2xl bg-[var(--background)] border border-[var(--border)] hover:border-emerald-500/50 hover:bg-[var(--card)] transition cursor-pointer flex items-center justify-between group shadow-2xs">
               <div class="flex items-center gap-3">
                 <div class="w-9 h-9 rounded-xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center text-base shrink-0 group-hover:scale-105 transition">
                   🐉
                 </div>
                 <div>
-                  <span class="text-xs font-bold text-[var(--foreground)] group-hover:text-emerald-600 transition block">Hướng dẫn cùng Pet</span>
-                  <span class="text-[11px] text-[var(--muted-foreground)]">Dạo quanh các tính năng chính cùng Linh thú</span>
+                  <span class="text-xs font-bold text-[var(--foreground)] group-hover:text-emerald-600 transition block">Hướng dẫn sử dụng</span>
+                  <span class="text-[11px] text-[var(--muted-foreground)]">Xem lại các tính năng chính cùng Sparky</span>
                 </div>
               </div>
               <div class="flex items-center gap-1 text-[var(--muted-foreground)] group-hover:text-emerald-600 text-xs font-semibold transition">
-                <span>Khám phá</span>
+                <span>Bắt đầu</span>
                 <span>→</span>
               </div>
             </div>
@@ -2484,10 +2484,10 @@
     </dialog>
     <!-- ================= MODAL HƯỚNG DẪN TÂN THỦ CÙNG LINH THÚ (PET ONBOARDING SPOTLIGHT TOUR) ================= -->
     <!-- ================= NÚT HỎI TRỢ GIÚP / PET TOUR NẰM GÓC DƯỚI BÊN PHẢI (CHỈ HIỆN TRÊN DESKTOP, TRÊN MOBILE ĐƯA VÀO MENU THÊM) ================= -->
-    <button id="btn_floating_help_tour" onclick="startPetOnboardingTour()" title="Hướng dẫn cùng Pet" class="hidden md:flex fixed bottom-6 right-6 z-40 w-10 h-10 rounded-full bg-linear-to-tr from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-white shadow-xl hover:shadow-2xl items-center justify-center font-black text-sm transition-all duration-200 transform hover:scale-110 active:scale-95 cursor-pointer border border-white/30 backdrop-blur-xs group">
+    <button id="btn_floating_help_tour" onclick="startPetOnboardingTour()" title="Hướng dẫn sử dụng" class="hidden md:flex fixed bottom-6 right-6 z-40 w-10 h-10 rounded-full bg-linear-to-tr from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-white shadow-xl hover:shadow-2xl items-center justify-center font-black text-sm transition-all duration-200 transform hover:scale-110 active:scale-95 cursor-pointer border border-white/30 backdrop-blur-xs group">
       <span class="select-none">❓</span>
       <span class="absolute right-12 bottom-1/2 translate-y-1/2 whitespace-nowrap px-2.5 py-1 rounded-lg bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] text-xs font-semibold shadow-lg opacity-0 group-hover:opacity-100 transition pointer-events-none">
-        Hướng dẫn cùng Pet 🐉
+        Hướng dẫn sử dụng
       </span>
     </button>
 
@@ -2955,7 +2955,7 @@
           <span class="w-10 h-10 rounded-xl bg-teal-500/15 text-teal-500 flex items-center justify-center text-lg shrink-0">❓</span>
           <div class="flex-1 min-w-0">
             <p class="font-bold text-xs text-[var(--foreground)]">Hướng dẫn sử dụng</p>
-            <p class="text-[10px] text-[var(--muted-foreground)]">Tìm hiểu tính năng cùng Pet đồng hành</p>
+            <p class="text-[10px] text-[var(--muted-foreground)]">Xem lại các tính năng chính cùng Sparky</p>
           </div>
           <span class="text-xs text-[var(--muted-foreground)] shrink-0">→</span>
         </button>
