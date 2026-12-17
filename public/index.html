@@ -4162,10 +4162,21 @@
     }
 
     async function openCourseRoadmap(slug = 'co-so-du-lieu') {
-      // Đổi môn: mở trang ngay với khung chờ thay vì đứng yên tới khi tải xong, và không cuộn hai lần.
+      // Đổi môn: mở trang ngay, không đứng yên tới khi tải xong, và không cuộn hai lần.
       if (liveCourseData?.slug !== slug) {
-        document.getElementById('saga-roadmap-track').innerHTML = '<div class="tt-skel-roadmap" role="status" aria-label="Đang tải bản đồ môn học..."><i class="tt-skel"></i><i class="tt-skel"></i><i class="tt-skel"></i></div>';
-        navTo('saga');
+        const cached = roadmapCache.get(localStorage.getItem('tok_token') + '|' + slug);
+        if (document.querySelector('#saga-roadmap-track > .garden-layout') && window.swapLearningGardenCourse) {
+          // Khung bản đồ đã có: giữ nguyên khung, cột phải và lề trang; chỉ thay các mốc.
+          // Môn đã mở trước đó hiện ngay từ bộ nhớ tạm rồi cập nhật ngầm; môn mới hiện chỗ chờ trong khung.
+          if (cached) { liveCourseData = cached; currentActiveCourseSlug = slug; renderRealSagaRoadmap(cached); }
+          else window.swapLearningGardenCourse(myEnrolledCourses.find(c => c.slug === slug), gardenCourseCode(slug));
+          window.AppMotion?.keepNextPage('saga');
+          if (currentAppView !== 'saga') navTo('saga');
+          document.getElementById('app-main-scroll')?.scrollTo({ top: 0, behavior: 'instant' });
+        } else {
+          document.getElementById('saga-roadmap-track').innerHTML = '<div class="tt-skel-roadmap" role="status" aria-label="Đang tải bản đồ môn học..."><i class="tt-skel"></i><i class="tt-skel"></i><i class="tt-skel"></i></div>';
+          navTo('saga');
+        }
       }
       await loadCourseRoadmap(slug);
       if (currentAppView !== 'saga') navTo('saga');
@@ -6777,6 +6788,7 @@
     }
 
     let roadmapRequest = 0;
+    const roadmapCache = new Map();
 
     async function loadCourseRoadmap(preferredChapterIdOrSlug = null) {
       if (!preferredChapterIdOrSlug && !myEnrolledCourses.some(course => course.slug === currentActiveCourseSlug)) {
@@ -6813,6 +6825,7 @@
             token !== localStorage.getItem('tok_token')) return;
         if (res.success && res.data) {
           liveCourseData = res.data;
+          roadmapCache.set(token + '|' + activeSlug, res.data);
           if (preferredChapterId) {
             currentSagaChapterId = preferredChapterId;
             userManuallyNavigatedChapter = true;

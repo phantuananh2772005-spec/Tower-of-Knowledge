@@ -22,11 +22,6 @@ function gardenCourseCode(slug) {
 function renderLearningGarden(courseData) {
   const host=document.getElementById('saga-roadmap-track');
   if(!host||!courseData?.chapters)return;
-  window.gardenChapterObserver?.disconnect();
-  window.gardenArtObserver?.disconnect();
-  window.gardenThemeObserver?.disconnect();
-  window.gardenArtCleanup?.();
-  window.gardenSceneResizeObserver?.disconnect();
   const chapters=courseData.chapters||[], done=m=>m?.status==='COMPLETED';
   const entries=chapters.flatMap((chapter,index)=>(chapter.milestones||[]).map(m=>({
     m,chapter,index,available:done(m)||m.status==='OPEN'
@@ -35,6 +30,15 @@ function renderLearningGarden(courseData) {
   if(!active){host.innerHTML='<p class="garden-empty">Môn học này chưa có mốc học.</p>';return;}
   currentSagaChapterId=active.chapter.id;
   setSagaFocusMoc(active.m);
+  // Lần tải ngầm trả về đúng dữ liệu đang hiển thị: không dựng lại các mốc.
+  const signature=JSON.stringify(courseData);
+  if(signature===window.gardenRenderedSignature&&host.querySelector(':scope > .garden-layout .garden-chapter')){window.renderGardenRail?.();return;}
+  window.gardenRenderedSignature=signature;
+  window.gardenChapterObserver?.disconnect();
+  window.gardenArtObserver?.disconnect();
+  window.gardenThemeObserver?.disconnect();
+  window.gardenArtCleanup?.();
+  window.gardenSceneResizeObserver?.disconnect();
   const complete=entries.filter(e=>done(e.m)).length;
   const name=courseData.name||'Lộ trình học tập';
   const courseCode=gardenCourseCode(courseData.slug);
@@ -91,7 +95,23 @@ function renderLearningGarden(courseData) {
     const no=ch.sort_order||index+1, state=finished?'is-done':current?'is-current':unlocked?'is-open':'is-locked';
     return `<button type="button" class="garden-chip ${state}" data-chapter-jump="${esc(ch.id)}" title="${esc((ch.title||'Chương '+no)+' · '+d+'/'+total+' chặng'+(unlocked?'':' · Chưa mở'))}" aria-label="${esc((ch.title||'Chương '+no)+', '+d+' trên '+total+' chặng'+(unlocked?'':', chưa mở'))}"><span>${no}</span><i style="--p:${pct(d,total)}%"></i></button>`;
   }).join('');
-  host.innerHTML=`<div class="garden-layout"><div class="garden-main"><div class="garden-map is-pixel"><header class="garden-intro"><div class="garden-course"><span class="garden-code">${esc(courseCode)}</span><h2 title="${esc(name)}">${esc(mainName)}</h2><button id="btn_garden_change_course" type="button" title="Đổi môn học" aria-label="Đổi môn học"><span aria-hidden="true">⇄</span><span class="garden-change-text">Đổi môn</span></button></div><nav class="garden-chips" aria-label="Chuyển nhanh tới chương">${chips}</nav><div class="garden-summary" title="${complete}/${entries.length} mốc đã hoàn thành"><span class="garden-progress"><b>${course.done}</b>/${course.total} chặng</span><span class="garden-course-stars" aria-label="${course.stars} trên ${course.total*3} sao">★ ${course.stars}/${course.total*3}</span></div><div class="garden-course-progress" role="progressbar" aria-label="Chặng đã qua trong môn" aria-valuenow="${course.done}" aria-valuemin="0" aria-valuemax="${course.total}"><span style="width:${pct(course.done,course.total)}%"></span></div></header><div class="garden-chapters"></div><div class="garden-finish"><span aria-hidden="true">🏁</span><strong>Đích đến của hành trình</strong><span>Qua hết ${course.total} chặng để chinh phục môn học.</span></div></div><div class="garden-jump-wrap"><button id="btn_garden_current" type="button"><span class="garden-jump-arrow" aria-hidden="true">↓</span> Về chặng đang học</button></div></div><aside class="garden-rail" aria-label="Thông tin hành trình"></aside></div>`;
+  const layoutHtml=`<div class="garden-layout"><div class="garden-main"><div class="garden-map is-pixel"><header class="garden-intro"><div class="garden-course"><span class="garden-code">${esc(courseCode)}</span><h2 title="${esc(name)}">${esc(mainName)}</h2><button id="btn_garden_change_course" type="button" title="Đổi môn học" aria-label="Đổi môn học"><span aria-hidden="true">⇄</span><span class="garden-change-text">Đổi môn</span></button></div><nav class="garden-chips" aria-label="Chuyển nhanh tới chương">${chips}</nav><div class="garden-summary" title="${complete}/${entries.length} mốc đã hoàn thành"><span class="garden-progress"><b>${course.done}</b>/${course.total} chặng</span><span class="garden-course-stars" aria-label="${course.stars} trên ${course.total*3} sao">★ ${course.stars}/${course.total*3}</span></div><div class="garden-course-progress" role="progressbar" aria-label="Chặng đã qua trong môn" aria-valuenow="${course.done}" aria-valuemin="0" aria-valuemax="${course.total}"><span style="width:${pct(course.done,course.total)}%"></span></div></header><div class="garden-chapters"></div><div class="garden-finish"><span aria-hidden="true">🏁</span><strong>Đích đến của hành trình</strong><span>Qua hết ${course.total} chặng để chinh phục môn học.</span></div></div><div class="garden-jump-wrap"><button id="btn_garden_current" type="button"><span class="garden-jump-arrow" aria-hidden="true">↓</span> Về chặng đang học</button></div></div><aside class="garden-rail" aria-label="Thông tin hành trình"></aside></div>`;
+  const existing=host.querySelector(':scope > .garden-layout');
+  const inPlace=!!existing;
+  if(inPlace){
+    // Đổi môn khi khung đã có: giữ nguyên khung, cột phải và nền; chỉ thay đầu bản đồ và các mốc.
+    const next=document.createElement('template');next.innerHTML=layoutHtml;
+    const oldIntro=existing.querySelector('.garden-intro'), newIntro=next.content.querySelector('.garden-intro');
+    const bar=oldIntro.querySelector('.garden-course-progress');
+    newIntro.querySelector('.garden-course-progress').replaceWith(bar);
+    bar.setAttribute('aria-valuenow',course.done);bar.setAttribute('aria-valuemax',course.total);
+    bar.firstElementChild.style.width=pct(course.done,course.total)+'%';
+    oldIntro.replaceChildren(...newIntro.childNodes);
+    existing.querySelector('.garden-finish').replaceWith(next.content.querySelector('.garden-finish'));
+    existing.querySelector('.garden-jump-wrap').replaceWith(next.content.querySelector('.garden-jump-wrap'));
+    existing.querySelectorAll('.garden-chapters > :not(.garden-scenery)').forEach(el=>el.remove());
+    existing.querySelector('.garden-rail')?.classList.remove('is-stale');
+  }else host.innerHTML=layoutHtml;
   updateChapter(active.chapter);
   const container=host.querySelector('.garden-chapters');
   chapters.forEach((ch,index)=>{
@@ -133,8 +153,10 @@ function renderLearningGarden(courseData) {
       };
       lane.appendChild(wrapper);
     });
+    if(inPlace)section.classList.add('garden-chapter-enter');
     container.appendChild(section);
   });
+  container.style.minHeight='';
   const artQuery=matchMedia('(max-width:767px)'),loaded=new Set();
   const loadArt=scene=>{
     if(!scene)return;
@@ -227,3 +249,28 @@ function renderLearningGarden(courseData) {
   window.gardenChapterObserver={disconnect(){root?.removeEventListener('scroll',onScroll);cancelAnimationFrame(frame);}};
   onScroll();
 }
+
+// Gọi ngay khi bấm đổi môn, trước khi dữ liệu về: khung, lề trang và cột phải đứng yên; phần mốc
+// hiện chỗ chờ, giữ ít nhất một màn hình để khung không co lại.
+function swapLearningGardenCourse(course, code){
+  const layout=document.querySelector('#saga-roadmap-track > .garden-layout');
+  if(!layout)return;
+  const container=layout.querySelector('.garden-chapters');
+  container.style.minHeight=Math.max(container.offsetHeight,innerHeight)+'px';
+  const name=course?.name||'Lộ trình học tập';
+  const [, mainName=name] = name.match(/^(.*?)\s*\(([^()]+)\)\s*$/) || [];
+  layout.querySelector('.garden-code').textContent=code||'';
+  const h2=layout.querySelector('.garden-intro h2');h2.textContent=mainName;h2.title=name;
+  layout.querySelector('.garden-chips')?.replaceChildren();
+  const summary=layout.querySelector('.garden-summary');
+  if(summary)summary.innerHTML='<span class="garden-progress">Đang tải các mốc…</span>';
+  layout.querySelector('.garden-jump-wrap')?.classList.remove('is-away');
+  layout.querySelector('.garden-rail')?.classList.add('is-stale');
+  container.querySelectorAll(':scope > :not(.garden-scenery)').forEach(el=>el.remove());
+  const wait=document.createElement('div');
+  wait.className='garden-loading';wait.setAttribute('role','status');wait.setAttribute('aria-label','Đang tải các mốc của môn học');
+  wait.innerHTML='<i></i><i></i><i></i>';
+  container.appendChild(wait);
+  window.gardenRenderedSignature=null;
+}
+window.swapLearningGardenCourse=swapLearningGardenCourse;

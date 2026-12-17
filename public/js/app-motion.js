@@ -4,7 +4,7 @@
   const progressSelector = '#hub-exp-bar,[id^="quest-progress-"][id$="-bar"],#pet-mood-bar,#res-exp-bar,#res-sub-bar,#res-all-bar,.garden-course-progress>span,#enrolled-courses-grid .h-full[style*="width"],.journey-course-progress [role="progressbar"]>i';
   const numberSelector = '.user-coins-val,#lobby-sub-pts,#lobby-all-pts,#profile-rank-pts,#profile-stat-coins';
   const numberValues = new WeakMap(), progressFrames = new Map(), tabKeys = new Map();
-  let pill, nav, pillGeometry = null, pillFrame = 0, pillTargetId = 'nav-hub', pageKey;
+  let pill, nav, pillGeometry = null, pillFrame = 0, pillTargetId = 'nav-hub', pageKey, keepKey = null;
   const visible = el => el?.isConnected && el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden';
   const restart = (el, name) => {
     if (!el || reduced.matches || !visible(el)) return;
@@ -63,6 +63,8 @@
     movePill(pageKey !== undefined && (pageKey !== key || moved));
     if(pageKey === key)return;
     pageKey = key;
+    // Đổi môn trên Bản đồ leo tháp: khung giữ nguyên, không chạy hiệu ứng vào trang.
+    if(keepKey === key){keepKey = null;el.classList.remove('tt-motion-enter');return;}
     // The learning map intentionally returns to the active node in navTo.
     // Preserve that existing focus behavior instead of resetting its scroll.
     if(key !== 'saga')document.getElementById('app-main-scroll')?.scrollTo({top:0,behavior:'instant'});
@@ -121,6 +123,7 @@
     const current = [...document.querySelectorAll('#app-main-scroll>section[id^="view-"]')].find(visible);
     if(current)enterPage(current,current.id.slice(5));
   }
-  window.AppMotion = {enterPage,enterTab,sidebar,movePill,animateProgress};
+  function keepNextPage(key){keepKey = key;}
+  window.AppMotion = {enterPage,enterTab,sidebar,movePill,animateProgress,keepNextPage};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
