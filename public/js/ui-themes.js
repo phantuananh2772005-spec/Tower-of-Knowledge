@@ -209,10 +209,11 @@
   // Grows inside a band (top..bottom) so it stays in the header. Returns markup, flower points and
   // the time (s) when every flower is open, after which petals may fall.
   function maiTree({ x0, y0, len, top, bottom, clearX = -1, clearY = 0, scale = 1, seedN = 31,
-    wood = '#3b2b22', wood1 = '#4a372c', hi = '#7a604e', bud = null, bloom = null, sprig = null }) {
+    wood = '#3b2b22', wood1 = '#4a372c', hi = '#7a604e', bud = null, bloom = null, sprig = null,
+    gap = 0, most = 110, kids: KIDS = [7, 3, 2], spread = 1 }) {
     seed = seedN;
     const SPEED = 150 * scale;
-    const segs = [], spots = [];
+    const segs = [], spots = [], tipIdx = [];
     function grow(x, y, ang, L, w, depth, t0) {
       const n = Math.max(3, Math.round(L / (11 * scale))), step = L / n;
       let a = ang, px = x, py = y, t = t0;
@@ -235,30 +236,72 @@
         // Branches leave the trunk only past the title; up-branches win over down ones (the header is above).
         const okFrom = pts.findIndex(p => p[0] > clearX + 10);
         const first = Math.max(1, okFrom < 0 ? n : okFrom);
-        const kids = depth === 0 ? 7 : depth === 1 ? 3 : 2;
+        const kids = KIDS[depth];
         for (let k = 0; k < kids; k++) {
           const f = depth === 0 ? (k + .3 + rnd() * .5) / kids : .25 + rnd() * .65;
           const p = pts[Math.min(n - 1, first + Math.round(f * (n - 1 - first)))];
           if (!p) continue;
           const side = depth === 0 ? (k % 3 === 2 ? 1 : -1) : (k % 2 ? 1 : -1);
           const kl = L * (depth === 0 ? .34 : .52) * (.7 + rnd() * .5);
-          grow(p[0], p[1], p[3] + side * (.55 + rnd() * .5), kl, p[4] * .6, depth + 1, p[2]);
+          grow(p[0], p[1], p[3] + side * (.55 + rnd() * .5) * spread, kl, p[4] * .6, depth + 1, p[2]);
         }
       }
       // Mai flowers sit in little clusters along the twigs and at their tips.
       if (depth >= 1) for (let i = 2; i < n; i++) if (rnd() < (depth >= 2 ? .55 : .3)) spots.push([pts[i][0] + (rnd() - .5) * 6, pts[i][1] + (rnd() - .5) * 6]);
-      if (depth >= 1) spots.push([pts[n][0], pts[n][1]]);
+      if (depth >= 1) { tipIdx.push(spots.length); spots.push([pts[n][0], pts[n][1]]); }
     }
     grow(x0, y0, -.03, len, 10 * scale, 0, 0);
     const growEnd = Math.max(...segs.map(sg => sg[5] + sg[6]));
+    // Thin the blossoms out: keep only spots at least `gap` px apart (twig tips first, then the
+    // rest in a shuffled order) so flowers spread along the whole branch instead of clumping.
+    // This runs after the wood is grown, so the branches stay exactly the same.
+    let kept = spots;
+    if (gap > 0) {
+      const tips = new Set(tipIdx);
+      const idx = spots.map((_, i) => [i, tips.has(i) ? -1 : rnd()]).sort((p, q) => p[1] - q[1]).map(p => p[0]);
+      kept = [];
+      for (const i of idx) {
+        const [x, y] = spots[i];
+        if (kept.every(([kx, ky]) => Math.hypot(kx - x, ky - y) >= gap)) kept.push(spots[i]);
+      }
+      if (kept.length > most) { const st = kept.length / most; kept = Array.from({ length: most }, (_, k) => kept[Math.floor(k * st)]); }
+      // Each spot becomes a little cluster of 1, 2 or 3 blossoms (mixed), using nearby spots on the
+      // same twig when there are some, so the tree looks full but not crowded.
+      const near = gap * .55, tight = 9 * scale;
+      kept = kept.flatMap(([x, y]) => {
+        const r = rnd(), size = r < .3 ? 1 : r < .72 ? 2 : 3;
+        const out = [[x, y]];
+        const mates = spots.filter(([sx, sy]) => { const d = Math.hypot(sx - x, sy - y); return d >= tight && d <= near; });
+        while (out.length < size) {
+          const m = mates.splice(Math.floor(rnd() * mates.length), 1)[0];
+          if (m && out.every(([ox, oy]) => Math.hypot(ox - m[0], oy - m[1]) >= tight)) { out.push(m); continue; }
+          if (m) continue;
+          const a = rnd() * Math.PI * 2, d = tight * (1 + rnd() * .3);
+          out.push([x + Math.cos(a) * d, y + Math.sin(a) * d]);
+        }
+        return out;
+      });
+    }
+    const every_ = gap > 0 ? 1 : Math.max(1, Math.ceil(kept.length / most));
     // Buds and flowers open in a wave from the trunk base outwards.
-    const every_ = Math.max(1, Math.ceil(spots.length / 110));
-    const order = spots.filter((_, i) => i % every_ === 0).map(p => [p, Math.hypot(p[0] - x0, p[1] - y0)]).sort((a, b) => a[1] - b[1]);
+    const order = kept.filter((_, i) => i % every_ === 0).map(p => [p, Math.hypot(p[0] - x0, p[1] - y0)]).sort((a, b) => a[1] - b[1]);
     const far = order.length ? order[order.length - 1][1] : 1;
     let markup = '<g stroke-linecap="round" fill="none">';
     for (const [x1, y1, x2, y2, w, d, dur, depth] of segs) {
       markup += `<path class="ut-seg" pathLength="1" style="--d:${f1(d)}s;--dur:${Math.max(.02, dur).toFixed(3)}s" d="M${f1(x1)} ${f1(y1)}L${f1(x2)} ${f1(y2)}" stroke="${depth ? wood1 : wood}" stroke-width="${f1(w)}"/>`;
       if (depth === 0 && w > 4) markup += `<path class="ut-seg" pathLength="1" style="--d:${f1(d)}s;--dur:${Math.max(.02, dur).toFixed(3)}s" d="M${f1(x1)} ${f1(y1 - w * .22)}L${f1(x2)} ${f1(y2 - w * .22)}" stroke="${hi}" stroke-width="${f1(w * .22)}" opacity=".7"/>`;
+    }
+    // Extra little twiglets off the side branches so the wood looks fuller. They use their own
+    // random numbers, so the tree's shape and its blossoms stay exactly as before.
+    let s2 = seedN * 7 + 3;
+    const r2 = () => ((s2 = (s2 * 48271) % 2147483647) - 1) / 2147483646;
+    for (const [x1, y1, x2, y2, w, d, dur, depth] of segs) {
+      if (!depth || r2() > .38) continue;
+      const a0 = Math.atan2(y2 - y1, x2 - x1) + (r2() < .5 ? -1 : 1) * (.6 + r2() * .5);
+      const L2 = (7 + r2() * 9) * scale;
+      const tx = x2 + Math.cos(a0) * L2, ty = Math.max(top, Math.min(bottom, y2 + Math.sin(a0) * L2));
+      if (tx < clearX && ty < clearY) continue;
+      markup += `<path class="ut-seg" pathLength="1" style="--d:${f1(d + dur)}s;--dur:.35s" d="M${f1(x2)} ${f1(y2)}L${f1(tx)} ${f1(ty)}" stroke="${wood1}" stroke-width="${f1(Math.max(.6, w * .55))}"/>`;
     }
     markup += '</g>';
     const budsStart = growEnd + .3, bloomStart = budsStart + 1.8;
@@ -281,6 +324,91 @@
       markup += '</g>';
     });
     return { markup, flowers, fallAt: lastBloom + .8 };
+  }
+
+  // Phones: one clean, hand-shaped branch that sweeps in from the right edge along the top of the
+  // header (a few short twigs, clusters of 1-3 blossoms), instead of the full desktop tree which
+  // turns into a tangle when squeezed into a 390px header. x from W (right edge) to endX (left end).
+  function phoneBranch({ W, G, endX, seedN = 11, wood = '#4a2a20', wood1 = '#5e3527', bud = null, bloom = null, sprig = null, scale = .72, lush = false }) {
+    seed = seedN;
+    const top = 6, len = W + 6 - endX;
+    // Main limb: enters low-ish at the right edge, rises and thins toward the tip.
+    const P = [[W + 6, G * .62], [W - len * .3, G * .46], [W - len * .62, G * .16], [endX, top + 6]];
+    const at = t => { const u = 1 - t; return [0, 1].map(k => u * u * u * P[0][k] + 3 * u * u * t * P[1][k] + 3 * u * t * t * P[2][k] + t * t * t * P[3][k]); };
+    const DUR = 2.4;
+    const limb = `M${f1(P[0][0])} ${f1(P[0][1])}C${P.slice(1).map(p => `${f1(p[0])} ${f1(p[1])}`).join(' ')}`;
+    let markup = `<g stroke-linecap="round" fill="none"><path class="ut-grow-path" pathLength="1" style="--dur:${DUR}s;--d:0s" d="${limb}" stroke="${wood}" stroke-width="4.2"/>`;
+    // A thinner second stroke on top so the limb tapers toward its tip.
+    markup += `<path class="ut-grow-path" pathLength="1" style="--dur:${DUR}s;--d:0s" d="${limb}" stroke="${wood1}" stroke-width="2" opacity=".55"/>`;
+    const spots = [];
+    // Short twigs, alternating up and down, each ending in a cluster.
+    // lush (mai): more twigs, some forking once, so the branch looks full.
+    const twigs = lush
+      ? [[.1, 1, .7], [.18, -1, 1], [.28, 1, .9], [.36, -1, 1.1], [.46, 1, .85], [.54, -1, 1], [.63, 1, .8], [.72, -1, .9], [.8, 1, .7], [.9, -1, .65]]
+      : [[.2, -1, .9], [.38, 1, .8], [.55, -1, 1], [.72, 1, .75], [.86, -1, .7]];
+    twigs.forEach(([t, side, k], ti) => {
+      const [x, y] = at(t), [x2, y2] = at(Math.min(1, t + .02));
+      const ang = Math.atan2(y2 - y, x2 - x) + side * (.75 + rnd() * .3);
+      let L = (16 + rnd() * 8) * k;
+      let ex = x + Math.cos(ang) * L, ey = y + Math.sin(ang) * L;
+      ey = Math.max(top, Math.min(G - 6, ey));
+      const mx = (x + ex) / 2 + side * 3, my = (y + ey) / 2 - 2;
+      markup += `<path class="ut-grow-path" pathLength="1" style="--dur:.7s;--d:${f1(DUR * t)}s" d="M${f1(x)} ${f1(y)}Q${f1(mx)} ${f1(my)} ${f1(ex)} ${f1(ey)}" stroke="${wood1}" stroke-width="1.6"/>`;
+      spots.push([ex, ey, DUR * t + .5]);
+      if (lush) {
+        // Lush wood only (not more flowers): every twig forks once, and the fork splits again
+        // into two little twiglets. Blossoms stay on every other twig tip, like the plain branch.
+        if (ti % 2) spots.pop();
+        const fa = ang - side * .7, fl = L * .55, fx2 = Math.max(endX, mx + Math.cos(fa) * fl), fy2 = Math.max(top, Math.min(G - 6, my + Math.sin(fa) * fl));
+        markup += `<path class="ut-grow-path" pathLength="1" style="--dur:.5s;--d:${f1(DUR * t + .3)}s" d="M${f1(mx)} ${f1(my)}L${f1(fx2)} ${f1(fy2)}" stroke="${wood1}" stroke-width="1.1"/>`;
+        [-.5, .45].forEach(da => {
+          const ga = fa + da, gl = fl * (.45 + rnd() * .2), gx = Math.max(endX, fx2 + Math.cos(ga) * gl), gy = Math.max(top, Math.min(G - 5, fy2 + Math.sin(ga) * gl));
+          markup += `<path class="ut-grow-path" pathLength="1" style="--dur:.4s;--d:${f1(DUR * t + .6)}s" d="M${f1(fx2)} ${f1(fy2)}L${f1(gx)} ${f1(gy)}" stroke="${wood1}" stroke-width=".7"/>`;
+        });
+        // and a short twiglet on the far end of the twig itself
+        const ha = ang + side * .5, hl = L * .35, hx = ex + Math.cos(ha) * hl, hy = Math.max(top, Math.min(G - 5, ey + Math.sin(ha) * hl));
+        markup += `<path class="ut-grow-path" pathLength="1" style="--dur:.4s;--d:${f1(DUR * t + .7)}s" d="M${f1(ex)} ${f1(ey)}L${f1(hx)} ${f1(hy)}" stroke="${wood1}" stroke-width=".7"/>`;
+      }
+    });
+    // Blossoms sitting straight on the limb too, and one at its tip.
+    [.12, .3, .47, .64, .8].forEach(t => { const [x, y] = at(t); spots.push([x, y - 2, DUR * t]); });
+    spots.push([...at(1), DUR]);
+    markup += '</g>';
+    const flowers = [];
+    let last = 0;
+    const budsAt = DUR + .2;
+    spots.forEach(([x, y, t0], i) => {
+      const r = rnd(), size = r < .3 ? 1 : r < .72 ? 2 : 3;
+      for (let k = 0; k < size; k++) {
+        const a = rnd() * Math.PI * 2, d = k ? 7 + rnd() * 2 : 0;
+        const fx_ = x + Math.cos(a) * d, fy = Math.max(top, Math.min(G - 4, y + Math.sin(a) * d));
+        const sz = (.8 + rnd() * .35) * scale * (k ? .85 : 1);
+        const tb = budsAt + t0 * .4 + k * .15, opens = (i + k) % 5 !== 4, tf = tb + 1.4 + rnd() * .5;
+        markup += `<g transform="translate(${f1(fx_)} ${f1(fy)}) rotate(${Math.round(rnd() * 360)}) scale(${f1(sz)})">`
+          + `<g class="ut-bud${opens ? ' ut-opens' : ''}" style="--d:${f1(tb)}s;--o2:${opens ? f1(tf) : 999}s">${bud ? bud() : MAI_BUD()}</g>`;
+        if (opens) { markup += `<g class="ut-bloom" style="--d:${f1(tf)}s">${bloom ? bloom() : MAI_FLOWER()}</g>`; flowers.push([fx_, fy]); last = Math.max(last, tf + .9); }
+        markup += '</g>';
+      }
+      if (i % 3 === 1) markup += `<g transform="translate(${f1(x)} ${f1(y)}) rotate(${Math.round(rnd() * 360)}) scale(${f1(scale)})"><g class="ut-bud" style="--d:${f1(budsAt + .3)}s;--o2:999s">${sprig ? sprig() : SPRIG('#8fcf3c', '#c0eb75')}</g></g>`;
+    });
+    return { markup, flowers, fallAt: last + .8 };
+  }
+
+  // Phones: the same kind of tree as on computers (long limbs with many fine twigs), but sized for
+  // a narrow header: it grows from the right edge (drawn mirrored) toward the page title, with
+  // fewer, flatter side branches so it stays a branch instead of a tangle. endX = left end.
+  // Anything past the title is cut off with a soft fade, so the title always stays readable.
+  let phoneN = 0;
+  function phoneTree({ W, G, endX, seedN, ...opts }) {
+    const room = W - endX;
+    const t = maiTree({ x0: -10, y0: G * .42, len: room * .86, top: 3, bottom: G - 5, scale: .62, seedN,
+      kids: [5, 3, 2], spread: .7, ...MAI_BLOOM.phone, ...opts });
+    const id = 'ut-ph' + (++phoneN);
+    t.markup = `<defs><linearGradient id="${id}g" gradientUnits="userSpaceOnUse" x1="${f1(room - 18)}" x2="${f1(room)}" y1="0" y2="0"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>`
+      + `<mask id="${id}" maskUnits="userSpaceOnUse" x="-20" y="-20" width="${f1(room + 20)}" height="${f1(G + 60)}"><rect x="-20" y="-20" width="${f1(room + 20)}" height="${f1(G + 60)}" fill="url(#${id}g)"/></mask></defs>`
+      + `<g mask="url(#${id})">${t.markup}</g>`;
+    t.flowers = t.flowers.filter(([x]) => x < room - 14);
+    return t;
   }
 
   // Particles that fall (snow, petals) or rise (bubbles).
@@ -353,9 +481,23 @@
   // Everything in a header story is clipped to the header bar's own left and right edges
   // (nothing spills into the menu column); low = how far below the header's bottom edge it may reach.
   let stageN = 0;
+  // The buttons on the right of the header stay on top: their shapes are cut out of the
+  // decoration, so branches and blossoms look like they pass behind them.
+  function buttonHoles() {
+    let holes = '';
+    document.querySelectorAll('#topbar-right > *').forEach(el => {
+      const b = el.getBoundingClientRect();
+      if (b.width < 2 || b.height < 2) return;
+      const rad = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0, pad = 2;
+      holes += `<rect x="${f1(b.left - pad)}" y="${f1(b.top - pad)}" width="${f1(b.width + pad * 2)}" height="${f1(b.height + pad * 2)}" rx="${f1(Math.min(rad + pad, (b.height + pad * 2) / 2))}" fill="#000"/>`;
+    });
+    return holes;
+  }
   const stage = (r, inner, extra = 40, low = extra) => {
     const id = 'ut-stage-clip' + (++stageN), x = r.topLeft || r.mainLeft;
-    return html('div', 'ut-abs', svg(r.W, r.topBottom + extra, `<defs><clipPath id="${id}"><rect x="${f1(x)}" y="-80" width="${f1(r.W - x)}" height="${f1(r.topBottom + 80 + low)}"/></clipPath></defs><g clip-path="url(#${id})">${inner}</g>`));
+    const holes = buttonHoles(), H = r.topBottom + 80 + low;
+    const mask = holes ? `<mask id="${id}m" maskUnits="userSpaceOnUse" x="${f1(x)}" y="-80" width="${f1(r.W - x)}" height="${f1(H)}"><rect x="${f1(x)}" y="-80" width="${f1(r.W - x)}" height="${f1(H)}" fill="#fff"/>${holes}</mask>` : '';
+    return html('div', 'ut-abs', svg(r.W, r.topBottom + extra, `<defs><clipPath id="${id}"><rect x="${f1(x)}" y="-80" width="${f1(r.W - x)}" height="${f1(H)}"/></clipPath>${mask}</defs><g clip-path="url(#${id})"${holes ? ` mask="url(#${id}m)"` : ''}>${inner}</g>`));
   };
   // A one-shot entrance (see .ut-in in the CSS): k = keyframes, d = delay (s), dur = length (s).
   const anim = (k, d, dur, more = '') => `class="ut-in" style="--k:${k};--d:${f1(d)}s;--dur:${dur}s;${more}"`;
@@ -387,6 +529,10 @@
     <path d="M6 8.4 2.6 9.6l3.4.9z" fill="#f59f00"/><circle cx="8.8" cy="8.2" r="1" fill="#111"/><circle cx="8.5" cy="7.9" r=".35" fill="#fff"/>
     <g class="ut-rwing"><path d="M13.4 12c3.2-2.4 8.6-2.2 10.6 1-3.2 3.2-7.6 3.2-10.6 1z" fill="#5c4637"/><path d="M16 12.6c2 .2 4 .8 6 .8M15.6 13.8c2 .4 4 .6 6 .2" stroke="#8d7262" stroke-width=".5" fill="none"/></g>
     <path d="M14 19.6v2.6l-1 .6M17 19.6v2.6l-1 .6" stroke="#6b4a2b" stroke-width=".8" fill="none"/>`;
+  // How sparse the blossoms are, separately for computers and phones (gap = min px between flowers,
+  // most = max number of clusters, each 1-3 flowers). Tune these two lines to make the trees fuller or emptier.
+  const MAI_BLOOM = { desk: { gap: 40, most: 34 }, phone: { gap: 26, most: 11 } };
+  const SAKURA_BLOOM = { desk: { gap: 38, most: 36 }, phone: { gap: 22, most: 9 } };
   // Mai blossom: notched petals shading from deep gold at the heart to pale yellow, with stamens.
   const MAI_DEFS = '<defs><radialGradient id="ut-mai-p" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="10.6"><stop offset="0" stop-color="#f08c00"/><stop offset=".32" stop-color="#fcc419"/><stop offset=".78" stop-color="#ffe066"/><stop offset="1" stop-color="#fff3bf"/></radialGradient>'
     + '<radialGradient id="ut-sk-p" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="9.4"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#ffe3ec"/><stop offset="1" stop-color="#ff9fc0"/></radialGradient></defs>';
@@ -536,11 +682,13 @@
         // Room for the longest page title, so switching pages never puts a title under the branches.
         const clearX = Math.max(r.mainLeft + (narrow() ? 120 : 190), tr && tr.width ? tr.right + 24 : 0);
         // On phones the logo and title fill the left, so the tree starts just after the title.
-        const tree = maiTree({ x0: narrow() ? clearX - 16 : r.mainLeft - 12, y0: r.topBottom - 5, len: Math.min(760, (r.W - r.mainLeft) * (narrow() ? .9 : .56)),
-          top: 4, bottom: r.topBottom - 4, clearX, clearY: r.topBottom - 14, scale: narrow() ? .7 : 1 });
-        const holder = stage(r, MAI_DEFS + tree.markup, 50);
+        const tree = narrow() ? phoneTree({ W: r.W, G: r.topBottom, endX: clearX - 16, seedN: 23 }) : maiTree({ x0: narrow() ? clearX - 16 : r.mainLeft - 12, y0: r.topBottom - 5, len: Math.min(760, (r.W - r.mainLeft) * (narrow() ? .9 : .56)),
+          top: 4, bottom: r.topBottom - 4, clearX, clearY: r.topBottom - 14, scale: narrow() ? .7 : 1,
+          // Blossom spacing per screen: phones get fewer, smaller-spaced flowers on a short branch.
+          ...(narrow() ? MAI_BLOOM.phone : MAI_BLOOM.desk) });
+        const holder = stage(r, MAI_DEFS + (narrow() ? `<g transform="translate(${r.W} 0) scale(-1 1)">${tree.markup}</g>` : tree.markup), 50);
         box.appendChild(holder);
-        mai.flowers = tree.flowers;
+        mai.flowers = narrow() ? tree.flowers.map(([x, y]) => [r.W - x, y]) : tree.flowers;
         mai.fallAt = tree.fallAt;
       });
       // Petals only start falling once the flowers are open, and they fall from the flowers.
@@ -678,9 +826,10 @@
         const h = hdr(r), G = h.G, n = narrow(), W = r.W;
         sk.h = h;
         const len = Math.min(740, (W - h.L) * (n ? .72 : .6));
-        const tree = maiTree({ x0: -12, y0: G - 5, len, top: 4, bottom: G - 4, clearX: W - h.R, clearY: G - 14, scale: n ? .7 : .95, seedN: 47,
+        const tree = n ? phoneTree({ W, G, endX: h.L - 16, seedN: 47, wood: '#4a2a20', wood1: '#5e3527', hi: '#5e3527', bud: SAKURA_BUD, bloom: SAKURA_FLOWER, sprig: () => SPRIG('#a9e34b', '#c0eb75'), ...SAKURA_BLOOM.phone }) : maiTree({ x0: -12, y0: G - 5, len, top: 4, bottom: G - 4, clearX: W - h.R, clearY: G - 14, scale: n ? .7 : .95, seedN: 47,
           wood: '#4a2a20', wood1: '#5e3527', hi: '#5e3527',
-          bud: SAKURA_BUD, bloom: SAKURA_FLOWER, sprig: () => SPRIG('#a9e34b', '#c0eb75') });
+          bud: SAKURA_BUD, bloom: SAKURA_FLOWER, sprig: () => SPRIG('#a9e34b', '#c0eb75'),
+          ...(n ? SAKURA_BLOOM.phone : SAKURA_BLOOM.desk) });
         sk.flowers = tree.flowers.map(([x, y]) => [W - x, y]); sk.fallAt = tree.fallAt;
         let chime = '';
         const cands = sk.flowers.filter(([x]) => x > h.L + (h.R - h.L) * .3 && x < h.L + (h.R - h.L) * .75).sort((a, b) => a[1] - b[1]);
