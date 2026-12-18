@@ -4,27 +4,38 @@ Hats (public/js/pet-gear.js) are drawn over the pet. A GIF cannot tell the page 
 showing, so a hat on a GIF stays put while the head bobs. Instead, while a hat is worn, the page
 plays the pet from a strip of the same frames and moves the hat by the offsets written here.
 
-For every frame this finds how far the head moved from frame 0, by sliding the head of frame 0
-over the frame and keeping the best match. Offsets are in the image's own pixels.
-Run from the repo root: python tools/build_pet_gear_frames.py   (needs Pillow and numpy)
+For every frame this finds how far the head moved and tilted from frame 0, by turning the head of
+frame 0 a few degrees at a time, sliding it over the frame and keeping the best match. Offsets are in
+the image's own pixels, tilts in degrees about the brow line the hat sits on.
+Run from the repo root: python tools/build_pet_gear_frames.py   (needs Pillow, numpy and opencv-python-headless)
 """
-import json, os, sys
+import json, os, re, sys
 import numpy as np
 from PIL import Image
 
+try:
+    import cv2
+except ImportError:
+    sys.exit('Needs OpenCV: pip install opencv-python-headless')
+
 ROOT = os.path.join(os.path.dirname(__file__), '..', 'public')
 OUT = os.path.join(ROOT, 'js', 'pet-gear-frames.js')
-REACH = 22  # largest shift searched, in pixels
+REACH = 30  # largest shift searched, in pixels
+TURN = 30   # largest tilt searched, in degrees
 
-# Same hand-placed heads as TWEAKS in pet-gear.js (x = head centre, y = head top, w = head width).
-HEADS = {
-    'pyra_phoenix': (0.56, 0.35, 0.25),
-    'kim_quy_turtle': (0.83, 0.665, 0.19),
-    'astra_stag': (0.625, 0.38, 0.18),
-}
-# Frames where the matcher is fooled (a flash, a spin) get their offset by hand: {(pet, state): {frame: (dx, dy)}}.
-FIXES = json.load(open(os.path.join(os.path.dirname(__file__), 'pet_gear_frame_fixes.json'), encoding='utf-8')) \
-    if os.path.exists(os.path.join(os.path.dirname(__file__), 'pet_gear_frame_fixes.json')) else {}
+# Each pet's head as measured by hand in pet-gear.js (PETS: x = centre, y = brow line, w = hat width).
+_src = open(os.path.join(ROOT, 'js', 'pet-gear.js'), encoding='utf-8').read()
+HEADS = {m.group(1): tuple(int(v) for v in m.group(2, 3, 4))
+         for m in re.finditer(r"^\s+(\w+): \{ x: (\d+), y: (\d+), w: (\d+)", _src, re.M)}
+
+# Frames where the matcher is fooled (a flash, a spin) get their offset by hand:
+# {"pet/state": {frame: [dx, dy, tilt]}}.
+_fixes = os.path.join(os.path.dirname(__file__), 'pet_gear_frame_fixes.json')
+FIXES = json.load(open(_fixes, encoding='utf-8')) if os.path.exists(_fixes) else {}
+
+
+def head_of(pet):
+    return next((v for k, v in HEADS.items() if k in pet), None)
 
 
 def gif_frames(path):
@@ -32,7 +43,7 @@ def gif_frames(path):
     out, durations = [], []
     try:
         while True:
-            out.append(np.array(g.convert('RGBA')))
+            out.append(np.array(g.convert('RGBA')).astype(np.float32))
             durations.append(g.info.get('duration') or 100)
             g.seek(g.tell() + 1)
     except EOFError:
@@ -40,59 +51,60 @@ def gif_frames(path):
     return out, durations
 
 
-def head_box(frame, key):
-    h, w = frame.shape[:2]
-    if key in HEADS:
-        x, y, hw = HEADS[key]
-        cx, top, width = x * w, y * h, hw * w
-        return int(top - 0.1 * width), int(top + 0.8 * width), int(cx - width / 2), int(cx + width / 2)
-    a = frame[..., 3] > 60
-    rows = a.sum(1)
-    ys = np.nonzero(rows)[0]
-    top0, bottom = ys[0], ys[-1]
-    tall = bottom - top0 + 1
-    widest = rows[top0:top0 + int(np.ceil(tall * 0.45))].max()
-    top = top0
-    while rows[top] < widest * 0.4:
-        top += 1
-    band = max(2, round(tall * 0.15))
-    xs = np.nonzero(a[top:min(bottom, top + band) + 1])[1]
-    cx = xs.mean()
-    width = max(tall * 0.25, min(tall * 0.6, (np.ptp(np.nonzero(a.any(0))[0]) + 1) * 0.6))
-    return top0, int(top + max(12, tall * 0.3)), int(cx - width / 2), int(cx + width / 2)
+def turned(img, cx, cy, deg):
+    """The image tilted by deg (clockwise on screen) about (cx, cy)."""
+    t = np.deg2rad(deg)
+    c, s = np.cos(t), np.sin(t)
+    m = np.array([[c, -s, 0], [s, c, 0]], np.float32)
+    m[:, 2] = np.array([cx, cy]) - m[:, :2] @ np.array([cx, cy])
+    return cv2.warpAffine(img, m, (img.shape[1], img.shape[0]), flags=cv2.INTER_NEAREST, borderValue=(0, 0, 0, 0))
 
 
-def offsets(frames, key):
-    f0 = frames[0].astype(np.int32)
+def offsets(frames, pet):
+    """For every frame: how far the head moved (dx, dy) and tilted (degrees) from frame 0, and how well it
+    matched. Found by turning the head of frame 0 (with its ears, horns or crest) and sliding it over the frame."""
+    f0 = frames[0]
     h, w = f0.shape[:2]
-    t, b, l, r = head_box(frames[0], key)
-    t, b, l, r = max(0, t), min(h, b), max(0, l), min(w, r)
-    tpl = f0[t:b, l:r]
-    ta = tpl[..., 3] > 60
+    x, y, hw = head_of(pet)
+    t, b, l, r = max(0, int(y - .45 * hw)), min(h, int(y + .55 * hw)), max(0, int(x - .6 * hw)), min(w, int(x + .6 * hw))
+    tpls = {}
+    def tpl(deg):
+        if deg not in tpls:
+            win = turned(f0, x, y, deg)[t:b, l:r]
+            m = (win[..., 3] > 60).astype(np.float32)
+            tpls[deg] = (np.dstack([win[..., :3] * m[..., None], m * 255]), max(1.0, m.sum()))
+        return tpls[deg]
     out = []
     for fr in frames:
-        pad = np.zeros((h + 2 * REACH, w + 2 * REACH, 4), np.int32)
+        pad = np.zeros((h + 2 * REACH, w + 2 * REACH, 4), np.float32)
         pad[REACH:REACH + h, REACH:REACH + w] = fr
+        seen = pad[..., 3:] > 60
+        img = np.dstack([pad[..., :3] * seen, seen * 255.0]).astype(np.float32)
         best = None
-        for dy in range(-REACH, REACH + 1):
-            for dx in range(-REACH, REACH + 1):
-                win = pad[REACH + t + dy:REACH + b + dy, REACH + l + dx:REACH + r + dx]
-                wa = win[..., 3] > 60
-                both = ta & wa
-                colour = np.abs(win[..., :3] - tpl[..., :3]).sum(-1)[both].sum() / 255
-                score = np.count_nonzero(ta ^ wa) * 3 + colour + 0.05 * (dx * dx + dy * dy)
-                if best is None or score < best[0]:
-                    best = (score, dx, dy)
-        out.append((best[1], best[2], best[0] / max(1, np.count_nonzero(ta))))
+        def look(deg):
+            nonlocal best
+            tp, n = tpl(deg)
+            res = cv2.matchTemplate(img, tp, cv2.TM_SQDIFF) / (n * 255 * 255)
+            yy, xx = np.mgrid[0:res.shape[0], 0:res.shape[1]]
+            dx, dy = xx - (l + REACH), yy - (t + REACH)
+            res = res + 0.00002 * (dx * dx + dy * dy) + 0.0004 * abs(deg)
+            k = np.unravel_index(np.argmin(res), res.shape)
+            if best is None or res[k] < best[0]:
+                best = (float(res[k]), int(dx[k]), int(dy[k]), deg)
+        for deg in range(-TURN, TURN + 1, 3):
+            look(deg)
+        for deg in (best[3] - 2, best[3] - 1, best[3] + 1, best[3] + 2):
+            look(deg)
+        out.append((best[1], best[2], best[3], best[0]))
     return out
 
 
 def clean(found):
     """Drop frames the matcher could not read (head hidden by an effect, or a lone jump) and fill them in
-    from the nearest good frames on each side."""
+    from the nearest good frames on each side. Tilts are steadied so the hat does not shiver."""
     n = len(found)
-    far = lambda a, b: abs(a[0] - b[0]) + abs(a[1] - b[1])
-    bad = [s > 0.95 for _, _, s in found]
+    far = lambda a, b: abs(a[0] - b[0]) + abs(a[1] - b[1]) + abs(a[2] - b[2]) / 3
+    bad = [f[3] > 0.95 for f in found]
     for i in range(n):
         prev, nxt = found[i - 1], found[(i + 1) % n]
         if far(found[i], prev) > 10 and far(found[i], nxt) > 10 and far(prev, nxt) < 6:
@@ -101,13 +113,17 @@ def clean(found):
     out = []
     for i in range(n):
         if not bad[i]:
-            out.append(found[i][:2]); continue
+            out.append(list(found[i][:3])); continue
         a = next(j for j in range(i, -n, -1) if not bad[j % n])
         b = next(j for j in range(i, i + n) if not bad[j % n])
         t = (i - a) / (b - a)
         pa, pb = found[a % n], found[b % n]
-        out.append((round(pa[0] + (pb[0] - pa[0]) * t), round(pa[1] + (pb[1] - pa[1]) * t)))
-    return out
+        out.append([round(pa[k] + (pb[k] - pa[k]) * t) for k in range(3)])
+    tilts = [sorted((out[i - 1][2], out[i][2], out[(i + 1) % n][2]))[1] for i in range(n)]
+    for i in range(n):
+        out[i][2] = 0 if abs(tilts[i]) < 4 else tilts[i]
+    out[0] = [0, 0, 0]
+    return [tuple(f) for f in out]
 
 
 def main():
@@ -128,10 +144,13 @@ def main():
         gif = os.path.join(ROOT, 'assets', f'{pet}_idle.webp')
         jobs.append((pet, 'idle', gif, None, '/assets/'))
     for pet, state, gif, strip, url in jobs:
+        if not head_of(pet):
+            continue  # no hat goes on this one
         frames, durations = gif_frames(gif)
         if strip is None:
             strip = os.path.join(ROOT, 'assets', f'{pet}_idle_gear_strip.webp')
-            Image.fromarray(np.concatenate(frames, axis=1)).save(strip, lossless=True, method=6)
+            if not os.path.exists(strip):
+                Image.fromarray(np.concatenate(frames, axis=1).astype(np.uint8)).save(strip, lossless=True, method=6)
         found = clean(offsets(frames, pet))
         for frame, fix in FIXES.get(f'{pet}/{state}', {}).items():
             found[int(frame)] = tuple(fix)
@@ -139,13 +158,15 @@ def main():
         table[url + os.path.basename(gif)] = {
             'strip': url + os.path.basename(strip),
             'w': w, 'h': h, 'ms': durations,
-            'd': [v for pair in found for v in pair],
+            'd': [v for x, y, _ in found for v in (x, y)],
+            'r': [r for _, _, r in found],
         }
-        print(f'{pet:16s} {state:6s}', ' '.join(f'{x},{y}' for x, y in found), flush=True)
+        print(f'{pet:16s} {state:6s}', ' '.join(f'{x},{y},{r}' for x, y, r in found), flush=True)
     with open(OUT, 'w', encoding='utf-8', newline='\n') as f:
         f.write('// Built by tools/build_pet_gear_frames.py: do not edit by hand.\n')
         f.write('// For each pet GIF: the strip with the same frames, frame size, frame times (ms)\n')
-        f.write('// and, per frame, how far the head moved from frame 0 (dx, dy pairs, image pixels).\n')
+        f.write('// and, per frame, how far the head moved from frame 0 (d: dx, dy pairs, image pixels) and how far it tilted\n')
+        f.write('// about the brow line (r: degrees, clockwise).\n')
         f.write('window.PetGearFrames = ' + json.dumps(table, separators=(',', ':')).replace('},"', '},\n"') + ';\n')
 
 

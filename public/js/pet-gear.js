@@ -123,6 +123,7 @@
   // the hat is. Pets with big ears, horns or something already on their head get a wider hat that covers
   // the base of them, so only the tips peek out and the hat keeps its shape. Small toppers (sprout,
   // flower, laurel, bear ears) keep to the head itself: `head` is its width where it differs from w.
+  // `turn` is how far the pet looks to the right (degrees; 0 = face-on), and the hat is drawn turned as much.
   // `no` lists hats that do not suit a pet (its own ears doubled by bear ears, a hat lost behind horns,
   // ears floating off a box), and `hide` the frames per animation where the head is gone (the hedgehog
   // curls into a ball, the turtle hides behind its shield).
@@ -130,20 +131,20 @@
   // A hat's brim sits on the brow line; toppers `rise` above it by a share of the head.
   const BRIM = 0.08; // share of a hat that comes down past the brow line
   const PETS = {
-    sparky: { x: 51, y: 18, w: 34, head: 24, no: ['head_bear_ears'] },
-    kitsune: { x: 62, y: 25, w: 40, head: 28, no: ['head_bear_ears'] },
+    sparky: { x: 51, y: 18, w: 34, turn: 35, head: 24, no: ['head_bear_ears'] },
+    kitsune: { x: 62, y: 25, w: 40, turn: 15, head: 28, no: ['head_bear_ears'] },
     maneki_neko: { x: 50, y: 34, w: 42, head: 32, no: ['head_bear_ears'] },
     bambo_panda: { x: 52, y: 38, w: 42, head: 32, no: ['head_bear_ears'] },
     byte_robot: { x: 52, y: 31, w: 40, head: 36, no: ['head_headband', 'head_bear_ears', 'head_laurel'] },
-    spike_hedgehog: { x: 52, y: 37, w: 26, hide: { attack: [9, 10, 11, 12, 13] }, no: ['head_bear_ears'] },
-    pyra_phoenix: { x: 58, y: 39, w: 28, head: 24, no: ['head_bear_ears'] },
-    astra_stag: { x: 63, y: 42, w: 26, head: 20, no: ['head_sprout', 'head_bear_ears'] },
-    kim_quy_turtle: { x: 86, y: 67, w: 15, hide: { attack: [4, 5, 6, 7, 8, 9, 10, 11] }, no: ['head_bear_ears', 'head_laurel'] },
+    spike_hedgehog: { x: 52, y: 37, w: 26, turn: 35, hide: { attack: [9, 10, 11, 12, 13] }, no: ['head_bear_ears'] },
+    pyra_phoenix: { x: 58, y: 39, w: 28, turn: 30, head: 24, no: ['head_bear_ears'] },
+    astra_stag: { x: 63, y: 42, w: 26, turn: 45, head: 20, no: ['head_sprout', 'head_bear_ears'] },
+    kim_quy_turtle: { x: 86, y: 67, w: 15, turn: 55, hide: { attack: [4, 5, 6, 7, 8, 9, 10, 11] }, no: ['head_bear_ears', 'head_laurel'] },
     golem: { x: 55, y: 43, w: 18, no: ['head_bear_ears'] },
-    kylin_qilin: { x: 63, y: 41, w: 26, head: 20, no: ['head_bear_ears'] },
-    inky_octopus: { x: 39, y: 34, w: 42, head: 38 },
-    admin_aurum: { x: 62, y: 40, w: 30, head: 22, no: ['head_bear_ears'] },
-    admin_nguyet: { x: 42, y: 47, w: 38, head: 28, no: ['head_bear_ears'] },
+    kylin_qilin: { x: 63, y: 41, w: 26, turn: 45, head: 20, no: ['head_bear_ears'] },
+    inky_octopus: { x: 39, y: 34, w: 42, turn: 10, head: 38 },
+    admin_aurum: { x: 62, y: 40, w: 30, turn: 50, head: 22, no: ['head_bear_ears'] },
+    admin_nguyet: { x: 42, y: 47, w: 38, turn: 15, head: 28, no: ['head_bear_ears'] },
     bot_glitchy: { x: 57, y: 40, w: 40 },
     bot_tickbot: { x: 51, y: 38, w: 30, no: ['head_bear_ears'] },
   };
@@ -151,18 +152,40 @@
   const fits = (pet, id) => { const p = petOf(pet); return Boolean(p && GEAR[id] && !(p.no || []).includes(id)); };
   const takesHat = pet => Boolean(petOf(pet));
 
+  // Most pets look three-quarters to the right, so a hat drawn face-on would look pasted on. The hat is
+  // turned the same way: its columns are laid round a cylinder and the cylinder is turned by `turn`
+  // degrees, so the front (a crown's jewel, a cap's badge) moves towards the face, the far side narrows
+  // and the near side widens. Every column keeps at least a sliver, so no outline is lost.
   const svgCache = {};
-  function src(id) {
+  const deg = Math.PI / 180;
+  function columns(n, turn) {
+    if (!turn) return Array.from({ length: n + 1 }, (_, i) => i);
+    const t = turn * deg, edge = Math.PI / 2;
+    const xs = [];
+    for (let i = 0; i <= n; i++) {
+      const a = Math.asin(Math.max(-1, Math.min(1, (2 * i) / n - 1)));
+      // The front half is squeezed into what is left before the far edge, the back half spread over the rest.
+      const b = a >= 0 ? t + a * (edge - t) / edge : t + a * (edge + t) / edge;
+      xs.push((Math.sin(b) + 1) / 2 * n);
+    }
+    const least = 0.45;
+    for (let i = 1; i <= n; i++) if (xs[i] - xs[i - 1] < least) xs[i] = xs[i - 1] + least;
+    const k = n / xs[n];
+    return xs.map(x => x * k);
+  }
+  function src(id, turn = 0) {
     const gear = GEAR[id];
     if (!gear) return null;
-    if (svgCache[id]) return svgCache[id];
+    const key = id + '@' + turn;
+    if (svgCache[key]) return svgCache[key];
     const w = Math.max(...gear.rows.map(row => row.length)), h = gear.rows.length;
+    const xs = columns(w, turn);
     let rects = '';
     gear.rows.forEach((row, y) => [...row].forEach((ch, x) => {
-      if (gear.colors[ch]) rects += `<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${gear.colors[ch]}"/>`;
+      if (gear.colors[ch]) rects += `<rect x="${xs[x].toFixed(3)}" y="${y}" width="${(xs[x + 1] - xs[x] + 0.02).toFixed(3)}" height="1.02" fill="${gear.colors[ch]}"/>`;
     }));
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" shape-rendering="crispEdges">${rects}</svg>`;
-    return (svgCache[id] = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg));
+    return (svgCache[key] = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg));
   }
   function ratio(id) {
     const gear = GEAR[id];
@@ -193,6 +216,7 @@
     const dx = p.anim.d[frame * 2] || 0, dy = p.anim.d[frame * 2 + 1] || 0, s = p.scale;
     p.sprite.style.backgroundPositionX = (p.ox - frame * p.anim.w * s) + 'px';
     p.hat.style.translate = `${dx * s}px ${dy * s}px`;
+    p.hat.style.rotate = `${p.anim.r?.[frame] || 0}deg`;
     p.hat.style.opacity = p.hide.includes(frame) ? '0' : '';
   }
   function tick(now) {
@@ -234,11 +258,13 @@
     const look = getComputedStyle(img);
     const hat = document.createElement('img');
     hat.className = 'pet-gear';
-    hat.src = src(id); hat.alt = ''; hat.setAttribute('aria-hidden', 'true'); hat.draggable = false;
+    hat.src = src(id, pet.turn || 0); hat.alt = ''; hat.setAttribute('aria-hidden', 'true'); hat.draggable = false;
     hat.style.width = width + 'px';
     hat.style.height = height + 'px';
     hat.style.left = (ix + ox + pet.x * scale - width / 2) + 'px';
     hat.style.top = (iy + oy + (pet.y - (gear.rise || 0) * base) * scale - height * (1 - BRIM)) + 'px';
+    // The head tilts about its brow line (pet-gear-frames.js), so the hat turns about the same point.
+    hat.style.transformOrigin = `50% ${height * (1 - BRIM) + (gear.rise || 0) * base * scale}px`;
     if (anim) {
       // The strip takes the GIF's place (same box, same look); the GIF stays in the page, unseen.
       const sprite = document.createElement('div');
