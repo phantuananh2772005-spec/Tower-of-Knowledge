@@ -37,6 +37,7 @@
   <script src="/socket.io/socket.io.js"></script>
   <link rel="stylesheet" href="/css/page-layout.css">
   <link rel="stylesheet" href="/css/lesson-layout.css">
+  <link rel="stylesheet" href="/css/tower-buddy.css">
   <link rel="stylesheet" href="/css/learning-garden.css">
   <link rel="stylesheet" href="/css/tower-map.css">
   <style>
@@ -572,6 +573,14 @@
         </div>
         <!-- Thao tác bài học luôn nằm trong khung nhìn -->
         <div id="lesson-actions" class="pt-3 border-t border-[var(--border)]/70 space-y-2">
+          <!-- Pet đồng hành: nói chuyện, cổ vũ theo từng câu (js/tower-buddy.js) -->
+          <div id="tower-buddy" class="tower-buddy" hidden>
+            <button type="button" id="tower-buddy-pet" class="tower-buddy-pet" title="Bấm để trò chuyện" aria-label="Trò chuyện với pet"></button>
+            <div class="tower-buddy-bubble" role="status" aria-live="polite">
+              <b class="tower-buddy-name"></b>
+              <span class="tower-buddy-text"></span>
+            </div>
+          </div>
           <button id="btn-next-step" onclick="handleMocPracticeAction()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-sm shadow-md hover:shadow-lg transition cursor-pointer flex items-center justify-center gap-2 active:scale-[0.99]">
             <span>Kiểm tra</span> <span>✓</span>
           </button>
@@ -3316,6 +3325,7 @@
 
     function closePlay() {
       window.BossBattle?.stop();
+      window.TowerBuddy?.stop();
       if (currentQuizSession) {
         // Chốt phiên luyện chặng đã có lượt làm trước khi rời màn hình.
         autoSaveQuizAndNavigate('saga');
@@ -7558,6 +7568,7 @@
       session.isCurrentQuestionChecked = true;
       showCourseFeedback(question, result);
       window.BossBattle?.answer(session, result, question);
+      window.TowerBuddy?.answer(session, result);
       (session.unsynced ??= []).push({ attempt, local: result });
       syncCourseAnswers(session).catch(() => {});
       return result;
@@ -7584,6 +7595,7 @@
         session.isCurrentQuestionChecked = true;
         showCourseFeedback(question, result);
         window.BossBattle?.answer(session, result, question);
+      window.TowerBuddy?.answer(session, result);
         if (result.boss_hit) window.notifyBossHit?.(result.boss_hit);
         return result;
       } catch (error) {
@@ -7850,6 +7862,7 @@
       document.getElementById('play-theory-container').classList.add('hidden');
       document.getElementById('play-practice-container').classList.remove('hidden');
       window.BossBattle?.sync(session); // pixel boss fight on the last step of a chapter challenge
+      window.TowerBuddy?.question(session); // pet đồng hành nói chuyện theo câu hỏi
       document.getElementById('play-title').textContent = session.title;
       document.getElementById('play-progress').style.width = Math.round((number - 1) / total * 100) + '%';
       document.getElementById('play-step-badge').textContent = session.kind === 'STEP'
@@ -10407,7 +10420,7 @@
   <script src="/js/password-recovery.js"></script>
   <script src="/js/tour-steps.js"></script>
   <script src="/js/guided-tour.js"></script>
-<script src="/js/mistake-review.js"></script><script src="/js/question-board.js"></script><script src="/js/local-grade.js"></script><script src="/js/boss-battle.js"></script><script src="/js/boss-roster.js"></script><script src="/js/daily-challenge.js"></script><script src="/js/memory-cards.js"></script>
+<script src="/js/mistake-review.js"></script><script src="/js/question-board.js"></script><script src="/js/local-grade.js"></script><script src="/js/boss-battle.js"></script><script src="/js/tower-buddy-lines.js"></script><script src="/js/tower-buddy.js"></script><script src="/js/boss-roster.js"></script><script src="/js/daily-challenge.js"></script><script src="/js/memory-cards.js"></script>
   <script src="/js/world-boss.js"></script>
   <script src="/js/pet-skill.js"></script>
   <script src="/js/battle-reactions.js"></script><script src="/js/personal-journey.js"></script>

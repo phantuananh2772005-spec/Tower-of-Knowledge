@@ -23,7 +23,7 @@ function applyRoomInvitationFromUrl(){
 // ---------- Pet accessories ----------
 // HEAD items are drawn for one pet (pet_id); AURA items fit every pet. Each pet remembers what it
 // wears (worn_by lists the pets wearing an item). Hovering an item in the wardrobe tries it on.
-const accessoryHosts=['current-pet-icon-large','hub-pet-avatar','sidebar-pet-avatar','arena-lobby-pet','casual-lobby-pet','my-pet','vs-my-pet'];
+const accessoryHosts=['current-pet-icon-large','tower-buddy-pet','hub-pet-avatar','sidebar-pet-avatar','arena-lobby-pet','casual-lobby-pet','my-pet','vs-my-pet'];
 let accessoryPreview=null;
 
 function currentPetServerId(){

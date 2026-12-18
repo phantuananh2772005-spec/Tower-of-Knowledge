@@ -1,0 +1,26 @@
+/* Pet đồng hành khi leo tháp (js/tower-buddy.js) */
+.tower-buddy{display:flex;align-items:flex-end;gap:10px;min-height:56px}
+.tower-buddy[hidden]{display:none}
+.tower-buddy-pet{position:relative;flex:0 0 auto;width:56px;height:56px;padding:0;border:0;background:none;cursor:pointer;display:flex;align-items:flex-end;justify-content:center;border-radius:16px;transition:transform .15s}
+.tower-buddy-pet:hover{transform:translateY(-2px)}
+.tower-buddy-pet:focus-visible{outline:2px solid #10b981;outline-offset:2px}
+.tower-buddy-pet>img:not(.pet-gear){width:56px;height:56px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 2px 2px rgba(0,0,0,.18))}
+.tower-buddy-emoji{font-size:38px;line-height:1}
+.tower-buddy-bubble{position:relative;flex:1 1 auto;min-width:0;margin-bottom:6px;padding:7px 12px 8px;border-radius:16px 16px 16px 6px;background:var(--card);border:1.5px solid color-mix(in srgb,#10b981 35%,var(--border));color:var(--foreground);font-size:13px;line-height:1.4;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.tower-buddy-bubble::before{content:"";position:absolute;left:-7px;bottom:8px;width:12px;height:12px;background:inherit;border-left:inherit;border-bottom:inherit;transform:rotate(45deg) skew(8deg,8deg);border-radius:0 0 0 3px}
+.tower-buddy-name{display:block;font-size:10.5px;font-weight:700;letter-spacing:.02em;color:#059669;margin-bottom:1px}
+.dark .tower-buddy-name,[data-theme="dark"] .tower-buddy-name{color:#34d399}
+.tower-buddy-text{display:block;text-wrap:pretty}
+.tower-buddy[data-kind="wrong"] .tower-buddy-bubble,.tower-buddy[data-kind="wrongAgain"] .tower-buddy-bubble{border-color:color-mix(in srgb,#f59e0b 45%,var(--border))}
+.tower-buddy[data-kind="streak3"] .tower-buddy-bubble,.tower-buddy[data-kind="streak5"] .tower-buddy-bubble{border-color:#f59e0b;background:color-mix(in srgb,#f59e0b 9%,var(--card))}
+.tower-buddy-bubble.is-new{animation:tb-pop .28s ease-out}
+.tower-buddy.is-happy .tower-buddy-pet{animation:tb-hop .5s ease-out 2}
+.tower-buddy.is-cheer .tower-buddy-pet{animation:tb-cheer .7s ease-out}
+.tower-buddy.is-sad .tower-buddy-pet{animation:tb-sad .9s ease-in-out}
+@keyframes tb-pop{from{opacity:0;transform:translateY(4px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes tb-hop{0%,100%{transform:translateY(0)}40%{transform:translateY(-9px)}70%{transform:translateY(0) scaleY(.94)}}
+@keyframes tb-cheer{0%{transform:none}25%{transform:translateY(-12px) rotate(-6deg)}50%{transform:translateY(-4px) rotate(5deg)}75%{transform:translateY(-8px) rotate(-3deg)}100%{transform:none}}
+@keyframes tb-sad{0%,100%{transform:none}30%{transform:translateY(3px) rotate(-4deg)}60%{transform:translateY(3px) rotate(4deg)}}
+@media (prefers-reduced-motion:reduce){.tower-buddy-bubble.is-new,.tower-buddy .tower-buddy-pet{animation:none!important}}
+@media (max-width:767px){.tower-buddy{min-height:46px;gap:8px}.tower-buddy-pet,.tower-buddy-pet>img:not(.pet-gear){width:46px;height:46px}.tower-buddy-bubble{font-size:12px;padding:6px 10px 7px;margin-bottom:4px}}
+@media (max-height:650px){.tower-buddy{min-height:40px}.tower-buddy-pet,.tower-buddy-pet>img:not(.pet-gear){width:40px;height:40px}.tower-buddy-bubble{font-size:11.5px;padding:5px 9px}}
