@@ -1,0 +1,7 @@
+/* Năng lượng Pet: màu theo mức, thắng màu của giao diện chủ đề. */
+#pet-mood-bar.is-low { background: #f59e0b !important; }
+#pet-mood-bar.is-tired { background: #f43f5e !important; }
+.pet-energy-hint { color: var(--muted-foreground); font-size: 11px; line-height: 1.45; margin: 0; }
+#btn_choan_pet:disabled, #btn_vuotve_pet:disabled { opacity: .55; cursor: not-allowed; transform: none; }
+.pet-skill-button .pet-skill-count { white-space: nowrap; }
+.pet-skill-button:disabled { opacity: .55; cursor: not-allowed; }

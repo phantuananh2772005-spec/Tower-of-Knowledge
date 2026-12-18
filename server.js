@@ -5,6 +5,7 @@
 
 const { port, host } = require('./config/local-env');
 const db = require('./database/db');
+const { applyPendingMigrations } = require('./database/pending-migrations');
 const http = require('http');
 const path = require('path');
 const express = require('express');
@@ -114,6 +115,7 @@ app.use((err, req, res, next) => {
 
 async function start() {
   await db.verifyRuntime();
+  await applyPendingMigrations(db);
   app.set('ruleConstants', await db.loadRuleConstants());
   server.listen(port, host, () => {
     console.log('Tower of Knowledge listening on port ' + port);

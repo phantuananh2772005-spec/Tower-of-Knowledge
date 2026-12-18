@@ -2,6 +2,7 @@ const db = require('../database/db');
 const petPresentation = require('../config/pets.json');
 const { deriveUserLevel } = require('../core/rules/economy.rules');
 const { mutateCoinsInTransaction } = require('./wallet.service');
+const energyRules = require('../core/rules/pet-energy.rules');
 
 function formatPet(pet) {
   if (!pet?.id) return null;
@@ -111,22 +112,91 @@ async function equipPet(petId, userId) {
     const owned = await tx.queryOne('SELECT pet_id FROM user_pets WHERE user_id = $1 AND pet_id = $2', [userId, petId]);
     if (!owned) throw new Error('Bạn chưa sở hữu linh thú này.');
     await tx.execute('UPDATE users SET equipped_pet_id = $1 WHERE id = $2', [pet.id, user.id]);
-    return { equipped_pet: formatPet(pet) };
+    return { equipped_pet: formatPet(pet), energy: await getPetEnergy(user.id, tx) };
   });
+}
+
+// Strokes the user made today (Vietnam day); the daily limit is per user, not per pet.
+async function strokesToday(conn, userId) {
+  const row = await conn.queryOne(
+    "SELECT count(*)::int AS n FROM coin_ledger WHERE user_id = $1 AND kind = 'PET_STROKE'"
+      + " AND occurred_at >= ((clock_timestamp() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date::timestamp"
+      + " AT TIME ZONE 'Asia/Ho_Chi_Minh')",
+    [userId]
+  );
+  return row?.n ?? 0;
+}
+
+async function readPetEnergyRow(conn, userId, petId, { lock = false } = {}) {
+  return conn.queryOne(
+    'SELECT up.pet_id, up.energy, up.energy_at, clock_timestamp() AS now FROM user_pets AS up'
+      + ' WHERE up.user_id = $1 AND up.pet_id = $2' + (lock ? ' FOR UPDATE' : ''),
+    [userId, petId]
+  );
+}
+
+async function writePetEnergy(tx, userId, petId, change) {
+  await tx.execute(
+    'UPDATE user_pets SET energy = $3, energy_at = $4 WHERE user_id = $1 AND pet_id = $2',
+    [userId, petId, change.value, change.anchor]
+  );
+}
+
+/** Năng lượng của linh thú đang đồng hành (null nếu chưa có). */
+async function getPetEnergy(userId, conn = db) {
+  const user = await conn.queryOne('SELECT equipped_pet_id FROM users WHERE id = $1', [userId]);
+  if (!user?.equipped_pet_id) return null;
+  const row = await readPetEnergyRow(conn, userId, user.equipped_pet_id);
+  if (!row) return null;
+  return { pet_id: row.pet_id, ...energyRules.describeEnergy(row.energy, row.energy_at, row.now, await strokesToday(conn, userId)) };
+}
+
+/**
+ * Trừ năng lượng khi dùng kỹ năng ở Đấu trường. Chạy trong transaction của trận đấu.
+ * Ném lỗi nếu Pet không đủ năng lượng.
+ */
+async function spendSkillEnergy(tx, userId, petId) {
+  const row = await readPetEnergyRow(tx, userId, petId, { lock: true });
+  if (!row) throw new Error('Bạn chưa sở hữu linh thú này.');
+  const change = energyRules.changeEnergy(row.energy, row.energy_at, row.now, -energyRules.ENERGY_SKILL_COST);
+  if (change.before < energyRules.ENERGY_SKILL_COST) {
+    throw new Error(`Pet đã mệt (${change.before}/${energyRules.ENERGY_MAX} năng lượng, cần ${energyRules.ENERGY_SKILL_COST}). Hãy cho Pet ăn hoặc chờ hồi.`);
+  }
+  await writePetEnergy(tx, userId, petId, change);
+  return { pet_id: petId, ...energyRules.describeEnergy(change.value, change.anchor, row.now, await strokesToday(tx, userId)) };
 }
 
 async function carePet(userId, action) {
   if (action !== 'feed' && action !== 'pet') throw new Error('Thao tác chăm sóc không hợp lệ.');
   return db.transaction(async tx => {
     const user = await lockUser(tx, userId);
+    const { equipped_pet_id: petId } = await tx.queryOne('SELECT equipped_pet_id FROM users WHERE id = $1', [user.id]);
+    if (!petId) throw new Error('Hãy chọn một linh thú đồng hành trước.');
+    const row = await readPetEnergyRow(tx, user.id, petId, { lock: true });
+    if (!row) throw new Error('Bạn chưa sở hữu linh thú này.');
     const feeding = action === 'feed';
-    if (feeding && user.coin_balance < 10) throw new Error('Bạn cần 10 Xu để cho Pet ăn.');
+    const strokes = await strokesToday(tx, user.id);
+    const now = energyRules.currentEnergy(row.energy, row.energy_at, row.now);
+
+    if (feeding) {
+      if (now.value >= energyRules.ENERGY_MAX) throw new Error('Pet đang no, năng lượng đã đầy.');
+      if (user.coin_balance < energyRules.FEED_COST_COINS) {
+        throw new Error(`Bạn cần ${energyRules.FEED_COST_COINS} Xu để cho Pet ăn.`);
+      }
+    } else if (strokes >= energyRules.STROKES_PER_DAY) {
+      throw new Error(`Hôm nay bạn đã vuốt ve Pet ${energyRules.STROKES_PER_DAY} lần rồi, mai quay lại nhé.`);
+    }
+
+    const gain = feeding ? energyRules.ENERGY_FEED_GAIN : energyRules.ENERGY_STROKE_GAIN;
+    const change = energyRules.changeEnergy(row.energy, row.energy_at, row.now, gain);
+    await writePetEnergy(tx, user.id, petId, change);
     const { coin_balance } = await mutateCoinsInTransaction(
-      tx, user.id, feeding ? -10 : 0, feeding ? 'PET_FEED' : 'PET_STROKE',
+      tx, user.id, feeding ? -energyRules.FEED_COST_COINS : 0, feeding ? 'PET_FEED' : 'PET_STROKE',
       { note: feeding ? 'Cho Pet ăn' : 'Vuốt ve Pet' }
     );
-    return { action, coin_balance };
+    const energy = energyRules.describeEnergy(change.value, change.anchor, row.now, strokes + (feeding ? 0 : 1));
+    return { action, coin_balance, gained: change.value - change.before, energy: { pet_id: petId, ...energy } };
   });
 }
 
-module.exports = { listPets, buyPet, equipPet, carePet, formatPet };
+module.exports = { listPets, buyPet, equipPet, carePet, formatPet, getPetEnergy, spendSkillEnergy };

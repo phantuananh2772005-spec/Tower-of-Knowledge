@@ -1,6 +1,7 @@
 // Pet skill in arena matches: one use per match. The server picks the help for the round's question
 // type (remove two wrong options, filter the word bank, pre-match one pair, place the first token)
 // and this file applies it to the board that index.html drew. A helped turn earns no fast bonus.
+// Each use costs the pet 25 energy (window.petEnergy, filled by index.html); a tired pet cannot help.
 (function () {
   'use strict';
   const SKILLS = {
@@ -46,10 +47,17 @@
       box.innerHTML = `<p class="pet-skill-note is-active">🐾 ${esc(petName())} dùng <b>${esc(skill.name)}</b>: ${esc(skill.description)}. Hiệp này không có thưởng trả lời nhanh.</p>`;
       return;
     }
+    const energy = window.petEnergy;
+    const tired = energy && energy.value < energy.skill_cost;
+    if (tired) {
+      box.innerHTML = `<p class="pet-skill-note">😴 ${esc(petName())} đang mệt (${energy.value}/${energy.max} năng lượng, cần ${energy.skill_cost}). Cho Pet ăn ở trang Pet để dùng kỹ năng.</p>`;
+      return;
+    }
+    const cost = energy ? `⚡ −${energy.skill_cost} · còn ${energy.value}` : '1 lần/trận';
     box.innerHTML = `<button type="button" class="pet-skill-button" data-pet-skill ${answered ? 'disabled' : ''}>
       <span aria-hidden="true">🐾</span>
       <span><b>${esc(skill.name)}</b> · ${esc(skill.description)}</span>
-      <span class="pet-skill-count">1 lần/trận</span>
+      <span class="pet-skill-count">${esc(cost)}</span>
     </button>`;
     box.querySelector('[data-pet-skill]').onclick = use;
   }
@@ -113,9 +121,14 @@
       busy = false;
       if (!reply?.ok) {
         if (typeof showToast === 'function') showToast(reply?.message || 'Chưa dùng được kỹ năng.', 'error');
+        // The server's energy may differ from ours (refilled, or spent in another tab).
+        if (window.petEnergy) fetch('/api/pets/energy', { headers: { Authorization: 'Bearer ' + localStorage.getItem('tok_token') } })
+          .then(response => response.json()).then(result => { if (result.success && result.data) window.renderPetEnergy?.(result.data); })
+          .catch(() => {});
         return;
       }
       const used = reply.data;
+      if (used.energy && typeof window.renderPetEnergy === 'function') window.renderPetEnergy(used.energy);
       const live = match()?.id === state.id ? match() : state;
       live.pet_skills = [...(live.pet_skills || []).filter(entry => entry.user_id !== used.user_id),
         { user_id: used.user_id, round_no: used.round_no, skill: used.skill, hint: used.hint }];
@@ -157,5 +170,5 @@
     });
   }
 
-  window.PetSkill = { onRound, lock, apply, SKILLS };
+  window.PetSkill = { onRound, lock, apply, refresh: render, SKILLS };
 })();

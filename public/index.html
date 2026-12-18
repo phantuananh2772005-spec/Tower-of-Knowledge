@@ -290,6 +290,7 @@
 <link rel="stylesheet" href="/css/mistake-review.css">
 <link rel="stylesheet" href="/css/guided-tour.css?v=2">
 <link rel="stylesheet" href="/css/app-motion.css">
+<link rel="stylesheet" href="/css/pet-energy.css">
 <link rel="stylesheet" href="/css/sidebar-navigation.css">
 <link rel="stylesheet" href="/css/sidebar-shape.css">
 <link rel="stylesheet" href="/css/auth-redesign.css">
@@ -1447,21 +1448,22 @@
             <p id="current-pet-buff" class="text-xs text-emerald-600 font-semibold mt-1">Rồng con tinh nghịch · Cổ vũ bạn học</p>
           </div>
 
-          <!-- Thanh tâm trạng & Chăm sóc -->
-          <div class="space-y-3 text-left text-xs bg-[var(--background)] p-4 sm:p-5 rounded-2xl border border-[var(--border)]">
+          <!-- Năng lượng & Chăm sóc: năng lượng là thể lực của Pet, dùng cho kỹ năng ở Đấu trường -->
+          <div id="pet-energy-card" class="space-y-3 text-left text-xs bg-[var(--background)] p-4 sm:p-5 rounded-2xl border border-[var(--border)]">
             <div class="flex justify-between items-center">
-              <span class="text-[var(--muted-foreground)] font-semibold">Tâm trạng</span>
-              <span id="pet-mood-txt" class="font-bold text-emerald-600">Vui vẻ (90%)</span>
+              <span class="text-[var(--muted-foreground)] font-semibold">⚡ Năng lượng</span>
+              <span id="pet-mood-txt" class="font-bold text-emerald-600">100/100 · Sung sức</span>
             </div>
-            <div class="w-full h-2.5 bg-[var(--border)] rounded-full overflow-hidden">
-              <div id="pet-mood-bar" class="bg-emerald-500 h-full rounded-full transition-all duration-300" style="width: 90%"></div>
+            <div class="w-full h-2.5 bg-[var(--border)] rounded-full overflow-hidden" role="progressbar" aria-label="Năng lượng của Pet" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+              <div id="pet-mood-bar" class="bg-emerald-500 h-full rounded-full transition-all duration-300" style="width: 100%"></div>
             </div>
+            <p id="pet-energy-hint" class="pet-energy-hint">Mỗi lần Pet dùng kỹ năng ở Đấu trường tốn 25 năng lượng. Năng lượng tự hồi 5 điểm mỗi giờ.</p>
             <div class="pt-2 flex gap-3">
               <button id="btn_choan_pet" data-tour="feed" onclick="feedPet()" class="flex-1 py-2.5 rounded-xl bg-amber-500/10 text-amber-600 hover:bg-amber-500/20 border border-amber-500/30 font-bold text-xs transition cursor-pointer flex items-center justify-center gap-1.5 shadow-2xs hover:scale-[1.02] active:scale-[0.98]">
-                <span>🍎</span> <span>Cho ăn (10 🪙)</span>
+                <span>🍎</span> <span id="btn_choan_pet_label">Cho ăn +40 (10 🪙)</span>
               </button>
               <button id="btn_vuotve_pet" data-tour="stroke" onclick="petHappy()" class="flex-1 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--card-hover)] font-bold text-xs transition cursor-pointer flex items-center justify-center gap-1.5 shadow-2xs hover:scale-[1.02] active:scale-[0.98]">
-                <span>✨</span> <span>Vuốt ve</span>
+                <span>✨</span> <span id="btn_vuotve_pet_label">Vuốt ve +10 (còn 3)</span>
               </button>
             </div>
           </div>
@@ -3445,10 +3447,67 @@
         // Có thể hiện toast nhỏ
       }
     }
+    // Năng lượng của Pet đang đồng hành, do server tính (xem core/rules/pet-energy.rules.js).
+    let petEnergy = null;
+    function renderPetEnergy(energy) {
+      if (!energy) return;
+      petEnergy = energy;
+      window.petEnergy = energy;
+      const value = Math.max(0, Math.min(energy.max || 100, Number(energy.value) || 0));
+      const txt = document.getElementById('pet-mood-txt');
+      const bar = document.getElementById('pet-mood-bar');
+      const hint = document.getElementById('pet-energy-hint');
+      const feedLabel = document.getElementById('btn_choan_pet_label');
+      const strokeLabel = document.getElementById('btn_vuotve_pet_label');
+      const feedBtn = document.getElementById('btn_choan_pet');
+      const strokeBtn = document.getElementById('btn_vuotve_pet');
+      if (txt) txt.textContent = value + '/' + (energy.max || 100) + ' · ' + energy.label;
+      if (bar) {
+        bar.style.width = value + '%';
+        bar.classList.toggle('is-low', value >= energy.skill_cost && value < 40);
+        bar.classList.toggle('is-tired', value < energy.skill_cost);
+        bar.parentElement?.setAttribute('aria-valuenow', String(value));
+      }
+      if (hint) {
+        const skills = Math.floor(value / energy.skill_cost);
+        let text = skills > 0
+          ? 'Đủ cho ' + skills + ' lần dùng kỹ năng ở Đấu trường (mỗi lần tốn ' + energy.skill_cost + ').'
+          : 'Pet quá mệt để dùng kỹ năng ở Đấu trường (cần ' + energy.skill_cost + '). Cho ăn hoặc chờ hồi nhé.';
+        if (energy.minutes_until_full > 0) {
+          const h = Math.floor(energy.minutes_until_full / 60), m = energy.minutes_until_full % 60;
+          text += ' Tự hồi ' + energy.regen_per_hour + '/giờ, đầy sau ' + ((h ? h + ' giờ ' : '') + (m ? m + ' phút' : '')).trim() + '.';
+        } else {
+          text += ' Năng lượng đang đầy.';
+        }
+        hint.textContent = text;
+      }
+      if (feedLabel) feedLabel.textContent = value >= (energy.max || 100) ? 'Pet đang no' : 'Cho ăn +' + energy.feed_gain + ' (' + energy.feed_cost + ' 🪙)';
+      if (feedBtn) feedBtn.disabled = value >= (energy.max || 100);
+      if (strokeLabel) strokeLabel.textContent = energy.strokes_left > 0 ? 'Vuốt ve +' + energy.stroke_gain + ' (còn ' + energy.strokes_left + ')' : 'Mai vuốt ve tiếp';
+      if (strokeBtn) strokeBtn.disabled = energy.strokes_left <= 0;
+      window.PetSkill?.refresh?.();
+    }
+    window.renderPetEnergy = renderPetEnergy;
+
+    async function refreshPetEnergy() {
+      const token = localStorage.getItem('tok_token');
+      if (!token) return;
+      try {
+        const response = await fetch('/api/pets/energy', { headers: { Authorization: 'Bearer ' + token } });
+        const result = await response.json();
+        if (result.success && result.data && token === localStorage.getItem('tok_token')) renderPetEnergy(result.data);
+      } catch (error) { /* giữ số cũ, lần sau thử lại */ }
+    }
+    // Năng lượng hồi 1 điểm mỗi 12 phút: cập nhật lại khi đang mở trang Pet.
+    setInterval(() => {
+      const view = document.getElementById('view-pet');
+      if (document.visibilityState === 'visible' && view && !view.classList.contains('hidden')) refreshPetEnergy();
+    }, 3 * 60 * 1000);
+
     async function careForPet(action) {
       const token=localStorage.getItem('tok_token');
       if (!token || petMutationPending) return;
-      if (action==='feed' && !confirm('Cho Pet ăn với 10 Xu?')) return;
+      if (action==='feed' && !confirm('Cho Pet ăn với 10 Xu để hồi +' + (petEnergy?.feed_gain ?? 40) + ' năng lượng?')) return;
       petMutationPending=true;
       try {
         const response=await fetch('/api/pets/care',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({action})});
@@ -3456,11 +3515,11 @@
         if(!result.success)throw Error(result.error?.message || 'Chưa chăm sóc được Pet.');
         if(token!==localStorage.getItem('tok_token'))return;
         userCoins=result.data.coin_balance;updateCoinsUI();
-        document.getElementById('pet-mood-txt').textContent='Pet rất vui!';
-        document.getElementById('pet-mood-bar').style.width='100%';
+        renderPetEnergy(result.data.energy);
         await loadDailyQuests();
-        showToast(action==='feed'?'Đã cho Pet ăn và lưu số Xu còn lại.':'Pet thích được bạn vuốt ve!','success');
-      }catch(error){showToast(error.message || 'Lỗi kết nối khi chăm sóc Pet.','error');}
+        const gained = result.data.gained > 0 ? ' +' + result.data.gained + ' năng lượng.' : ' Năng lượng đã đầy.';
+        showToast((action==='feed'?'Pet ăn ngon lành!':'Pet thích được bạn vuốt ve!') + gained,'success');
+      }catch(error){showToast(error.message || 'Lỗi kết nối khi chăm sóc Pet.','error');refreshPetEnergy();}
       finally{petMutationPending=false;}
     }
     function feedPet(){return careForPet('feed');}
@@ -6757,6 +6816,7 @@
       const oldPasswordInput = document.getElementById('input-edit-pwd-old');
       if(oldPasswordInput) oldPasswordInput.hidden = !currentUserAccount.hasPassword;
 
+      if (user.pet_energy) renderPetEnergy(user.pet_energy);
       const activePet = user.equipped_pet;
       if (activePet) {
         const petId = activePet.frontend_id || activePet.id;
@@ -8505,6 +8565,7 @@
         if (token !== localStorage.getItem('tok_token')) return false;
         const equipped = res.data.equipped_pet;
         renderEquippedPet(equipped.frontend_id, equipped.name, equipped.icon, equipped.description, equipped.image_path);
+        if (res.data.energy) renderPetEnergy(res.data.energy);
         renderOwnedPets(); renderShopPets();
         showToast('Đã lưu ' + pet.name + ' làm bạn đồng hành!', 'success');
         return true;

@@ -19,8 +19,8 @@
       step('pet', 'Giờ ghé thăm bạn đồng hành của bạn nhé.', true)
     ] },
     pet: { view: 'pet', steps: [
-      step('feed', 'Cho Pet ăn tốn 10 Xu.'),
-      step('stroke', 'Vuốt ve Pet miễn phí.'),
+      step('feed', 'Cho Pet ăn tốn 10 Xu, hồi 40 năng lượng. Năng lượng dùng cho kỹ năng ở Đấu trường.'),
+      step('stroke', 'Vuốt ve miễn phí, hồi 10 năng lượng, 3 lần mỗi ngày.'),
       step('shop', 'Qua Cửa hàng để xem các bạn đồng hành khác.', true)
     ] },
     shop: { view: 'shop', steps: [

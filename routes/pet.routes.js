@@ -12,6 +12,14 @@ router.post('/pets/care', authenticate, async (req, res) => {
   }
 });
 
+router.get('/pets/energy', authenticate, async (req, res) => {
+  try {
+    return res.apiSuccess(await petService.getPetEnergy(req.user.id));
+  } catch (err) {
+    return res.apiError(err.message, 'PET_ENERGY_FAILED', 500);
+  }
+});
+
 router.get('/pets', optionalAuthenticate, async (req, res) => {
   try {
     const userId = req.user ? req.user.id : null;

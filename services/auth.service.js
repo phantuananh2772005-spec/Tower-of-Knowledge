@@ -1,6 +1,6 @@
 const jwt = require('jsonwebtoken');
 const db = require('../database/db');
-const { formatPet } = require('./pet.service');
+const { formatPet, getPetEnergy } = require('./pet.service');
 const { validatePassword, hashPassword, verifyPassword } = require('./password-policy');
 const { evaluateStreak, toVietnamDateString } = require('../core/rules/streak.rules');
 const { deriveRankTitle, deriveUserLevel, levelProgress } = require('../core/rules/economy.rules');
@@ -88,6 +88,7 @@ async function formatUserResponse(user, connection = db) {
     rank_win_streak: winStreak,
     rank_best_win_streak: bestWinStreak,
     equipped_pet: formatPet(details?.equipped_pet),
+    pet_energy: await getPetEnergy(user.id, connection),
     equipped_accessories: details?.equipped_accessories ?? [],
     // Older clients read one item: the hat-like one wins.
     equipped_accessory: (details?.equipped_accessories ?? []).find(item => item.slot === 'HEAD')

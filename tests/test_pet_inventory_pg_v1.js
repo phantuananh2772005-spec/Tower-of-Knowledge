@@ -226,6 +226,10 @@ test('Active accessories purchase and equip separately, an archived item stays l
       assert.deepEqual(await getWallet(tx, user.id), afterPurchase);
 
       assertRejected(await send('POST', '/pets/care', { action: 'unknown' }));
+      // A full pet cannot be fed, so no coins are spent for nothing.
+      assertRejected(await send('POST', '/pets/care', { action: 'feed' }));
+      assert.deepEqual(await getWallet(tx, user.id), afterPurchase);
+      await tx.execute('UPDATE user_pets SET energy = 50, energy_at = clock_timestamp() WHERE user_id = $1', [user.id]);
       assertSuccess(await send('POST', '/pets/care', { action: 'feed' }));
       const fed = await getWallet(tx, user.id);
       assert.equal(fed.coin_balance, 100 - accessoryPrice - 10);

@@ -2,7 +2,8 @@ const db = require('../database/db');
 const arenaRules = require('../public/js/arena-rules');
 const { acquireArenaSeasonLock, syncArenaSeason } = require('./arena-season.service');
 const { awardRepeatXpInTransaction } = require('./economy.service');
-const { formatPet } = require('./pet.service');
+const petService = require('./pet.service');
+const { formatPet } = petService;
 const { answerFeedback, correctAnswer, gradeQuestion, pairMatches, presentQuestionWithKey } = require('./study-questions');
 const { mutateCoinsInTransaction } = require('./wallet.service');
 const { recordQuestionAnswer } = require('./question-stats');
@@ -525,12 +526,14 @@ function usePetSkill(matchId, userId, roundNo) {
     if (!pet) throw new Error('Hãy chọn một thú cưng đồng hành để dùng kỹ năng.');
     const question = await requireRoundQuestion(tx, match.id, roundNo);
     const help = petSkillHint(question);
+    // Costs the pet's energy; throws (and nothing is recorded) when the pet is too tired.
+    const energy = await petService.spendSkillEnergy(tx, player.user_id, pet.id);
     await tx.execute(
       'INSERT INTO match_pet_skills (match_id, slot, round_no, pet_id, skill, hint, used_at)'
         + ' VALUES ($1, $2, $3, $4, $5, $6, clock_timestamp())',
       [match.id, player.slot, roundNo, pet.id, help.skill, help.hint]
     );
-    return { match_id: match.id, user_id: player.user_id, round_no: roundNo, ...help, pet_name: pet.name, replayed: false };
+    return { match_id: match.id, user_id: player.user_id, round_no: roundNo, ...help, pet_name: pet.name, energy, replayed: false };
   });
 }
 
