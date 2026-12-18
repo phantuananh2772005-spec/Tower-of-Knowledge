@@ -130,12 +130,23 @@
     stone_golem: { dy: 0.04, scale: 0.5 }
   };
   const tweakFor = img => Object.entries(TWEAKS).find(([key]) => (img.currentSrc || img.src).includes(key))?.[1] || {};
-  // Pets that never wear a hat (matched against the image path or the pet id):
-  // Gloop the slime and Inky the octopus already wear a cap and a beret, the golem has no head above
-  // its shoulders (a hat lands on its chest), the kylin's hat would hide its horn, and the turtle's
-  // head seen side-on is too small for a hat. (The server refuses them too: inventory.service.js.)
-  const NO_HAT = ['bot_gloop', 'inky_octopus', 'stone_golem', 'pet_golem', 'kylin_qilin', 'kim_quy_turtle'];
-  const takesHat = pet => !NO_HAT.some(key => String(pet || '').includes(key));
+  // Which hats each pet may wear (matched against the image path or the pet id). Only pairs that were
+  // checked frame by frame, idle and attack, and look right are listed; every other pet wears no shared
+  // hat. Sparky's horns lift any hat off its head (it keeps its own witch hat), side-on and long-eared
+  // pets (dragons, stag, phoenix, rabbit) leave hats floating, and the hedgehog curls into a ball.
+  // Keep in step with config/pet-hats.js (the server refuses anything else).
+  const CIRCLETS = ['head_circlet_bronze', 'head_circlet_silver', 'head_circlet_gold'];
+  const FITS = {
+    maneki_neko: ['head_beanie', 'head_gradcap', 'head_tiara', ...CIRCLETS, 'head_season_cap'],
+    bambo_panda: ['head_sprout', 'head_beanie', 'head_gradcap', 'head_santa', 'head_tiara', ...CIRCLETS, 'head_season_cap', 'head_mai'],
+    byte_robot: ['head_beanie', 'head_gradcap', 'head_santa', 'head_season_cap'],
+    kitsune: ['head_tiara', ...CIRCLETS],
+    bot_glitchy: ['head_sprout', 'head_beanie', 'head_gradcap', 'head_santa', 'head_tiara', ...CIRCLETS, 'head_season_cap'],
+    bot_tickbot: ['head_beanie', 'head_gradcap', 'head_santa', 'head_tiara', ...CIRCLETS, 'head_season_cap']
+  };
+  const hatsFor = pet => Object.entries(FITS).find(([key]) => String(pet || '').includes(key))?.[1] || [];
+  const fits = (pet, id) => hatsFor(pet).includes(id);
+  const takesHat = pet => hatsFor(pet).length > 0;
 
   const svgCache = {};
   function src(id) {
@@ -231,7 +242,7 @@
 
   function place(host, img, id) {
     const gear = GEAR[id];
-    if (!gear || !img || !takesHat(img.currentSrc || img.src)) return;
+    if (!gear || !img || !fits(img.currentSrc || img.src, id)) return;
     if (!img.complete || !img.naturalWidth) {
       img.addEventListener('load', () => window.applyAccessoryVisuals?.(), { once: true });
       return;
@@ -289,5 +300,5 @@
     host.querySelectorAll('img.pet-gear-hidden').forEach(img => img.classList.remove('pet-gear-hidden'));
   }
 
-  window.PetGear = { has: id => Boolean(GEAR[id]), src, place, clear, takesHat };
+  window.PetGear = { has: id => Boolean(GEAR[id]), src, place, clear, takesHat, fits };
 })();

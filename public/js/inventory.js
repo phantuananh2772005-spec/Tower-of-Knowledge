@@ -34,9 +34,9 @@ function wornOnCurrentPet(){
   if(accessoryCatalog.length&&serverId)return accessoryCatalog.filter(item=>(item.worn_by||[]).includes(serverId));
   return currentUserAccount?.accessories||[];
 }
-// Some pets do not wear hats, so hats are not offered to them (see NO_HAT in pet-gear.js).
+// A shared hat is offered only to the pets it fits (see FITS in pet-gear.js).
 function itemFitsCurrentPet(item){
-  if(item.slot==='HEAD'&&window.PetGear&&!(PetGear.takesHat(currentPetServerId())&&PetGear.takesHat(currentEquippedPet?.image)))return false;
+  if(item.slot==='HEAD'&&!item.pet_id&&window.PetGear?.has(item.id)&&!(PetGear.fits(currentPetServerId(),item.id)||PetGear.fits(currentEquippedPet?.image,item.id)))return false;
   return !item.pet_id||item.pet_id===currentPetServerId();
 }
 function createAccessoryIcon(item){

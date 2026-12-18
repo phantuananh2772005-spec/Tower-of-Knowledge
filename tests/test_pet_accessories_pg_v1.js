@@ -149,25 +149,29 @@ test('Cosmetics progression: achievement and level rewards are granted once, eve
       let library = assertSuccess(await send('GET', '/collection'));
       assert.deepEqual(library.new_rewards, []);
       assert.ok(library.sets.length >= 5, 'Themed sets are listed');
-      const paw = library.items.find(item => item.id === 'head_bear_ears');
-      assert.equal(paw.owned, false);
-      assert.match(paw.how, /Người sưu tầm/);
-      assert.deepEqual(library.achievements.find(a => a.id === 'pets_3').rewards.map(r => r.id), ['head_bear_ears']);
+      // Hats that sat badly on every pet are retired: not listed, not sold, not granted (config/pet-hats.js).
+      assert.equal(library.items.find(item => item.id === 'head_bear_ears'), undefined);
+      assert.deepEqual(library.achievements.find(a => a.id === 'pets_3').rewards, []);
+      const tiara = library.items.find(item => item.id === 'head_tiara');
+      assert.equal(tiara.owned, false);
+      assert.deepEqual(library.achievements.find(a => a.id === 'items_5').rewards.map(r => r.id), ['head_tiara']);
 
       assertRejected(await send('POST', '/items/head_bear_ears/buy'));
       assertSuccess(await send('POST', '/pets/pet_kitsune/buy'));
       assertSuccess(await send('POST', '/pets/pet_spike_hedgehog/buy'));
       library = assertSuccess(await send('GET', '/collection'));
-      assert.ok(library.new_rewards.includes('head_bear_ears'), 'Owning 3 pets grants the bear ears');
+      assert.ok(!library.new_rewards.includes('head_bear_ears'), 'A retired hat is not granted');
       assert.deepEqual(assertSuccess(await send('GET', '/collection')).new_rewards, [], 'Granted only once');
 
       await tx.execute('UPDATE users SET xp = 100000 WHERE id = $1', [user.id]);
       library = assertSuccess(await send('GET', '/collection'));
       for (const id of ['head_circlet_bronze', 'head_circlet_silver', 'head_circlet_gold']) assert.ok(library.new_rewards.includes(id), id);
 
-      const worn = assertSuccess(await send('PUT', '/items/equipped', { accessory_id: 'head_bear_ears', pet_id: 'pet_kitsune' }));
+      const worn = assertSuccess(await send('PUT', '/items/equipped', { accessory_id: 'head_circlet_gold', pet_id: 'pet_kitsune' }));
       assert.deepEqual(worn.equipped_accessories.map(item => item.slot), ['HEAD']);
-      assertSuccess(await send('PUT', '/items/equipped', { accessory_id: 'head_circlet_gold', pet_id: 'pet_kitsune' }));
+      // A shared hat goes only on the pets it was fitted to: the hedgehog and Sparky wear none.
+      assertRejected(await send('PUT', '/items/equipped', { accessory_id: 'head_circlet_gold', pet_id: 'pet_spike_hedgehog' }));
+      assertRejected(await send('PUT', '/items/equipped', { accessory_id: 'head_circlet_gold', pet_id: 'pet_sparky' }));
       const swap = assertSuccess(await send('PUT', '/items/equipped', { accessory_id: null, slot: 'HEAD', pet_id: 'pet_kitsune' }));
       assert.deepEqual(swap.equipped_accessories, []);
 

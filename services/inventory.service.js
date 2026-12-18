@@ -1,6 +1,7 @@
 const db = require('../database/db');
 const { deriveUserLevel } = require('../core/rules/economy.rules');
 const { mutateCoinsInTransaction } = require('./wallet.service');
+const { hatFits, isRetired } = require('../config/pet-hats');
 
 async function lockUser(tx, userId) {
   const user = await tx.queryOne(
@@ -23,13 +24,13 @@ async function readActiveAccessory(tx, accessoryId) {
     [accessoryId]
   );
   if (!accessory) throw new Error('Không tìm thấy phụ kiện.');
-  if (accessory.status !== 'ACTIVE') throw new Error('Phụ kiện đang tạm khóa.');
+  if (accessory.status !== 'ACTIVE' || isRetired(accessory.id)) throw new Error('Phụ kiện đang tạm khóa.');
   return accessory;
 }
 
 // Every item, with whether the user owns it and which of their pets wear it.
 async function listItems(userId) {
-  return db.query(
+  const rows = await db.query(
     `SELECT a.id, a.name, a.description, a.price_coins, a.minimum_level, a.status, a.pet_id, a.slot,
             a.icon, a.set_id, s.name AS set_name, s.icon AS set_icon, a.unlock_source, a.unlock_ref,
             a.event_starts_at, a.event_ends_at, ua.acquired_at,
@@ -50,6 +51,7 @@ async function listItems(userId) {
      ORDER BY a.status, s.sort_order NULLS LAST, a.slot DESC, a.price_coins, a.id`,
     [userId]
   );
+  return rows.filter(row => !isRetired(row.id));
 }
 
 async function purchaseItem(userId, accessoryId) {
@@ -107,9 +109,6 @@ async function readWorn(tx, userId, petId) {
  * accessoryId null removes the item in `slot` (or every item when no slot is given).
  * petId defaults to the pet the user has with them now.
  */
-// Pets that never wear a hat (see NO_HAT in public/js/pet-gear.js for why).
-const PETS_WITHOUT_HATS = new Set(['bot_gloop', 'pet_inky_octopus', 'pet_golem', 'pet_kylin_qilin', 'pet_kim_quy_turtle']);
-
 async function equipItem(userId, accessoryId, { petId = null, slot = null } = {}) {
   return db.transaction(async tx => {
     await lockUser(tx, userId);
@@ -139,8 +138,9 @@ async function equipItem(userId, accessoryId, { petId = null, slot = null } = {}
       if (accessory.pet_id && accessory.pet_id !== pet) {
         throw new Error(`${accessory.name} chỉ dành cho ${accessory.pet_name}.`);
       }
-      if (accessory.slot === 'HEAD' && PETS_WITHOUT_HATS.has(pet)) {
-        throw new Error('Linh vật này không hợp đội mũ.');
+      // A shared hat goes only on the pets it was fitted to (config/pet-hats.js).
+      if (accessory.slot === 'HEAD' && !accessory.pet_id && !hatFits(pet, accessory.id)) {
+        throw new Error('Mũ này không hợp với linh vật này.');
       }
       await tx.execute(
         `INSERT INTO user_pet_accessories (user_id, pet_id, slot, accessory_id) VALUES ($1, $2, $3, $4)
