@@ -21,9 +21,17 @@
     sudden: { id: 'sudden', name: 'Đột tử', icon: '💀', hint: 'Cả hai chỉ có 36 máu: 3 đòn là hạ', style: 'adaptive', timeScale: 1, hp: 36 }
   };
   const DEFAULT_VARIANT = 'normal';
+  // 'random': the server picks one of the variants and the screen does not say which.
+  const RANDOM = 'random';
 
   function variant(id) {
     return VARIANTS[id] || VARIANTS[DEFAULT_VARIANT];
+  }
+
+  function pick(id, random = Math.random) {
+    if (id !== RANDOM) return VARIANTS[id] ? id : null;
+    const ids = Object.keys(VARIANTS);
+    return ids[Math.floor(random() * ids.length)];
   }
 
   // mulberry32: small, fast, and identical in every JavaScript engine.
@@ -83,5 +91,5 @@
     return { correct: accuracyRoll < accuracy, ms, aggressive };
   }
 
-  return { VARIANTS, DEFAULT_VARIANT, ROUND_SECONDS, variant, rng, roundMs, turn };
+  return { VARIANTS, DEFAULT_VARIANT, RANDOM, ROUND_SECONDS, variant, pick, rng, roundMs, turn };
 });

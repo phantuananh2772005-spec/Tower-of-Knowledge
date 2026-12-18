@@ -380,8 +380,9 @@ function initArenaSocket(io) {
 
     handle('join_queue', async ({ subject_id, round_count, bot_variant }) => {
       const subjectId = await verifySubject(subject_id);
-      // Newer pages say how they want to fight the bot if nobody is found; they then play that match locally.
-      const botVariant = typeof bot_variant === 'string' && ArenaBot.VARIANTS[bot_variant] ? bot_variant : null;
+      // Newer pages send bot_variant and then play a bot match locally. Nobody picks the style when matchmaking
+      // falls back to a bot: it is always a random one, and the screen does not say which.
+      const botVariant = typeof bot_variant === 'string' ? ArenaBot.RANDOM : null;
       const roundCount = arenaService.normalizeRoundCount('RANKED', round_count);
       if (!socket.connected || busyInMatch(io, state, userId)) throw new Error('Bạn đang có một trận đấu.');
       removeQueuedPlayer(state, userId);

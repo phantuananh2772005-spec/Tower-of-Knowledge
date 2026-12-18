@@ -931,8 +931,6 @@
 <option value="20">20 câu</option>
 <option value="30">30 câu</option>
 </select>
-<label for="lobby-bot-variant" title="Sau 15 giây không có người, bạn đấu với Bot theo kiểu này (không tính điểm hạng)">Không có người thì đấu Bot</label>
-<select class="text-xs font-semibold bg-[var(--background)] border border-[var(--border)] rounded-xl px-3 py-2 cursor-pointer" id="lobby-bot-variant" data-bot-variant-select onchange="setBotVariant(this.value)"></select>
 </div><div class="grid grid-cols-2 gap-3 max-w-sm mx-auto text-xs shrink-0 arena-garden-ranks">
 <div class="rounded-xl border border-[var(--border)] p-3 space-y-1">
 <p class="text-[10px] uppercase tracking-wider text-[var(--muted-foreground)] font-semibold">Hạng môn</p>
@@ -4384,10 +4382,10 @@
   // Kiểu đấu với Bot (Cân sức, Tập sự, Cao thủ, Tốc chiến, Đột tử): dùng cho đấu tập và khi tìm trận không có người.
   function currentBotVariant() {
     const saved = localStorage.getItem('tok-bot-variant');
-    return window.ArenaBot?.VARIANTS[saved] ? saved : (window.ArenaBot?.DEFAULT_VARIANT || 'normal');
+    return saved && (saved === 'random' || window.ArenaBot?.VARIANTS[saved]) ? saved : 'random';
   }
   function setBotVariant(value) {
-    if (!window.ArenaBot?.VARIANTS[value]) return;
+    if (value !== 'random' && !window.ArenaBot?.VARIANTS[value]) return;
     localStorage.setItem('tok-bot-variant', value);
     renderBotVariantPickers();
   }
@@ -4396,6 +4394,10 @@
     const chosen = currentBotVariant();
     document.querySelectorAll('[data-bot-variant-select]').forEach(select => {
       if (!select.options.length) {
+        const any = document.createElement('option');
+        any.value = 'random';
+        any.textContent = '🎲 Ngẫu nhiên';
+        select.appendChild(any);
         for (const v of Object.values(ArenaBot.VARIANTS)) {
           const option = document.createElement('option');
           option.value = v.id;
@@ -4407,7 +4409,9 @@
       select.value = chosen;
     });
     const hint = document.getElementById('casual-bot-variant-hint');
-    if (hint) hint.textContent = 'Đấu Bot · ' + ArenaBot.variant(chosen).name + ': ' + ArenaBot.variant(chosen).hint;
+    if (hint) hint.textContent = chosen === 'random'
+      ? 'Đấu Bot · Ngẫu nhiên: mỗi trận một kiểu, vào trận mới biết'
+      : 'Đấu Bot · ' + ArenaBot.variant(chosen).name + ': ' + ArenaBot.variant(chosen).hint;
   }
   setTimeout(renderBotVariantPickers, 0);
 
@@ -4442,7 +4446,7 @@
       } else if (matchmakingSeconds <= 9 && statusEl) {
         statusEl.textContent = `Đang mở rộng phạm vi tìm kiếm người chơi (${leftSec}s)...`;
       } else if (matchmakingSeconds <= 14 && statusEl) {
-        statusEl.textContent = `Chưa có người, sẽ đấu Bot (${ArenaBot.variant(currentBotVariant()).name}) sau ${leftSec}s...`;
+        statusEl.textContent = `Đang tìm đối thủ phù hợp nhất (${leftSec}s)...`;
       }
     }, 1000);
 
@@ -4463,7 +4467,7 @@
       liveSocket.off('queue_waiting');
 
       const joinQueue = () => {
-        liveSocket.emit('join_queue', { subject_id: subjectId, round_count: selectedRoundCount('lobby-rounds'), bot_variant: currentBotVariant() });
+        liveSocket.emit('join_queue', { subject_id: subjectId, round_count: selectedRoundCount('lobby-rounds'), bot_variant: 'random' });
       };
 
       if (liveSocket.connected) {
@@ -4488,7 +4492,7 @@
           return;
         }
         if (statusEl) statusEl.textContent = opponent.role === 'SYSTEM'
-          ? 'Đấu tập với bot · Không tính điểm hạng' : 'Đã tìm thấy đối thủ trực tuyến!';
+          ? 'Đã tìm thấy đối thủ!' : 'Đã tìm thấy đối thủ trực tuyến!';
         if (audioSettings.battle) playAdvancedSound('click');
         setTimeout(() => {
           mmModal?.classList.add('hidden');
@@ -4572,7 +4576,8 @@
         const opponentPlayer = matchData.players.find(player => player.user_id === opponent.id);
         opTier.innerHTML = arenaRankBadge(opponentPlayer?.rating_points, 20);
       } else {
-        const botKind = matchData?.local_bot && window.ArenaBot ? ArenaBot.variant(matchData.local_bot.variant) : null;
+        const botKind = matchData?.local_bot && !matchData.local_bot.hidden && window.ArenaBot
+          ? ArenaBot.variant(matchData.local_bot.variant) : null;
         opTier.textContent = (matchData?.mode === 'PRACTICE' || opponent.isBot)
           ? (botKind ? 'Đấu Bot · ' + botKind.icon + ' ' + botKind.name : 'Đấu tập · Không tính điểm hạng')
           : (opponent.tier || '');

@@ -222,8 +222,8 @@ function createArenaService({ selectRoundQuestions = selectActiveQuestions } = {
     if (player1Id.toLowerCase() === player2Id.toLowerCase()) throw new Error('Trận đấu cần hai người chơi khác nhau.');
     if (!MODES.includes(mode)) throw new Error('Chế độ đấu không hợp lệ.');
     const wanted = normalizeRoundCount(mode, roundCount);
-    const botVariant = options.botVariant ?? null;
-    if (botVariant !== null && (mode !== 'PRACTICE' || !ArenaBot.VARIANTS[botVariant])) {
+    const botVariant = options.botVariant == null ? null : ArenaBot.pick(options.botVariant);
+    if (options.botVariant != null && (mode !== 'PRACTICE' || !botVariant)) {
       throw new Error('Kiểu đấu với Bot không hợp lệ.');
     }
     const initialHp = (botVariant && ArenaBot.VARIANTS[botVariant].hp) || hpForRounds(wanted);
@@ -259,7 +259,10 @@ function createArenaService({ selectRoundQuestions = selectActiveQuestions } = {
 
       for (const [index, questionId] of selected.entries()) await openRound(tx, match, questionId, index + 1);
       const state = await matchState(tx, match);
-      return botVariant ? { ...state, local_bot: practiceTicket(match.id, botVariant) } : state;
+      if (!botVariant) return state;
+      // A random pick stays a surprise: the screen plays it but does not name it.
+      const hidden = options.botVariant === ArenaBot.RANDOM;
+      return { ...state, local_bot: { ...practiceTicket(match.id, botVariant), hidden } };
     });
   }
   return { createMatch };

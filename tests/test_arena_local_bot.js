@@ -206,3 +206,19 @@ test('matches from the queue and other modes still refuse a bot variant', async 
     assert.equal(classic.local_bot, undefined, 'older pages keep the server-side bot');
   });
 });
+
+test('a random bot style is one of the five, and is marked so the screen does not name it', async () => {
+  await withRolledBackDatabase(async tx => {
+    const { subjectId, players } = await seedSubject(tx, 'random', 12);
+    const bot = await tx.queryOne("SELECT id FROM users WHERE role = 'SYSTEM' LIMIT 1");
+    const match = await arena.createMatch(players[0].id, bot.id, subjectId, 'PRACTICE', 10, { botVariant: 'random' });
+    assert.ok(ArenaBot.VARIANTS[match.local_bot.variant]);
+    assert.equal(match.local_bot.hidden, true);
+    const screen = playOnScreen(match, { rightRounds: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] });
+    const settled = await arena.settleLocalPractice(match.id, players[0].id,
+      { variant: match.local_bot.variant, token: match.local_bot.token, turns: screen.turns });
+    assert.equal(settled.players.find(p => p.user_id === players[0].id).hp, screen.my);
+    const chosen = await arena.createMatch(players[1].id, bot.id, subjectId, 'PRACTICE', 10, { botVariant: 'hard' });
+    assert.equal(chosen.local_bot.hidden, false);
+  });
+});
