@@ -573,17 +573,20 @@
         </div>
         <!-- Thao tác bài học luôn nằm trong khung nhìn -->
         <div id="lesson-actions" class="pt-3 border-t border-[var(--border)]/70 space-y-2">
-          <!-- Pet đồng hành: nói chuyện, cổ vũ theo từng câu (js/tower-buddy.js) -->
-          <div id="tower-buddy" class="tower-buddy" hidden>
-            <button type="button" id="tower-buddy-pet" class="tower-buddy-pet" title="Bấm để trò chuyện" aria-label="Trò chuyện với pet"></button>
-            <div class="tower-buddy-bubble" role="status" aria-live="polite">
-              <b class="tower-buddy-name"></b>
-              <span class="tower-buddy-text"></span>
+          <!-- Pet đồng hành (js/tower-buddy.js): đứng cạnh nút nên không đẩy bố cục lên. Câu sau khi trả lời
+               nằm liền trong khung giải thích; câu khác hiện thành bong bóng nổi rồi tự ẩn. -->
+          <div class="tb-action-row">
+            <div id="tower-buddy" class="tower-buddy" hidden>
+              <button type="button" id="tower-buddy-pet" class="tower-buddy-pet" title="Bấm để trò chuyện" aria-label="Trò chuyện với pet"></button>
+              <div class="tower-buddy-bubble" role="status" aria-live="polite" hidden>
+                <b class="tower-buddy-name"></b>
+                <span class="tower-buddy-text"></span>
+              </div>
             </div>
+            <button id="btn-next-step" onclick="handleMocPracticeAction()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-sm shadow-md hover:shadow-lg transition cursor-pointer flex items-center justify-center gap-2 active:scale-[0.99]">
+              <span>Kiểm tra</span> <span>✓</span>
+            </button>
           </div>
-          <button id="btn-next-step" onclick="handleMocPracticeAction()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-sm shadow-md hover:shadow-lg transition cursor-pointer flex items-center justify-center gap-2 active:scale-[0.99]">
-            <span>Kiểm tra</span> <span>✓</span>
-          </button>
           <div class="text-center">
             <button id="btn-quiz-theory-hint" onclick="handleTheoryHintClick()" class="text-xs font-medium text-[var(--muted-foreground)] hover:text-emerald-600 inline-flex items-center gap-1.5 cursor-pointer transition py-1">
               <span>📖</span> <span>Xem lại thẻ bài giảng</span>

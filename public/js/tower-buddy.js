@@ -1,9 +1,15 @@
-// Pet đồng hành khi leo tháp: pet đang mang theo ngồi cạnh nút Kiểm tra và nói chuyện với người học
+// Pet đồng hành khi leo tháp: pet đang mang theo đứng cạnh nút Kiểm tra và nói chuyện với người học
 // theo từng tình huống (vào chặng, đúng, sai, chuỗi đúng, câu cuối, nghĩ lâu...). Câu thoại nằm trong
 // tower-buddy-lines.js, mỗi pet một bộ riêng. Chỉ là phần hiển thị: không ảnh hưởng chấm điểm.
+// Chỗ hiện câu: pet đứng cùng hàng với nút nên không đẩy bố cục lên.
+//  - Câu sau khi trả lời (đúng, sai, chuỗi...) nằm liền ở cuối khung giải thích, thành một khối.
+//  - Câu lúc khác (vào chặng, câu cuối, nghĩ lâu, bấm vào pet) là bong bóng nổi phía trên pet,
+//    tự ẩn sau vài giây hoặc khi người học bắt đầu chọn đáp án, và không chặn thao tác bên dưới.
 (() => {
   'use strict';
   const IDLE_MS = 25000;
+  const BUBBLE_MS = 4200;
+  const AFTER_ANSWER = new Set(['correct', 'fast', 'streak3', 'streak5', 'comeback', 'wrong', 'wrongAgain']);
   const FAST_SECONDS = 6;
   // Tên trong đường dẫn ảnh -> bộ câu. Tra theo tên (không theo đuôi .webp/.gif vì web thật lưu .gif).
   const SPECIES = [
@@ -21,7 +27,7 @@
   const textEl = root.querySelector('.tower-buddy-text');
   const bubble = root.querySelector('.tower-buddy-bubble');
 
-  let session = null, species = 'sparky', idleTimer = 0, moodTimer = 0, lastSay = 0;
+  let session = null, species = 'sparky', idleTimer = 0, moodTimer = 0, bubbleTimer = 0, lastSay = 0;
   const bags = new Map(); // "species/kind" -> câu chưa dùng, để không lặp lại tới khi dùng hết
 
   function speciesOf(pet) {
@@ -89,16 +95,54 @@
     moodTimer = setTimeout(() => root.classList.remove('is-happy', 'is-sad', 'is-cheer'), 1400);
   }
 
+  function hideBubble() {
+    clearTimeout(bubbleTimer);
+    bubble.hidden = true;
+  }
+
+  // Dòng lời pet ở cuối khung giải thích sau khi trả lời.
+  function feedbackLine() {
+    const box = document.getElementById('q-feedback-box');
+    if (!box) return null;
+    let line = box.querySelector(':scope > .tb-feedback-line');
+    if (!line) {
+      line = document.createElement('p');
+      line.className = 'tb-feedback-line';
+      line.innerHTML = '<span class="tb-feedback-pet" aria-hidden="true"></span><span><b></b> <span></span></span>';
+      box.appendChild(line);
+    }
+    return line;
+  }
+  function clearFeedbackLine() {
+    document.querySelector('#q-feedback-box > .tb-feedback-line')?.remove();
+  }
+
   function say(kind, feel) {
     const line = pick(kind);
     if (!line) return;
     lastSay = Date.now();
-    textEl.textContent = line;
     root.dataset.kind = kind;
+    mood(feel);
+    const fb = AFTER_ANSWER.has(kind) ? feedbackLine() : null;
+    if (fb) {
+      hideBubble();
+      fb.dataset.kind = kind;
+      fb.querySelector('b').textContent = nameEl.textContent + ':';
+      fb.querySelector('b + span').textContent = line;
+      const img = petBtn.querySelector('img:not(.pet-gear)');
+      const face = fb.querySelector('.tb-feedback-pet');
+      face.textContent = '';
+      if (img) { const mini = document.createElement('img'); mini.src = img.src; mini.alt = ''; face.appendChild(mini); }
+      else face.textContent = petBtn.textContent || '🐾';
+      return;
+    }
+    textEl.textContent = line;
+    bubble.hidden = false;
     bubble.classList.remove('is-new');
     void bubble.offsetWidth;
     bubble.classList.add('is-new');
-    mood(feel);
+    clearTimeout(bubbleTimer);
+    bubbleTimer = setTimeout(hideBubble, kind === 'idle' || kind === 'tap' ? BUBBLE_MS + 1800 : BUBBLE_MS);
   }
 
   function armIdle() {
@@ -126,6 +170,8 @@
     ensureSession(s);
     paintPet();
     root.hidden = false;
+    hideBubble();
+    clearFeedbackLine();
     const q = typeof currentCourseQuestion === 'function' ? currentCourseQuestion(s) : null;
     const total = s.questions?.length || 0;
     const remaining = s.questionsQueue?.length ?? (total - s.qIndex);
@@ -170,11 +216,16 @@
 
   function stop() {
     clearTimeout(idleTimer);
+    hideBubble();
     session = null;
   }
 
+  // Người học bắt đầu chọn đáp án thì bong bóng nhường chỗ.
+  document.getElementById('q-options-container')?.addEventListener('pointerdown', hideBubble);
+
   petBtn.addEventListener('click', () => {
-    if (Date.now() - lastSay < 600) return;
+    if (!bubble.hidden && Date.now() - lastSay > 400) { hideBubble(); return; }
+    if (Date.now() - lastSay < 400) return;
     say('tap', 'is-happy');
     if (session && !session.currentAnswer) armIdle();
   });
