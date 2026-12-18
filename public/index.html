@@ -4510,6 +4510,12 @@
     const opponent = match.players.find(player => player.user_id !== B.myUserId);
     B.my = me.hp;
     B.op = opponent.hp;
+    // A hit already shown on this screen but not yet in the server's copy stays applied until the server catches up.
+    const predicted = B.predicted;
+    if (predicted && match.status === 'ACTIVE'
+        && !match.turns?.some(turn => turn.round_no === predicted.round && turn.user_id === B.myUserId)) {
+      B.op = Math.max(0, B.op - predicted.damage);
+    }
     B.myMax = me.max_hp;
     B.opMax = opponent.max_hp;
     updHp();
@@ -4523,7 +4529,7 @@
     Object.assign(B, {
       subject: match.subject_id, myUserId: userId, list: match.rounds, qi: (match.current_round_no || 1) - 1,
       combo: 0, maxCombo: 0, userCorrectCount: 0, isBot: opponent.isBot, over: false,
-      isCasual: match.mode !== 'RANKED', isFriendMatch: match.mode === 'CASUAL', pendingTurns: []
+      isCasual: match.mode !== 'RANKED', isFriendMatch: match.mode === 'CASUAL', pendingTurns: [], predicted: null
     });
     window.BattleReactions?.start(liveSocket, match.id, userId, B.isBot);
     const resolvedTurns = new Set();
@@ -4548,7 +4554,10 @@
         B.maxCombo = Math.max(B.maxCombo, B.combo);
       } else B.bDone = true;
 
-      if (event.damage > 0) {
+      // My hit may already have played on this screen (predicted when graded locally): don't play it twice.
+      const alreadyShown = isMine && B.predicted?.round === event.round_no;
+      if (isMine && B.predicted?.round === event.round_no) B.predicted = null;
+      if (event.damage > 0 && !alreadyShown) {
         anim(isMine ? 'my-pet' : 'op-pet', isMine ? 'do-lunge' : 'do-lungeL');
         anim(isMine ? 'op-pet' : 'my-pet', 'do-shake');
         popFloat(isMine ? 'op-float' : 'my-float', '-' + event.damage);
@@ -5072,6 +5081,23 @@
     el.classList.add(cls);
   }
 
+  // Play my hit at once (HP, strike, damage number) using the server's damage rule: base damage, plus a bonus
+  // when answered within the fast window and no pet skill helped this round (DB: v1_arena_base_damage 12,
+  // v1_arena_fast_bonus 3, v1_arena_fast_answer_seconds 5). The server's reply then sets the true HP.
+  const ARENA_HIT = { base: 12, fastBonus: 3, fastSeconds: 5 };
+  function predictMyHit(round) {
+    const helped = (currentLiveMatch?.pet_skills || []).some(used => used.user_id === B.myUserId && used.round_no === round);
+    const fast = (Date.now() - B.t0) / 1000 <= ARENA_HIT.fastSeconds && !helped;
+    const damage = ARENA_HIT.base + (fast ? ARENA_HIT.fastBonus : 0);
+    B.predicted = { round, damage };
+    B.op = Math.max(0, B.op - damage);
+    updHp();
+    anim('my-pet', 'do-lunge');
+    anim('op-pet', 'do-shake');
+    popFloat('op-float', '-' + damage);
+    if (audioSettings.battle) playAdvancedSound('sfx-slash');
+  }
+
   function playerAnswer(answer) {
     if (B.pDone || B.answerPending || B.over || !currentLiveMatch?.id) return;
     window.PetSkill?.lock();
@@ -5089,6 +5115,7 @@
       const localCorrect = window.LocalGrade.isCorrect(question.type, window.LocalGrade.arenaExpected(question), answer);
       markArenaAnswer(answer, localCorrect, question.key);
       clearInterval(B.tick);
+      if (localCorrect) predictMyHit(round);
       if (status && !B.bDone) status.textContent = localCorrect ? 'Chính xác! Đang tung đòn…' : (answer.response?.kind === 'TIMEOUT' ? 'Hết giờ' : 'Chưa đúng');
     }
 
