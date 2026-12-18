@@ -165,6 +165,8 @@ function assertVisibleRound(match, bank) {
   assert.equal(Object.hasOwn(round, 'payload'), false);
   assert.equal(Object.hasOwn(round, 'correct_answer'), false);
   assert.ok(round.options.every(option => !Object.hasOwn(option, 'is_correct')));
+  // The key rides along for instant grading in the browser.
+  assert.equal(typeof round.key?.correct_option_position, 'number');
 }
 
 test('real arena REST and matchmaking reject an out-of-subject round without rows or question publication', { timeout: 30000 }, async () => {

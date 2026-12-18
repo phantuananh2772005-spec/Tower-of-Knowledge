@@ -4820,15 +4820,16 @@
             const pair = { left: leftBtn.textContent, right: item.text };
             checkingPair = true;
             try {
-              const response = await fetch(`/api/arena/${matchId}/pair`, {
-                method: 'POST',
-                headers: {
-                  'Content-Type': 'application/json',
-                  Authorization: 'Bearer ' + localStorage.getItem('tok_token')
-                },
-                body: JSON.stringify({ round_no: round, ...pair })
-              });
-              const result = await response.json();
+              const result = q.key && window.LocalGrade
+                ? { success: true, data: { matches: window.LocalGrade.pairMatches(q.key.correct_pairs, pair.left, pair.right) } }
+                : await (await fetch(`/api/arena/${matchId}/pair`, {
+                  method: 'POST',
+                  headers: {
+                    'Content-Type': 'application/json',
+                    Authorization: 'Bearer ' + localStorage.getItem('tok_token')
+                  },
+                  body: JSON.stringify({ round_no: round, ...pair })
+                })).json();
               if (currentLiveMatch?.id !== matchId || B.qi !== round || B.over || B.pDone || B.answerPending) return;
               if (!result.success) throw new Error(result.error?.message || 'Chưa kiểm tra được cặp.');
               if (!result.data.matches) {
@@ -5081,18 +5082,43 @@
     const body = JSON.stringify({ round_no: round, ...answer });
     const active = () => currentLiveMatch?.id === matchId && B.qi === round && !B.over;
     const status = document.getElementById('b-bot-status');
+    // Grade in the browser from the round's key: right/wrong (or, on a timeout, the correct answer) shows at once.
+    // HP and damage still follow the server's reply.
+    const question = B.list.find(item => item.round_no === round);
+    if (question?.key && window.LocalGrade) {
+      const localCorrect = window.LocalGrade.isCorrect(question.type, window.LocalGrade.arenaExpected(question), answer);
+      markArenaAnswer(answer, localCorrect, question.key);
+      clearInterval(B.tick);
+      if (status && !B.bDone) status.textContent = localCorrect ? 'Chính xác! Đang tung đòn…' : (answer.response?.kind === 'TIMEOUT' ? 'Hết giờ' : 'Chưa đúng');
+    }
+
+    // One request with a time limit; a slow or dropped one is sent again (the server keeps the first copy).
+    async function postTurn() {
+      for (let tries = 1; ; tries++) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 6000);
+        try {
+          const response = await fetch(`/api/arena/${matchId}/turn`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+            body,
+            signal: controller.signal
+          });
+          return await response.json();
+        } catch (error) {
+          if (tries >= 3 || !active()) throw new Error('Mạng chậm, chưa gửi được câu trả lời.');
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+    }
 
     async function send() {
       if (!active() || B.pDone || B.answerPending) return;
       B.answerPending = true;
       document.getElementById('b-retry-answer')?.remove();
       try {
-        const response = await fetch(`/api/arena/${matchId}/turn`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
-          body
-        });
-        const result = await response.json();
+        const result = await postTurn();
         if (!result.success) throw new Error(result.error?.message || 'Không gửi được câu trả lời.');
         if (active()) {
           markArenaAnswer(answer, result.data.is_correct, result.data.feedback);
@@ -7124,6 +7150,7 @@
     }
 
     async function flushCourseLookups(session) {
+      await syncCourseAnswers(session);
       while (session.pendingLookups.length) {
         const entry = session.pendingLookups[0];
         await sessionRequest(session, '/lookups', { attempt_no: entry.attempt_no, lookups: [entry.lookup] });
@@ -7131,8 +7158,72 @@
       }
     }
 
+    // Answers graded in the browser are saved to the server in order, in the background. A failed save
+    // stays queued and is retried before moving on or finishing (the server accepts a repeat of the same attempt).
+    function syncCourseAnswers(session) {
+      if (!session.unsynced?.length) return session.syncing || Promise.resolve();
+      session.syncing ??= (async () => {
+        try {
+          while (session.unsynced.length) {
+            const entry = session.unsynced[0];
+            let saved;
+            for (let tries = 1; ; tries++) {
+              try {
+                saved = await sessionRequest(session, '/answer', entry.attempt);
+                break;
+              } catch (error) {
+                if (tries >= 3) throw error;
+                await new Promise(resolve => setTimeout(resolve, 700 * tries));
+              }
+            }
+            session.unsynced.shift();
+            entry.local.lookups = saved.lookups;
+            entry.local.is_correct = saved.is_correct;
+            if (saved.boss_hit) window.notifyBossHit?.(saved.boss_hit);
+          }
+        } finally {
+          session.syncing = null;
+        }
+      })();
+      return session.syncing;
+    }
+
+    function gradeCourseAnswerLocally(session, question, answer) {
+      const next = (session.submissions.at(-1)?.attempt_no ?? 0) + 1;
+      const attempt = session.pendingAttempt ?? {
+        ...answer,
+        position: question.position,
+        attempt_no: next,
+        seconds: Math.round((Date.now() - session.currentQuestionStartTime) / 1000),
+        lookups: [...session.lookupEvents]
+      };
+      session.pendingAttempt = null;
+      const result = {
+        attempt_no: attempt.attempt_no,
+        position: question.position,
+        is_correct: window.LocalGrade.isCorrect(question.type, question.key.correct_answer, attempt),
+        seconds: attempt.seconds,
+        selected_option_position: attempt.selected_option_position ?? null,
+        submitted_text: attempt.submitted_text ?? null,
+        response: attempt.response ?? null,
+        lookups: attempt.lookups,
+        explanation: question.key.explanation,
+        theory_section: question.key.theory_section,
+        correct_answer: question.key.correct_answer
+      };
+      session.submissions.push(result);
+      session.currentAnswer = result;
+      session.isCurrentQuestionChecked = true;
+      showCourseFeedback(question, result);
+      window.BossBattle?.answer(session, result, question);
+      (session.unsynced ??= []).push({ attempt, local: result });
+      syncCourseAnswers(session).catch(() => {});
+      return result;
+    }
+
     async function submitCourseAnswer(session, question, answer) {
       if (session.currentAnswer || session.savingAnswer) return null;
+      if (question.key && window.LocalGrade) return gradeCourseAnswerLocally(session, question, answer);
       session.savingAnswer = true;
       const next = (session.submissions.at(-1)?.attempt_no ?? 0) + 1;
       try {
@@ -7634,7 +7725,9 @@
         ms.isEvaluating = true;
         let isMatch;
         try {
-          const result = await sessionRequest(session, '/pair', { position: question.position, left: leftVal, right: rightVal });
+          const result = question.key && window.LocalGrade
+            ? { matches: window.LocalGrade.pairMatches(question.key.correct_answer, leftVal, rightVal) }
+            : await sessionRequest(session, '/pair', { position: question.position, left: leftVal, right: rightVal });
           if (session !== currentQuizSession || ms !== session.matchingState) return;
           isMatch = result.matches;
         } catch (error) {
@@ -9969,7 +10062,7 @@
   <script src="/js/password-recovery.js"></script>
   <script src="/js/tour-steps.js"></script>
   <script src="/js/guided-tour.js"></script>
-<script src="/js/mistake-review.js"></script><script src="/js/question-board.js"></script><script src="/js/boss-battle.js"></script><script src="/js/boss-roster.js"></script><script src="/js/daily-challenge.js"></script><script src="/js/memory-cards.js"></script>
+<script src="/js/mistake-review.js"></script><script src="/js/question-board.js"></script><script src="/js/local-grade.js"></script><script src="/js/boss-battle.js"></script><script src="/js/boss-roster.js"></script><script src="/js/daily-challenge.js"></script><script src="/js/memory-cards.js"></script>
   <script src="/js/world-boss.js"></script>
   <script src="/js/pet-skill.js"></script>
   <script src="/js/battle-reactions.js"></script><script src="/js/personal-journey.js"></script>

@@ -3,7 +3,7 @@ const arenaRules = require('../public/js/arena-rules');
 const { acquireArenaSeasonLock, syncArenaSeason } = require('./arena-season.service');
 const { awardRepeatXpInTransaction } = require('./economy.service');
 const { formatPet } = require('./pet.service');
-const { answerFeedback, correctAnswer, gradeQuestion, pairMatches, presentQuestion } = require('./study-questions');
+const { answerFeedback, correctAnswer, gradeQuestion, pairMatches, presentQuestionWithKey } = require('./study-questions');
 const { mutateCoinsInTransaction } = require('./wallet.service');
 const { recordQuestionAnswer } = require('./question-stats');
 
@@ -152,7 +152,7 @@ async function requireRoundQuestion(tx, matchId, roundNo) {
 }
 
 function publicRound(question, matchId) {
-  const { position, ...dto } = presentQuestion({ ...question, position: question.round_no }, matchId);
+  const { position, ...dto } = presentQuestionWithKey({ ...question, position: question.round_no }, matchId);
   return { round_no: position, ...dto };
 }
 

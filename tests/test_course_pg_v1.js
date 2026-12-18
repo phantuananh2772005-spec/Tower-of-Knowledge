@@ -138,9 +138,12 @@ async function finish(send, path, token, finishKind = 'SUBMITTED') {
   return success(await send('POST', path + '/finish', { token, body: { finish_kind: finishKind } }));
 }
 
+// Each question carries its answer key under `key` only (the browser grades instantly from it);
+// nothing else in the question may expose the answer.
 function withoutAnswerKeys(value) {
+  const stripped = JSON.parse(JSON.stringify(value, (name, item) => (name === 'key' ? undefined : item)));
   for (const field of ['correct_answer', 'is_correct', 'explanation', 'blank_answer', 'correct_order']) {
-    assert.ok(!JSON.stringify(value).includes('"' + field + '"'), 'Leaked pre-answer field ' + field);
+    assert.ok(!JSON.stringify(stripped).includes('"' + field + '"'), 'Leaked pre-answer field ' + field);
   }
 }
 

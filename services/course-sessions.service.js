@@ -89,7 +89,12 @@ async function describeSession(tx, session) {
   const questionsByPosition = new Map(questions.map(question => [question.position, question]));
   return {
     ...session,
-    questions: questions.map(question => presentQuestion(question, session.id)),
+    questions: questions.map(question => ({
+      ...presentQuestion(question, session.id),
+      // Answer key for instant grading in the browser (see presentQuestionWithKey in study-questions.js).
+      key: { correct_answer: correctAnswer(question), explanation: question.explanation,
+        theory_section: getStudyTheorySection(question.id) }
+    })),
     attempts: attempts.map(attempt => feedback(
       attempt,
       questionsByPosition.get(attempt.question_position),

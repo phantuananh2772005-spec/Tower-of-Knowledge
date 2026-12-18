@@ -268,7 +268,14 @@ function gradeQuestion(question, submission) {
   return { ...normalized, ...entry.grade(question, submission, expected) };
 }
 
+// The question together with its answer key, so the learner's own browser can grade a tap instantly
+// (no waiting on the server for right/wrong). The server still grades and records every answer.
+// Trade-off chosen for the demo: someone who opens the browser's dev tools can read the key.
+function presentQuestionWithKey(question, sessionId) {
+  return { ...presentQuestion(question, sessionId), key: answerFeedback(question) };
+}
+
 module.exports = {
-  QUESTION_TYPES, answerFeedback, correctAnswer, getStepConfig, gradeQuestion, pairMatches, pickStudyQuestions,
+  QUESTION_TYPES, answerFeedback, presentQuestionWithKey, correctAnswer, getStepConfig, gradeQuestion, pairMatches, pickStudyQuestions,
   presentQuestion, quickAnswer, quickQuestion
 };
