@@ -15,12 +15,6 @@
       "frame_count": 24,
       "strip": "bambo_panda_idle_strip.webp",
       "gif": "bambo_panda_idle.webp"
-    },
-    "attack": {
-      "frame_count": 24,
-      "strip": "bambo_panda_attack_strip.webp",
-      "gif": "bambo_panda_attack.webp"
     }
-  },
-  "still": "bambo_panda_still.webp"
+  }
 }

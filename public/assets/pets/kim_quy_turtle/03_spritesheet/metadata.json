@@ -15,12 +15,6 @@
       "frame_count": 24,
       "strip": "kim_quy_turtle_idle_strip.webp",
       "gif": "kim_quy_turtle_idle.webp"
-    },
-    "attack": {
-      "frame_count": 24,
-      "strip": "kim_quy_turtle_attack_strip.webp",
-      "gif": "kim_quy_turtle_attack.webp"
     }
-  },
-  "still": "kim_quy_turtle_still.webp"
+  }
 }

@@ -15,12 +15,6 @@
       "frame_count": 24,
       "strip": "kylin_qilin_idle_strip.webp",
       "gif": "kylin_qilin_idle.webp"
-    },
-    "attack": {
-      "frame_count": 24,
-      "strip": "kylin_qilin_attack_strip.webp",
-      "gif": "kylin_qilin_attack.webp"
     }
-  },
-  "still": "kylin_qilin_still.webp"
+  }
 }

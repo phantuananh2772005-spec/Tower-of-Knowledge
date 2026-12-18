@@ -21,12 +21,6 @@
       "frame_count": 24,
       "strip": "bot_gloop_idle_strip.webp",
       "gif": "bot_gloop_idle.webp"
-    },
-    "attack": {
-      "frame_count": 24,
-      "strip": "bot_gloop_attack_strip.webp",
-      "gif": "bot_gloop_attack.webp"
     }
-  },
-  "still": "bot_gloop_still.webp"
+  }
 }

@@ -21,12 +21,6 @@
       "frame_count": 24,
       "strip": "admin_aurum_idle_strip.webp",
       "gif": "admin_aurum_idle.webp"
-    },
-    "attack": {
-      "frame_count": 24,
-      "strip": "admin_aurum_attack_strip.webp",
-      "gif": "admin_aurum_attack.webp"
     }
-  },
-  "still": "admin_aurum_still.webp"
+  }
 }

@@ -15,12 +15,6 @@
       "frame_count": 24,
       "strip": "inky_octopus_idle_strip.webp",
       "gif": "inky_octopus_idle.webp"
-    },
-    "attack": {
-      "frame_count": 24,
-      "strip": "inky_octopus_attack_strip.webp",
-      "gif": "inky_octopus_attack.webp"
     }
-  },
-  "still": "inky_octopus_still.webp"
+  }
 }

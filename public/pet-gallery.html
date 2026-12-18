@@ -60,12 +60,6 @@
         <button id="btn-mode-idle" onclick="setMode('idle')" class="px-3 py-1.5 rounded-md font-bold transition bg-indigo-600 text-white shadow">
           💤 Idle (Nghỉ 24f)
         </button>
-        <button id="btn-mode-atk" onclick="setMode('attack')" class="px-3 py-1.5 rounded-md font-bold transition text-slate-400 hover:text-white">
-          ⚔️ Attack (Ra chiêu 24f)
-        </button>
-        <button id="btn-mode-both" onclick="setMode('both')" class="px-3 py-1.5 rounded-md font-bold transition text-slate-400 hover:text-white">
-          🔄 Song Song (Cả 2)
-        </button>
       </div>
 
       <div class="h-5 w-px bg-slate-800 hidden sm:block"></div>
@@ -323,9 +317,7 @@
 
         const sizePx = Math.round(100 * currentZoom);
 
-        let canvasContent = '';
-        if (currentMode === 'idle') {
-          canvasContent = `
+        const canvasContent = `
             <div class="flex flex-col items-center justify-center p-4">
               <img src="/assets/pets/${pet.id}/03_spritesheet/${pet.id}_idle.webp?v=${Date.now()}" 
                    alt="${pet.name} Idle" 
@@ -334,35 +326,6 @@
               <span class="text-[11px] font-mono text-emerald-400 mt-2">💤 IDLE (24 frames · 70ms)</span>
             </div>
           `;
-        } else if (currentMode === 'attack') {
-          canvasContent = `
-            <div class="flex flex-col items-center justify-center p-4">
-              <img src="/assets/pets/${pet.id}/03_spritesheet/${pet.id}_attack.webp?v=${Date.now()}" 
-                   alt="${pet.name} Attack" 
-                   style="width:${sizePx}px; height:${sizePx}px;"
-                   class="pixel-art drop-shadow-md transition-all" />
-              <span class="text-[11px] font-mono text-rose-400 mt-2">⚔️ ATTACK (24 frames · 70ms)</span>
-            </div>
-          `;
-        } else {
-          const halfPx = Math.round(84 * currentZoom);
-          canvasContent = `
-            <div class="grid grid-cols-2 gap-3 items-center justify-items-center p-3">
-              <div class="flex flex-col items-center">
-                <img src="/assets/pets/${pet.id}/03_spritesheet/${pet.id}_idle.webp?v=${Date.now()}" 
-                     style="width:${halfPx}px; height:${halfPx}px;"
-                     class="pixel-art drop-shadow-md" />
-                <span class="text-[10px] font-mono text-emerald-400 mt-1">💤 Idle (24f)</span>
-              </div>
-              <div class="flex flex-col items-center">
-                <img src="/assets/pets/${pet.id}/03_spritesheet/${pet.id}_attack.webp?v=${Date.now()}" 
-                     style="width:${halfPx}px; height:${halfPx}px;"
-                     class="pixel-art drop-shadow-md" />
-                <span class="text-[10px] font-mono text-rose-400 mt-1">⚔️ Attack (24f)</span>
-              </div>
-            </div>
-          `;
-        }
 
         const bgClass = currentTheme === 'checkered' ? 'checkered-bg' : (currentTheme === 'light' ? 'checkered-light' : 'bg-slate-950');
 
@@ -412,11 +375,7 @@
 
     function setMode(mode) {
       currentMode = mode;
-      document.querySelectorAll('#btn-mode-idle, #btn-mode-atk, #btn-mode-both').forEach(b => {
-        b.className = "px-3 py-1.5 rounded-md font-bold transition text-slate-400 hover:text-white";
-      });
-      const activeBtn = mode === 'idle' ? 'btn-mode-idle' : (mode === 'attack' ? 'btn-mode-atk' : 'btn-mode-both');
-      document.getElementById(activeBtn).className = "px-3 py-1.5 rounded-md font-bold transition bg-indigo-600 text-white shadow";
+      document.getElementById('btn-mode-idle').className = "px-3 py-1.5 rounded-md font-bold transition bg-indigo-600 text-white shadow";
       renderCards();
     }
 

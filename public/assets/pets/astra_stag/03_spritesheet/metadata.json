@@ -15,12 +15,6 @@
       "frame_count": 24,
       "strip": "astra_stag_idle_strip.webp",
       "gif": "astra_stag_idle.webp"
-    },
-    "attack": {
-      "frame_count": 24,
-      "strip": "astra_stag_attack_strip.webp",
-      "gif": "astra_stag_attack.webp"
     }
-  },
-  "still": "astra_stag_still.webp"
+  }
 }

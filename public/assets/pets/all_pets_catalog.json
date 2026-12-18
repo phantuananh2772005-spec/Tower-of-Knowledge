@@ -16,14 +16,8 @@
         "frame_count": 24,
         "strip": "pyra_phoenix_idle_strip.webp",
         "gif": "pyra_phoenix_idle.webp"
-      },
-      "attack": {
-        "frame_count": 24,
-        "strip": "pyra_phoenix_attack_strip.webp",
-        "gif": "pyra_phoenix_attack.webp"
       }
-    },
-    "still": "pyra_phoenix_still.webp"
+    }
   },
   {
     "pet_id": "kim_quy_turtle",
@@ -42,14 +36,8 @@
         "frame_count": 24,
         "strip": "kim_quy_turtle_idle_strip.webp",
         "gif": "kim_quy_turtle_idle.webp"
-      },
-      "attack": {
-        "frame_count": 24,
-        "strip": "kim_quy_turtle_attack_strip.webp",
-        "gif": "kim_quy_turtle_attack.webp"
       }
-    },
-    "still": "kim_quy_turtle_still.webp"
+    }
   },
   {
     "pet_id": "stone_golem",
@@ -68,14 +56,8 @@
         "frame_count": 24,
         "strip": "stone_golem_idle_strip.webp",
         "gif": "stone_golem_idle.webp"
-      },
-      "attack": {
-        "frame_count": 24,
-        "strip": "stone_golem_attack_strip.webp",
-        "gif": "stone_golem_attack.webp"
       }
-    },
-    "still": "stone_golem_still.webp"
+    }
   },
   {
     "pet_id": "maneki_neko",
@@ -94,14 +76,8 @@
         "frame_count": 24,
         "strip": "maneki_neko_idle_strip.webp",
         "gif": "maneki_neko_idle.webp"
-      },
-      "attack": {
-        "frame_count": 24,
-        "strip": "maneki_neko_attack_strip.webp",
-        "gif": "maneki_neko_attack.webp"
       }
-    },
-    "still": "maneki_neko_still.webp"
+    }
   },
   {
     "pet_id": "bambo_panda",
@@ -120,14 +96,8 @@
         "frame_count": 24,
         "strip": "bambo_panda_idle_strip.webp",
         "gif": "bambo_panda_idle.webp"
-      },
-      "attack": {
-        "frame_count": 24,
-        "strip": "bambo_panda_attack_strip.webp",
-        "gif": "bambo_panda_attack.webp"
       }
-    },
-    "still": "bambo_panda_still.webp"
+    }
   },
   {
     "pet_id": "byte_robot",
@@ -146,14 +116,8 @@
         "frame_count": 24,
         "strip": "byte_robot_idle_strip.webp",
         "gif": "byte_robot_idle.webp"
-      },
-      "attack": {
-        "frame_count": 24,
-        "strip": "byte_robot_attack_strip.webp",
-        "gif": "byte_robot_attack.webp"
       }
-    },
-    "still": "byte_robot_still.webp"
+    }
   },
   {
     "pet_id": "astra_stag",
@@ -172,14 +136,8 @@
         "frame_count": 24,
         "strip": "astra_stag_idle_strip.webp",
         "gif": "astra_stag_idle.webp"
-      },
-      "attack": {
-        "frame_count": 24,
-        "strip": "astra_stag_attack_strip.webp",
-        "gif": "astra_stag_attack.webp"
       }
-    },
-    "still": "astra_stag_still.webp"
+    }
   },
   {
     "pet_id": "kylin_qilin",
@@ -198,14 +156,8 @@
         "frame_count": 24,
         "strip": "kylin_qilin_idle_strip.webp",
         "gif": "kylin_qilin_idle.webp"
-      },
-      "attack": {
-        "frame_count": 24,
-        "strip": "kylin_qilin_attack_strip.webp",
-        "gif": "kylin_qilin_attack.webp"
       }
-    },
-    "still": "kylin_qilin_still.webp"
+    }
   },
   {
     "pet_id": "inky_octopus",
@@ -224,14 +176,8 @@
         "frame_count": 24,
         "strip": "inky_octopus_idle_strip.webp",
         "gif": "inky_octopus_idle.webp"
-      },
-      "attack": {
-        "frame_count": 24,
-        "strip": "inky_octopus_attack_strip.webp",
-        "gif": "inky_octopus_attack.webp"
       }
-    },
-    "still": "inky_octopus_still.webp"
+    }
   },
   {
     "pet_id": "spike_hedgehog",
@@ -250,13 +196,7 @@
         "frame_count": 24,
         "strip": "spike_hedgehog_idle_strip.webp",
         "gif": "spike_hedgehog_idle.webp"
-      },
-      "attack": {
-        "frame_count": 24,
-        "strip": "spike_hedgehog_attack_strip.webp",
-        "gif": "spike_hedgehog_attack.webp"
       }
-    },
-    "still": "spike_hedgehog_still.webp"
+    }
   }
 ]

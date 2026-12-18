@@ -125,8 +125,7 @@
   // flower, laurel, bear ears) keep to the head itself: `head` is its width where it differs from w.
   // `turn` is how far the pet looks to the right (degrees; 0 = face-on), and the hat is drawn turned as much.
   // `no` lists hats that do not suit a pet (its own ears doubled by bear ears, a hat lost behind horns,
-  // ears floating off a box), and `hide` the frames per animation where the head is gone (the hedgehog
-  // curls into a ball, the turtle hides behind its shield).
+  // ears floating off a box).
   // Keep the pet list and hats in step with config/pet-hats.js (the server refuses anything else).
   // A hat's brim sits on the brow line; toppers `rise` above it by a share of the head.
   const BRIM = 0.08; // share of a hat that comes down past the brow line
@@ -136,10 +135,10 @@
     maneki_neko: { x: 50, y: 34, w: 42, head: 32, no: ['head_bear_ears'] },
     bambo_panda: { x: 52, y: 38, w: 42, head: 32, no: ['head_bear_ears'] },
     byte_robot: { x: 52, y: 31, w: 40, head: 36, no: ['head_headband', 'head_bear_ears', 'head_laurel'] },
-    spike_hedgehog: { x: 52, y: 37, w: 26, turn: 35, hide: { attack: [9, 10, 11, 12, 13] }, no: ['head_bear_ears'] },
+    spike_hedgehog: { x: 52, y: 37, w: 26, turn: 35, no: ['head_bear_ears'] },
     pyra_phoenix: { x: 58, y: 39, w: 28, turn: 30, head: 24, no: ['head_bear_ears'] },
     astra_stag: { x: 63, y: 42, w: 26, turn: 45, head: 20, no: ['head_sprout', 'head_bear_ears'] },
-    kim_quy_turtle: { x: 86, y: 67, w: 15, turn: 55, hide: { attack: [4, 5, 6, 7, 8, 9, 10, 11] }, no: ['head_bear_ears', 'head_laurel'] },
+    kim_quy_turtle: { x: 86, y: 67, w: 15, turn: 55, no: ['head_bear_ears', 'head_laurel'] },
     golem: { x: 55, y: 43, w: 18, no: ['head_bear_ears'] },
     kylin_qilin: { x: 63, y: 41, w: 26, turn: 45, head: 20, no: ['head_bear_ears'] },
     inky_octopus: { x: 39, y: 34, w: 42, turn: 10, head: 38 },
@@ -217,7 +216,6 @@
     p.sprite.style.backgroundPositionX = (p.ox - frame * p.anim.w * s) + 'px';
     p.hat.style.translate = `${dx * s}px ${dy * s}px`;
     p.hat.style.rotate = `${p.anim.r?.[frame] || 0}deg`;
-    p.hat.style.opacity = p.hide.includes(frame) ? '0' : '';
   }
   function tick(now) {
     for (const p of playing) {
@@ -279,8 +277,7 @@
       });
       img.classList.add('pet-gear-hidden');
       host.appendChild(sprite);
-      const state = /_attack\./.test(pathOf(img)) ? 'attack' : 'idle';
-      const p = { sprite, hat, anim, scale, ox, hide: pet.hide?.[state] || [], frame: -1, total: anim.ms.reduce((a, b) => a + b, 0) };
+      const p = { sprite, hat, anim, scale, ox, frame: -1, total: anim.ms.reduce((a, b) => a + b, 0) };
       playing.add(p);
       show(p, 0);
       if (!ticking) { ticking = true; requestAnimationFrame(tick); }

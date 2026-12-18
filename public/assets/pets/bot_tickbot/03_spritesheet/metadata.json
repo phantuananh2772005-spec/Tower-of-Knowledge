@@ -21,12 +21,6 @@
       "frame_count": 24,
       "strip": "bot_tickbot_idle_strip.webp",
       "gif": "bot_tickbot_idle.webp"
-    },
-    "attack": {
-      "frame_count": 24,
-      "strip": "bot_tickbot_attack_strip.webp",
-      "gif": "bot_tickbot_attack.webp"
     }
-  },
-  "still": "bot_tickbot_still.webp"
+  }
 }

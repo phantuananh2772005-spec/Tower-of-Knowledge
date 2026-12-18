@@ -15,12 +15,6 @@
       "frame_count": 24,
       "strip": "pyra_phoenix_idle_strip.webp",
       "gif": "pyra_phoenix_idle.webp"
-    },
-    "attack": {
-      "frame_count": 24,
-      "strip": "pyra_phoenix_attack_strip.webp",
-      "gif": "pyra_phoenix_attack.webp"
     }
-  },
-  "still": "pyra_phoenix_still.webp"
+  }
 }
