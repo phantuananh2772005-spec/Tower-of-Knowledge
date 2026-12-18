@@ -26,8 +26,9 @@ function normalizeRoundCount(mode, value) {
 const MODES = ['RANKED', 'CASUAL', 'PRACTICE'];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const answerFields = new Set([
-  'match_id', 'user_id', 'round_no', 'selected_option_position', 'submitted_text', 'response'
+  'match_id', 'user_id', 'round_no', 'selected_option_position', 'submitted_text', 'response', 'answer_ms'
 ]);
+const MAX_ANSWER_MS = 60_000;
 const matchColumns = 'id, subject_id, mode, status, started_at, finished_at, finish_reason, season_no, round_count, initial_hp';
 // Seconds a player has to answer each round, by question type (the battle screen shows the same timer).
 const ROUND_SECONDS = { MULTIPLE_CHOICE: 10, FILL_BLANK: 12, ORDERING: 16, MATCHING: 18 };
@@ -156,12 +157,16 @@ function publicRound(question, matchId) {
   return { round_no: position, ...dto };
 }
 
-async function matchState(connection, match, participantId) {
-  const players = await playerStats(connection, match.id);
+// A turn result goes out on every answer, so it leaves out the questions (slim): clients got them when the match
+// started, and building and sending all of them again each turn was the heaviest part of a turn.
+async function matchState(connection, match, participantId, { slim = false, players: known = null } = {}) {
+  const players = known ?? await playerStats(connection, match.id);
   if (participantId && !players.some(player => player.user_id === participantId)) {
     throw new Error('Bạn không thuộc trận đấu này.');
   }
-  const rounds = (await issuedRounds(connection, match.id)).map(question => publicRound(question, match.id));
+  const rounds = slim
+    ? await connection.query('SELECT round_no FROM match_rounds WHERE match_id = $1 ORDER BY round_no', [match.id])
+    : (await issuedRounds(connection, match.id)).map(question => publicRound(question, match.id));
   const turns = (await connection.query(
     'SELECT a.round_no, p.user_id, a.is_correct, a.damage, a.response_seconds, a.answered_at'
       + ' FROM match_answers a JOIN match_players p ON p.match_id = a.match_id AND p.slot = a.slot'
@@ -181,7 +186,7 @@ async function matchState(connection, match, participantId) {
   return {
     ...match,
     players,
-    rounds,
+    ...(slim ? {} : { rounds }),
     turns,
     pet_skills: petSkills,
     winner_id: players.find(player => player.result === 'WIN')?.user_id ?? null,
@@ -374,9 +379,9 @@ async function finishMatch(tx, match, players, outcome) {
   );
 }
 
-async function settleIfResolved(tx, match) {
+async function settleIfResolved(tx, match, known = null) {
   if (match.status !== 'ACTIVE') return match;
-  const players = await playerStats(tx, match.id);
+  const players = known ?? await playerStats(tx, match.id);
   const rounds = await tx.queryOne('SELECT count(*)::int AS total FROM match_rounds WHERE match_id = $1', [match.id]);
   const outcome = concludedOutcome(players, rounds.total);
   return outcome ? finishMatch(tx, match, players, outcome) : match;
@@ -408,39 +413,66 @@ function turnResult(player, roundNo, saved, state, timing, replayed) {
   };
 }
 
+// These damage rules are constants in the database, so one read is enough.
+let turnRules = null;
+async function loadTurnRules(tx) {
+  turnRules ??= await tx.queryOne(
+    'SELECT v1_arena_base_damage() AS damage, v1_arena_fast_bonus() AS bonus, v1_arena_fast_answer_seconds() AS fast_seconds'
+  );
+  return turnRules;
+}
+
+// Everything a turn needs to know about this player and round, in one read.
+async function turnContext(tx, matchId, userId, roundNo) {
+  requireUuid(userId, 'Bạn không thuộc trận đấu này.');
+  const context = await tx.queryOne(
+    'SELECT p.slot, p.user_id, u.role, clock_timestamp() AS at, before.attempts, before.last_at,'
+      + ' CASE WHEN mine.slot IS NOT NULL THEN jsonb_build_object(\'is_correct\', mine.is_correct, \'damage\', mine.damage,'
+      + ' \'response_seconds\', mine.response_seconds) END AS prior,'
+      + ' EXISTS (SELECT 1 FROM match_pet_skills s WHERE s.match_id = p.match_id AND s.slot = p.slot AND s.round_no = $3) AS helped'
+      + ' FROM match_players p JOIN users u ON u.id = p.user_id'
+      + ' CROSS JOIN LATERAL (SELECT count(*)::int AS attempts, max(a.answered_at) AS last_at FROM match_answers a'
+      + ' WHERE a.match_id = p.match_id AND a.round_no < $3) before'
+      + ' LEFT JOIN match_answers mine ON mine.match_id = p.match_id AND mine.round_no = $3 AND mine.slot = p.slot'
+      + ' WHERE p.match_id = $1 AND p.user_id = $2',
+    [matchId, userId, roundNo]
+  );
+  if (!context) throw new Error('Bạn không thuộc trận đấu này.');
+  return context;
+}
+
 function submitTurn(input, botAccuracy) {
   if (!input || Object.keys(input).some(name => !answerFields.has(name))) {
     throw new Error('Yêu cầu trả lời có trường không hỗ trợ.');
   }
-  const { match_id, user_id, round_no } = input;
+  const { match_id, user_id, round_no, answer_ms } = input;
   requireRound(round_no);
+  if (answer_ms !== undefined && (!Number.isInteger(answer_ms) || answer_ms < 0 || answer_ms > MAX_ANSWER_MS)) {
+    throw new Error('Thời gian trả lời không hợp lệ.');
+  }
   return withMatchLock(match_id, async (tx, match) => {
-    const player = await requirePlayer(tx, match.id, user_id);
+    const player = await turnContext(tx, match.id, user_id, round_no);
     if ((botAccuracy === undefined) === (player.role === 'SYSTEM')) {
       throw new Error('Người chơi không được gửi lượt qua luồng này.');
     }
-    const timing = await tx.queryOne(
-      'SELECT v1_arena_base_damage() AS damage, v1_arena_fast_bonus() AS bonus, v1_arena_fast_answer_seconds() AS fast_seconds'
-    );
-    const prior = await existingTurn(tx, match.id, round_no, player.slot);
-    if (prior) return turnResult(player, round_no, prior, await matchState(tx, match), timing, true);
+    const timing = await loadTurnRules(tx);
+    const { prior } = player;
+    if (prior) return turnResult(player, round_no, prior, await matchState(tx, match, undefined, { slim: true }), timing, true);
     if (match.status !== 'ACTIVE') throw new Error('Trận đấu đã kết thúc.');
 
-    const previousAt = await precedingTurns(tx, match.id, round_no);
+    if (player.attempts !== (round_no - 1) * 2) throw new Error('Câu hỏi này chưa tới lượt.');
     const question = await requireRoundQuestion(tx, match.id, round_no);
     const submission = botAccuracy === undefined ? input : botSubmission(question, botAccuracy);
     const graded = gradeQuestion(question, submission);
-    const { at } = await tx.queryOne('SELECT clock_timestamp() AS at');
-    const reference = previousAt ?? match.started_at;
-    const elapsed = Math.max(0, secondsBetween(reference, at) - introSecondsFor(round_no));
+    const { at } = player;
+    // The player's own screen times the answer (answer_ms), so a slow connection or server never costs the
+    // fast-answer bonus. Without it (bot, older page) the time is measured here, network delay included.
+    const elapsed = answer_ms !== undefined ? answer_ms / 1000
+      : Math.max(0, secondsBetween(player.last_at ?? match.started_at, at) - introSecondsFor(round_no));
     const responseSeconds = Math.round(elapsed * 1000) / 1000;
     // An answer that arrives after the round's timer ran out counts as a timeout, not a hit.
     if (responseSeconds > roundDeadlineSeconds(question)) graded.is_correct = false;
-    const helped = await tx.queryOne(
-      'SELECT 1 AS used FROM match_pet_skills WHERE match_id = $1 AND slot = $2 AND round_no = $3',
-      [match.id, player.slot, round_no]
-    );
-    const fast = responseSeconds <= timing.fast_seconds && !helped;
+    const fast = responseSeconds <= timing.fast_seconds && !player.helped;
     const damage = graded.is_correct ? timing.damage + (fast ? timing.bonus : 0) : 0;
     const saved = await tx.queryOne(
       'INSERT INTO match_answers (match_id, round_no, slot, is_correct, response_seconds, damage, answered_at)'
@@ -449,9 +481,13 @@ function submitTurn(input, botAccuracy) {
     );
     if (player.role !== 'SYSTEM') await recordQuestionAnswer(tx, player.user_id, question.id, graded.is_correct);
 
-    const updatedMatch = await settleIfResolved(tx, match);
+    const players = await playerStats(tx, match.id);
+    const updatedMatch = await settleIfResolved(tx, match, players);
+    // Finishing adds results and rewards, so those players are read again.
+    const state = await matchState(tx, updatedMatch, undefined,
+      { slim: true, players: updatedMatch.status === 'ACTIVE' ? players : null });
     // The answer key goes back only in this player's own reply (never in the socket broadcast).
-    return { ...turnResult(player, round_no, saved, await matchState(tx, updatedMatch), timing, false),
+    return { ...turnResult(player, round_no, saved, state, timing, false),
       feedback: answerFeedback(question) };
   });
 }

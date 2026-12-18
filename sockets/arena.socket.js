@@ -12,7 +12,8 @@ const queueTimeout = 15_000;
 // A dropped connection (network blip, socket reconnect) gets this long to rejoin before it counts as leaving.
 const disconnectGraceMs = 15_000;
 const introSeconds = 2.2;
-const allowedTurnFields = new Set(['match_id', 'round_no', 'selected_option_position', 'submitted_text', 'response']);
+const allowedTurnFields = new Set(['match_id', 'round_no', 'selected_option_position', 'submitted_text', 'response', 'answer_ms']);
+const maxPreviewDamage = 15;
 
 const matchRoom = id => 'room_' + id;
 const casualRoom = code => 'casual_' + code;
@@ -90,6 +91,7 @@ function broadcastTurn(io, result) {
     damage: result.damage,
     is_critical: result.is_critical
   });
+  arenaStates.get(io)?.botJobs.get(result.match_id)?.wake?.();
   if (result.match_ended) finishBroadcast(io, result.match_state);
 }
 
@@ -193,6 +195,8 @@ function startBotJob(io, state, match) {
 
   function schedule(run, delay) {
     if (!isCurrent()) return;
+    clearTimeout(job.timer);
+    job.wake = null;
     job.timer = setTimeout(async () => {
       try {
         await run();
@@ -205,6 +209,13 @@ function startBotJob(io, state, match) {
     job.timer.unref?.();
   }
 
+  // The bot has answered: the player's turn wakes it (broadcastTurn). The slow check only covers rounds
+  // that close another way, so the server is not reading the whole match several times a second.
+  function waitForPlayer() {
+    schedule(tick, 5_000);
+    if (isCurrent()) job.wake = () => schedule(tick, 400);
+  }
+
   async function tick() {
     const current = await arenaService.getMatchState(match.id);
     if (!isCurrent()) return;
@@ -214,7 +225,7 @@ function startBotJob(io, state, match) {
     }
     const round = current.rounds.find(question => question.round_no === current.current_round_no);
     if (!round || current.turns.some(turn => turn.round_no === round.round_no && turn.user_id === bot.user_id)) {
-      schedule(tick, 400);
+      waitForPlayer();
       return;
     }
     const params = calculateBotTurnParams({
@@ -231,7 +242,8 @@ function startBotJob(io, state, match) {
     schedule(async () => {
       const result = await arenaService.submitBotTurn(match.id, bot.user_id, round.round_no, params.willAnswerCorrectly);
       broadcastTurn(io, result);
-      schedule(tick, 400);
+      if (result.match_state.current_round_no > round.round_no) schedule(tick, 400);
+      else waitForPlayer();
     }, params.delayMs);
   }
 
@@ -336,8 +348,9 @@ function initArenaSocket(io) {
 
   io.on('connection', socket => {
     const userId = socket.user.id;
-    socket.use(async (_packet, next) => {
-      if (socket.user.isGuest) return next();
+    socket.use(async ([event], next) => {
+      // turn_preview must not wait for the database; it only works for a socket already in the match.
+      if (socket.user.isGuest || event === 'turn_preview') return next();
       try {
         socket.user = await assertCurrentSession(socket.user);
         next();
@@ -420,6 +433,17 @@ function initArenaSocket(io) {
       if (!isUuid(match_id)) throw new Error('Mã trận đấu không hợp lệ.');
       const match = await arenaService.surrenderMatch(match_id, userId);
       finishBroadcast(io, match);
+    });
+
+    // Passes a player's answer straight to the opponent's screen, before it is graded and saved. Display only:
+    // the score still comes from turn_resolved, which corrects the screen if they ever differ.
+    socket.on('turn_preview', payload => {
+      if (!isRecord(payload)) return;
+      const { match_id, round_no, is_correct, damage } = payload;
+      if (!isUuid(match_id) || state.matchBySocket.get(socket.id) !== match_id) return;
+      if (!Number.isInteger(round_no) || round_no < 1 || round_no > 30 || typeof is_correct !== 'boolean') return;
+      if (!Number.isInteger(damage) || damage < 0 || damage > maxPreviewDamage || (!is_correct && damage)) return;
+      socket.to(matchRoom(match_id)).emit('turn_preview', { match_id, user_id: userId, round_no, is_correct, damage });
     });
 
     handle('submit_answer', async payload => {

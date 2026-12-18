@@ -91,7 +91,7 @@
     }
   }
 
-  function use() {
+  async function use() {
     const state = match();
     const io = socket();
     if (busy || !current || !state?.id || battle()?.pDone || battle()?.answerPending || battle()?.over) return;
@@ -102,6 +102,13 @@
     busy = true;
     const round = current.round_no;
     const question = current;
+    // The screen can be a moment ahead of the server's saves; the skill needs the earlier rounds saved first.
+    if (typeof roundOpenOnServer === 'function') await roundOpenOnServer(state.id, round);
+    if (match()?.id !== state.id || current !== question || battle()?.over
+        || battle()?.myAnswer?.round === round) {
+      busy = false;
+      return;
+    }
     io.emit('use_pet_skill', { match_id: state.id, round_no: round }, reply => {
       busy = false;
       if (!reply?.ok) {
@@ -109,7 +116,8 @@
         return;
       }
       const used = reply.data;
-      state.pet_skills = [...(state.pet_skills || []).filter(entry => entry.user_id !== used.user_id),
+      const live = match()?.id === state.id ? match() : state;
+      live.pet_skills = [...(live.pet_skills || []).filter(entry => entry.user_id !== used.user_id),
         { user_id: used.user_id, round_no: used.round_no, skill: used.skill, hint: used.hint }];
       if (match()?.id !== state.id || current !== question) return;
       if (typeof audioSettings !== 'undefined' && audioSettings?.battle && typeof playAdvancedSound === 'function') {

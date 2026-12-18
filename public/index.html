@@ -4510,11 +4510,13 @@
     const opponent = match.players.find(player => player.user_id !== B.myUserId);
     B.my = me.hp;
     B.op = opponent.hp;
-    // A hit already shown on this screen but not yet in the server's copy stays applied until the server catches up.
-    const predicted = B.predicted;
-    if (predicted && match.status === 'ACTIVE'
-        && !match.turns?.some(turn => turn.round_no === predicted.round && turn.user_id === B.myUserId)) {
-      B.op = Math.max(0, B.op - predicted.damage);
+    // Hits already shown on this screen but not yet in the server's copy stay applied until the server catches up.
+    if (match.status === 'ACTIVE') {
+      for (const hit of B.shownTurns.values()) {
+        if (match.turns?.some(turn => turn.round_no === hit.round && turn.user_id === hit.userId)) continue;
+        if (hit.userId === B.myUserId) B.op = Math.max(0, B.op - hit.damage);
+        else B.my = Math.max(0, B.my - hit.damage);
+      }
     }
     B.myMax = me.max_hp;
     B.opMax = opponent.max_hp;
@@ -4529,34 +4531,41 @@
     Object.assign(B, {
       subject: match.subject_id, myUserId: userId, list: match.rounds, qi: (match.current_round_no || 1) - 1,
       combo: 0, maxCombo: 0, userCorrectCount: 0, isBot: opponent.isBot, over: false,
-      isCasual: match.mode !== 'RANKED', isFriendMatch: match.mode === 'CASUAL', pendingTurns: [], predicted: null
+      isCasual: match.mode !== 'RANKED', isFriendMatch: match.mode === 'CASUAL', pendingTurns: [],
+      // Answers shown on this screen before the server saved them, by 'round:user'.
+      shownTurns: new Map(), pendingPreviews: [], myAnswer: null, locked: false
     });
     window.BattleReactions?.start(liveSocket, match.id, userId, B.isBot);
-    const resolvedTurns = new Set();
+    const resolvedTurns = new Set((match.turns || []).map(turn => turn.round_no + ':' + turn.user_id));
     B.onTurnResolved = event => {
       if (event.match?.id !== currentLiveMatch?.id || B.over) return;
       if (event.round_no > B.qi) {
         B.pendingTurns.push(event);
         return;
       }
-      if (event.round_no < B.qi) return;
       const key = event.round_no + ':' + event.user_id;
       if (resolvedTurns.has(key)) return;
       resolvedTurns.add(key);
-      currentLiveMatch = event.match;
+      // Replies and broadcasts can arrive out of order: never go back to an older copy of the match.
+      if (event.match.status !== 'ACTIVE' || event.match.turns.length >= currentLiveMatch.turns.length) {
+        currentLiveMatch = event.match;
+      }
       const isMine = event.user_id === B.myUserId;
+      // The screen may already be on the next round (see roundCheck); then only the score is updated.
+      const isCurrentRound = event.round_no === B.qi;
       if (isMine) {
-        B.pDone = true;
-        document.getElementById('b-retry-answer')?.remove();
-        markArenaAnswer(B.myAnswer?.round === event.round_no ? B.myAnswer.answer : null, event.is_correct, null);
+        if (isCurrentRound) {
+          B.pDone = true;
+          document.getElementById('b-retry-answer')?.remove();
+          markArenaAnswer(B.myAnswer?.round === event.round_no ? B.myAnswer.answer : null, event.is_correct, null);
+        }
         B.combo = event.is_correct ? B.combo + 1 : 0;
         B.userCorrectCount += Number(event.is_correct);
         B.maxCombo = Math.max(B.maxCombo, B.combo);
-      } else B.bDone = true;
+      } else if (isCurrentRound) B.bDone = true;
 
-      // My hit may already have played on this screen (predicted when graded locally): don't play it twice.
-      const alreadyShown = isMine && B.predicted?.round === event.round_no;
-      if (isMine && B.predicted?.round === event.round_no) B.predicted = null;
+      // This hit may already have played on this screen (graded locally, or previewed): don't play it twice.
+      const alreadyShown = B.shownTurns.has(key);
       if (event.damage > 0 && !alreadyShown) {
         anim(isMine ? 'my-pet' : 'op-pet', isMine ? 'do-lunge' : 'do-lungeL');
         anim(isMine ? 'op-pet' : 'my-pet', 'do-shake');
@@ -4564,14 +4573,36 @@
         if (audioSettings.battle) playAdvancedSound('sfx-slash');
       }
       const status = document.getElementById('b-bot-status');
-      if (status) {
+      if (status && isCurrentRound) {
         status.textContent = event.is_correct
           ? (isMine ? 'Đánh trúng' : 'Bị đánh trúng') + ' (-' + event.damage + ' HP)'
           : isMine ? 'Chọn chưa đúng' : 'Đối thủ chọn chưa đúng';
       }
-      setBattleHealth(event.match);
-      if (event.match.status !== 'ACTIVE') checkEnd();
+      setBattleHealth(currentLiveMatch);
+      if (currentLiveMatch.status !== 'ACTIVE') checkEnd();
       else roundCheck();
+    };
+    // The opponent's answer, passed on by the server before it is saved: play the hit now, keep score later.
+    B.onTurnPreview = preview => {
+      if (preview?.match_id !== currentLiveMatch?.id || B.over || preview.user_id === B.myUserId) return;
+      const key = preview.round_no + ':' + preview.user_id;
+      if (resolvedTurns.has(key) || B.shownTurns.has(key) || preview.round_no < B.qi) return;
+      if (preview.round_no > B.qi) {
+        B.pendingPreviews.push(preview);
+        return;
+      }
+      B.shownTurns.set(key, { round: preview.round_no, userId: preview.user_id, damage: preview.damage });
+      if (preview.damage > 0) {
+        B.my = Math.max(0, B.my - preview.damage);
+        updHp();
+        anim('op-pet', 'do-lungeL');
+        anim('my-pet', 'do-shake');
+        popFloat('my-float', '-' + preview.damage);
+        if (audioSettings.battle) playAdvancedSound('sfx-slash');
+      }
+      const status = document.getElementById('b-bot-status');
+      if (status) status.textContent = preview.is_correct ? 'Bị đánh trúng (-' + preview.damage + ' HP)' : 'Đối thủ chọn chưa đúng';
+      roundCheck();
     };
     B.onMatchEnded = ({ match: finished }) => {
       if (!finished || finished.id !== currentLiveMatch?.id || B.over) return;
@@ -4597,6 +4628,7 @@
     };
     if (liveSocket) {
       liveSocket.on('turn_resolved', B.onTurnResolved);
+      liveSocket.on('turn_preview', B.onTurnPreview);
       liveSocket.on('match_ended', B.onMatchEnded);
       liveSocket.on('connect', B.onSocketReconnect);
       liveSocket.on('opponent_connection', B.onOpponentConnection);
@@ -4629,6 +4661,7 @@
     clearTimeout(B.roundTransition);
     clearTimeout(B.overdueCheck);
     if (B.onTurnResolved) liveSocket?.off('turn_resolved', B.onTurnResolved);
+    if (B.onTurnPreview) liveSocket?.off('turn_preview', B.onTurnPreview);
     if (B.onMatchEnded) liveSocket?.off('match_ended', B.onMatchEnded);
     if (B.onSocketReconnect) liveSocket?.off('connect', B.onSocketReconnect);
     if (B.onOpponentConnection) liveSocket?.off('opponent_connection', B.onOpponentConnection);
@@ -4645,7 +4678,6 @@
       return;
     }
     for (const turn of match.turns) {
-      if (turn.round_no < B.qi) continue;
       B.onTurnResolved({
         match, user_id: turn.user_id, round_no: turn.round_no,
         is_correct: turn.is_correct, damage: turn.damage, is_critical: false
@@ -5005,6 +5037,9 @@
     const pending = B.pendingTurns.filter(event => event.round_no === q.round_no);
     B.pendingTurns = B.pendingTurns.filter(event => event.round_no > q.round_no);
     pending.forEach(B.onTurnResolved);
+    const previews = B.pendingPreviews.filter(preview => preview.round_no === q.round_no);
+    B.pendingPreviews = B.pendingPreviews.filter(preview => preview.round_no > q.round_no);
+    previews.forEach(B.onTurnPreview);
     if (B.pDone && B.bDone) roundCheck();
   }
 
@@ -5085,11 +5120,15 @@
   // when answered within the fast window and no pet skill helped this round (DB: v1_arena_base_damage 12,
   // v1_arena_fast_bonus 3, v1_arena_fast_answer_seconds 5). The server's reply then sets the true HP.
   const ARENA_HIT = { base: 12, fastBonus: 3, fastSeconds: 5 };
-  function predictMyHit(round) {
+  function predictMyTurn(round, isCorrect, answerMs) {
     const helped = (currentLiveMatch?.pet_skills || []).some(used => used.user_id === B.myUserId && used.round_no === round);
-    const fast = (Date.now() - B.t0) / 1000 <= ARENA_HIT.fastSeconds && !helped;
-    const damage = ARENA_HIT.base + (fast ? ARENA_HIT.fastBonus : 0);
-    B.predicted = { round, damage };
+    const fast = answerMs / 1000 <= ARENA_HIT.fastSeconds && !helped;
+    const damage = isCorrect ? ARENA_HIT.base + (fast ? ARENA_HIT.fastBonus : 0) : 0;
+    B.shownTurns.set(round + ':' + B.myUserId, { round, userId: B.myUserId, damage });
+    if (liveSocket?.connected) {
+      liveSocket.emit('turn_preview', { match_id: currentLiveMatch.id, round_no: round, is_correct: isCorrect, damage });
+    }
+    if (!damage) return;
     B.op = Math.max(0, B.op - damage);
     updHp();
     anim('my-pet', 'do-lunge');
@@ -5099,23 +5138,29 @@
   }
 
   function playerAnswer(answer) {
-    if (B.pDone || B.answerPending || B.over || !currentLiveMatch?.id) return;
+    if (B.pDone || B.answerPending || B.over || !currentLiveMatch?.id || B.myAnswer?.round === B.qi) return;
+    // A knockout is already on screen: the match is being closed, a later answer would not count.
+    if (B.my <= 0 || B.op <= 0) return;
     window.PetSkill?.lock();
     const matchId = currentLiveMatch.id;
     const round = B.qi;
     B.myAnswer = { round, answer };
     const token = localStorage.getItem('tok_token');
-    const body = JSON.stringify({ round_no: round, ...answer });
-    const active = () => currentLiveMatch?.id === matchId && B.qi === round && !B.over;
+    // Timed on this screen, so waiting for the network never costs the fast-answer bonus.
+    const answerMs = Math.max(0, Math.min(60000, Date.now() - B.t0));
+    const body = JSON.stringify({ round_no: round, answer_ms: answerMs, ...answer });
+    const ongoing = () => currentLiveMatch?.id === matchId && !B.over;
+    const active = () => ongoing() && B.qi === round;
+    const saved = () => currentLiveMatch.turns.some(turn => turn.round_no === round && turn.user_id === B.myUserId);
     const status = document.getElementById('b-bot-status');
     // Grade in the browser from the round's key: right/wrong (or, on a timeout, the correct answer) shows at once.
-    // HP and damage still follow the server's reply.
+    // The hit also goes to the opponent's screen at once; the server's reply then confirms both.
     const question = B.list.find(item => item.round_no === round);
     if (question?.key && window.LocalGrade) {
       const localCorrect = window.LocalGrade.isCorrect(question.type, window.LocalGrade.arenaExpected(question), answer);
       markArenaAnswer(answer, localCorrect, question.key);
       clearInterval(B.tick);
-      if (localCorrect) predictMyHit(round);
+      predictMyTurn(round, localCorrect, answerMs);
       if (status && !B.bDone) status.textContent = localCorrect ? 'Chính xác! Đang tung đòn…' : (answer.response?.kind === 'TIMEOUT' ? 'Hết giờ' : 'Chưa đúng');
     }
 
@@ -5133,32 +5178,40 @@
           });
           return await response.json();
         } catch (error) {
-          if (tries >= 3 || !active()) throw new Error('Mạng chậm, chưa gửi được câu trả lời.');
+          if (tries >= 3 || !ongoing()) throw new Error('Mạng chậm, chưa gửi được câu trả lời.');
         } finally {
           clearTimeout(timer);
         }
       }
     }
 
+    let sending = false;
+    let failures = 0;
     async function send() {
-      if (!active() || B.pDone || B.answerPending) return;
-      B.answerPending = true;
-      document.getElementById('b-retry-answer')?.remove();
+      if (!ongoing() || saved() || sending) return;
+      sending = true;
+      if (active()) {
+        B.answerPending = true;
+        document.getElementById('b-retry-answer')?.remove();
+      }
       try {
+        await roundOpenOnServer(matchId, round);
+        if (!ongoing() || saved()) return;
         const result = await postTurn();
         if (!result.success) throw new Error(result.error?.message || 'Không gửi được câu trả lời.');
-        if (active()) {
-          markArenaAnswer(answer, result.data.is_correct, result.data.feedback);
-          B.onTurnResolved(result.data);
-        }
+        if (active()) markArenaAnswer(answer, result.data.is_correct, result.data.feedback);
+        if (ongoing()) B.onTurnResolved(result.data);
       } catch (error) {
-        if (!active() || B.pDone) return;
+        if (!ongoing() || saved()) return;
         // The match may have ended or moved on meanwhile (opponent left, round timed out): sync before offering a retry.
         try {
           const latest = await fetchBattleState(matchId);
-          if (active()) syncBattleFromServer(latest);
-          if (!active() || B.pDone) return;
+          if (ongoing()) syncBattleFromServer(latest);
+          if (!ongoing() || saved()) return;
         } catch {}
+        // Keep trying on its own: the screen may have moved on to the next round, where there is no retry button.
+        if (++failures <= 5) setTimeout(send, 2000);
+        if (!active()) return;
         if (status) status.textContent = error.message;
         const retry = document.createElement('button');
         retry.id = 'b-retry-answer';
@@ -5168,20 +5221,47 @@
         retry.onclick = send;
         document.getElementById('b-options').after(retry);
       } finally {
+        sending = false;
         if (active()) B.answerPending = false;
       }
     }
     send();
+    roundCheck();
   }
 
+  // The server takes a round's answers only after both answers of every earlier round are saved. When this screen
+  // is ahead of those saves, wait here (and ask for the match again if a broadcast was missed).
+  async function roundOpenOnServer(matchId, round) {
+    let checkAt = Date.now() + 6000;
+    while (currentLiveMatch?.id === matchId && !B.over
+        && currentLiveMatch.turns.filter(turn => turn.round_no < round).length < (round - 1) * 2) {
+      await new Promise(resolve => setTimeout(resolve, 50));
+      if (Date.now() < checkAt) continue;
+      checkAt = Date.now() + 6000;
+      try { syncBattleFromServer(await fetchBattleState(matchId)); } catch {}
+    }
+  }
+
+  // Both answers are on this screen: go on after a moment to read the result, without waiting for the saves.
+  // The last round and a knockout wait for the server, which decides how the match ends.
   function roundCheck() {
-    if (B.pDone && B.bDone && !B.over && !B.locked) {
+    const shown = mine => [...B.shownTurns.values()].some(turn => turn.round === B.qi && (turn.userId === B.myUserId) === mine);
+    const mineIn = B.pDone || shown(true);
+    const theirsIn = B.bDone || shown(false);
+    const settled = B.pDone && B.bDone;
+    const knockout = B.my <= 0 || B.op <= 0;
+    const canRunAhead = B.qi < B.list.length && !knockout;
+    if (!B.over && !settled && (knockout || (mineIn && theirsIn && !canRunAhead))) {
+      const status = document.getElementById('b-bot-status');
+      if (status) status.textContent = knockout ? 'Đòn kết liễu! Đang chốt kết quả…' : 'Đang chốt kết quả…';
+    }
+    if (mineIn && theirsIn && (settled || canRunAhead) && !B.over && !B.locked) {
       B.locked = true;
       clearInterval(B.tick);
       const matchId = currentLiveMatch?.id;
       B.roundTransition = setTimeout(() => {
         if (!B.over && currentLiveMatch?.id === matchId) nextRound();
-      }, 600);
+      }, 1000);
     }
   }
 

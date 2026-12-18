@@ -269,9 +269,23 @@ test('HTTP and Socket.IO reject shield without a turn, and publish legitimate fi
         'SELECT count(*)::int AS turns FROM match_answers WHERE match_id = $1', [matchId]
       ), { turns: 0 });
 
+      // A preview reaches the opponent only, with nothing saved; a malformed one is dropped.
+      const ownPreviews = track(firstClient, 'turn_preview');
+      const opponentPreviews = track(secondClient, 'turn_preview');
+      const previewNotice = nextEvent(secondClient, 'turn_preview');
+      firstClient.emit('turn_preview', { match_id: matchId, round_no: 1, is_correct: true, damage: 500 });
+      firstClient.emit('turn_preview', { match_id: matchId, round_no: 1, is_correct: true, damage: 15 });
+      assert.deepEqual(await previewNotice,
+        { match_id: matchId, user_id: first.id, round_no: 1, is_correct: true, damage: 15 });
+      assert.equal(opponentPreviews.length, 1);
+      assert.deepEqual(ownPreviews, []);
+      rejected(await request('/' + matchId + '/turn', firstToken, {
+        round_no: 1, selected_option_position: 2, answer_ms: -1
+      }), /Thời gian trả lời/);
+
       const firstTurnNotice = nextEvent(secondClient, 'turn_resolved');
       const firstAnswer = successful(await request('/' + matchId + '/turn', firstToken, {
-        round_no: 1, selected_option_position: 2
+        round_no: 1, selected_option_position: 2, answer_ms: 6200
       }));
       const resolved = await firstTurnNotice;
       const timing = await tx.queryOne(
@@ -279,8 +293,9 @@ test('HTTP and Socket.IO reject shield without a turn, and publish legitimate fi
           + ' v1_arena_fast_bonus() AS bonus, v1_arena_fast_answer_seconds() AS fast_seconds'
       );
       assert.equal(firstAnswer.is_correct, true);
-      const expectedDamage = firstAnswer.match.turns[0].response_seconds <= timing.fast_seconds
-        ? timing.base_damage + timing.bonus : timing.base_damage;
+      // Timed by the player's screen (6.2 s), not by when the request arrived: no fast bonus.
+      assert.equal(firstAnswer.match.turns[0].response_seconds, 6.2);
+      const expectedDamage = timing.base_damage;
       assert.equal(firstAnswer.damage, expectedDamage);
       assert.equal(resolved.damage, firstAnswer.damage);
       assert.equal(resolved.match.players.find(player => player.user_id === second.id).hp, timing.hp - expectedDamage);

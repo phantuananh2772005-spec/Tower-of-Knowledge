@@ -51,8 +51,9 @@ function validateTurnResponse(response) {
 
 function validateTurn(body) {
   const answerFields = ['selected_option_position', 'submitted_text', 'response'];
-  expectKeys(body, ['round_no'], answerFields);
+  expectKeys(body, ['round_no'], [...answerFields, 'answer_ms']);
   expectRound(body.round_no);
+  if (Object.hasOwn(body, 'answer_ms') && !Number.isInteger(body.answer_ms)) throw new Error('Thời gian trả lời không hợp lệ.');
   const provided = answerFields.filter(field => Object.hasOwn(body, field));
   if (provided.length !== 1) throw new Error('Mỗi lượt chỉ được gửi một dạng câu trả lời.');
 
