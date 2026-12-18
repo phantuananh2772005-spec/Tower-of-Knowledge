@@ -7,6 +7,8 @@ const { formatPet } = petService;
 const { answerFeedback, correctAnswer, gradeQuestion, pairMatches, presentQuestionWithKey } = require('./study-questions');
 const { mutateCoinsInTransaction } = require('./wallet.service');
 const { recordQuestionAnswer } = require('./question-stats');
+const { createHmac, timingSafeEqual } = require('node:crypto');
+const ArenaBot = require('../public/js/arena-bot');
 
 const MAX_ROUNDS = 30;
 const DEFAULT_ROUNDS = 10;
@@ -213,13 +215,18 @@ function getMatchState(matchId, participantId) {
 }
 
 function createArenaService({ selectRoundQuestions = selectActiveQuestions } = {}) {
-  async function createMatch(player1Id, player2Id, subjectId, mode = 'PRACTICE', roundCount = DEFAULT_ROUNDS) {
+  async function createMatch(player1Id, player2Id, subjectId, mode = 'PRACTICE', roundCount = DEFAULT_ROUNDS, options = {}) {
     requireUuid(player1Id, 'Không tìm thấy người chơi thứ nhất.');
     requireUuid(player2Id, 'Không tìm thấy người chơi thứ hai.');
     requireUuid(subjectId, 'Môn thi đấu không hợp lệ.');
     if (player1Id.toLowerCase() === player2Id.toLowerCase()) throw new Error('Trận đấu cần hai người chơi khác nhau.');
     if (!MODES.includes(mode)) throw new Error('Chế độ đấu không hợp lệ.');
     const wanted = normalizeRoundCount(mode, roundCount);
+    const botVariant = options.botVariant ?? null;
+    if (botVariant !== null && (mode !== 'PRACTICE' || !ArenaBot.VARIANTS[botVariant])) {
+      throw new Error('Kiểu đấu với Bot không hợp lệ.');
+    }
+    const initialHp = (botVariant && ArenaBot.VARIANTS[botVariant].hp) || hpForRounds(wanted);
 
     return db.transaction(async tx => {
       const subject = await tx.queryOne("SELECT id FROM subjects WHERE id = $1 AND status = 'ACTIVE' FOR SHARE", [subjectId]);
@@ -236,7 +243,7 @@ function createArenaService({ selectRoundQuestions = selectActiveQuestions } = {
       const match = await tx.queryOne(
         'INSERT INTO matches (subject_id, mode, status, started_at, round_count, initial_hp)'
           + " VALUES ($1, $2, 'ACTIVE', clock_timestamp(), $3, $4) RETURNING " + matchColumns,
-        [subject.id, mode, rounds, hpForRounds(wanted)]
+        [subject.id, mode, rounds, initialHp]
       );
       const participants = await lockedUsers(tx, [player1Id, player2Id]);
       if (participants.length !== 2 || participants.some(player => player.disabled_at)) {
@@ -251,7 +258,8 @@ function createArenaService({ selectRoundQuestions = selectActiveQuestions } = {
       );
 
       for (const [index, questionId] of selected.entries()) await openRound(tx, match, questionId, index + 1);
-      return matchState(tx, match);
+      const state = await matchState(tx, match);
+      return botVariant ? { ...state, local_bot: practiceTicket(match.id, botVariant) } : state;
     });
   }
   return { createMatch };
@@ -518,8 +526,15 @@ function usePetSkill(matchId, userId, roundNo) {
     }
     if (used) throw new Error('Thú cưng đã dùng kỹ năng trong trận này rồi.');
     if (match.status !== 'ACTIVE') throw new Error('Trận đấu đã kết thúc.');
-    await precedingTurns(tx, match.id, roundNo);
-    if (await existingTurn(tx, match.id, roundNo, player.slot)) throw new Error('Bạn đã trả lời câu này rồi.');
+    // A match against the bot played on the player's screen saves no answer until it ends.
+    const localPractice = match.mode === 'PRACTICE'
+      && !(await tx.queryOne('SELECT 1 AS any FROM match_answers WHERE match_id = $1 LIMIT 1', [match.id]));
+    if (!localPractice) {
+      await precedingTurns(tx, match.id, roundNo);
+      if (await existingTurn(tx, match.id, roundNo, player.slot)) throw new Error('Bạn đã trả lời câu này rồi.');
+    } else if (roundNo > (await tx.queryOne('SELECT count(*)::int AS n FROM match_rounds WHERE match_id = $1', [match.id])).n) {
+      throw new Error('Không tìm thấy câu hỏi này trong trận.');
+    }
     const pet = await tx.queryOne(
       'SELECT p.id, p.name FROM users u JOIN pets p ON p.id = u.equipped_pet_id WHERE u.id = $1', [player.user_id]
     );
@@ -534,6 +549,125 @@ function usePetSkill(matchId, userId, roundNo) {
       [match.id, player.slot, roundNo, pet.id, help.skill, help.hint]
     );
     return { match_id: match.id, user_id: player.user_id, round_no: roundNo, ...help, pet_name: pet.name, energy, replayed: false };
+  });
+}
+
+// ---- Local practice matches (against the bot, played on the player's screen) ----
+// The server hands out a ticket when the match is created: the bot variant, a seed for the bot's moves and a
+// signature. Nothing is sent during the match; at the end the player sends every answer at once and the server
+// replays the match with the same bot moves, so HP, hits and the winner come out exactly as on the screen.
+const ticketSecret = () => process.env.JWT_SECRET || 'local-practice';
+const ticketDigest = (label, matchId, variantId) =>
+  createHmac('sha256', ticketSecret()).update(label + ':' + String(matchId).toLowerCase() + ':' + variantId).digest();
+
+function practiceTicket(matchId, variantId) {
+  const v = ArenaBot.variant(variantId);
+  return {
+    variant: v.id,
+    seed: ticketDigest('seed', matchId, v.id).readUInt32BE(0),
+    token: ticketDigest('ticket', matchId, v.id).subarray(0, 16).toString('hex'),
+    time_scale: v.timeScale
+  };
+}
+
+function checkTicket(matchId, variantId, token) {
+  if (!ArenaBot.VARIANTS[variantId] || typeof token !== 'string' || !/^[0-9a-f]{32}$/.test(token)) return false;
+  const expected = ticketDigest('ticket', matchId, variantId).subarray(0, 16);
+  return timingSafeEqual(expected, Buffer.from(token, 'hex'));
+}
+
+// How much of the replayed match must have passed in real time (tests set factor to 0).
+const localPracticePace = { factor: 0.8, slackMs: 5000 };
+const LOCAL_TURN_FIELDS = new Set(['round_no', 'selected_option_position', 'submitted_text', 'response', 'answer_ms']);
+
+function settleLocalPractice(matchId, userId, input) {
+  const { variant: variantId, token, turns, surrender = false } = input || {};
+  if (!Array.isArray(turns) || turns.length > MAX_ROUNDS || typeof surrender !== 'boolean') {
+    throw new Error('Kết quả trận đấu không hợp lệ.');
+  }
+  return withMatchLock(matchId, async (tx, match) => {
+    const human = await requirePlayer(tx, match.id, userId);
+    if (match.mode !== 'PRACTICE' || human.role === 'SYSTEM') throw new Error('Chỉ trận đấu với Bot mới gửi kết quả theo cách này.');
+    if (!checkTicket(match.id, variantId, token)) throw new Error('Vé trận đấu với Bot không hợp lệ.');
+    // Sent again after a lost reply: the match is already settled, hand back the same result.
+    if (match.status !== 'ACTIVE') return matchState(tx, match, userId);
+    const saved = await tx.queryOne('SELECT count(*)::int AS total FROM match_answers WHERE match_id = $1', [match.id]);
+    if (saved.total) throw new Error('Trận này đang được chấm theo từng lượt, không gửi cả trận được.');
+
+    const players = await playerStats(tx, match.id);
+    const bot = players.find(player => player.user_id !== human.user_id);
+    const rounds = await issuedRounds(tx, match.id);
+    const timing = await loadTurnRules(tx);
+    const helped = await tx.queryOne(
+      'SELECT round_no FROM match_pet_skills WHERE match_id = $1 AND slot = $2', [match.id, human.slot]
+    );
+    const next = ArenaBot.rng(practiceTicket(match.id, variantId).seed);
+    const { at } = await tx.queryOne('SELECT clock_timestamp() AS at');
+    const startedAt = new Date(match.started_at).getTime();
+
+    let humanHp = match.initial_hp;
+    let botHp = match.initial_hp;
+    let combo = 0;
+    let playedMs = 0;
+    const rows = [];
+    for (const question of rounds) {
+      if (humanHp <= 0 || botHp <= 0) break;
+      const turn = turns[question.round_no - 1];
+      if (!turn) {
+        if (surrender) break;
+        throw new Error('Thiếu câu trả lời hiệp ' + question.round_no + '.');
+      }
+      if (typeof turn !== 'object' || Object.keys(turn).some(name => !LOCAL_TURN_FIELDS.has(name))
+          || turn.round_no !== question.round_no || !Number.isInteger(turn.answer_ms)
+          || turn.answer_ms < 0 || turn.answer_ms > MAX_ANSWER_MS) {
+        throw new Error('Câu trả lời hiệp ' + question.round_no + ' không hợp lệ.');
+      }
+      const move = ArenaBot.turn({ variantId, next, type: question.type, stem: question.stem,
+        myHp: humanHp, botHp, userCombo: combo });
+      const { round_no, answer_ms, ...submission } = turn;
+      let graded;
+      try {
+        graded = gradeQuestion(question, Object.keys(submission).length ? submission : { response: { kind: 'TIMEOUT' } });
+      } catch {
+        // An answer that is not even on this question's board (old page, edited request) simply misses.
+        graded = { is_correct: false };
+      }
+      const limitMs = ArenaBot.roundMs(question.type, variantId) + ROUND_GRACE_SECONDS * 1000;
+      const correct = graded.is_correct && answer_ms <= limitMs;
+      const fast = answer_ms / 1000 <= timing.fast_seconds && helped?.round_no !== round_no;
+      const humanDamage = correct ? timing.damage + (fast ? timing.bonus : 0) : 0;
+      const botDamage = move.correct ? timing.damage + (move.ms / 1000 <= timing.fast_seconds ? timing.bonus : 0) : 0;
+      combo = correct ? combo + 1 : 0;
+      botHp -= humanDamage;
+      humanHp -= botDamage;
+      const roundMs = Math.max(answer_ms, move.ms);
+      rows.push({ question, slot: human.slot, correct, seconds: answer_ms / 1000, damage: humanDamage, offset: playedMs + answer_ms });
+      rows.push({ question, slot: bot.slot, correct: move.correct, seconds: move.ms / 1000, damage: botDamage, offset: playedMs + move.ms });
+      playedMs += roundMs + 1000;
+    }
+    // A whole match cannot be sent faster than it can be played (the bot's own thinking time alone sets a floor).
+    if (rows.length && at.getTime() - startedAt + localPracticePace.slackMs < (playedMs - 1000) * localPracticePace.factor) {
+      throw new Error('Trận đấu chưa thể kết thúc nhanh như vậy.');
+    }
+    for (const row of rows) {
+      const answeredAt = new Date(Math.min(at.getTime(), startedAt + row.offset));
+      await tx.execute(
+        'INSERT INTO match_answers (match_id, round_no, slot, is_correct, response_seconds, damage, answered_at)'
+          + ' VALUES ($1, $2, $3, $4, $5, $6, $7)',
+        [match.id, row.question.round_no, row.slot, row.correct, Math.round(row.seconds * 1000) / 1000, row.damage, answeredAt]
+      );
+      if (row.slot === human.slot) await recordQuestionAnswer(tx, human.user_id, row.question.id, row.correct);
+    }
+    const after = await playerStats(tx, match.id);
+    let finished;
+    if (surrender && humanHp > 0 && botHp > 0) {
+      finished = await finishMatch(tx, match, after, { winnerId: bot.user_id, reason: 'FORFEIT' });
+    } else {
+      const outcome = concludedOutcome(after, rounds.length);
+      if (!outcome) throw new Error('Trận đấu chưa kết thúc.');
+      finished = await finishMatch(tx, match, after, outcome);
+    }
+    return matchState(tx, finished, userId);
   });
 }
 
@@ -598,6 +732,9 @@ module.exports = {
   getMatchState,
   checkArenaPair,
   submitTurnAnswer,
+  settleLocalPractice,
+  practiceTicket,
+  localPracticePace,
   submitBotTurn,
   usePetSkill,
   petSkillHint,

@@ -4,6 +4,7 @@ const { verifySessionToken } = require('../middlewares/auth.middleware');
 const { assertCurrentSession } = require('../services/session-validity.service');
 const arenaService = require('../services/arena.service');
 const registerReactions = require('./match-reactions');
+const ArenaBot = require('../public/js/arena-bot');
 
 const arenaStates = new WeakMap();
 const botUsernames = ['bot_tapsu', 'bot_luky', 'bot_caothu'];
@@ -292,16 +293,17 @@ function matchNotice(match, userId, isCasual) {
   };
 }
 
-async function pairMatch(io, state, player1, player2, subjectId, mode, isCasual = false, roundCount = undefined) {
+async function pairMatch(io, state, player1, player2, subjectId, mode, isCasual = false, roundCount = undefined, options = {}) {
   const humans = [player1, player2].filter(player => player.socket);
   if (humans.some(player => !player.socket.connected || busyInMatch(io, state, player.userId))) {
     throw new Error('Một người chơi không còn sẵn sàng ghép trận.');
   }
   humans.forEach(player => state.pairing.add(player.userId));
   try {
-    const match = await arenaService.createMatch(player1.userId, player2.userId, subjectId, mode, roundCount);
+    const match = await arenaService.createMatch(player1.userId, player2.userId, subjectId, mode, roundCount, options);
+    // A match against the bot runs on the player's screen (match.local_bot): no room, no server-side bot.
     for (const player of humans) {
-      if (player.socket.connected) await joinMatchRoom(state, player.socket, match);
+      if (player.socket.connected && !match.local_bot) await joinMatchRoom(state, player.socket, match);
     }
     const departed = humans.find(player => !player.socket.connected);
     if (departed) {
@@ -313,7 +315,7 @@ async function pairMatch(io, state, player1, player2, subjectId, mode, isCasual 
       return;
     }
     for (const player of humans) player.socket.emit('match_found', matchNotice(match, player.userId, isCasual));
-    startBotJob(io, state, match);
+    if (!match.local_bot) startBotJob(io, state, match);
   } finally {
     humans.forEach(player => state.pairing.delete(player.userId));
   }
@@ -376,8 +378,10 @@ function initArenaSocket(io) {
       });
     }
 
-    handle('join_queue', async ({ subject_id, round_count }) => {
+    handle('join_queue', async ({ subject_id, round_count, bot_variant }) => {
       const subjectId = await verifySubject(subject_id);
+      // Newer pages say how they want to fight the bot if nobody is found; they then play that match locally.
+      const botVariant = typeof bot_variant === 'string' && ArenaBot.VARIANTS[bot_variant] ? bot_variant : null;
       const roundCount = arenaService.normalizeRoundCount('RANKED', round_count);
       if (!socket.connected || busyInMatch(io, state, userId)) throw new Error('Bạn đang có một trận đấu.');
       removeQueuedPlayer(state, userId);
@@ -404,7 +408,7 @@ function initArenaSocket(io) {
           const botId = await pickPracticeBot();
           if (state.queue.get(userId) !== entry || !socket.connected) return;
           removeQueuedPlayer(state, userId, socket.id);
-          await pairMatch(io, state, player, { userId: botId }, subjectId, 'PRACTICE', false, roundCount);
+          await pairMatch(io, state, player, { userId: botId }, subjectId, 'PRACTICE', false, roundCount, { botVariant });
         } catch (error) {
           if (state.queue.get(userId) === entry) removeQueuedPlayer(state, userId, socket.id);
           if (!state.queue.has(userId) && socket.connected && !busyInMatch(io, state, userId)) {

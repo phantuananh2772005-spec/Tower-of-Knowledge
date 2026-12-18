@@ -114,13 +114,15 @@ router.get('/bots', async (req, res) => {
 router.post('/create-match', authenticate, async (req, res) => {
   try {
     const body = req.body;
-    expectKeys(body, ['subject_id'], ['opponent_id', 'round_count']);
+    expectKeys(body, ['subject_id'], ['opponent_id', 'round_count', 'bot_variant']);
+    if (Object.hasOwn(body, 'bot_variant') && typeof body.bot_variant !== 'string') throw new Error('Kiểu đấu với Bot không hợp lệ.');
     if (!isUuid(body.subject_id) || (Object.hasOwn(body, 'opponent_id') && !isUuid(body.opponent_id))) {
       throw new Error('Mã môn học hoặc đối thủ không hợp lệ.');
     }
     const opponentId = body.opponent_id ?? (await listPracticeBots())[0]?.id;
     if (!opponentId) throw new Error('Chưa có đối thủ luyện tập.');
-    const match = await arena.createMatch(req.user.id, opponentId, body.subject_id, 'PRACTICE', body.round_count);
+    const match = await arena.createMatch(req.user.id, opponentId, body.subject_id, 'PRACTICE', body.round_count,
+      { botVariant: body.bot_variant ?? null });
     return res.apiSuccess(match, 201);
   } catch (error) {
     return res.apiError(error.message, 'CREATE_MATCH_FAILED', 400);
@@ -254,6 +256,24 @@ router.post('/:matchId/turn', authenticate, async (req, res) => {
     });
   } catch (error) {
     return res.apiError(error.message, 'SUBMIT_TURN_FAILED', 400);
+  }
+});
+
+// A match against the bot is played on the player's screen; its answers all arrive here once it ends.
+router.post('/:matchId/practice-result', authenticate, async (req, res) => {
+  try {
+    const body = req.body;
+    expectKeys(body, ['variant', 'token', 'turns'], ['surrender']);
+    if (!Array.isArray(body.turns)) throw new Error('Kết quả trận đấu không hợp lệ.');
+    body.turns.forEach(turn => {
+      // An unanswered round (closed by a knockout or a surrender) carries only its timing.
+      const { round_no, answer_ms, ...answer } = turn || {};
+      validateTurn(Object.keys(answer).length ? turn : { round_no, answer_ms, response: { kind: 'TIMEOUT' } });
+    });
+    const match = await arena.settleLocalPractice(req.params.matchId, req.user.id, body);
+    return res.apiSuccess(match);
+  } catch (error) {
+    return res.apiError(error.message, 'PRACTICE_RESULT_FAILED', 400);
   }
 });
 

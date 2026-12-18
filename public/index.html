@@ -209,6 +209,7 @@
   </style>
   <script src="/js/level-rules.js"></script>
 <script src="/js/arena-rules.js"></script>
+<script src="/js/arena-bot.js"></script>
   <script src="/js/account-state.js"></script>
   <script src="/js/inventory.js"></script>
   <script src="/js/pet-gear-frames.js"></script>
@@ -930,6 +931,8 @@
 <option value="20">20 câu</option>
 <option value="30">30 câu</option>
 </select>
+<label for="lobby-bot-variant" title="Sau 15 giây không có người, bạn đấu với Bot theo kiểu này (không tính điểm hạng)">Không có người thì đấu Bot</label>
+<select class="text-xs font-semibold bg-[var(--background)] border border-[var(--border)] rounded-xl px-3 py-2 cursor-pointer" id="lobby-bot-variant" data-bot-variant-select onchange="setBotVariant(this.value)"></select>
 </div><div class="grid grid-cols-2 gap-3 max-w-sm mx-auto text-xs shrink-0 arena-garden-ranks">
 <div class="rounded-xl border border-[var(--border)] p-3 space-y-1">
 <p class="text-[10px] uppercase tracking-wider text-[var(--muted-foreground)] font-semibold">Hạng môn</p>
@@ -1058,7 +1061,9 @@
               <option value="25">25 câu</option>
               <option value="30">30 câu</option>
             </select>
+            <select id="casual-bot-variant" data-bot-variant-select onchange="setBotVariant(this.value)" title="Kiểu đấu khi đấu với Bot" aria-label="Kiểu đấu với Bot" class="text-xs font-semibold bg-[var(--background)] border border-[var(--border)] rounded-xl px-3 py-2 cursor-pointer"></select>
           </div>
+          <p id="casual-bot-variant-hint" class="text-[11px] text-center text-[var(--muted-foreground)] -mt-1" aria-live="polite"></p>
 
           <!-- Nút hành động -->
           <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-1 shrink-0">
@@ -4351,6 +4356,12 @@
 
   async function executeSurrender() {
     closeSurrenderModal();
+    if (B.local && !B.over) {
+      clearInterval(B.tick);
+      clearTimeout(B.botTimer);
+      await settleLocalMatch(true);
+      return;
+    }
     clearBattleTimers();
     if (currentLiveMatch && currentLiveMatch.id) {
       const mId = currentLiveMatch.id;
@@ -4369,6 +4380,36 @@
     }
     checkEnd();
   }
+
+  // Kiểu đấu với Bot (Cân sức, Tập sự, Cao thủ, Tốc chiến, Đột tử): dùng cho đấu tập và khi tìm trận không có người.
+  function currentBotVariant() {
+    const saved = localStorage.getItem('tok-bot-variant');
+    return window.ArenaBot?.VARIANTS[saved] ? saved : (window.ArenaBot?.DEFAULT_VARIANT || 'normal');
+  }
+  function setBotVariant(value) {
+    if (!window.ArenaBot?.VARIANTS[value]) return;
+    localStorage.setItem('tok-bot-variant', value);
+    renderBotVariantPickers();
+  }
+  function renderBotVariantPickers() {
+    if (!window.ArenaBot) return;
+    const chosen = currentBotVariant();
+    document.querySelectorAll('[data-bot-variant-select]').forEach(select => {
+      if (!select.options.length) {
+        for (const v of Object.values(ArenaBot.VARIANTS)) {
+          const option = document.createElement('option');
+          option.value = v.id;
+          option.textContent = v.icon + ' ' + v.name;
+          option.title = v.hint;
+          select.appendChild(option);
+        }
+      }
+      select.value = chosen;
+    });
+    const hint = document.getElementById('casual-bot-variant-hint');
+    if (hint) hint.textContent = 'Đấu Bot · ' + ArenaBot.variant(chosen).name + ': ' + ArenaBot.variant(chosen).hint;
+  }
+  setTimeout(renderBotVariantPickers, 0);
 
   // Khởi tạo và quản lý tìm trận 1v1
   let pendingRankedMatchHandler = null;
@@ -4401,7 +4442,7 @@
       } else if (matchmakingSeconds <= 9 && statusEl) {
         statusEl.textContent = `Đang mở rộng phạm vi tìm kiếm người chơi (${leftSec}s)...`;
       } else if (matchmakingSeconds <= 14 && statusEl) {
-        statusEl.textContent = `Chuẩn bị kích hoạt Đấu Sĩ Thần Bí (Bot AI) sau ${leftSec}s...`;
+        statusEl.textContent = `Chưa có người, sẽ đấu Bot (${ArenaBot.variant(currentBotVariant()).name}) sau ${leftSec}s...`;
       }
     }, 1000);
 
@@ -4422,7 +4463,7 @@
       liveSocket.off('queue_waiting');
 
       const joinQueue = () => {
-        liveSocket.emit('join_queue', { subject_id: subjectId, round_count: selectedRoundCount('lobby-rounds') });
+        liveSocket.emit('join_queue', { subject_id: subjectId, round_count: selectedRoundCount('lobby-rounds'), bot_variant: currentBotVariant() });
       };
 
       if (liveSocket.connected) {
@@ -4531,8 +4572,9 @@
         const opponentPlayer = matchData.players.find(player => player.user_id === opponent.id);
         opTier.innerHTML = arenaRankBadge(opponentPlayer?.rating_points, 20);
       } else {
+        const botKind = matchData?.local_bot && window.ArenaBot ? ArenaBot.variant(matchData.local_bot.variant) : null;
         opTier.textContent = (matchData?.mode === 'PRACTICE' || opponent.isBot)
-          ? 'Đấu tập · Không tính điểm hạng'
+          ? (botKind ? 'Đấu Bot · ' + botKind.icon + ' ' + botKind.name : 'Đấu tập · Không tính điểm hạng')
           : (opponent.tier || '');
       }
     }
@@ -4592,7 +4634,11 @@
       combo: 0, maxCombo: 0, userCorrectCount: 0, isBot: opponent.isBot, over: false,
       isCasual: match.mode !== 'RANKED', isFriendMatch: match.mode === 'CASUAL', pendingTurns: [],
       // Answers shown on this screen before the server saved them, by 'round:user'.
-      shownTurns: new Map(), pendingPreviews: [], myAnswer: null, locked: false
+      shownTurns: new Map(), pendingPreviews: [], myAnswer: null, locked: false,
+      // Against the bot the whole match runs on this screen; the server gets every answer once, at the end.
+      local: match.local_bot && window.ArenaBot && match.status === 'ACTIVE'
+        ? { ...match.local_bot, next: ArenaBot.rng(match.local_bot.seed), turns: [], botMove: null, settling: false }
+        : null
     });
     window.BattleReactions?.start(liveSocket, match.id, userId, B.isBot);
     const resolvedTurns = new Set((match.turns || []).map(turn => turn.round_no + ':' + turn.user_id));
@@ -4685,7 +4731,7 @@
         ? 'Đối thủ đã kết nối lại'
         : `Đối thủ mất kết nối · chờ ${event.grace_seconds || 15}s`;
     };
-    if (liveSocket) {
+    if (liveSocket && !B.local) {
       liveSocket.on('turn_resolved', B.onTurnResolved);
       liveSocket.on('turn_preview', B.onTurnPreview);
       liveSocket.on('match_ended', B.onMatchEnded);
@@ -4719,6 +4765,7 @@
     clearInterval(B.tick);
     clearTimeout(B.roundTransition);
     clearTimeout(B.overdueCheck);
+    clearTimeout(B.botTimer);
     if (B.onTurnResolved) liveSocket?.off('turn_resolved', B.onTurnResolved);
     if (B.onTurnPreview) liveSocket?.off('turn_preview', B.onTurnPreview);
     if (B.onMatchEnded) liveSocket?.off('match_ended', B.onMatchEnded);
@@ -5069,7 +5116,8 @@
     }
 
     // Thời gian hiệp đấu linh hoạt theo độ phức tạp dạng câu hỏi
-    const roundDurationMs = q.type === 'MATCHING' ? 18000 : (q.type === 'ORDERING' ? 16000 : (q.type === 'FILL_BLANK' ? 12000 : 10000));
+    const roundDurationMs = B.local ? ArenaBot.roundMs(q.type, B.local.variant)
+      : q.type === 'MATCHING' ? 18000 : (q.type === 'ORDERING' ? 16000 : (q.type === 'FILL_BLANK' ? 12000 : 10000));
     B.t0 = Date.now();
     const bar = document.getElementById('b-timer');
     clearInterval(B.tick);
@@ -5082,7 +5130,8 @@
       }
     }, 100);
     // Server closes an unanswered round 5s after its timer; check a little later in case the opponent froze.
-    scheduleOverdueCheck(roundDurationMs + 7000);
+    if (B.local) scheduleLocalBot(q);
+    else scheduleOverdueCheck(roundDurationMs + 7000);
 
     const botStatus = document.getElementById('b-bot-status');
     if (botStatus) {
@@ -5184,7 +5233,7 @@
     const fast = answerMs / 1000 <= ARENA_HIT.fastSeconds && !helped;
     const damage = isCorrect ? ARENA_HIT.base + (fast ? ARENA_HIT.fastBonus : 0) : 0;
     B.shownTurns.set(round + ':' + B.myUserId, { round, userId: B.myUserId, damage });
-    if (liveSocket?.connected) {
+    if (liveSocket?.connected && !B.local) {
       liveSocket.emit('turn_preview', { match_id: currentLiveMatch.id, round_no: round, is_correct: isCorrect, damage });
     }
     if (!damage) return;
@@ -5201,6 +5250,7 @@
     // A knockout is already on screen: the match is being closed, a later answer would not count.
     if (B.my <= 0 || B.op <= 0) return;
     window.PetSkill?.lock();
+    if (B.local) return localPlayerAnswer(answer);
     const matchId = currentLiveMatch.id;
     const round = B.qi;
     B.myAnswer = { round, answer };
@@ -5288,9 +5338,116 @@
     roundCheck();
   }
 
+  // ---- Đấu với Bot ngay trên máy: không chờ mạng trong trận, chỉ gửi kết quả một lần khi hết trận ----
+  function scheduleLocalBot(q) {
+    clearTimeout(B.botTimer);
+    if (B.bDone) return;
+    const move = ArenaBot.turn({
+      variantId: B.local.variant, next: B.local.next, type: q.type, stem: q.stem,
+      myHp: B.my, botHp: B.op, userCombo: B.combo
+    });
+    B.local.botMove = { round: q.round_no, ...move };
+    const status = document.getElementById('b-bot-status');
+    if (status && move.aggressive) status.textContent = '⚡ Bot đang dồn ép...';
+    const matchId = currentLiveMatch.id;
+    B.botTimer = setTimeout(() => {
+      if (B.over || currentLiveMatch?.id !== matchId || B.qi !== q.round_no || B.bDone) return;
+      B.bDone = true;
+      const fast = move.ms / 1000 <= ARENA_HIT.fastSeconds;
+      const damage = move.correct ? ARENA_HIT.base + (fast ? ARENA_HIT.fastBonus : 0) : 0;
+      B.shownTurns.set(q.round_no + ':bot', { round: q.round_no, userId: 'bot', damage });
+      if (damage) {
+        B.my = Math.max(0, B.my - damage);
+        updHp();
+        anim('op-pet', 'do-lungeL');
+        anim('my-pet', 'do-shake');
+        popFloat('my-float', '-' + damage);
+        if (audioSettings.battle) playAdvancedSound('sfx-slash');
+      }
+      if (status) status.textContent = move.correct ? 'Bị đánh trúng (-' + damage + ' HP)' : 'Đối thủ chọn chưa đúng';
+      // Knocked out before answering: this round is over for the player (the server replays it the same way).
+      if (B.my <= 0 && !B.pDone) localPlayerAnswer({ response: { kind: 'TIMEOUT' } });
+      else roundCheck();
+    }, move.ms);
+  }
+
+  function localPlayerAnswer(answer) {
+    const round = B.qi;
+    const question = B.list.find(item => item.round_no === round);
+    const answerMs = Math.max(0, Math.min(60000, Date.now() - B.t0));
+    B.myAnswer = { round, answer };
+    clearInterval(B.tick);
+    const correct = !!(question?.key && window.LocalGrade)
+      && window.LocalGrade.isCorrect(question.type, window.LocalGrade.arenaExpected(question), answer);
+    B.local.turns[round - 1] = { round_no: round, answer_ms: answerMs, ...answer };
+    markArenaAnswer(answer, correct, question?.key);
+    predictMyTurn(round, correct, answerMs);
+    B.pDone = true;
+    B.combo = correct ? B.combo + 1 : 0;
+    B.userCorrectCount += Number(correct);
+    B.maxCombo = Math.max(B.maxCombo, B.combo);
+    updHp();
+    const status = document.getElementById('b-bot-status');
+    if (status && !B.bDone) status.textContent = correct ? 'Chính xác! Chờ Bot ra đòn…' : (answer.response?.kind === 'TIMEOUT' ? 'Hết giờ' : 'Chưa đúng');
+    window.PetSkill?.lock();
+    roundCheck();
+  }
+
+  // Sends every answer of the match at once. The server replays the bot with the same seed and saves the result.
+  async function settleLocalMatch(surrender) {
+    const matchId = currentLiveMatch?.id;
+    if (!matchId || !B.local || B.local.settling || B.over) return;
+    B.local.settling = true;
+    const status = document.getElementById('b-bot-status');
+    if (status) status.textContent = surrender ? 'Đang ghi nhận đầu hàng…' : 'Đang lưu kết quả trận…';
+    document.getElementById('b-retry-answer')?.remove();
+    const body = JSON.stringify({
+      variant: B.local.variant, token: B.local.token, surrender,
+      turns: [...B.local.turns].map((turn, index) => turn || { round_no: index + 1, answer_ms: 0, response: { kind: 'TIMEOUT' } })
+    });
+    let lastError = null;
+    for (let attempt = 0; attempt < 4; attempt++) {
+      if (attempt) await new Promise(resolve => setTimeout(resolve, 800 * attempt));
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 12000);
+        const response = await fetch('/api/arena/' + matchId + '/practice-result', {
+          method: 'POST', signal: controller.signal,
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + localStorage.getItem('tok_token') },
+          body
+        }).finally(() => clearTimeout(timer));
+        const result = await response.json();
+        if (!result.success) {
+          lastError = new Error(result.error?.message || 'Không lưu được kết quả trận.');
+          if (response.status < 500) break;
+          continue;
+        }
+        if (currentLiveMatch?.id !== matchId || B.over) return;
+        currentLiveMatch = result.data;
+        B.local = null;
+        clearBattleTimers();
+        checkEnd();
+        return;
+      } catch (error) {
+        lastError = new Error('Mạng chậm, chưa lưu được kết quả trận.');
+      }
+    }
+    if (currentLiveMatch?.id !== matchId || B.over) return;
+    B.local.settling = false;
+    if (status) status.textContent = lastError.message;
+    const retry = document.createElement('button');
+    retry.id = 'b-retry-answer';
+    retry.type = 'button';
+    retry.className = 'mt-2 rounded-xl border border-[var(--border)] px-3 py-2 text-xs font-semibold';
+    retry.textContent = 'Gửi lại kết quả trận';
+    retry.onclick = () => settleLocalMatch(surrender);
+    document.getElementById('b-options').after(retry);
+  }
+
   // The server takes a round's answers only after both answers of every earlier round are saved. When this screen
   // is ahead of those saves, wait here (and ask for the match again if a broadcast was missed).
   async function roundOpenOnServer(matchId, round) {
+    if (B.local) return;
     let checkAt = Date.now() + 6000;
     while (currentLiveMatch?.id === matchId && !B.over
         && currentLiveMatch.turns.filter(turn => turn.round_no < round).length < (round - 1) * 2) {
@@ -5318,9 +5475,10 @@
       B.locked = true;
       clearInterval(B.tick);
       const matchId = currentLiveMatch?.id;
+      const localEnd = B.local && (knockout || B.qi >= B.list.length);
       B.roundTransition = setTimeout(() => {
-        if (!B.over && currentLiveMatch?.id === matchId) nextRound();
-      }, 1000);
+        if (!B.over && currentLiveMatch?.id === matchId) localEnd ? checkEnd() : nextRound();
+      }, localEnd ? 700 : 1000);
     }
   }
 
@@ -5331,6 +5489,10 @@
     if (battle.status === 'ACTIVE') {
       const endCandidate = B.my <= 0 || B.op <= 0 || (B.qi === B.list.length && B.pDone && B.bDone);
       if (!endCandidate || B.resolvingMatch === matchId) return;
+      if (B.local) {
+        await settleLocalMatch(false);
+        return;
+      }
       B.resolvingMatch = matchId;
       try {
         const token = localStorage.getItem('tok_token');
@@ -9287,7 +9449,7 @@
         const response = await fetch('/api/arena/create-match', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
-          body: JSON.stringify({ opponent_id: partner.id, subject_id: subject, round_count: selectedRoundCount('casual-rounds') })
+          body: JSON.stringify({ opponent_id: partner.id, subject_id: subject, round_count: selectedRoundCount('casual-rounds'), bot_variant: currentBotVariant() })
         });
         const result = await response.json();
         if (!result.success || !result.data) throw new Error(result.error?.message || 'Không thể bắt đầu trận.');

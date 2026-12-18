@@ -12,7 +12,7 @@ const arenaBots = [
 function idleImage(petId) {
   const entry = catalog.find(pet => pet.pet_id === petId && pet.role === 'bot' && pet.facing === 'left');
   const gif = entry?.states?.idle?.gif;
-  if (gif !== petId + '_idle.gif') throw new Error('Thiếu cấu hình ảnh chờ của Pet ' + petId + '.');
+  if (gif !== petId + '_idle.webp' && gif !== petId + '_idle.gif') throw new Error('Thiếu cấu hình ảnh chờ của Pet ' + petId + '.');
   const relativePath = 'assets/pets/' + petId + '/03_spritesheet/' + gif;
   const file = path.resolve(__dirname, '..', 'public', relativePath);
   if (!statSync(file, { throwIfNoEntry: false })?.isFile()) {
