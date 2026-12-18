@@ -1,7 +1,7 @@
 const db = require('../database/db');
 const { deriveUserLevel } = require('../core/rules/economy.rules');
 const { mutateCoinsInTransaction } = require('./wallet.service');
-const { hatFits, isRetired } = require('../config/pet-hats');
+const { hatFits } = require('../config/pet-hats');
 
 async function lockUser(tx, userId) {
   const user = await tx.queryOne(
@@ -24,13 +24,13 @@ async function readActiveAccessory(tx, accessoryId) {
     [accessoryId]
   );
   if (!accessory) throw new Error('Không tìm thấy phụ kiện.');
-  if (accessory.status !== 'ACTIVE' || isRetired(accessory.id)) throw new Error('Phụ kiện đang tạm khóa.');
+  if (accessory.status !== 'ACTIVE') throw new Error('Phụ kiện đang tạm khóa.');
   return accessory;
 }
 
 // Every item, with whether the user owns it and which of their pets wear it.
 async function listItems(userId) {
-  const rows = await db.query(
+  return db.query(
     `SELECT a.id, a.name, a.description, a.price_coins, a.minimum_level, a.status, a.pet_id, a.slot,
             a.icon, a.set_id, s.name AS set_name, s.icon AS set_icon, a.unlock_source, a.unlock_ref,
             a.event_starts_at, a.event_ends_at, ua.acquired_at,
@@ -51,7 +51,6 @@ async function listItems(userId) {
      ORDER BY a.status, s.sort_order NULLS LAST, a.slot DESC, a.price_coins, a.id`,
     [userId]
   );
-  return rows.filter(row => !isRetired(row.id));
 }
 
 async function purchaseItem(userId, accessoryId) {

@@ -6,7 +6,6 @@
 const db = require('../database/db');
 const petPresentation = require('../config/pets.json');
 const ACHIEVEMENTS = require('../config/achievements');
-const { RETIRED_HATS, isRetired } = require('../config/pet-hats');
 const { deriveUserLevel } = require('../core/rules/economy.rules');
 
 const dateVN = value => new Date(value).toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' });
@@ -86,12 +85,12 @@ async function grantEarnedRewards(tx, userId) {
     const rows = await tx.query(`
       INSERT INTO user_accessories (user_id, accessory_id, acquired_via)
       SELECT $1, a.id, a.unlock_source FROM accessories AS a
-      WHERE a.status = 'ACTIVE' AND a.id <> ALL($5::text[]) AND (
+      WHERE a.status = 'ACTIVE' AND (
         (a.unlock_source = 'ACHIEVEMENT' AND a.unlock_ref = ANY($2::text[]))
         OR (a.unlock_source = 'LEVEL' AND a.unlock_ref::int <= $3)
         OR (a.unlock_source = 'SEASON' AND $4::int IS NOT NULL AND a.unlock_ref::int >= $4::int))
       ON CONFLICT (user_id, accessory_id) DO NOTHING
-      RETURNING accessory_id`, [userId, unlocked, values.level, values.best_season_rank, RETIRED_HATS]);
+      RETURNING accessory_id`, [userId, unlocked, values.level, values.best_season_rank]);
     if (!rows.length) break;
     granted.push(...rows.map(row => row.accessory_id));
   }
@@ -120,7 +119,7 @@ async function getCollection(userId) {
       tx.query('SELECT id, name, description, icon, sort_order FROM accessory_sets ORDER BY sort_order, id'),
       readStats(tx, userId)
     ]);
-    const shapedItems = items.filter(item => !isRetired(item.id)).map(item => ({
+    const shapedItems = items.map(item => ({
       id: item.id, name: item.name, description: item.description, slot: item.slot, icon: item.icon,
       set_id: item.set_id, pet_id: item.pet_id, pet_name: item.pet_name, owned: item.owned,
       source: item.unlock_source, source_ref: item.unlock_ref, event_state: eventState(item),
@@ -154,8 +153,8 @@ async function claimEvent(userId, eventRef) {
   return db.transaction(async tx => {
     const items = await tx.query(`
       SELECT id FROM accessories
-      WHERE unlock_source = 'EVENT' AND unlock_ref = $1 AND status = 'ACTIVE' AND id <> ALL($2::text[])
-        AND CURRENT_TIMESTAMP >= event_starts_at AND CURRENT_TIMESTAMP < event_ends_at`, [eventRef, RETIRED_HATS]);
+      WHERE unlock_source = 'EVENT' AND unlock_ref = $1 AND status = 'ACTIVE'
+        AND CURRENT_TIMESTAMP >= event_starts_at AND CURRENT_TIMESTAMP < event_ends_at`, [eventRef]);
     if (!items.length) throw new Error('Sự kiện này chưa mở hoặc đã kết thúc.');
     const rows = await tx.query(`
       INSERT INTO user_accessories (user_id, accessory_id, acquired_via)
