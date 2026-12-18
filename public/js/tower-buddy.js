@@ -37,7 +37,8 @@
   function learnerName(goi) {
     try {
       const full = String(currentUserAccount?.displayName || '').trim();
-      if (!full || full === 'Học viên') return goi;
+      // Chưa đặt tên hiển thị (đang dùng tên đăng nhập như thu_pet_8b8a) thì gọi theo kiểu của pet.
+      if (!full || full === 'Học viên' || full === currentUserAccount?.username || /[_\d@]/.test(full)) return goi;
       const parts = full.split(/\s+/);
       return parts[parts.length - 1]; // tên gọi của người Việt là chữ cuối
     } catch { return goi; }
