@@ -8,6 +8,7 @@ const auth = require('../services/auth.service');
 const arena = require('../services/arena.service');
 const pets = require('../services/pet.service');
 const rules = require('../core/rules/pet-energy.rules');
+const { tirePet } = require('./pet-energy-fixture');
 const { mutateCoinsInTransaction } = require('../services/wallet.service');
 
 after(() => db.close());
@@ -57,6 +58,7 @@ async function seedSubject(tx, tag, questionCount) {
       + " questions_per_step) VALUES ($1, 'Mốc', 'QUIZ', 'ACTIVE', 1, 0, 0, 1, 1) RETURNING id",
     [chapter.id]
   );
+  let questionId;
   for (let index = 1; index <= questionCount; index++) {
     const question = await tx.queryOne(
       "INSERT INTO questions (milestone_id, type, bloom_level, step_no, difficulty, stem, explanation, status)"
@@ -68,6 +70,7 @@ async function seedSubject(tx, tag, questionCount) {
         + " ($1, 0, 'a', false), ($1, 1, 'b', false), ($1, 2, 'đúng', true), ($1, 3, 'c', false)",
       [question.id]
     );
+    questionId = question.id;
   }
   const players = [];
   for (const name of ['first', 'second', 'third']) {
@@ -76,7 +79,7 @@ async function seedSubject(tx, tag, questionCount) {
       display_name: 'Người đấu', password_hash: 'fixture-password-hash'
     }));
   }
-  return { subjectId: subject.id, players };
+  return { subjectId: subject.id, questionId, players };
 }
 
 
@@ -108,36 +111,37 @@ test('energy refills 5 points an hour, stops at 100 and keeps partial progress',
 
 test('feeding and stroking restore energy with their own limits', async () => {
   await withRolledBackDatabase(async tx => {
-    const { players: [player] } = await seedSubject(tx, randomUUID(), 1);
+    const { subjectId, questionId, players: [player, other] } = await seedSubject(tx, randomUUID(), 1);
     const start = await pets.getPetEnergy(player.id);
     assert.equal(start.value, 100, 'a new pet starts full');
     assert.equal(start.strokes_left, rules.STROKES_PER_DAY);
 
     await assert.rejects(pets.carePet(player.id, 'feed'), /đầy/, 'a full pet is not fed');
-    await tx.execute('UPDATE user_pets SET energy = 30, energy_at = clock_timestamp() WHERE user_id = $1', [player.id]);
+    await tirePet(tx, { userId: player.id, opponentId: other.id, questionId, subjectId, uses: 3 });
+    assert.equal((await pets.getPetEnergy(player.id)).value, 25);
     await assert.rejects(pets.carePet(player.id, 'feed'), /10 Xu/, 'feeding needs coins');
 
     await mutateCoinsInTransaction(tx, player.id, 25, 'ADMIN_ADJUSTMENT', { note: 'pet energy fixture' });
     const fed = await pets.carePet(player.id, 'feed');
     assert.equal(fed.coin_balance, 15);
-    assert.equal(fed.energy.value, 70);
+    assert.equal(fed.energy.value, 65);
     assert.equal(fed.gained, rules.ENERGY_FEED_GAIN);
 
     for (let index = 1; index <= rules.STROKES_PER_DAY; index++) {
       const stroked = await pets.carePet(player.id, 'pet');
-      assert.equal(stroked.energy.value, Math.min(100, 70 + index * rules.ENERGY_STROKE_GAIN));
+      assert.equal(stroked.energy.value, Math.min(100, 65 + index * rules.ENERGY_STROKE_GAIN));
       assert.equal(stroked.energy.strokes_left, rules.STROKES_PER_DAY - index);
       assert.equal(stroked.coin_balance, 15, 'stroking is free');
     }
     await assert.rejects(pets.carePet(player.id, 'pet'), /3 lần/);
-    assert.equal((await pets.getPetEnergy(player.id)).value, 100);
-    assert.equal((await auth.getCurrentUser(player.id)).pet_energy.value, 100, '/me carries the energy');
+    assert.equal((await pets.getPetEnergy(player.id)).value, 95);
+    assert.equal((await auth.getCurrentUser(player.id)).pet_energy.value, 95, '/me carries the energy');
   });
 });
 
 test('the arena pet skill costs energy and is refused when the pet is tired', async () => {
   await withRolledBackDatabase(async tx => {
-    const { subjectId, players: [first, second, third] } = await seedSubject(tx, randomUUID(), 10);
+    const { subjectId, questionId, players: [first, second, third] } = await seedSubject(tx, randomUUID(), 10);
     const match = await arena.createMatch(first.id, second.id, subjectId, 'CASUAL', 10);
     const used = await arena.usePetSkill(match.id, first.id, 1);
     assert.equal(used.energy.value, 100 - rules.ENERGY_SKILL_COST);
@@ -145,16 +149,14 @@ test('the arena pet skill costs energy and is refused when the pet is tired', as
     assert.equal(replay.replayed, true);
     assert.equal((await pets.getPetEnergy(first.id)).value, 100 - rules.ENERGY_SKILL_COST, 'a replay costs nothing');
 
-    await tx.execute('UPDATE user_pets SET energy = $2, energy_at = clock_timestamp() WHERE user_id = $1',
-      [second.id, rules.ENERGY_SKILL_COST - 1]);
+    await tirePet(tx, { userId: second.id, opponentId: first.id, questionId, subjectId, uses: 4 });
     await assert.rejects(arena.usePetSkill(match.id, second.id, 1), /Pet đã mệt/);
     const state = await arena.getMatchState(match.id, second.id);
     assert.equal(state.pet_skills.filter(entry => entry.user_id === second.id).length, 0, 'nothing recorded when refused');
-    assert.equal((await pets.getPetEnergy(second.id)).value, rules.ENERGY_SKILL_COST - 1);
+    assert.equal((await pets.getPetEnergy(second.id)).value, 0);
 
-    // Energy that has refilled over time counts: 3 hours ago at 10 means 25 now.
-    await tx.execute("UPDATE user_pets SET energy = 10, energy_at = clock_timestamp() - interval '3 hours' WHERE user_id = $1",
-      [third.id]);
+    // Energy that has refilled over time counts: empty 5 hours ago means 25 now.
+    await tirePet(tx, { userId: third.id, opponentId: first.id, questionId, subjectId, uses: 4, hoursAgo: 5 });
     const other = await arena.createMatch(third.id, first.id, subjectId, 'CASUAL', 10);
     const helped = await arena.usePetSkill(other.id, third.id, 1);
     assert.equal(helped.energy.value, 0);

@@ -5,6 +5,7 @@ const { after, test } = require('node:test');
 const express = require('express');
 const db = require('../database/db');
 const auth = require('../services/auth.service');
+const { tirePet } = require('./pet-energy-fixture');
 const { mutateCoinsInTransaction } = require('../services/wallet.service');
 const { responseFormatter } = require('../middlewares/response.middleware');
 const petRoutes = require('../routes/pet.routes');
@@ -229,7 +230,16 @@ test('Active accessories purchase and equip separately, an archived item stays l
       // A full pet cannot be fed, so no coins are spent for nothing.
       assertRejected(await send('POST', '/pets/care', { action: 'feed' }));
       assert.deepEqual(await getWallet(tx, user.id), afterPurchase);
-      await tx.execute('UPDATE user_pets SET energy = 50, energy_at = clock_timestamp() WHERE user_id = $1', [user.id]);
+      const tag = randomUUID().slice(0, 8);
+      const subject = await tx.queryOne("INSERT INTO subjects (slug, name, sort_order, status) VALUES ($1, 'Pet', 99, 'ACTIVE') RETURNING id", ['pet-' + tag]);
+      const chapter = await tx.queryOne("INSERT INTO chapters (subject_id, title, sort_order, status) VALUES ($1, 'C', 1, 'ACTIVE') RETURNING id", [subject.id]);
+      const milestone = await tx.queryOne("INSERT INTO milestones (chapter_id, title, kind, status, sort_order, reward_xp, reward_coins, step_count,"
+        + " questions_per_step) VALUES ($1, 'M', 'QUIZ', 'ACTIVE', 1, 0, 0, 1, 1) RETURNING id", [chapter.id]);
+      const question = await tx.queryOne("INSERT INTO questions (milestone_id, type, bloom_level, step_no, difficulty, stem, explanation, status)"
+        + " VALUES ($1, 'MULTIPLE_CHOICE', 'REMEMBER', 1, 1, 'Đề', 'Giải', 'ACTIVE') RETURNING id", [milestone.id]);
+      const opponent = await auth.createAccount(tx, { username: 'pi-' + tag, email: 'pi-' + tag + '@example.test',
+        display_name: 'Đối thủ', password_hash: 'fixture-password-hash' });
+      await tirePet(tx, { userId: user.id, opponentId: opponent.id, questionId: question.id, subjectId: subject.id, uses: 2 });
       assertSuccess(await send('POST', '/pets/care', { action: 'feed' }));
       const fed = await getWallet(tx, user.id);
       assert.equal(fed.coin_balance, 100 - accessoryPrice - 10);

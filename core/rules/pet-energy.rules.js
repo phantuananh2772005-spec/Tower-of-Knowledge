@@ -5,8 +5,8 @@
  *  - Tự hồi 1 điểm mỗi REGEN_MINUTES_PER_POINT phút (5 điểm/giờ, từ 0 lên đầy mất 20 giờ).
  *  - Cho ăn (10 Xu) +ENERGY_FEED_GAIN; không cho ăn khi Pet đã đầy.
  *  - Vuốt ve +ENERGY_STROKE_GAIN, tối đa STROKES_PER_DAY lần mỗi ngày (giờ Việt Nam).
- * Database lưu (energy, energy_at): mức năng lượng tại thời điểm energy_at. Mức hiện tại
- * luôn được tính lại từ hai giá trị này và giờ của database, nên không có tiến trình chạy nền.
+ * Không lưu cột riêng: mức hiện tại được tính lại từ các lần dùng kỹ năng, cho ăn, vuốt ve
+ * (replayEnergy) và giờ của database, nên không có tiến trình chạy nền.
  */
 
 const ENERGY_MAX = 100;
@@ -40,6 +40,22 @@ function changeEnergy(stored, storedAt, now, delta) {
   // Đang đầy thì chưa hồi gì; khi tụt xuống, việc hồi bắt đầu tính từ bây giờ.
   const anchor = before.value >= ENERGY_MAX ? new Date(now) : before.anchor;
   return { before: before.value, value, anchor };
+}
+
+/**
+ * Tính năng lượng từ lịch sử của Pet: bắt đầu đầy, rồi áp dụng từng việc theo thứ tự thời gian.
+ * @param {{ at: string|Date, action: 'skill'|'feed'|'stroke' }[]} events
+ */
+function replayEnergy(events, now) {
+  const deltas = { skill: -ENERGY_SKILL_COST, feed: ENERGY_FEED_GAIN, stroke: ENERGY_STROKE_GAIN };
+  let energy = ENERGY_MAX;
+  let energy_at = events.length ? events[0].at : now;
+  for (const { at, action } of events) {
+    const change = changeEnergy(energy, energy_at, at, deltas[action]);
+    energy = change.value;
+    energy_at = change.anchor;
+  }
+  return { energy, energy_at };
 }
 
 /** Số phút đến khi đầy lại (0 nếu đã đầy). */
@@ -84,6 +100,7 @@ module.exports = {
   REGEN_MINUTES_PER_POINT,
   currentEnergy,
   changeEnergy,
+  replayEnergy,
   minutesUntilFull,
   energyLabel,
   describeEnergy

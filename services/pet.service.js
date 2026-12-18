@@ -127,19 +127,33 @@ async function strokesToday(conn, userId) {
   return row?.n ?? 0;
 }
 
-async function readPetEnergyRow(conn, userId, petId, { lock = false } = {}) {
-  return conn.queryOne(
-    'SELECT up.pet_id, up.energy, up.energy_at, clock_timestamp() AS now FROM user_pets AS up'
-      + ' WHERE up.user_id = $1 AND up.pet_id = $2' + (lock ? ' FOR UPDATE' : ''),
-    [userId, petId]
-  );
-}
+// Pet energy is worked out from what the pet did, so it needs no column of its own: arena skill uses
+// (match_pet_skills) spend it; feeding and stroking (coin_ledger, the pet's id in the note) restore it.
+// A pet starts full, and anything older than the window has long refilled (empty to full takes 20 hours).
+const ENERGY_SINCE = '2026-12-18T00:00:00Z';
+const ENERGY_WINDOW_DAYS = 30;
+const careNote = (action, petId) => (action === 'feed' ? 'Cho Pet ăn' : 'Vuốt ve Pet') + ' · ' + petId;
 
-async function writePetEnergy(tx, userId, petId, change) {
-  await tx.execute(
-    'UPDATE user_pets SET energy = $3, energy_at = $4 WHERE user_id = $1 AND pet_id = $2',
-    [userId, petId, change.value, change.anchor]
+async function readPetEnergyRow(conn, userId, petId) {
+  const { now, owned, events } = await conn.queryOne(
+    `WITH since AS (
+       SELECT greatest($5::timestamptz, clock_timestamp() - make_interval(days => $6)) AS at
+     ), events AS (
+       SELECT s.used_at AS at, 'skill' AS action
+       FROM match_players AS p JOIN match_pet_skills AS s ON s.match_id = p.match_id AND s.slot = p.slot, since
+       WHERE p.user_id = $1 AND s.pet_id = $2 AND s.used_at >= since.at
+       UNION ALL
+       SELECT l.occurred_at, CASE l.kind WHEN 'PET_FEED' THEN 'feed' ELSE 'stroke' END
+       FROM coin_ledger AS l, since
+       WHERE l.user_id = $1 AND l.occurred_at >= since.at
+         AND ((l.kind = 'PET_FEED' AND l.note = $3) OR (l.kind = 'PET_STROKE' AND l.note = $4))
+     )
+     SELECT clock_timestamp() AS now,
+       EXISTS (SELECT 1 FROM user_pets WHERE user_id = $1 AND pet_id = $2) AS owned,
+       (SELECT coalesce(json_agg(json_build_object('at', at, 'action', action) ORDER BY at), '[]'::json) FROM events) AS events`,
+    [userId, petId, careNote('feed', petId), careNote('pet', petId), ENERGY_SINCE, ENERGY_WINDOW_DAYS]
   );
+  return owned ? { pet_id: petId, now, ...energyRules.replayEnergy(events, now) } : null;
 }
 
 /** Năng lượng của linh thú đang đồng hành (null nếu chưa có). */
@@ -152,17 +166,19 @@ async function getPetEnergy(userId, conn = db) {
 }
 
 /**
- * Trừ năng lượng khi dùng kỹ năng ở Đấu trường. Chạy trong transaction của trận đấu.
+ * Kiểm tra năng lượng trước khi dùng kỹ năng ở Đấu trường. Chạy trong transaction của trận đấu;
+ * chính bản ghi match_pet_skills mà trận đấu lưu ngay sau đó là lần trừ năng lượng.
  * Ném lỗi nếu Pet không đủ năng lượng.
  */
 async function spendSkillEnergy(tx, userId, petId) {
-  const row = await readPetEnergyRow(tx, userId, petId, { lock: true });
+  // Two matches at once must not spend the same energy.
+  await tx.queryOne('SELECT id FROM users WHERE id = $1 FOR UPDATE', [userId]);
+  const row = await readPetEnergyRow(tx, userId, petId);
   if (!row) throw new Error('Bạn chưa sở hữu linh thú này.');
   const change = energyRules.changeEnergy(row.energy, row.energy_at, row.now, -energyRules.ENERGY_SKILL_COST);
   if (change.before < energyRules.ENERGY_SKILL_COST) {
     throw new Error(`Pet đã mệt (${change.before}/${energyRules.ENERGY_MAX} năng lượng, cần ${energyRules.ENERGY_SKILL_COST}). Hãy cho Pet ăn hoặc chờ hồi.`);
   }
-  await writePetEnergy(tx, userId, petId, change);
   return { pet_id: petId, ...energyRules.describeEnergy(change.value, change.anchor, row.now, await strokesToday(tx, userId)) };
 }
 
@@ -172,7 +188,7 @@ async function carePet(userId, action) {
     const user = await lockUser(tx, userId);
     const { equipped_pet_id: petId } = await tx.queryOne('SELECT equipped_pet_id FROM users WHERE id = $1', [user.id]);
     if (!petId) throw new Error('Hãy chọn một linh thú đồng hành trước.');
-    const row = await readPetEnergyRow(tx, user.id, petId, { lock: true });
+    const row = await readPetEnergyRow(tx, user.id, petId);
     if (!row) throw new Error('Bạn chưa sở hữu linh thú này.');
     const feeding = action === 'feed';
     const strokes = await strokesToday(tx, user.id);
@@ -189,10 +205,9 @@ async function carePet(userId, action) {
 
     const gain = feeding ? energyRules.ENERGY_FEED_GAIN : energyRules.ENERGY_STROKE_GAIN;
     const change = energyRules.changeEnergy(row.energy, row.energy_at, row.now, gain);
-    await writePetEnergy(tx, user.id, petId, change);
     const { coin_balance } = await mutateCoinsInTransaction(
       tx, user.id, feeding ? -energyRules.FEED_COST_COINS : 0, feeding ? 'PET_FEED' : 'PET_STROKE',
-      { note: feeding ? 'Cho Pet ăn' : 'Vuốt ve Pet' }
+      { note: careNote(action, petId) }
     );
     const energy = energyRules.describeEnergy(change.value, change.anchor, row.now, strokes + (feeding ? 0 : 1));
     return { action, coin_balance, gained: change.value - change.before, energy: { pet_id: petId, ...energy } };
