@@ -194,7 +194,11 @@
   // Animated pets. A GIF does not tell the page which frame it shows, so a hat on top of it stays put
   // while the head bobs, dips or lunges. While a hat is worn the pet is played from a strip of the
   // same frames instead (pet-gear-frames.js), and the hat moves with the head frame by frame.
-  const pathOf = img => { try { return new URL(img.currentSrc || img.src, location.href).pathname; } catch { return ''; } };
+  // Pet rows in the live database still point at the old .gif/.png names; the server answers those with the
+  // .webp of the same name, so the frames are looked up under that name too.
+  const pathOf = img => {
+    try { return new URL(img.currentSrc || img.src, location.href).pathname.replace(/\.(?:gif|png|jpe?g|avif)$/i, '.webp'); } catch { return ''; }
+  };
   const animOf = img => window.PetGearFrames?.[pathOf(img)] || null;
   const strips = new Map();
   function stripFor(anim) {
