@@ -176,7 +176,7 @@ const QUESTION_TYPES = {
     grade(question, { response }, expected) {
       const tokens = response?.tokens;
       if (response?.kind !== 'ORDERING' || Object.keys(response).length !== 2 || !Array.isArray(tokens)
-          || !tokens.length || tokens.length > expected.length || tokens.some(token => !isText(token))
+          || !tokens.length || tokens.some(token => !isText(token))
           || !fitsBank(tokens, [...expected, ...question.payload.distractors])) {
         throw new Error('Thẻ xếp từ không thuộc câu hỏi này.');
       }
