@@ -1,29 +1,55 @@
 <!DOCTYPE html>
-<html lang="vi" class="dark">
+<html lang="vi">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" type="image/x-icon" href="/favicon.ico">
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png">
   <title>Cổng Quản Trị Hệ Thống - Tháp Tri Thức (Tower of Knowledge)</title>
+  <script>
+    // Sáng là mặc định; chỉ tối khi quản trị viên đã tự bật chế độ tối trước đó.
+    if (localStorage.getItem('tok_admin_theme') === 'dark') document.documentElement.classList.add('dark');
+  </script>
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
     :root {
-      --background: #f8fafc;
+      color-scheme: light;
+      --background: #f1f5f9;
       --foreground: #0f172a;
       --card: #ffffff;
       --card-foreground: #0f172a;
-      --border: #e2e8f0;
-      --muted: #64748b;
+      --border: #d5dde8;
+      --muted: #475569;
     }
     .dark {
-      --background: #090a0f;
+      color-scheme: dark;
+      --background: #11141c;
       --foreground: #f1f5f9;
-      --card: #0f121d;
+      --card: #1a1f2b;
       --card-foreground: #f1f5f9;
-      --border: #1e293b;
-      --muted: #94a3b8;
+      --border: #2c3547;
+      --muted: #aab4c3;
     }
+    body { font-size: 14px; line-height: 1.5; }
+
+    /* Chế độ sáng: các màu chữ sáng (300/400) quá nhạt trên nền trắng, đổi sang tông đậm cho dễ đọc. */
+    html:not(.dark) .text-amber-200, html:not(.dark) .text-amber-300, html:not(.dark) .text-amber-400, html:not(.dark) .text-amber-500 { color: #b45309; }
+    html:not(.dark) .text-emerald-300, html:not(.dark) .text-emerald-400, html:not(.dark) .text-emerald-500 { color: #047857; }
+    html:not(.dark) .text-rose-300, html:not(.dark) .text-rose-400, html:not(.dark) .text-rose-500, html:not(.dark) .text-red-400 { color: #be123c; }
+    html:not(.dark) .text-purple-200, html:not(.dark) .text-purple-300, html:not(.dark) .text-purple-400 { color: #7e22ce; }
+    html:not(.dark) .text-blue-300, html:not(.dark) .text-blue-400 { color: #1d4ed8; }
+    html:not(.dark) .text-cyan-400 { color: #0e7490; }
+    html:not(.dark) .hover\:text-white:hover { color: #0f172a; }
+    html:not(.dark) .hover\:text-amber-300:hover, html:not(.dark) .hover\:text-amber-400:hover, html:not(.dark) .hover\:text-amber-500:hover { color: #92400e; }
+    html:not(.dark) .hover\:text-emerald-300:hover, html:not(.dark) .hover\:text-emerald-500:hover { color: #065f46; }
+    html:not(.dark) .hover\:text-rose-300:hover { color: #9f1239; }
+    /* Nút nền vàng giữ chữ tối */
+    html:not(.dark) .text-slate-950, html:not(.dark) .hover\:text-slate-950:hover { color: #0f172a; }
+    /* Thẻ, bảng có bóng nhẹ cho tách nền ở chế độ sáng */
+    html:not(.dark) .bg-\[var\(--card\)\] { box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06); }
+    /* Chữ siêu nhỏ khó đọc: nâng tối thiểu lên 11px */
+    .text-\[9px\] { font-size: 11px !important; }
+    .text-\[10px\] { font-size: 11px !important; }
 
     /* COLLAPSIBLE SIDEBAR STYLES */
     #admin-sidebar {
@@ -85,11 +111,11 @@
       <form id="form-admin-login" onsubmit="handleAdminLogin(event)" class="space-y-4">
         <div>
           <label class="block text-xs font-semibold mb-1 text-[var(--muted)]">Tên đăng nhập</label>
-          <input type="text" id="admin-login-user" value="admin" required class="w-full px-3 py-2 text-sm rounded-xl bg-[var(--background)] border border-[var(--border)] focus:outline-none focus:border-amber-500 font-mono">
+          <input type="text" id="admin-login-user" required autocomplete="username" class="w-full px-3 py-2 text-sm rounded-xl bg-[var(--background)] border border-[var(--border)] focus:outline-none focus:border-amber-500 font-mono">
         </div>
         <div>
           <label class="block text-xs font-semibold mb-1 text-[var(--muted)]">Mật khẩu</label>
-          <input type="password" id="admin-login-pass" value="Admin123@" required class="w-full px-3 py-2 text-sm rounded-xl bg-[var(--background)] border border-[var(--border)] focus:outline-none focus:border-amber-500 font-mono">
+          <input type="password" id="admin-login-pass" required autocomplete="current-password" class="w-full px-3 py-2 text-sm rounded-xl bg-[var(--background)] border border-[var(--border)] focus:outline-none focus:border-amber-500 font-mono">
         </div>
 
         <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-slate-950 font-bold text-sm shadow-lg shadow-amber-500/20 transition cursor-pointer">
@@ -180,7 +206,7 @@
           <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
           CSDL: PostgreSQL (Render)
         </span>
-        <button onclick="document.documentElement.classList.toggle('dark')" class="p-2 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--background)] transition cursor-pointer" title="Chuyển chế độ Sáng / Tối">
+        <button onclick="toggleAdminTheme()" class="p-2 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--background)] transition cursor-pointer" title="Chuyển chế độ Sáng / Tối">
           🌓
         </button>
       </div>
@@ -3589,6 +3615,11 @@
       } catch (err) {
         showToast(err.message, true);
       }
+    }
+
+    function toggleAdminTheme() {
+      const dark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('tok_admin_theme', dark ? 'dark' : 'light');
     }
 
     // Auto-check on load
