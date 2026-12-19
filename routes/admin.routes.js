@@ -25,6 +25,9 @@ const create = { successStatus: 201, failureStatus: 400 };
 const write = { failureStatus: 400 };
 
 router.get('/stats', adminOperation(() => adminService.getSystemStats(), 'FETCH_STATS_FAILED'));
+router.get('/insights', adminOperation(
+  req => adminService.getDashboardInsights({ minAttempts: Number(req.query.min_attempts) || 3 }), 'FETCH_INSIGHTS_FAILED'
+));
 
 router.get('/courses', adminOperation(() => adminService.listCourses(), 'FETCH_COURSES_FAILED'));
 router.post('/courses', adminOperation(

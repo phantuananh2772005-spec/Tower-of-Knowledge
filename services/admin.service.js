@@ -403,9 +403,215 @@ async function getAllTransactions() {
   return rows.map(row => ({ ...row, balance_after: Number(row.balance_after) }));
 }
 
+// ---- Dashboard insights (what an admin needs to watch) ----
+const LOCAL_TZ = 'Asia/Ho_Chi_Minh';
+
+const SESSION_ACTIVITY_CTE = `
+  session_activity AS (
+    SELECT s.id, s.user_id, s.kind, s.milestone_id, s.subject_id, s.finished_at,
+           COALESCE(s.started_at, min(a.answered_at)) AS started_at,
+           max(a.answered_at) AS last_answer_at,
+           count(*)::integer AS answer_count,
+           count(*) FILTER (WHERE a.is_correct)::integer AS correct_count
+    FROM study_sessions AS s
+    JOIN session_answers AS a ON a.session_id = s.id
+    JOIN users AS u ON u.id = s.user_id AND u.role <> 'SYSTEM'
+    GROUP BY s.id
+  )`;
+
+async function getDashboardInsights({ minAttempts = 3 } = {}) {
+  const min = Number.isInteger(minAttempts) && minAttempts >= 1 && minAttempts <= 1000 ? minAttempts : 3;
+  const [people, activity, daily, newUsers, recentSessions, hardQuestions, subjects, inactive] = await Promise.all([
+    db.queryOne(`
+      WITH today AS (SELECT (now() AT TIME ZONE $1)::date AS d)
+      SELECT count(*) FILTER (WHERE role <> 'SYSTEM')::integer AS total_users,
+             count(*) FILTER (WHERE role = 'LEARNER')::integer AS learner_count,
+             count(*) FILTER (WHERE role <> 'SYSTEM' AND created_at >= now() - interval '7 days')::integer AS new_7d,
+             count(*) FILTER (WHERE role <> 'SYSTEM' AND created_at >= now() - interval '14 days'
+                                AND created_at < now() - interval '7 days')::integer AS new_prev_7d,
+             count(*) FILTER (WHERE role <> 'SYSTEM' AND (created_at AT TIME ZONE $1)::date = (SELECT d FROM today))::integer AS new_today,
+             count(*) FILTER (WHERE role <> 'SYSTEM' AND google_sub IS NOT NULL)::integer AS google_users,
+             count(*) FILTER (WHERE role <> 'SYSTEM' AND disabled_at IS NOT NULL)::integer AS disabled_users,
+             max(created_at) FILTER (WHERE role <> 'SYSTEM') AS last_signup_at
+      FROM users
+    `, [LOCAL_TZ]),
+    db.queryOne(`
+      WITH ${SESSION_ACTIVITY_CTE},
+      today AS (SELECT (now() AT TIME ZONE $1)::date AS d),
+      human_matches AS (
+        SELECT DISTINCT m.id, m.started_at, p.user_id
+        FROM matches AS m
+        JOIN match_players AS p ON p.match_id = m.id
+        JOIN users AS u ON u.id = p.user_id AND u.role <> 'SYSTEM'
+      ),
+      active AS (
+        SELECT user_id, last_answer_at AS at FROM session_activity
+        UNION ALL SELECT user_id, started_at FROM human_matches
+      )
+      SELECT (SELECT count(*) FROM session_activity)::integer AS total_sessions,
+             (SELECT count(*) FROM session_activity
+               WHERE (started_at AT TIME ZONE $1)::date = (SELECT d FROM today))::integer AS sessions_today,
+             (SELECT count(*) FROM session_activity WHERE started_at >= now() - interval '7 days')::integer AS sessions_7d,
+             (SELECT count(*) FROM session_activity WHERE started_at >= now() - interval '14 days'
+                AND started_at < now() - interval '7 days')::integer AS sessions_prev_7d,
+             (SELECT max(last_answer_at) FROM session_activity) AS last_session_at,
+             (SELECT count(DISTINCT user_id) FROM active
+               WHERE (at AT TIME ZONE $1)::date = (SELECT d FROM today))::integer AS active_today,
+             (SELECT count(DISTINCT user_id) FROM active WHERE at >= now() - interval '7 days')::integer AS active_7d,
+             (SELECT coalesce(sum(answer_count), 0) FROM session_activity
+               WHERE started_at >= now() - interval '7 days')::integer AS answers_7d,
+             (SELECT round(100.0 * sum(correct_count) / nullif(sum(answer_count), 0)) FROM session_activity
+               WHERE started_at >= now() - interval '7 days') AS accuracy_7d,
+             (SELECT count(DISTINCT id) FROM human_matches)::integer AS total_matches,
+             (SELECT count(DISTINCT id) FROM human_matches
+               WHERE (started_at AT TIME ZONE $1)::date = (SELECT d FROM today))::integer AS matches_today,
+             (SELECT count(DISTINCT id) FROM human_matches WHERE started_at >= now() - interval '7 days')::integer AS matches_7d,
+             (SELECT extract(epoch FROM (max(started_at) - min(started_at))) / nullif(count(*) - 1, 0)
+                FROM session_activity WHERE started_at >= now() - interval '7 days') AS avg_gap_seconds_7d
+    `, [LOCAL_TZ]),
+    db.query(`
+      WITH ${SESSION_ACTIVITY_CTE},
+      days AS (
+        SELECT generate_series((now() AT TIME ZONE $1)::date - 13, (now() AT TIME ZONE $1)::date, interval '1 day')::date AS d
+      )
+      SELECT to_char(days.d, 'YYYY-MM-DD') AS day,
+             (SELECT count(*) FROM session_activity WHERE (started_at AT TIME ZONE $1)::date = days.d)::integer AS sessions,
+             (SELECT count(DISTINCT user_id) FROM session_activity WHERE (started_at AT TIME ZONE $1)::date = days.d)::integer AS learners,
+             (SELECT count(*) FROM users WHERE role <> 'SYSTEM' AND (created_at AT TIME ZONE $1)::date = days.d)::integer AS new_users,
+             (SELECT count(DISTINCT m.id) FROM matches AS m JOIN match_players AS p ON p.match_id = m.id
+                JOIN users AS u ON u.id = p.user_id AND u.role <> 'SYSTEM'
+               WHERE (m.started_at AT TIME ZONE $1)::date = days.d)::integer AS matches
+      FROM days ORDER BY days.d
+    `, [LOCAL_TZ]),
+    db.query(`
+      WITH ${SESSION_ACTIVITY_CTE}
+      SELECT u.id, u.display_name, u.username, u.role, u.created_at, u.xp, u.streak_days,
+             (u.google_sub IS NOT NULL) AS via_google, (u.disabled_at IS NOT NULL) AS disabled,
+             (SELECT count(*) FROM session_activity AS s WHERE s.user_id = u.id)::integer AS session_count,
+             (SELECT count(*) FROM match_players AS p WHERE p.user_id = u.id)::integer AS match_count,
+             greatest((SELECT max(last_answer_at) FROM session_activity AS s WHERE s.user_id = u.id),
+                      (SELECT max(m.started_at) FROM matches AS m JOIN match_players AS p ON p.match_id = m.id
+                        WHERE p.user_id = u.id)) AS last_activity_at
+      FROM users AS u
+      WHERE u.role <> 'SYSTEM' AND u.created_at >= now() - interval '7 days'
+      ORDER BY u.created_at DESC
+      LIMIT 30
+    `),
+    db.query(`
+      WITH ${SESSION_ACTIVITY_CTE}
+      SELECT s.id, s.kind, s.answer_count, s.correct_count, s.started_at, s.last_answer_at,
+             (s.finished_at IS NOT NULL) AS finished,
+             u.id AS user_id, u.display_name,
+             m.title AS milestone_title,
+             coalesce(sub.name, sub2.name) AS subject_name
+      FROM session_activity AS s
+      JOIN users AS u ON u.id = s.user_id
+      LEFT JOIN milestones AS m ON m.id = s.milestone_id
+      LEFT JOIN chapters AS c ON c.id = m.chapter_id
+      LEFT JOIN subjects AS sub ON sub.id = c.subject_id
+      LEFT JOIN subjects AS sub2 ON sub2.id = s.subject_id
+      ORDER BY s.last_answer_at DESC
+      LIMIT 12
+    `),
+    db.query(`
+      WITH study AS (
+        SELECT q.lineage_id, s.user_id, a.is_correct,
+               CASE WHEN a.is_correct THEN NULL ELSE a.selected_option_position END AS wrong_option
+        FROM session_answers AS a
+        JOIN study_session_questions AS sq ON sq.session_id = a.session_id AND sq.position = a.question_position
+        JOIN study_sessions AS s ON s.id = a.session_id
+        JOIN users AS u ON u.id = s.user_id AND u.role <> 'SYSTEM'
+        JOIN questions AS q ON q.id = sq.question_id
+      ), arena AS (
+        SELECT q.lineage_id, p.user_id, ma.is_correct, NULL::smallint AS wrong_option
+        FROM match_answers AS ma
+        JOIN match_players AS p ON p.match_id = ma.match_id AND p.slot = ma.slot
+        JOIN users AS u ON u.id = p.user_id AND u.role <> 'SYSTEM'
+        JOIN match_rounds AS r ON r.match_id = ma.match_id AND r.round_no = ma.round_no
+        JOIN questions AS q ON q.id = r.question_id
+      ), answers AS (
+        SELECT * FROM study UNION ALL SELECT * FROM arena
+      ), per_lineage AS (
+        SELECT lineage_id, count(*)::integer AS attempts,
+               count(*) FILTER (WHERE NOT is_correct)::integer AS wrong,
+               count(DISTINCT user_id)::integer AS learners,
+               mode() WITHIN GROUP (ORDER BY wrong_option) FILTER (WHERE wrong_option IS NOT NULL) AS common_wrong_option
+        FROM answers GROUP BY lineage_id
+        HAVING count(*) >= $1 AND count(*) FILTER (WHERE NOT is_correct) > 0
+      ), current_question AS (
+        SELECT DISTINCT ON (lineage_id) id, lineage_id, stem, type, status, milestone_id
+        FROM questions
+        WHERE lineage_id IN (SELECT lineage_id FROM per_lineage)
+        ORDER BY lineage_id, (status = 'ACTIVE') DESC, created_at DESC
+      )
+      SELECT q.id, q.stem, q.type, q.status, pl.attempts, pl.wrong, pl.learners,
+             round(100.0 * pl.wrong / pl.attempts) AS wrong_percent,
+             wo.text AS common_wrong_text, co.text AS correct_text,
+             m.id AS milestone_id, m.title AS milestone_title, sub.name AS subject_name
+      FROM per_lineage AS pl
+      JOIN current_question AS q ON q.lineage_id = pl.lineage_id
+      JOIN milestones AS m ON m.id = q.milestone_id
+      JOIN chapters AS c ON c.id = m.chapter_id
+      JOIN subjects AS sub ON sub.id = c.subject_id
+      LEFT JOIN question_options AS wo ON wo.question_id = q.id AND wo.position = pl.common_wrong_option
+      LEFT JOIN question_options AS co ON co.question_id = q.id AND co.is_correct
+      ORDER BY (1.0 * pl.wrong / pl.attempts) DESC, pl.wrong DESC, pl.learners DESC
+      LIMIT 10
+    `, [min]),
+    db.query(`
+      WITH ${SESSION_ACTIVITY_CTE}
+      SELECT sub.id, sub.name,
+             count(*)::integer AS sessions,
+             count(DISTINCT s.user_id)::integer AS learners,
+             round(100.0 * sum(s.correct_count) / nullif(sum(s.answer_count), 0)) AS accuracy
+      FROM session_activity AS s
+      LEFT JOIN milestones AS m ON m.id = s.milestone_id
+      LEFT JOIN chapters AS c ON c.id = m.chapter_id
+      JOIN subjects AS sub ON sub.id = coalesce(c.subject_id, s.subject_id)
+      WHERE s.started_at >= now() - interval '7 days'
+      GROUP BY sub.id, sub.name
+      ORDER BY sessions DESC, sub.name
+    `),
+    db.query(`
+      WITH ${SESSION_ACTIVITY_CTE},
+      last_seen AS (
+        SELECT u.id, u.display_name, u.created_at, u.xp,
+               greatest((SELECT max(last_answer_at) FROM session_activity AS s WHERE s.user_id = u.id),
+                        (SELECT max(m.started_at) FROM matches AS m JOIN match_players AS p ON p.match_id = m.id
+                          WHERE p.user_id = u.id)) AS last_activity_at
+        FROM users AS u
+        WHERE u.role = 'LEARNER' AND u.disabled_at IS NULL
+      )
+      SELECT * FROM last_seen
+      WHERE coalesce(last_activity_at, created_at) < now() - interval '7 days'
+      ORDER BY last_activity_at DESC NULLS LAST, created_at DESC
+      LIMIT 10
+    `)
+  ]);
+
+  return {
+    generated_at: new Date().toISOString(),
+    time_zone: LOCAL_TZ,
+    min_attempts: min,
+    people,
+    activity: {
+      ...activity,
+      accuracy_7d: numeric(activity.accuracy_7d),
+      avg_gap_seconds_7d: numeric(activity.avg_gap_seconds_7d)
+    },
+    daily,
+    new_users: newUsers,
+    recent_sessions: recentSessions,
+    hard_questions: hardQuestions.map(q => ({ ...q, wrong_percent: numeric(q.wrong_percent) })),
+    subjects_7d: subjects.map(s => ({ ...s, accuracy: numeric(s.accuracy) })),
+    inactive_learners: inactive
+  };
+}
+
 module.exports = {
   ...content,
   getSystemStats,
+  getDashboardInsights,
   listUsers,
   updateUserRole,
   setUserDisabled,

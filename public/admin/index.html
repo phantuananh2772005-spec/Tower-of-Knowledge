@@ -189,80 +189,202 @@
     <div class="flex-1 overflow-y-auto overflow-x-hidden p-4 sm:p-5 space-y-5">
 
       <!-- TAB 1: ANALYTICS / KPI -->
-      <section id="panel-analytics" class="space-y-6">
-        <!-- KPI Cards -->
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5 sm:gap-4">
-          <div class="p-4 rounded-2xl bg-[var(--card)] border border-[var(--border)] shadow-xs">
-            <span class="text-xs text-[var(--muted)] font-medium">Tổng Người Học</span>
-            <div id="stat-users" class="text-2xl font-bold font-mono text-emerald-400 mt-1">--</div>
-            <span class="text-[10px] text-emerald-500/80 font-medium">Tài khoản học viên</span>
+      <section id="panel-analytics" class="space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold">Tổng quan hoạt động</h2>
+            <p class="text-xs text-[var(--muted)]">Ai mới vào, ai đang học, học bao nhiêu và đang vướng ở câu nào. Không tính tài khoản bot của hệ thống.</p>
           </div>
-          <div class="p-4 rounded-2xl bg-[var(--card)] border border-[var(--border)] shadow-xs">
-            <span class="text-xs text-[var(--muted)] font-medium">Tổng Môn Học</span>
-            <div id="stat-courses" class="text-2xl font-bold font-mono text-blue-400 mt-1">--</div>
-            <span class="text-[10px] text-blue-500/80 font-medium">Môn đang mở</span>
-          </div>
-          <div class="p-4 rounded-2xl bg-[var(--card)] border border-[var(--border)] shadow-xs">
-            <span class="text-xs text-[var(--muted)] font-medium">Ngân Hàng Câu Hỏi</span>
-            <div id="stat-questions" class="text-2xl font-bold font-mono text-amber-400 mt-1">--</div>
-            <span class="text-[10px] text-amber-500/80 font-medium">Câu hỏi đang dùng</span>
-          </div>
-          <div class="p-4 rounded-2xl bg-[var(--card)] border border-[var(--border)] shadow-xs">
-            <span class="text-xs text-[var(--muted)] font-medium">Trận Đấu 1v1 PvP</span>
-            <div id="stat-matches" class="text-2xl font-bold font-mono text-purple-400 mt-1">--</div>
-            <span class="text-[10px] text-purple-500/80 font-medium">Đấu trường PvP</span>
-          </div>
-          <div class="p-4 rounded-2xl bg-[var(--card)] border border-[var(--border)] shadow-xs col-span-2 sm:col-span-1">
-            <span class="text-xs text-[var(--muted)] font-medium">Phiên Thi Đấu Cực Hạn</span>
-            <div id="stat-extreme" class="text-2xl font-bold font-mono text-rose-400 mt-1">--</div>
-            <span class="text-[10px] text-rose-500/80 font-medium">Sinh tồn vô tận</span>
+          <div class="flex items-center gap-2">
+            <span id="ins-updated" class="text-[11px] text-[var(--muted)]">--</span>
+            <button onclick="loadAnalytics(true)" class="px-3 py-1.5 rounded-xl border border-[var(--border)] hover:border-amber-500/50 text-xs font-bold cursor-pointer">↻ Làm mới</button>
           </div>
         </div>
 
-        <!-- Recent Tables Grid -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <!-- Recent Users -->
+        <!-- KPI cards -->
+        <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
+          <div class="p-4 rounded-2xl bg-[var(--card)] border border-[var(--border)]">
+            <span class="text-xs text-[var(--muted)] font-medium">Người dùng mới (7 ngày)</span>
+            <div id="kpi-new" class="text-2xl font-bold font-mono text-emerald-400 mt-1">--</div>
+            <span id="kpi-new-sub" class="text-[10px] text-[var(--muted)]">--</span>
+          </div>
+          <div class="p-4 rounded-2xl bg-[var(--card)] border border-[var(--border)]">
+            <span class="text-xs text-[var(--muted)] font-medium">Đang hoạt động hôm nay</span>
+            <div id="kpi-active" class="text-2xl font-bold font-mono text-blue-400 mt-1">--</div>
+            <span id="kpi-active-sub" class="text-[10px] text-[var(--muted)]">--</span>
+          </div>
+          <div class="p-4 rounded-2xl bg-[var(--card)] border border-[var(--border)]">
+            <span class="text-xs text-[var(--muted)] font-medium">Phiên học hôm nay</span>
+            <div id="kpi-sessions" class="text-2xl font-bold font-mono text-amber-400 mt-1">--</div>
+            <span id="kpi-sessions-sub" class="text-[10px] text-[var(--muted)]">--</span>
+          </div>
+          <div class="p-4 rounded-2xl bg-[var(--card)] border border-[var(--border)]">
+            <span class="text-xs text-[var(--muted)] font-medium">Phiên học gần nhất</span>
+            <div id="kpi-last" class="text-xl font-bold text-purple-400 mt-1 whitespace-nowrap">--</div>
+            <span id="kpi-last-sub" class="text-[10px] text-[var(--muted)]">--</span>
+          </div>
+          <div class="p-4 rounded-2xl bg-[var(--card)] border border-[var(--border)]">
+            <span class="text-xs text-[var(--muted)] font-medium">Tỉ lệ trả lời đúng (7 ngày)</span>
+            <div id="kpi-accuracy" class="text-2xl font-bold font-mono text-rose-400 mt-1">--</div>
+            <span id="kpi-accuracy-sub" class="text-[10px] text-[var(--muted)]">--</span>
+          </div>
+          <div class="p-4 rounded-2xl bg-[var(--card)] border border-[var(--border)]">
+            <span class="text-xs text-[var(--muted)] font-medium">Trận đấu hôm nay</span>
+            <div id="kpi-matches" class="text-2xl font-bold font-mono text-cyan-400 mt-1">--</div>
+            <span id="kpi-matches-sub" class="text-[10px] text-[var(--muted)]">--</span>
+          </div>
+        </div>
+
+        <!-- 14-day chart -->
+        <div class="p-5 rounded-2xl bg-[var(--card)] border border-[var(--border)] space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-bold">14 ngày gần đây</h3>
+            <div class="flex items-center gap-3 text-[11px] text-[var(--muted)]">
+              <span class="flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rounded-sm bg-amber-400"></span>Phiên học</span>
+              <span class="flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rounded-sm bg-emerald-400"></span>Người dùng mới</span>
+              <span class="flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rounded-sm bg-cyan-400"></span>Trận đấu</span>
+            </div>
+          </div>
+          <div id="ins-chart" class="w-full overflow-x-auto"></div>
+        </div>
+
+        <div class="grid grid-cols-1 xl:grid-cols-2 gap-5">
+          <!-- New users -->
           <div class="p-5 rounded-2xl bg-[var(--card)] border border-[var(--border)] space-y-3">
             <h3 class="text-sm font-bold flex items-center justify-between">
-              <span>Học Viên Mới Nhất</span>
-              <span class="text-xs text-emerald-400 font-mono">Top 5</span>
+              <span>Người dùng mới trong 7 ngày</span>
+              <span id="ins-new-count" class="text-xs text-emerald-400 font-mono">--</span>
             </h3>
-            <div class="overflow-x-auto">
+            <p class="text-[11px] text-[var(--muted)]">Bấm vào một người để xem chi tiết quá trình học.</p>
+            <div class="overflow-x-auto max-h-[340px] overflow-y-auto">
               <table class="w-full text-xs text-left">
-                <thead class="text-[11px] text-[var(--muted)] border-b border-[var(--border)]">
+                <thead class="text-[11px] text-[var(--muted)] border-b border-[var(--border)] sticky top-0 bg-[var(--card)]">
                   <tr>
-                    <th class="py-2">Tên hiển thị</th>
-                    <th class="py-2">Vai trò</th>
-                    <th class="py-2">EXP</th>
-                    <th class="py-2">Xu</th>
-                    <th class="py-2">Streak</th>
+                    <th class="py-2">Tên</th>
+                    <th class="py-2">Tham gia</th>
+                    <th class="py-2 text-right">Phiên học</th>
+                    <th class="py-2 text-right">Trận</th>
+                    <th class="py-2 text-right">Hoạt động gần nhất</th>
                   </tr>
                 </thead>
-                <tbody id="table-recent-users" class="divide-y divide-[var(--border)] font-mono">
+                <tbody id="ins-new-users" class="divide-y divide-[var(--border)]">
                   <tr><td colspan="5" class="py-3 text-center text-[var(--muted)]">Đang tải...</td></tr>
                 </tbody>
               </table>
             </div>
           </div>
 
-          <!-- Recent Matches -->
+          <!-- Recent sessions -->
           <div class="p-5 rounded-2xl bg-[var(--card)] border border-[var(--border)] space-y-3">
             <h3 class="text-sm font-bold flex items-center justify-between">
-              <span>Trận Đấu 1v1 Gần Đây</span>
-              <span class="text-xs text-purple-400 font-mono">Đấu trường</span>
+              <span>Phiên học gần đây</span>
+              <span id="ins-total-sessions" class="text-xs text-amber-400 font-mono">--</span>
+            </h3>
+            <p class="text-[11px] text-[var(--muted)]">Chỉ tính phiên có ít nhất một câu trả lời.</p>
+            <div class="overflow-x-auto max-h-[340px] overflow-y-auto">
+              <table class="w-full text-xs text-left">
+                <thead class="text-[11px] text-[var(--muted)] border-b border-[var(--border)] sticky top-0 bg-[var(--card)]">
+                  <tr>
+                    <th class="py-2">Người học</th>
+                    <th class="py-2">Nội dung</th>
+                    <th class="py-2 text-right">Đúng</th>
+                    <th class="py-2 text-right">Lúc</th>
+                  </tr>
+                </thead>
+                <tbody id="ins-recent-sessions" class="divide-y divide-[var(--border)]">
+                  <tr><td colspan="4" class="py-3 text-center text-[var(--muted)]">Đang tải...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hard questions -->
+        <div class="p-5 rounded-2xl bg-[var(--card)] border border-[var(--border)] space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold">Câu hỏi người học hay sai nhất</h3>
+              <p class="text-[11px] text-[var(--muted)]">Gộp cả lúc học và lúc đấu. Câu sai nhiều có thể do khó thật, hoặc do đề, đáp án chưa rõ: nên xem lại.</p>
+            </div>
+            <label class="flex items-center gap-2 text-[11px] text-[var(--muted)]">
+              Chỉ tính câu có ít nhất
+              <select id="ins-min-attempts" onchange="loadAnalytics(true)" class="p-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs">
+                <option value="1">1</option>
+                <option value="3" selected>3</option>
+                <option value="5">5</option>
+                <option value="10">10</option>
+                <option value="20">20</option>
+              </select>
+              lượt trả lời
+            </label>
+          </div>
+          <div id="ins-hard-questions" class="space-y-2">
+            <div class="py-3 text-center text-xs text-[var(--muted)]">Đang tải...</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 xl:grid-cols-2 gap-5">
+          <!-- Subjects -->
+          <div class="p-5 rounded-2xl bg-[var(--card)] border border-[var(--border)] space-y-3">
+            <h3 class="text-sm font-bold">Môn được học nhiều nhất (7 ngày)</h3>
+            <div id="ins-subjects" class="space-y-2.5">
+              <div class="py-3 text-center text-xs text-[var(--muted)]">Đang tải...</div>
+            </div>
+          </div>
+
+          <!-- Inactive learners -->
+          <div class="p-5 rounded-2xl bg-[var(--card)] border border-[var(--border)] space-y-3">
+            <h3 class="text-sm font-bold">Học viên hơn 7 ngày chưa quay lại</h3>
+            <p class="text-[11px] text-[var(--muted)]">Có thể nhắc nhở hoặc hỏi lý do họ ngừng học.</p>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left">
+                <thead class="text-[11px] text-[var(--muted)] border-b border-[var(--border)]">
+                  <tr>
+                    <th class="py-2">Tên</th>
+                    <th class="py-2">Tham gia</th>
+                    <th class="py-2 text-right">XP</th>
+                    <th class="py-2 text-right">Lần cuối hoạt động</th>
+                  </tr>
+                </thead>
+                <tbody id="ins-inactive" class="divide-y divide-[var(--border)]">
+                  <tr><td colspan="4" class="py-3 text-center text-[var(--muted)]">Đang tải...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 xl:grid-cols-3 gap-5">
+          <!-- Content summary -->
+          <div class="p-5 rounded-2xl bg-[var(--card)] border border-[var(--border)] space-y-3">
+            <h3 class="text-sm font-bold">Kho nội dung và tài khoản</h3>
+            <dl class="grid grid-cols-2 gap-3 text-xs">
+              <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)]"><dt class="text-[var(--muted)]">Môn đang mở</dt><dd id="stat-courses" class="text-lg font-bold font-mono text-blue-400">--</dd></div>
+              <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)]"><dt class="text-[var(--muted)]">Câu hỏi đang dùng</dt><dd id="stat-questions" class="text-lg font-bold font-mono text-amber-400">--</dd></div>
+              <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)]"><dt class="text-[var(--muted)]">Học viên</dt><dd id="stat-users" class="text-lg font-bold font-mono text-emerald-400">--</dd></div>
+              <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)]"><dt class="text-[var(--muted)]">Đăng nhập Google</dt><dd id="stat-google" class="text-lg font-bold font-mono text-purple-400">--</dd></div>
+            </dl>
+          </div>
+
+          <!-- Recent Matches -->
+          <div class="xl:col-span-2 p-5 rounded-2xl bg-[var(--card)] border border-[var(--border)] space-y-3">
+            <h3 class="text-sm font-bold flex items-center justify-between">
+              <span>Trận đấu gần đây</span>
+              <span id="stat-matches" class="text-xs text-cyan-400 font-mono">--</span>
             </h3>
             <div class="overflow-x-auto">
               <table class="w-full text-xs text-left">
                 <thead class="text-[11px] text-[var(--muted)] border-b border-[var(--border)]">
                   <tr>
-                    <th class="py-2">Mã trận</th>
+                    <th class="py-2">Loại trận</th>
                     <th class="py-2">Trạng thái</th>
                     <th class="py-2">Người thắng</th>
-                    <th class="py-2">Kết quả</th>
+                    <th class="py-2">Kết thúc vì</th>
+                    <th class="py-2 text-right">Lúc</th>
                   </tr>
                 </thead>
-                <tbody id="table-recent-matches" class="divide-y divide-[var(--border)] font-mono">
-                  <tr><td colspan="4" class="py-3 text-center text-[var(--muted)]">Đang tải...</td></tr>
+                <tbody id="table-recent-matches" class="divide-y divide-[var(--border)]">
+                  <tr><td colspan="5" class="py-3 text-center text-[var(--muted)]">Đang tải...</td></tr>
                 </tbody>
               </table>
             </div>
@@ -1412,7 +1534,7 @@
       };
       document.getElementById('admin-header-title').innerText = titles[tab] || 'Quản Trị Hệ Thống';
 
-      if (tab === 'analytics') await loadAnalytics();
+      if (tab === 'analytics') await loadAnalytics(true);
       if (tab === 'curriculum') await loadCurriculumTree();
       if (tab === 'questions') await loadQuestions();
       if (tab === 'users') await loadUsers();
@@ -1421,39 +1543,186 @@
       if (tab === 'pets') await loadPets();
     }
 
-    async function loadAnalytics() {
-      try {
-        const stats = await apiFetch('/api/admin/stats');
+    const SESSION_KIND_LABELS = { STEP: 'Chặng học', MILESTONE: 'Kiểm tra mốc', EXTREME: 'Cực hạn', DAILY: 'Thử thách ngày' };
+    const MATCH_MODE_LABELS = { RANKED: 'Xếp hạng', CASUAL: 'Giao hữu', PRACTICE: 'Đấu với máy' };
+    const MATCH_STATUS_LABELS = { FINISHED: 'Đã xong', ACTIVE: 'Đang đấu', WAITING: 'Đang chờ', CANCELLED: 'Đã hủy' };
+    const FINISH_REASON_LABELS = { KNOCKOUT: 'Hạ gục', FORFEIT: 'Bỏ cuộc', TIMEOUT: 'Hết giờ', DRAW: 'Hòa', CANCELLED: 'Hủy' };
+    const vnNumber = n => Number(n ?? 0).toLocaleString('vi-VN');
+
+    function timeAgo(value) {
+      if (!value) return '—';
+      const seconds = Math.max(0, (Date.now() - new Date(value).getTime()) / 1000);
+      if (seconds < 60) return 'vừa xong';
+      if (seconds < 3600) return Math.floor(seconds / 60) + ' phút trước';
+      if (seconds < 86400) return Math.floor(seconds / 3600) + ' giờ trước';
+      const days = Math.floor(seconds / 86400);
+      return days === 1 ? 'hôm qua' : days + ' ngày trước';
+    }
+
+    function shortDate(value) {
+      if (!value) return '—';
+      return new Date(value).toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+    }
+
+    function describeGap(seconds) {
+      if (!seconds) return 'chưa đủ dữ liệu';
+      if (seconds < 3600) return 'khoảng ' + Math.max(1, Math.round(seconds / 60)) + ' phút có 1 phiên';
+      if (seconds < 86400) return 'khoảng ' + (seconds / 3600).toFixed(1).replace('.', ',') + ' giờ có 1 phiên';
+      return 'khoảng ' + (seconds / 86400).toFixed(1).replace('.', ',') + ' ngày có 1 phiên';
+    }
+
+    function trendText(current, previous) {
+      if (!previous) return current ? 'tuần trước: 0' : 'tuần trước cũng chưa có';
+      const pct = Math.round((current - previous) * 100 / previous);
+      return `${pct >= 0 ? '▲' : '▼'} ${Math.abs(pct)}% so với tuần trước (${vnNumber(previous)})`;
+    }
+
+    function setText(id, value) {
+      const el = document.getElementById(id);
+      if (el) el.innerText = value;
+    }
+
+    function renderInsightChart(daily) {
+      const box = document.getElementById('ins-chart');
+      if (!box) return;
+      const max = Math.max(1, ...daily.flatMap(d => [d.sessions, d.new_users, d.matches]));
+      const colW = 56, chartH = 150, barW = 12, padTop = 18, padBottom = 34;
+      const width = daily.length * colW + 10;
+      const bar = (x, value, color, label) => {
+        const h = Math.round(value * chartH / max);
+        const y = padTop + chartH - h;
+        return `<rect x="${x}" y="${y}" width="${barW}" height="${Math.max(h, value ? 2 : 0)}" rx="2" fill="${color}"><title>${label}: ${value}</title></rect>`
+          + (value ? `<text x="${x + barW / 2}" y="${y - 4}" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.75">${value}</text>` : '');
+      };
+      const cols = daily.map((d, i) => {
+        const x0 = 10 + i * colW;
+        const [, mm, dd] = d.day.split('-');
+        const isToday = i === daily.length - 1;
+        return bar(x0, d.sessions, '#fbbf24', 'Phiên học')
+          + bar(x0 + barW + 2, d.new_users, '#34d399', 'Người dùng mới')
+          + bar(x0 + 2 * (barW + 2), d.matches, '#22d3ee', 'Trận đấu')
+          + `<text x="${x0 + 20}" y="${padTop + chartH + 16}" text-anchor="middle" font-size="10" fill="currentColor" opacity="${isToday ? 1 : 0.6}" font-weight="${isToday ? 700 : 400}">${isToday ? 'Hôm nay' : dd + '/' + mm}</text>`
+          + `<text x="${x0 + 20}" y="${padTop + chartH + 29}" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.5">${d.learners} người học</text>`;
+      }).join('');
+      box.innerHTML = `<svg viewBox="0 0 ${width} ${padTop + chartH + padBottom}" width="100%" style="min-width:${width}px" class="text-[var(--foreground)]">
+        <line x1="5" x2="${width}" y1="${padTop + chartH}" y2="${padTop + chartH}" stroke="currentColor" opacity="0.15"/>${cols}</svg>`;
+    }
+
+    function renderInsights(data, stats) {
+      const p = data.people, a = data.activity;
+      setText('ins-updated', 'Cập nhật ' + new Date(data.generated_at).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }));
+      setText('kpi-new', vnNumber(p.new_7d));
+      setText('kpi-new-sub', `Hôm nay +${vnNumber(p.new_today)} · ${trendText(p.new_7d, p.new_prev_7d)}`);
+      setText('kpi-active', vnNumber(a.active_today));
+      setText('kpi-active-sub', `${vnNumber(a.active_7d)} người trong 7 ngày / ${vnNumber(p.total_users)} tài khoản`);
+      setText('kpi-sessions', vnNumber(a.sessions_today));
+      setText('kpi-sessions-sub', `7 ngày: ${vnNumber(a.sessions_7d)} (TB ${(a.sessions_7d / 7).toFixed(1).replace('.', ',')}/ngày) · Tổng: ${vnNumber(a.total_sessions)}`);
+      setText('kpi-last', a.last_session_at ? timeAgo(a.last_session_at) : 'Chưa có');
+      setText('kpi-last-sub', '7 ngày qua: ' + describeGap(a.avg_gap_seconds_7d));
+      setText('kpi-accuracy', a.accuracy_7d == null ? '—' : a.accuracy_7d + '%');
+      setText('kpi-accuracy-sub', `${vnNumber(a.answers_7d)} câu trả lời trong 7 ngày`);
+      setText('kpi-matches', vnNumber(a.matches_today));
+      setText('kpi-matches-sub', `7 ngày: ${vnNumber(a.matches_7d)} · Tổng: ${vnNumber(a.total_matches)}`);
+      renderInsightChart(data.daily);
+
+      setText('ins-new-count', `${vnNumber(p.new_7d)} người`);
+      document.getElementById('ins-new-users').innerHTML = data.new_users.map(u => `
+        <tr class="hover:bg-[var(--background)]/40 transition cursor-pointer" data-user-id="${escapeHtml(u.id)}" onclick="openLearnerTelemetryModal(this.dataset.userId)">
+          <td class="py-2.5">
+            <div class="font-bold text-[var(--foreground)]">${escapeHtml(u.display_name)}</div>
+            <div class="text-[10px] text-[var(--muted)]">${u.via_google ? 'Google' : 'Tài khoản thường'}${u.role === 'ADMIN' ? ' · Quản trị viên' : ''}${u.disabled ? ' · <span class="text-rose-400">Đã khóa</span>' : ''}</div>
+          </td>
+          <td class="py-2.5 text-[var(--muted)]">${timeAgo(u.created_at)}</td>
+          <td class="py-2.5 text-right font-mono font-bold ${u.session_count ? 'text-amber-400' : 'text-[var(--muted)]'}">${u.session_count}</td>
+          <td class="py-2.5 text-right font-mono">${u.match_count}</td>
+          <td class="py-2.5 text-right ${u.last_activity_at ? '' : 'text-rose-400'}">${u.last_activity_at ? timeAgo(u.last_activity_at) : 'Chưa học lần nào'}</td>
+        </tr>`).join('') || '<tr><td colspan="5" class="py-3 text-center text-[var(--muted)]">7 ngày qua chưa có người dùng mới</td></tr>';
+
+      setText('ins-total-sessions', `Tổng ${vnNumber(a.total_sessions)} phiên`);
+      document.getElementById('ins-recent-sessions').innerHTML = data.recent_sessions.map(s => {
+        const pct = s.answer_count ? Math.round(s.correct_count * 100 / s.answer_count) : 0;
+        return `
+        <tr class="hover:bg-[var(--background)]/40 transition cursor-pointer" data-user-id="${escapeHtml(s.user_id)}" onclick="openLearnerTelemetryModal(this.dataset.userId)">
+          <td class="py-2.5 font-bold">${escapeHtml(s.display_name)}</td>
+          <td class="py-2.5">
+            <div class="text-[10px] font-bold text-amber-400">${SESSION_KIND_LABELS[s.kind] || s.kind}${s.finished ? '' : ' · <span class="text-[var(--muted)]">chưa nộp</span>'}</div>
+            <div class="text-[11px] text-[var(--muted)] line-clamp-1">${escapeHtml(s.milestone_title || s.subject_name || 'Câu hỏi tổng hợp')}</div>
+          </td>
+          <td class="py-2.5 text-right font-mono font-bold ${pct >= 70 ? 'text-emerald-400' : pct >= 40 ? 'text-amber-400' : 'text-rose-400'}">${s.correct_count}/${s.answer_count}</td>
+          <td class="py-2.5 text-right text-[var(--muted)] whitespace-nowrap" title="${shortDate(s.last_answer_at)}">${timeAgo(s.last_answer_at)}</td>
+        </tr>`;
+      }).join('') || '<tr><td colspan="4" class="py-3 text-center text-[var(--muted)]">Chưa có phiên học nào</td></tr>';
+
+      document.getElementById('ins-hard-questions').innerHTML = data.hard_questions.map((q, i) => `
+        <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] flex flex-col md:flex-row gap-3">
+          <div class="text-lg font-bold font-mono text-rose-400 w-6 shrink-0">${i + 1}</div>
+          <div class="flex-1 min-w-0 space-y-1.5">
+            <p class="text-xs font-semibold text-[var(--foreground)] line-clamp-2">${escapeHtml(q.stem)}</p>
+            <p class="text-[10px] text-[var(--muted)]">${escapeHtml(q.subject_name)} · ${escapeHtml(q.milestone_title)}${q.status === 'ACTIVE' ? '' : ' · <span class="text-rose-400">đã gỡ</span>'}</p>
+            ${q.common_wrong_text ? `<p class="text-[11px]"><span class="text-rose-400 font-bold">Hay chọn nhầm:</span> ${escapeHtml(q.common_wrong_text)}</p>` : ''}
+            ${q.correct_text ? `<p class="text-[11px]"><span class="text-emerald-400 font-bold">Đáp án đúng:</span> ${escapeHtml(q.correct_text)}</p>` : ''}
+          </div>
+          <div class="md:w-44 shrink-0 space-y-1.5">
+            <div class="flex items-center justify-between text-[11px]"><span class="text-[var(--muted)]">Sai</span><span class="font-mono font-bold text-rose-400">${q.wrong_percent}%</span></div>
+            <div class="h-1.5 rounded-full bg-[var(--border)] overflow-hidden"><div class="h-full bg-rose-500" style="width:${q.wrong_percent}%"></div></div>
+            <div class="text-[10px] text-[var(--muted)]">${q.wrong}/${q.attempts} lượt sai · ${q.learners} người học</div>
+            ${q.status === 'ACTIVE' ? `<button data-q-id="${escapeHtml(q.id)}" onclick="openQuestionFromInsights(this.dataset.qId)" class="w-full px-2 py-1 rounded-lg bg-amber-500/15 text-amber-400 hover:bg-amber-500/25 text-[11px] font-bold cursor-pointer">Xem và sửa câu này</button>` : ''}
+          </div>
+        </div>`).join('') || `<div class="py-4 text-center text-xs text-[var(--muted)]">Chưa có câu nào đủ ${data.min_attempts} lượt trả lời để thống kê.</div>`;
+
+      const maxSessions = Math.max(1, ...data.subjects_7d.map(s => s.sessions));
+      document.getElementById('ins-subjects').innerHTML = data.subjects_7d.map(s => `
+        <div class="space-y-1">
+          <div class="flex items-center justify-between gap-2 text-xs">
+            <span class="font-semibold truncate">${escapeHtml(s.name)}</span>
+            <span class="font-mono text-[11px] text-[var(--muted)] whitespace-nowrap">${s.sessions} phiên · ${s.learners} người · đúng ${s.accuracy ?? '—'}%</span>
+          </div>
+          <div class="h-2 rounded-full bg-[var(--background)] border border-[var(--border)] overflow-hidden"><div class="h-full bg-amber-400" style="width:${Math.round(s.sessions * 100 / maxSessions)}%"></div></div>
+        </div>`).join('') || '<div class="py-3 text-center text-xs text-[var(--muted)]">7 ngày qua chưa có ai học</div>';
+
+      document.getElementById('ins-inactive').innerHTML = data.inactive_learners.map(u => `
+        <tr class="hover:bg-[var(--background)]/40 transition cursor-pointer" data-user-id="${escapeHtml(u.id)}" onclick="openLearnerTelemetryModal(this.dataset.userId)">
+          <td class="py-2.5 font-bold">${escapeHtml(u.display_name)}</td>
+          <td class="py-2.5 text-[var(--muted)]">${new Date(u.created_at).toLocaleDateString('vi-VN')}</td>
+          <td class="py-2.5 text-right font-mono">${vnNumber(u.xp)}</td>
+          <td class="py-2.5 text-right ${u.last_activity_at ? '' : 'text-rose-400'}">${u.last_activity_at ? timeAgo(u.last_activity_at) : 'Chưa học lần nào'}</td>
+        </tr>`).join('') || '<tr><td colspan="4" class="py-3 text-center text-[var(--muted)]">Không có ai bỏ học lâu</td></tr>';
+
+      if (stats) {
         const ov = stats.overview;
-        const fmt = n => Number(n ?? 0).toLocaleString('vi-VN');
-        document.getElementById('stat-users').innerText = fmt(ov.learner_count ?? ov.user_count);
-        document.getElementById('stat-courses').innerText = fmt(ov.active_subject_count ?? ov.subject_count);
-        document.getElementById('stat-questions').innerText = fmt(ov.active_question_count ?? ov.question_count);
-        document.getElementById('stat-matches').innerText = stats.overview.match_count;
-        if (document.getElementById('stat-extreme')) {
-          document.getElementById('stat-extreme').innerText = stats.overview.extreme_session_count !== undefined ? stats.overview.extreme_session_count : 0;
-        }
-
-        const tbodyUsers = document.getElementById('table-recent-users');
-        tbodyUsers.innerHTML = stats.recent_users.map(u => `
+        setText('stat-users', vnNumber(ov.learner_count ?? ov.user_count));
+        setText('stat-courses', vnNumber(ov.active_subject_count ?? ov.subject_count));
+        setText('stat-questions', vnNumber(ov.active_question_count ?? ov.question_count));
+        setText('stat-google', vnNumber(p.google_users));
+        setText('stat-matches', `Tổng ${vnNumber(a.total_matches)} trận`);
+        document.getElementById('table-recent-matches').innerHTML = stats.recent_matches.map(m => `
           <tr class="hover:bg-[var(--background)]/40 transition">
-            <td class="py-2.5 font-bold">${escapeHtml(u.display_name)}</td>
-            <td class="py-2.5"><span class="px-1.5 py-0.5 rounded text-[10px] ${u.role === 'ADMIN' ? 'bg-amber-500/20 text-amber-400' : 'bg-emerald-500/10 text-emerald-400'}">${u.role}</span></td>
-            <td class="py-2.5 text-blue-400 font-bold">${u.xp}</td>
-            <td class="py-2.5 text-amber-400 font-bold">${u.coin_balance} 🪙</td>
-            <td class="py-2.5 text-rose-400">🔥 ${u.streak_days}</td>
-          </tr>
-        `).join('') || '<tr><td colspan="5" class="py-3 text-center text-[var(--muted)]">Chưa có người dùng</td></tr>';
-
-        const tbodyMatches = document.getElementById('table-recent-matches');
-        tbodyMatches.innerHTML = stats.recent_matches.map(m => `
-          <tr class="hover:bg-[var(--background)]/40 transition">
-            <td class="py-2.5 font-bold truncate max-w-[100px]">${m.id}</td>
-            <td class="py-2.5"><span class="px-1.5 py-0.5 rounded text-[10px] bg-purple-500/10 text-purple-400">${m.status}</span></td>
+            <td class="py-2.5 font-bold">${MATCH_MODE_LABELS[m.mode] || escapeHtml(m.mode)}</td>
+            <td class="py-2.5"><span class="px-1.5 py-0.5 rounded text-[10px] bg-purple-500/10 text-purple-400">${MATCH_STATUS_LABELS[m.status] || escapeHtml(m.status)}</span></td>
             <td class="py-2.5">${escapeHtml(m.winner_display_name || '—')}</td>
-            <td class="py-2.5 text-emerald-400">${m.finish_reason || '--'}</td>
-          </tr>
-        `).join('') || '<tr><td colspan="4" class="py-3 text-center text-[var(--muted)]">Chưa có trận đấu nào</td></tr>';
+            <td class="py-2.5 text-emerald-400">${FINISH_REASON_LABELS[m.finish_reason] || escapeHtml(m.finish_reason || '—')}</td>
+            <td class="py-2.5 text-right text-[var(--muted)] whitespace-nowrap">${timeAgo(m.started_at)}</td>
+          </tr>`).join('') || '<tr><td colspan="5" class="py-3 text-center text-[var(--muted)]">Chưa có trận đấu nào</td></tr>';
+      }
+    }
+
+    async function openQuestionFromInsights(questionId) {
+      await switchTab('questions');
+      if (!allLoadedQuestions.some(q => q.id === questionId)) await loadQuestions();
+      if (allLoadedQuestions.some(q => q.id === questionId)) editQuestion(questionId);
+      else showToast('Không tìm thấy câu hỏi này trong ngân hàng.', true);
+    }
+
+    async function loadAnalytics(force = false) {
+      const panel = document.getElementById('panel-analytics');
+      if (!force && panel && panel.classList.contains('hidden')) return;
+      try {
+        const minAttempts = document.getElementById('ins-min-attempts')?.value || 3;
+        const [insights, stats] = await Promise.all([
+          apiFetch(`/api/admin/insights?min_attempts=${encodeURIComponent(minAttempts)}`),
+          apiFetch('/api/admin/stats')
+        ]);
+        renderInsights(insights, stats);
       } catch (err) {
         showToast(err.message, true);
       }
