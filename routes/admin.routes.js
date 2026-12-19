@@ -82,7 +82,7 @@ router.put('/users/:id/disabled', adminOperation(
   req => adminService.setUserDisabled(req.params.id, req.body?.disabled, req.user.id), 'UPDATE_USER_STATUS_FAILED', write
 ));
 router.post('/users/:id/coins', adminOperation(
-  req => adminService.adjustUserCoins(req.params.id, req.body?.amount, req.body?.reason), 'ADJUST_COINS_FAILED', write
+  req => adminService.adjustUserCoins(req.params.id, req.body?.amount, req.body?.reason, req.user.id), 'ADJUST_COINS_FAILED', write
 ));
 
 router.get('/logs', adminOperation(

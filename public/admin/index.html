@@ -178,7 +178,7 @@
       <div class="flex items-center gap-2 sm:gap-3 text-xs shrink-0">
         <span class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 font-mono text-[11px] border border-emerald-500/20">
           <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          CSDL: SQL Server / PostgreSQL (Live)
+          CSDL: PostgreSQL (Render)
         </span>
         <button onclick="document.documentElement.classList.toggle('dark')" class="p-2 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--background)] transition cursor-pointer" title="Chuyển chế độ Sáng / Tối">
           🌓
@@ -200,12 +200,12 @@
           <div class="p-4 rounded-2xl bg-[var(--card)] border border-[var(--border)] shadow-xs">
             <span class="text-xs text-[var(--muted)] font-medium">Tổng Môn Học</span>
             <div id="stat-courses" class="text-2xl font-bold font-mono text-blue-400 mt-1">--</div>
-            <span class="text-[10px] text-blue-500/80 font-medium">Giáo trình đào tạo</span>
+            <span class="text-[10px] text-blue-500/80 font-medium">Môn đang mở</span>
           </div>
           <div class="p-4 rounded-2xl bg-[var(--card)] border border-[var(--border)] shadow-xs">
             <span class="text-xs text-[var(--muted)] font-medium">Ngân Hàng Câu Hỏi</span>
             <div id="stat-questions" class="text-2xl font-bold font-mono text-amber-400 mt-1">--</div>
-            <span class="text-[10px] text-amber-500/80 font-medium">Câu hỏi trắc nghiệm</span>
+            <span class="text-[10px] text-amber-500/80 font-medium">Câu hỏi đang dùng</span>
           </div>
           <div class="p-4 rounded-2xl bg-[var(--card)] border border-[var(--border)] shadow-xs">
             <span class="text-xs text-[var(--muted)] font-medium">Trận Đấu 1v1 PvP</span>
@@ -645,11 +645,12 @@
                   <th class="py-2.5 px-3">Mô tả & Buff</th>
                   <th class="py-2.5 px-3">Giá Xu</th>
                   <th class="py-2.5 px-3">Cấp mở khóa</th>
+                  <th class="py-2.5 px-3">Trạng thái</th>
                   <th class="py-2.5 px-3 text-right">Thao tác</th>
                 </tr>
               </thead>
               <tbody id="table-pets" class="divide-y divide-[var(--border)]">
-                <tr><td colspan="6" class="py-4 text-center text-[var(--muted)]">Đang tải danh sách linh thú...</td></tr>
+                <tr><td colspan="7" class="py-4 text-center text-[var(--muted)]">Đang tải danh sách linh thú...</td></tr>
               </tbody>
             </table>
           </div>
@@ -1044,27 +1045,91 @@
     </div>
   </div>
 
-  <!-- MODAL: EDIT PET (NO BROWSER DIALOG) -->
-  <div id="modal-edit-pet" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-4">
+  <!-- MODAL: EDIT COURSE / CHAPTER / MILESTONE -->
+  <div id="modal-edit-curriculum" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-[var(--border)] pb-3">
-        <h3 class="text-sm font-bold text-amber-400">🐾 Chỉnh Sửa Linh Thú</h3>
+        <h3 id="edit-curr-title" class="text-sm font-bold text-amber-400">✎ Sửa</h3>
+        <button onclick="closeEditCurriculumModal()" class="text-xs text-[var(--muted)] hover:text-white cursor-pointer">✕</button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label id="edit-curr-name-label" class="block font-semibold mb-1 text-[var(--muted)]">Tên:</label>
+          <input type="text" id="edit-curr-name" maxlength="200" class="w-full p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] focus:outline-none focus:border-amber-500 font-bold">
+        </div>
+        <div id="edit-curr-desc-row">
+          <label class="block font-semibold mb-1 text-[var(--muted)]">Mô tả môn học:</label>
+          <textarea id="edit-curr-desc" rows="3" class="w-full p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] focus:outline-none focus:border-amber-500"></textarea>
+        </div>
+        <div id="edit-curr-reward-row" class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold mb-1 text-[var(--muted)]">Thưởng Xu:</label>
+            <input type="number" min="0" step="1" id="edit-curr-coins" class="w-full p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] focus:outline-none focus:border-amber-500 font-bold text-amber-400">
+          </div>
+          <div>
+            <label class="block font-semibold mb-1 text-[var(--muted)]">Thưởng XP:</label>
+            <input type="number" min="0" step="1" id="edit-curr-xp" class="w-full p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] focus:outline-none focus:border-amber-500 font-bold text-purple-400">
+          </div>
+        </div>
+        <div id="edit-curr-qps-row">
+          <label class="block font-semibold mb-1 text-[var(--muted)]">Số câu mỗi chặng:</label>
+          <input type="number" min="1" step="1" id="edit-curr-qps" class="w-full p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] focus:outline-none focus:border-amber-500 font-bold">
+        </div>
+        <div id="edit-curr-theory-row">
+          <label class="block font-semibold mb-1 text-[var(--muted)]">Nội dung lý thuyết (Markdown):</label>
+          <textarea id="edit-curr-theory" rows="6" class="w-full p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] focus:outline-none focus:border-amber-500 font-mono text-[11px]"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeEditCurriculumModal()" class="px-4 py-2 rounded-xl border border-[var(--border)] text-xs font-semibold cursor-pointer">Hủy</button>
+          <button type="button" id="btn-save-edit-curriculum" onclick="executeEditCurriculum()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs cursor-pointer shadow-md">Lưu Thay Đổi</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD / EDIT PET (NO BROWSER DIALOG) -->
+  <div id="modal-edit-pet" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-[var(--border)] pb-3">
+        <h3 id="edit-pet-title" class="text-sm font-bold text-amber-400">🐾 Chỉnh Sửa Linh Thú</h3>
         <button onclick="closeEditPetModal()" class="text-xs text-[var(--muted)] hover:text-white cursor-pointer">✕</button>
       </div>
       <div class="space-y-3 text-xs">
         <input type="hidden" id="edit-pet-id">
+        <div id="edit-pet-code-row" class="hidden">
+          <label class="block font-semibold mb-1 text-[var(--muted)]">Mã linh thú:</label>
+          <div id="edit-pet-code" class="font-mono font-bold text-[var(--muted)]">--</div>
+        </div>
         <div>
           <label class="block font-semibold mb-1 text-[var(--muted)]">Tên linh thú:</label>
-          <div id="edit-pet-name" class="font-bold text-amber-300">--</div>
+          <input type="text" id="edit-pet-name" maxlength="80" class="w-full p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] focus:outline-none focus:border-amber-500 font-bold text-amber-300">
         </div>
         <div>
-          <label class="block font-semibold mb-1 text-[var(--muted)]">Giá Xu trong Shop:</label>
-          <input type="number" id="edit-pet-price" class="w-full p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] font-bold text-emerald-400 focus:outline-none focus:border-amber-500">
+          <label class="block font-semibold mb-1 text-[var(--muted)]">Mô tả (hiện trong cửa hàng):</label>
+          <textarea id="edit-pet-desc" rows="3" maxlength="500" class="w-full p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] focus:outline-none focus:border-amber-500"></textarea>
         </div>
         <div>
-          <label class="block font-semibold mb-1 text-[var(--muted)]">Cấp mở khóa</label>
-          <input type="number" min="1" id="edit-pet-level" class="w-full p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] font-bold text-purple-400 focus:outline-none focus:border-amber-500">
+          <label class="block font-semibold mb-1 text-[var(--muted)]">Đường dẫn ảnh:</label>
+          <div class="flex items-center gap-2">
+            <input type="text" id="edit-pet-image" placeholder="/assets/pets/ten_linh_thu/03_spritesheet/ten_linh_thu_idle.webp" oninput="previewPetImage()" class="w-full p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] focus:outline-none focus:border-amber-500 font-mono text-[11px]">
+            <img id="edit-pet-preview" alt="" class="w-10 h-10 object-contain shrink-0 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+          </div>
+          <p id="edit-pet-image-hint" class="mt-1 text-[10px] text-[var(--muted)]">Ảnh phải có sẵn trong thư mục ảnh của trang web (bắt đầu bằng /assets/).</p>
         </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold mb-1 text-[var(--muted)]">Giá Xu trong Shop:</label>
+            <input type="number" min="0" step="1" id="edit-pet-price" class="w-full p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] focus:outline-none focus:border-amber-500 font-bold text-emerald-400">
+          </div>
+          <div>
+            <label class="block font-semibold mb-1 text-[var(--muted)]">Cấp mở khóa:</label>
+            <input type="number" min="1" step="1" id="edit-pet-level" class="w-full p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] focus:outline-none focus:border-amber-500 font-bold text-purple-400">
+          </div>
+        </div>
+        <label class="flex items-center gap-2 cursor-pointer">
+          <input type="checkbox" id="edit-pet-admin-only" class="accent-amber-500">
+          <span>Chỉ dành cho quản trị viên 👑</span>
+        </label>
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" onclick="closeEditPetModal()" class="px-4 py-2 rounded-xl border border-[var(--border)] text-xs font-semibold cursor-pointer">Hủy</button>
           <button type="button" id="btn-submit-edit-pet" onclick="executeSavePet()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs cursor-pointer shadow-md">Lưu Thay Đổi</button>
@@ -1359,9 +1424,11 @@
     async function loadAnalytics() {
       try {
         const stats = await apiFetch('/api/admin/stats');
-        document.getElementById('stat-users').innerText = stats.overview.user_count;
-        document.getElementById('stat-courses').innerText = stats.overview.subject_count;
-        document.getElementById('stat-questions').innerText = stats.overview.question_count;
+        const ov = stats.overview;
+        const fmt = n => Number(n ?? 0).toLocaleString('vi-VN');
+        document.getElementById('stat-users').innerText = fmt(ov.learner_count ?? ov.user_count);
+        document.getElementById('stat-courses').innerText = fmt(ov.active_subject_count ?? ov.subject_count);
+        document.getElementById('stat-questions').innerText = fmt(ov.active_question_count ?? ov.question_count);
         document.getElementById('stat-matches').innerText = stats.overview.match_count;
         if (document.getElementById('stat-extreme')) {
           document.getElementById('stat-extreme').innerText = stats.overview.extreme_session_count !== undefined ? stats.overview.extreme_session_count : 0;
@@ -1465,7 +1532,7 @@
                 <div class="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-xl shadow-inner">
                   📚
                 </div>
-                <span class="text-[10px] font-mono px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-400 font-bold border border-emerald-500/20">
+                <span class="text-[10px] font-mono px-2 py-0.5 rounded-md font-bold border ${detail.status === 'ACTIVE' ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' : 'bg-rose-500/10 text-rose-400 border-rose-500/20'}">
                   ${detail.status === 'ACTIVE' ? 'Đang sử dụng' : 'Đã ngừng'}
                 </span>
               </div>
@@ -1497,9 +1564,15 @@
                 <span>Chi tiết lộ trình</span>
                 <span>→</span>
               </button>
-              <button ${c.status === 'ACTIVE' ? '' : 'hidden'} onclick="deleteCourse('${c.id}')" title="Ngừng sử dụng môn học" class="px-2.5 py-1.5 rounded-xl border border-rose-500/20 text-rose-400 hover:bg-rose-500/20 text-xs font-bold transition cursor-pointer">
-                Ngừng môn
-              </button>
+              <div class="flex items-center gap-1.5">
+                <button onclick="openEditCurriculum('course', '${c.id}')" title="Sửa tên và mô tả môn" class="px-2.5 py-1.5 rounded-xl border border-[var(--border)] text-[var(--muted)] hover:text-amber-400 hover:border-amber-500/40 text-xs font-bold transition cursor-pointer">Sửa</button>
+                <button ${c.status === 'ACTIVE' ? '' : 'hidden'} onclick="deleteCourse('${c.id}')" title="Ngừng sử dụng môn học" class="px-2.5 py-1.5 rounded-xl border border-rose-500/20 text-rose-400 hover:bg-rose-500/20 text-xs font-bold transition cursor-pointer">
+                  Ngừng môn
+                </button>
+                <button ${c.status === 'ACTIVE' ? 'hidden' : ''} onclick="reopenCurriculum('course', '${c.id}')" title="Dùng lại môn học" class="px-2.5 py-1.5 rounded-xl border border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/20 text-xs font-bold transition cursor-pointer">
+                  Mở lại môn
+                </button>
+              </div>
             </div>
           </div>
         `;
@@ -1564,7 +1637,9 @@
               <span class="text-xs font-mono font-bold bg-amber-500/10 text-amber-400 px-2.5 py-1 rounded-lg border border-amber-500/20">${chapters.length} Chương</span>
               <span class="text-xs font-mono font-bold bg-emerald-500/10 text-emerald-400 px-2.5 py-1 rounded-lg border border-emerald-500/20">${totalMoc} Mốc học</span>
               <span class="text-xs font-mono font-bold bg-purple-500/10 text-purple-400 px-2.5 py-1 rounded-lg border border-purple-500/20">${totalQuestions} Câu hỏi</span>
-              <button ${detail.status === 'ACTIVE' ? '' : 'hidden'} onclick="deleteCourse('${detail.id}')" class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-400 hover:bg-rose-500/25 text-xs font-bold transition">Ngừng môn</button>
+              <button onclick="openEditCurriculum('course', '${detail.id}')" class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-400 hover:bg-amber-500/25 text-xs font-bold transition cursor-pointer">Sửa môn</button>
+              <button ${detail.status === 'ACTIVE' ? '' : 'hidden'} onclick="deleteCourse('${detail.id}')" class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-400 hover:bg-rose-500/25 text-xs font-bold transition cursor-pointer">Ngừng môn</button>
+              <button ${detail.status === 'ACTIVE' ? 'hidden' : ''} onclick="reopenCurriculum('course', '${detail.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500/25 text-xs font-bold transition cursor-pointer">Mở lại môn</button>
             </div>
           </div>
         `;
@@ -1589,12 +1664,16 @@
               </span>
               <div class="flex items-center gap-2">
                 <span class="text-[10px] font-mono text-[var(--muted)]">${ch.milestones.length} Mốc</span>
-                ${ch.status === 'ARCHIVED' ? '<span class="text-rose-400">Đã ngừng</span>' : ''}
+                ${ch.status === 'ARCHIVED' ? '<span class="text-[10px] font-bold text-rose-400">Đã ngừng</span>' : ''}
+                <button onclick="openEditCurriculum('chapter', '${ch.id}')" class="px-2 py-1 rounded-lg bg-amber-500/15 text-amber-400 hover:bg-amber-500/25 text-[10px] font-bold transition cursor-pointer">Sửa</button>
                 <button ${chapterAvailable ? '' : 'hidden'} onclick="openAddCheckpointModal('${ch.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-400 hover:bg-emerald-500/30 text-[10px] font-bold transition cursor-pointer flex items-center gap-1">
                   <span>+</span> Thêm Mốc
                 </button>
                 <button ${ch.status === 'ACTIVE' ? '' : 'hidden'} onclick="deleteChapter('${ch.id}')" class="px-2 py-1 rounded-lg bg-rose-500/15 text-rose-400 hover:bg-rose-500/25 text-[10px] font-bold transition cursor-pointer">
                   Ngừng chương
+                </button>
+                <button ${ch.status === 'ACTIVE' ? 'hidden' : ''} onclick="reopenCurriculum('chapter', '${ch.id}')" class="px-2 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500/25 text-[10px] font-bold transition cursor-pointer">
+                  Mở lại chương
                 </button>
               </div>
             </div>
@@ -1625,13 +1704,15 @@
                         <div class="flex items-center gap-1.5 mt-1 flex-wrap">
                           <span class="text-[9px] px-1.5 py-0.2 rounded font-mono font-bold ${m.kind === 'BOSS' ? 'bg-rose-500/20 text-rose-400' : m.kind === 'QUIZ' ? 'bg-purple-500/20 text-purple-400' : 'bg-blue-500/20 text-blue-400'}">${{ THEORY: 'Lý thuyết', QUIZ: 'Luyện tập', BOSS: 'Boss' }[m.kind]}</span>
                           ${isQuiz ? `<span class="text-[9px] text-[var(--muted)]">${steps} chặng × ${qPerStep} câu</span>` : ''}
-                          ${m.status === 'ARCHIVED' ? '<span class="text-rose-400">Đã ngừng</span>' : ''}
+                          ${m.status === 'ARCHIVED' ? '<span class="text-[9px] font-bold text-rose-400">Đã ngừng</span>' : ''}
                           ${stockBadge}
                         </div>
                       </div>
                       <div class="flex items-center gap-1 shrink-0">
                         <span class="text-[10px] font-mono text-amber-400 font-bold">+${m.reward_coins}🪙</span>
+                        <button onclick="openEditCurriculum('milestone', '${m.id}')" title="Sửa mốc" class="text-amber-400 hover:text-amber-300 opacity-60 group-hover:opacity-100 transition p-1 cursor-pointer">✎</button>
                         <button ${m.status === 'ACTIVE' ? '' : 'hidden'} onclick="deleteCheckpoint('${m.id}')" title="Ngừng sử dụng mốc" class="text-rose-400 hover:text-rose-300 opacity-60 group-hover:opacity-100 transition p-1 cursor-pointer">✕</button>
+                        <button ${m.status === 'ACTIVE' ? 'hidden' : ''} onclick="reopenCurriculum('milestone', '${m.id}')" title="Dùng lại mốc" class="text-emerald-400 hover:text-emerald-300 transition p-1 cursor-pointer">↺</button>
                       </div>
                     </div>
                     <div class="flex items-center justify-end gap-1.5 pt-1.5 border-t border-[var(--border)]/50">
@@ -1663,12 +1744,25 @@
       document.getElementById('modal-confirm-delete-curriculum').classList.remove('hidden');
     }
 
+    function findCurriculumItem(type, id) {
+      for (const course of Object.values(allCoursesDetails)) {
+        if (type === 'course' && course.id === id) return course;
+        for (const chapter of course.chapters || []) {
+          if (type === 'chapter' && chapter.id === id) return chapter;
+          for (const milestone of chapter.milestones || []) {
+            if (type === 'milestone' && milestone.id === id) return milestone;
+          }
+        }
+      }
+      return null;
+    }
+
     function deleteChapter(id) {
-      pendingCurriculumDelete = { type: 'chapter', id, name: id };
+      pendingCurriculumDelete = { type: 'chapter', id, name: findCurriculumItem('chapter', id)?.title || id };
       document.getElementById('del-curr-title').innerText = 'Ngừng sử dụng chương';
       document.getElementById('del-curr-sub').innerText = 'Chương này sẽ ẩn khỏi lộ trình học.';
       document.getElementById('del-curr-id').innerText = `Mã chương: ${id}`;
-      document.getElementById('del-curr-target').innerText = `Chương ID: ${id}`;
+      document.getElementById('del-curr-target').innerText = `Chương: ${pendingCurriculumDelete.name}`;
       document.getElementById('modal-confirm-delete-curriculum').classList.remove('hidden');
     }
 
@@ -1716,6 +1810,104 @@
           btn.disabled = false;
           btn.innerText = 'Ngừng sử dụng';
         }
+      }
+    }
+
+    const CURRICULUM_ENDPOINTS = { course: 'courses', chapter: 'chapters', milestone: 'checkpoints' };
+    const CURRICULUM_LABELS = { course: 'môn học', chapter: 'chương', milestone: 'mốc' };
+    let editingCurriculum = null;
+
+    function openEditCurriculum(type, id) {
+      const item = findCurriculumItem(type, id);
+      if (!item) return;
+      editingCurriculum = { type, id };
+      const isMilestone = type === 'milestone';
+      const isQuiz = isMilestone && item.kind !== 'THEORY';
+      document.getElementById('edit-curr-title').innerText = `✎ Sửa ${CURRICULUM_LABELS[type]}`;
+      document.getElementById('edit-curr-name-label').innerText = type === 'course' ? 'Tên môn học:' : type === 'chapter' ? 'Tên chương:' : 'Tên mốc:';
+      document.getElementById('edit-curr-name').value = type === 'course' ? item.name : item.title;
+      document.getElementById('edit-curr-desc').value = item.description || '';
+      document.getElementById('edit-curr-desc-row').hidden = type !== 'course';
+      document.getElementById('edit-curr-reward-row').hidden = !isMilestone;
+      document.getElementById('edit-curr-coins').value = isMilestone ? item.reward_coins : 0;
+      document.getElementById('edit-curr-xp').value = isMilestone ? item.reward_xp : 0;
+      document.getElementById('edit-curr-qps-row').hidden = !isQuiz;
+      document.getElementById('edit-curr-qps').value = isQuiz ? item.questions_per_step : 1;
+      document.getElementById('edit-curr-theory-row').hidden = !isMilestone;
+      document.getElementById('edit-curr-theory').value = isMilestone ? (item.theory_markdown || '') : '';
+      document.getElementById('modal-edit-curriculum').classList.remove('hidden');
+      document.getElementById('edit-curr-name').focus();
+    }
+
+    function closeEditCurriculumModal() {
+      editingCurriculum = null;
+      document.getElementById('modal-edit-curriculum').classList.add('hidden');
+    }
+
+    async function executeEditCurriculum() {
+      if (!editingCurriculum) return;
+      const { type, id } = editingCurriculum;
+      const name = document.getElementById('edit-curr-name').value.trim();
+      if (!name) {
+        showToast('Tên không được để trống.', true);
+        return;
+      }
+      let body;
+      if (type === 'course') {
+        body = { name, description: document.getElementById('edit-curr-desc').value.trim() || null };
+      } else if (type === 'chapter') {
+        body = { title: name };
+      } else {
+        const item = findCurriculumItem('milestone', id);
+        const coins = Number(document.getElementById('edit-curr-coins').value);
+        const xp = Number(document.getElementById('edit-curr-xp').value);
+        if (!Number.isInteger(coins) || coins < 0 || !Number.isInteger(xp) || xp < 0) {
+          showToast('Nhập phần thưởng Xu và XP là số nguyên không âm.', true);
+          return;
+        }
+        body = {
+          title: name,
+          reward_coins: coins,
+          reward_xp: xp,
+          theory_markdown: document.getElementById('edit-curr-theory').value.trim() || null
+        };
+        if (item && item.kind !== 'THEORY') {
+          const qps = Number(document.getElementById('edit-curr-qps').value);
+          if (!Number.isInteger(qps) || qps < 1) {
+            showToast('Số câu mỗi chặng phải từ 1 trở lên.', true);
+            return;
+          }
+          body.questions_per_step = qps;
+        }
+      }
+      const btn = document.getElementById('btn-save-edit-curriculum');
+      btn.disabled = true;
+      try {
+        await apiFetch(`/api/admin/${CURRICULUM_ENDPOINTS[type]}/${encodeURIComponent(id)}`, {
+          method: 'PUT',
+          body: JSON.stringify(body)
+        });
+        showToast(`Đã lưu thay đổi cho ${CURRICULUM_LABELS[type]}.`);
+        closeEditCurriculumModal();
+        await loadCurriculumTree();
+      } catch (err) {
+        showToast(err.message, true);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function reopenCurriculum(type, id) {
+      try {
+        await apiFetch(`/api/admin/${CURRICULUM_ENDPOINTS[type]}/${encodeURIComponent(id)}`, {
+          method: 'PUT',
+          body: JSON.stringify({ status: 'ACTIVE' })
+        });
+        showToast(`Đã mở lại ${CURRICULUM_LABELS[type]}.`);
+        await loadCurriculumTree();
+        loadAnalytics();
+      } catch (err) {
+        showToast(err.message, true);
       }
     }
 
@@ -1876,10 +2068,30 @@
       if (Object.keys(allCoursesDetails).length === 0) await loadAdminCatalog();
     }
 
+    const QUESTION_PAGE_SIZE = 1000;
+    const QUESTION_RENDER_STEP = 200;
+    let questionRenderLimit = QUESTION_RENDER_STEP;
+
+    // Tải toàn bộ ngân hàng câu hỏi theo từng trang để bộ lọc làm việc trên đủ dữ liệu.
+    async function fetchAllAdminQuestions() {
+      const rows = [];
+      for (let offset = 0; ; offset += QUESTION_PAGE_SIZE) {
+        const page = await apiFetch(`/api/admin/questions?limit=${QUESTION_PAGE_SIZE}&offset=${offset}`);
+        rows.push(...page);
+        if (page.length < QUESTION_PAGE_SIZE) break;
+      }
+      return rows;
+    }
+
+    function showMoreQuestions() {
+      questionRenderLimit += QUESTION_RENDER_STEP;
+      applyQuestionFilters({ keepLimit: true });
+    }
+
     async function loadQuestions() {
       try {
         await ensureCoursesAndMocsLoaded();
-        allLoadedQuestions = await apiFetch('/api/admin/questions?limit=500');
+        allLoadedQuestions = await fetchAllAdminQuestions();
         
         populateQuestionCourseFilter();
         updateMocFilterOptions();
@@ -1905,7 +2117,8 @@
       showToast('🔍 Đang xem đề và danh sách câu hỏi của mốc đã chọn!');
     }
 
-    function applyQuestionFilters() {
+    function applyQuestionFilters({ keepLimit = false } = {}) {
+      if (!keepLimit) questionRenderLimit = QUESTION_RENDER_STEP;
       const searchTxt = (document.getElementById('filter-q-search')?.value || '').toLowerCase().trim();
       const courseFilter = document.getElementById('filter-q-course')?.value || '';
       const mocFilter = document.getElementById('filter-q-moc')?.value || '';
@@ -1923,13 +2136,21 @@
 
       const countEl = document.getElementById('q-filter-count');
       if (countEl) {
-        countEl.innerText = `${filtered.length} / ${allLoadedQuestions.length} câu hỏi`;
+        countEl.innerText = `${filtered.length.toLocaleString('vi-VN')} / ${allLoadedQuestions.length.toLocaleString('vi-VN')} câu hỏi`;
       }
 
       const tbody = document.getElementById('table-questions');
       if (!tbody) return;
 
-      tbody.innerHTML = filtered.map(q => {
+      const visible = filtered.slice(0, questionRenderLimit);
+      const remaining = filtered.length - visible.length;
+      const moreRow = remaining > 0 ? `
+          <tr><td colspan="8" class="py-3 text-center">
+            <span class="text-[11px] text-[var(--muted)] mr-2">Đang hiển thị ${visible.length.toLocaleString('vi-VN')} / ${filtered.length.toLocaleString('vi-VN')} câu.</span>
+            <button id="btn-show-more-questions" onclick="showMoreQuestions()" class="px-3 py-1.5 rounded-lg bg-amber-500/15 text-amber-400 hover:bg-amber-500/25 text-[11px] font-bold cursor-pointer">Xem thêm ${Math.min(QUESTION_RENDER_STEP, remaining)} câu</button>
+          </td></tr>` : '';
+
+      tbody.innerHTML = visible.map(q => {
         const type = q.type || 'MULTIPLE_CHOICE';
         let typeBadge = '';
         if (type === 'MATCHING') {
@@ -2010,7 +2231,7 @@
             </td>
           </tr>
         `;
-      }).join('') || '<tr><td colspan="8" class="py-4 text-center text-[var(--muted)]">Không tìm thấy câu hỏi phù hợp với bộ lọc</td></tr>';
+      }).join('') + moreRow || '<tr><td colspan="8" class="py-4 text-center text-[var(--muted)]">Không tìm thấy câu hỏi phù hợp với bộ lọc</td></tr>';
     }
 
     function promptDeleteQuestion(id) {
@@ -2949,37 +3170,92 @@
 
     let adminPets = [];
 
+    function petStatusBadge(p) {
+      return p.status === 'ACTIVE'
+        ? '<span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 text-[10px] font-bold">Đang bán</span>'
+        : '<span class="px-2 py-0.5 rounded-full bg-slate-500/20 text-[var(--muted)] text-[10px] font-bold">Ngừng bán</span>';
+    }
+
     async function loadPets() {
       try {
         adminPets = await apiFetch('/api/admin/pets');
+        adminPets.sort((a, b) => (a.status === 'ACTIVE' ? 0 : 1) - (b.status === 'ACTIVE' ? 0 : 1));
         const tbody = document.getElementById('table-pets');
-        tbody.innerHTML = adminPets.map(p => `
-          <tr class="hover:bg-[var(--background)]/40 transition">
+        tbody.innerHTML = adminPets.map(p => {
+          const active = p.status === 'ACTIVE';
+          return `
+          <tr class="hover:bg-[var(--background)]/40 transition ${active ? '' : 'opacity-60'}">
             <td class="py-2.5 px-3 font-mono font-bold text-[11px] text-[var(--muted)]">${escapeHtml(p.id)}</td>
-            <td class="py-2.5 px-3 font-bold text-amber-400 flex items-center gap-2">
-              <img class="w-8 h-8 object-contain" alt="" src="${escapeHtml(p.image_path)}"> ${escapeHtml(p.name)}
+            <td class="py-2.5 px-3 font-bold text-amber-400">
+              <div class="flex items-center gap-2">
+                <img class="w-8 h-8 object-contain" alt="" src="${escapeHtml(p.image_path)}">
+                <span>${escapeHtml(p.name)}${p.required_role === 'ADMIN' ? ' <span class="text-[10px] text-amber-300">(chỉ admin)</span>' : ''}</span>
+              </div>
             </td>
             <td class="py-2.5 px-3 text-xs text-[var(--muted)] max-w-xs">${escapeHtml(p.description || '–')}</td>
-            <td class="py-2.5 px-3 font-mono font-bold text-emerald-400">${p.price_coins} 🪙</td>
+            <td class="py-2.5 px-3 font-mono font-bold text-emerald-400">${Number(p.price_coins).toLocaleString('vi-VN')} 🪙</td>
             <td class="py-2.5 px-3 font-mono font-bold text-purple-400">${p.minimum_level}</td>
-            <td class="py-2.5 px-3 text-right">
+            <td class="py-2.5 px-3 whitespace-nowrap">${petStatusBadge(p)}</td>
+            <td class="py-2.5 px-3 text-right whitespace-nowrap">
               <button data-pet-id="${escapeHtml(p.id)}" onclick="promptEditPet(this.dataset.petId)" class="px-2 py-1 rounded bg-amber-500/20 text-amber-400 text-xs font-bold cursor-pointer">Sửa</button>
+              ${active
+                ? `<button data-pet-id="${escapeHtml(p.id)}" onclick="setPetStatus(this.dataset.petId, 'ARCHIVED')" class="ml-1 px-2 py-1 rounded bg-red-500/15 text-red-400 text-xs font-bold cursor-pointer">Ngừng bán</button>`
+                : `<button data-pet-id="${escapeHtml(p.id)}" onclick="setPetStatus(this.dataset.petId, 'ACTIVE')" class="ml-1 px-2 py-1 rounded bg-emerald-500/15 text-emerald-400 text-xs font-bold cursor-pointer">Mở bán lại</button>`}
             </td>
-          </tr>
-        `).join('') || '<tr><td colspan="6" class="py-4 text-center text-[var(--muted)]">Chưa có linh thú nào</td></tr>';
+          </tr>`;
+        }).join('') || '<tr><td colspan="7" class="py-4 text-center text-[var(--muted)]">Chưa có linh thú nào</td></tr>';
       } catch (err) {
         showToast(err.message, true);
       }
     }
 
+    let petPreviewTimer = null;
+    function previewPetImage() {
+      clearTimeout(petPreviewTimer);
+      petPreviewTimer = setTimeout(() => {
+        const path = document.getElementById('edit-pet-image').value.trim();
+        const img = document.getElementById('edit-pet-preview');
+        const hint = document.getElementById('edit-pet-image-hint');
+        hint.classList.remove('text-rose-400');
+        hint.innerText = 'Ảnh phải có sẵn trong thư mục ảnh của trang web (bắt đầu bằng /assets/).';
+        if (!/^\/assets\/.+\.(webp|png|gif|jpe?g|svg)$/i.test(path)) {
+          img.removeAttribute('src');
+          return;
+        }
+        img.onerror = () => {
+          img.removeAttribute('src');
+          hint.classList.add('text-rose-400');
+          hint.innerText = 'Không tìm thấy ảnh ở đường dẫn này.';
+        };
+        img.src = path;
+      }, 400);
+    }
+
+    function fillPetModal(pet) {
+      const isNew = !pet;
+      document.getElementById('edit-pet-title').innerText = isNew ? '🐾 Thêm Linh Thú Mới' : '🐾 Chỉnh Sửa Linh Thú';
+      document.getElementById('btn-submit-edit-pet').innerText = isNew ? 'Thêm Linh Thú' : 'Lưu Thay Đổi';
+      document.getElementById('edit-pet-id').value = isNew ? '' : pet.id;
+      document.getElementById('edit-pet-code-row').classList.toggle('hidden', isNew);
+      document.getElementById('edit-pet-code').innerText = isNew ? '' : pet.id;
+      document.getElementById('edit-pet-name').value = isNew ? '' : pet.name;
+      document.getElementById('edit-pet-desc').value = isNew ? '' : (pet.description || '');
+      document.getElementById('edit-pet-image').value = isNew ? '' : pet.image_path;
+      document.getElementById('edit-pet-price').value = isNew ? 100 : pet.price_coins;
+      document.getElementById('edit-pet-level').value = isNew ? 1 : pet.minimum_level;
+      document.getElementById('edit-pet-admin-only').checked = !isNew && pet.required_role === 'ADMIN';
+      previewPetImage();
+      document.getElementById('modal-edit-pet').classList.remove('hidden');
+      document.getElementById('edit-pet-name').focus();
+    }
+
+    function openAddPetModal() {
+      fillPetModal(null);
+    }
+
     function promptEditPet(id) {
       const pet = adminPets.find(item => item.id === id);
-      if (!pet) return;
-      document.getElementById('edit-pet-id').value = pet.id;
-      document.getElementById('edit-pet-name').innerText = pet.name;
-      document.getElementById('edit-pet-price').value = pet.price_coins;
-      document.getElementById('edit-pet-level').value = pet.minimum_level;
-      document.getElementById('modal-edit-pet').classList.remove('hidden');
+      if (pet) fillPetModal(pet);
     }
 
     function closeEditPetModal() {
@@ -2988,19 +3264,58 @@
 
     async function executeSavePet() {
       const id = document.getElementById('edit-pet-id').value;
+      const name = document.getElementById('edit-pet-name').value.trim();
+      const description = document.getElementById('edit-pet-desc').value.trim();
+      const imagePath = document.getElementById('edit-pet-image').value.trim();
       const newPrice = Number(document.getElementById('edit-pet-price').value);
       const minimumLevel = Number(document.getElementById('edit-pet-level').value);
+      if (!name) {
+        showToast('Nhập tên linh thú.', true);
+        return;
+      }
+      if (!imagePath.startsWith('/assets/')) {
+        showToast('Đường dẫn ảnh phải bắt đầu bằng /assets/.', true);
+        return;
+      }
       if (!Number.isInteger(newPrice) || newPrice < 0 || !Number.isInteger(minimumLevel) || minimumLevel < 1) {
         showToast('Nhập giá Xu và cấp mở khóa hợp lệ.', true);
         return;
       }
+      const body = {
+        name,
+        description,
+        image_path: imagePath,
+        price_coins: newPrice,
+        minimum_level: minimumLevel,
+        required_role: document.getElementById('edit-pet-admin-only').checked ? 'ADMIN' : null
+      };
+      const btn = document.getElementById('btn-submit-edit-pet');
+      btn.disabled = true;
       try {
-        await apiFetch(`/api/admin/pets/${encodeURIComponent(id)}`, {
-          method: 'PUT',
-          body: JSON.stringify({ price_coins: newPrice, minimum_level: minimumLevel })
-        });
-        showToast('🐾 Đã cập nhật thông tin linh thú thành công!');
+        if (id) {
+          await apiFetch(`/api/admin/pets/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify(body) });
+          showToast('🐾 Đã cập nhật thông tin linh thú thành công!');
+        } else {
+          await apiFetch('/api/admin/pets', { method: 'POST', body: JSON.stringify(body) });
+          showToast('🐾 Đã thêm linh thú mới vào cửa hàng!');
+        }
         closeEditPetModal();
+        loadPets();
+      } catch (err) {
+        showToast(err.message, true);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function setPetStatus(id, status) {
+      const pet = adminPets.find(item => item.id === id);
+      if (!pet) return;
+      try {
+        await apiFetch(`/api/admin/pets/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify({ status }) });
+        showToast(status === 'ACTIVE'
+          ? `Đã mở bán lại "${pet.name}".`
+          : `Đã ngừng bán "${pet.name}". Người đã mua vẫn giữ linh thú này.`);
         loadPets();
       } catch (err) {
         showToast(err.message, true);

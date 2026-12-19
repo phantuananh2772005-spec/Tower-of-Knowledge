@@ -27,9 +27,12 @@ async function getSystemStats() {
              (SELECT count(*) FROM v_study_session_stats
                 WHERE kind = 'EXTREME' AND finished_at IS NOT NULL AND answer_count > 0)::integer AS extreme_session_count,
              (SELECT count(*) FROM coin_ledger)::integer AS transaction_count,
+             (SELECT count(*) FROM users WHERE role = 'LEARNER')::integer AS learner_count,
+             (SELECT count(*) FROM subjects WHERE status = 'ACTIVE')::integer AS active_subject_count,
+             (SELECT count(*) FROM questions WHERE status = 'ACTIVE')::integer AS active_question_count,
              (SELECT coalesce(sum(coin_balance), 0) FROM users) AS coin_balance_total
     `),
-    db.query('SELECT ' + userColumns + ' FROM users ORDER BY created_at DESC, id DESC LIMIT 5'),
+    db.query('SELECT ' + userColumns + " FROM users WHERE role <> 'SYSTEM' ORDER BY created_at DESC, id DESC LIMIT 5"),
     db.query(`
       SELECT m.id, m.subject_id, m.mode, m.status, m.started_at, m.finished_at, m.finish_reason,
              p.user_id AS winner_id, u.display_name AS winner_display_name
@@ -104,14 +107,19 @@ async function setUserDisabled(userId, disabled, actorId) {
   });
 }
 
-async function adjustUserCoins(userId, delta, note) {
+async function adjustUserCoins(userId, delta, note, adminId = null) {
   if (!Number.isSafeInteger(delta) || delta === 0 || delta < -2147483648 || delta > 2147483647) {
     throw new Error('Số Xu điều chỉnh phải là số nguyên hợp lệ và khác 0.');
   }
   if (note != null && typeof note !== 'string') throw new Error('Lý do điều chỉnh không hợp lệ.');
-  return db.transaction(tx => mutateCoinsInTransaction(tx, userId, delta, 'ADMIN_ADJUSTMENT', {
-    note: note?.trim() || 'Điều chỉnh bởi quản trị viên'
-  }));
+  return db.transaction(async tx => {
+    const admin = adminId
+      ? await tx.queryOne('SELECT display_name, username FROM users WHERE id = $1', [adminId])
+      : null;
+    const reason = note?.trim() || 'Điều chỉnh bởi quản trị viên';
+    const by = admin ? ' (bởi ' + (admin.display_name || admin.username) + ')' : '';
+    return mutateCoinsInTransaction(tx, userId, delta, 'ADMIN_ADJUSTMENT', { note: reason + by });
+  });
 }
 
 function formatDuration(seconds) {
