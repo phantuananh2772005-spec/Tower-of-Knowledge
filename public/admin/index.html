@@ -1828,7 +1828,7 @@
       document.getElementById('edit-curr-name').value = type === 'course' ? item.name : item.title;
       document.getElementById('edit-curr-desc').value = item.description || '';
       document.getElementById('edit-curr-desc-row').hidden = type !== 'course';
-      document.getElementById('edit-curr-reward-row').hidden = !isMilestone;
+      document.getElementById('edit-curr-reward-row').classList.toggle('hidden', !isMilestone);
       document.getElementById('edit-curr-coins').value = isMilestone ? item.reward_coins : 0;
       document.getElementById('edit-curr-xp').value = isMilestone ? item.reward_xp : 0;
       document.getElementById('edit-curr-qps-row').hidden = !isQuiz;
