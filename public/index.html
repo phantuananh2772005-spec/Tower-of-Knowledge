@@ -34,6 +34,8 @@
   <link rel="apple-touch-icon" sizes="192x192" href="/assets/icon-192.png">
   <title>Tháp Tri Thức - Nền Tảng Học Tập Gamification & Đấu Trường 1v1</title>
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <!-- dark: theo nút Sáng/Tối của web, không theo cài đặt của máy. -->
+  <script>if (window.tailwind) tailwind.config = { darkMode: 'class' };</script>
   <script src="/socket.io/socket.io.js"></script>
   <link rel="stylesheet" href="/css/page-layout.css">
   <link rel="stylesheet" href="/css/lesson-layout.css">
@@ -685,7 +687,7 @@
               <div id="card-quest-hoc-tap" class="hd-quest">
                 <span class="hd-quest-icon" aria-hidden="true">📖</span>
                 <div class="hd-quest-main">
-                  <div class="hd-quest-line"><span class="hd-quest-name">Học 1 bài</span></div>
+                  <div class="hd-quest-line"><span class="hd-quest-name">Học 1 chặng</span></div>
                   <div class="hd-quest-meta"><div class="hd-quest-track"><div id="quest-progress-hoc-tap-bar" class="hd-quest-fill" style="width:0%"></div></div><span id="quest-progress-hoc-tap-text" class="hd-quest-count">0/1</span><span class="hd-reward" data-quest-reward="STUDY">—</span></div>
                 </div>
                 <button id="btn_quest_hoc_tap" onclick="claimDailyQuest('STUDY')" class="hd-quest-btn">Học</button>
@@ -694,7 +696,7 @@
               <div id="card-quest-dau-truong" class="hd-quest">
                 <span class="hd-quest-icon" aria-hidden="true"><img class="function-art" data-seasonal-source="/assets/functions/arena.webp" data-seasonal-icon="arena" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt="" width="18" height="18" style="--art-size:18px" decoding="async"></span>
                 <div class="hd-quest-main">
-                  <div class="hd-quest-line"><span class="hd-quest-name">Đấu trí 1 trận</span></div>
+                  <div class="hd-quest-line"><span class="hd-quest-name">Đấu 1 trận</span></div>
                   <div class="hd-quest-meta"><div class="hd-quest-track"><div id="quest-progress-dau-truong-bar" class="hd-quest-fill" style="width:0%"></div></div><span id="quest-progress-dau-truong-text" class="hd-quest-count">0/1</span><span class="hd-reward" data-quest-reward="BATTLE">—</span></div>
                 </div>
                 <button id="btn_quest_dau_truong" onclick="claimDailyQuest('BATTLE')" class="hd-quest-btn">Đấu</button>
@@ -802,7 +804,7 @@
         <div id="card-mode-ranked" data-tour="ranked" onclick="selectArenaMode('ranked')" class="cursor-pointer rounded-2xl border border-[var(--border)] bg-[var(--card)] hover:border-emerald-500/50 p-4 space-y-2.5 transition relative overflow-hidden group shadow-xs">
           <div class="flex items-center justify-between">
             <span class="text-2xl"><img class="function-art" data-seasonal-source="/assets/functions/ranked.webp" data-seasonal-icon="ranked" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt="" width="42" height="42" style="--art-size:42px" decoding="async"></span>
-            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500 text-white uppercase tracking-wider">Đang Mở</span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-700 text-white uppercase tracking-wider">Đang Mở</span>
           </div>
           <div>
             <h3 class="text-sm font-bold text-[var(--foreground)] group-hover:text-emerald-500 transition">Đấu Hạng 1v1</h3>
@@ -832,7 +834,7 @@
         <div id="card-mode-daily" onclick="openDailyChallenge()" class="cursor-pointer rounded-2xl border border-amber-500/40 bg-[var(--card)] hover:border-amber-500/70 p-4 space-y-2.5 transition relative overflow-hidden group shadow-xs">
           <div class="flex items-center justify-between">
             <span class="text-[34px] leading-none" aria-hidden="true">📅</span>
-            <span id="card-daily-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500 text-white uppercase tracking-wider">Mỗi ngày</span>
+            <span id="card-daily-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-700 text-white uppercase tracking-wider">Mỗi ngày</span>
           </div>
           <div>
             <h3 class="text-sm font-bold text-[var(--foreground)] group-hover:text-amber-600 transition">Thử Thách Hằng Ngày</h3>
@@ -847,7 +849,7 @@
         <div id="card-mode-memory" onclick="openMemoryCards()" class="cursor-pointer rounded-2xl border border-sky-500/40 bg-[var(--card)] hover:border-sky-500/70 p-4 space-y-2.5 transition relative overflow-hidden group shadow-xs">
           <div class="flex items-center justify-between">
             <span class="text-[34px] leading-none" aria-hidden="true">🃏</span>
-            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-500 text-white uppercase tracking-wider">Mới</span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-700 text-white uppercase tracking-wider">Mới</span>
           </div>
           <div>
             <h3 class="text-sm font-bold text-[var(--foreground)] group-hover:text-sky-600 transition">Lật Thẻ Trí Nhớ</h3>
@@ -1805,7 +1807,7 @@
               </div>
               <label class="relative inline-flex items-center cursor-pointer">
                 <input type="checkbox" id="toggle-audio-quiz" checked class="sr-only peer audio-sub-toggle" onchange="updateAudioSetting('quiz', this.checked)">
-                <div class="w-8 h-4.5 bg-[var(--border)] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-3.5 after:w-3.5 after:transition-all peer-checked:bg-emerald-600"></div>
+                <div class="w-8 h-[18px] bg-[var(--border)] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-3.5 after:w-3.5 after:transition-all peer-checked:bg-emerald-600"></div>
               </label>
             </div>
 
@@ -1825,7 +1827,7 @@
               </div>
               <label class="relative inline-flex items-center cursor-pointer">
                 <input type="checkbox" id="toggle-audio-reward" checked class="sr-only peer audio-sub-toggle" onchange="updateAudioSetting('reward', this.checked)">
-                <div class="w-8 h-4.5 bg-[var(--border)] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-3.5 after:w-3.5 after:transition-all peer-checked:bg-emerald-600"></div>
+                <div class="w-8 h-[18px] bg-[var(--border)] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-3.5 after:w-3.5 after:transition-all peer-checked:bg-emerald-600"></div>
               </label>
             </div>
 
@@ -1845,7 +1847,7 @@
               </div>
               <label class="relative inline-flex items-center cursor-pointer">
                 <input type="checkbox" id="toggle-audio-battle" checked class="sr-only peer audio-sub-toggle" onchange="updateAudioSetting('battle', this.checked)">
-                <div class="w-8 h-4.5 bg-[var(--border)] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-3.5 after:w-3.5 after:transition-all peer-checked:bg-emerald-600"></div>
+                <div class="w-8 h-[18px] bg-[var(--border)] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-3.5 after:w-3.5 after:transition-all peer-checked:bg-emerald-600"></div>
               </label>
             </div>
 
@@ -1866,7 +1868,7 @@
               </div>
               <label class="relative inline-flex items-center cursor-pointer">
                 <input type="checkbox" id="toggle-audio-outcome" checked class="sr-only peer audio-sub-toggle" onchange="updateAudioSetting('outcome', this.checked)">
-                <div class="w-8 h-4.5 bg-[var(--border)] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-3.5 after:w-3.5 after:transition-all peer-checked:bg-emerald-600"></div>
+                <div class="w-8 h-[18px] bg-[var(--border)] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-3.5 after:w-3.5 after:transition-all peer-checked:bg-emerald-600"></div>
               </label>
             </div>
 
@@ -1886,7 +1888,7 @@
               </div>
               <label class="relative inline-flex items-center cursor-pointer">
                 <input type="checkbox" id="toggle-audio-bgm" class="sr-only peer audio-sub-toggle" onchange="updateAudioSetting('bgm', this.checked)">
-                <div class="w-8 h-4.5 bg-[var(--border)] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-3.5 after:w-3.5 after:transition-all peer-checked:bg-emerald-600"></div>
+                <div class="w-8 h-[18px] bg-[var(--border)] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-3.5 after:w-3.5 after:transition-all peer-checked:bg-emerald-600"></div>
               </label>
             </div>
 
@@ -2550,7 +2552,7 @@
               <!-- Tap ripple wave -->
               <span class="absolute -top-2 -left-2 w-8 h-8 rounded-full border-2 border-amber-300/80 animate-ping pointer-events-none"></span>
             </div>
-            <span class="mt-1 px-3 py-1 rounded-full bg-amber-500 text-white font-extrabold text-[11px] uppercase tracking-wider shadow-lg border border-amber-300/40 animate-pulse whitespace-nowrap">
+            <span class="mt-1 px-3 py-1 rounded-full bg-amber-700 text-white font-extrabold text-[11px] uppercase tracking-wider shadow-lg border border-amber-300/40 animate-pulse whitespace-nowrap">
               Tap vào đây!
             </span>
           </div>
@@ -3011,10 +3013,10 @@
             <span class="text-lg shrink-0">📖</span>
             <div class="min-w-0">
               <div class="flex items-center gap-1.5">
-                <p class="font-bold text-xs text-[var(--foreground)] truncate">Học 1 bài</p>
+                <p class="font-bold text-xs text-[var(--foreground)] truncate">Học 1 chặng</p>
                 <span class="text-[9px] text-amber-500 font-bold bg-amber-500/10 px-1.5 py-0.5 rounded-md shrink-0" data-quest-reward="STUDY">—</span>
               </div>
-              <p class="text-[10px] text-[var(--muted-foreground)]">Hoàn thành ít nhất 1 mốc bài học</p>
+              <p class="text-[10px] text-[var(--muted-foreground)]">Hoàn thành ít nhất 1 chặng học</p>
             </div>
           </div>
           <button id="btn_modal_quest_hoc_tap" onclick="claimDailyQuest('STUDY'); closeDailyQuestsModal();" class="shrink-0 px-3 py-1.5 rounded-xl border border-[var(--border)] hover:bg-[var(--card)] text-xs font-bold transition cursor-pointer">
@@ -3028,10 +3030,10 @@
             <span class="text-lg shrink-0">🎮</span>
             <div class="min-w-0">
               <div class="flex items-center gap-1.5">
-                <p class="font-bold text-xs text-[var(--foreground)] truncate">Chơi 1 minigame</p>
+                <p class="font-bold text-xs text-[var(--foreground)] truncate">Đấu 1 trận</p>
                 <span class="text-[9px] text-amber-500 font-bold bg-amber-500/10 px-1.5 py-0.5 rounded-md shrink-0" data-quest-reward="BATTLE">—</span>
               </div>
-              <p class="text-[10px] text-[var(--muted-foreground)]">Tham gia Đấu trí hoặc Sinh tồn</p>
+              <p class="text-[10px] text-[var(--muted-foreground)]">Chơi xong 1 trận Đấu trường hoặc Cực Hạn</p>
             </div>
           </div>
           <button id="btn_modal_quest_dau_truong" onclick="claimDailyQuest('BATTLE'); closeDailyQuestsModal(); navTo('minigame');" class="shrink-0 px-3 py-1.5 rounded-xl border border-[var(--border)] hover:bg-[var(--card)] text-xs font-bold transition cursor-pointer">
@@ -3674,7 +3676,7 @@
         } else if (isOwned) {
           btnHtml = `<span class="shrink-0 text-[11px] font-semibold text-[var(--muted-foreground)]">Đã sở hữu</span>`;
         } else {
-          btnHtml = `<button id="btn-buy-${escapeHtml(p.id)}" onclick="openShopPet(${petActionArg})" class="shrink-0 py-1.5 px-2.5 rounded-lg bg-amber-600 text-white font-bold text-[11px] hover:bg-amber-700 transition cursor-pointer shadow-xs whitespace-nowrap">${p.price} 🪙</button>`;
+          btnHtml = `<button id="btn-buy-${escapeHtml(p.id)}" onclick="openShopPet(${petActionArg})" class="shrink-0 py-1.5 px-2.5 rounded-lg bg-amber-700 text-white font-bold text-[11px] hover:bg-amber-800 transition cursor-pointer shadow-xs whitespace-nowrap">${p.price} 🪙</button>`;
         }
 
         const avatarThumb = p.image 
@@ -3939,7 +3941,7 @@
       if (rankType === 'streak') {
         valDisplay = `<span class="text-amber-500 font-extrabold">🔥 ${r[3]}</span> <span class="text-[10px] text-[var(--muted-foreground)]">trận</span>`;
       } else if (rankType === 'hang') {
-        valDisplay = `<span>${r[3]}</span> <span class="text-[10px] text-[var(--muted-foreground)]">đ</span>`;
+        valDisplay = `<span>${r[3]}</span> <span class="text-[10px] text-[var(--muted-foreground)]">điểm</span>`;
       }
       return `<div class="flex items-center gap-3 px-4 py-3 text-xs ${me ? 'bg-emerald-500/10' : ''}">
         <span class="w-6 text-center font-bold ${i < 3 ? 'text-base' : 'text-[var(--muted-foreground)]'}">${i < 3 ? medals[i] : i + 1}</span>
@@ -6913,7 +6915,8 @@
             body: JSON.stringify({
               username,
               password,
-              display_name: username
+              display_name: username,
+              theme: document.documentElement.classList.contains('dark') ? 'DARK' : 'LIGHT'
             })
           });
           const res = await resp.json();
@@ -7052,6 +7055,8 @@
       });
       const streakEl = document.querySelector('[title="Chuỗi học tập"]');
       if (streakEl) streakEl.textContent = '🔥 ' + (typeof userStreak !== 'undefined' ? userStreak : 0);
+      const hubStreak = document.getElementById('hub-streak-badge');
+      if (hubStreak) hubStreak.textContent = '🔥 Chuỗi học tập: ' + (Number(userStreak) || 0) + ' ngày';
       const rankEl = document.getElementById('sidebar-user-rank');
       if (rankEl) rankEl.textContent = currentUserAccount.rankTitle || '🌱 Khởi nguyên I';
       const adminBtn = document.getElementById('nav-admin');
@@ -8667,24 +8672,50 @@
       }
     }
 
+    // Chữ trong bài lý thuyết: **đậm**, `mã`, mũi tên $\rightarrow$. Luôn escape trước khi thêm thẻ.
+    function formatTheoryInline(text) {
+      return escapeHtml(text)
+        .replace(/\$\\rightarrow\$/g, '→')
+        .replace(/\*\*(.+?)\*\*/g, '<strong class="font-bold">$1</strong>')
+        .replace(/`([^`]+)`/g, '<code class="px-1 rounded bg-[var(--background)] border border-[var(--border)] font-mono text-[11px]">$1</code>');
+    }
+
     function formatTheoryContent(text) {
-      return text.replace(/^(#{1,3} [^\n]+)\n(?!\n)/gm, '$1\n\n').split('\n\n').map(p => {
-        p = p.trim();
-        if (p.startsWith('### ')) {
-          return `<h4 class="font-bold text-emerald-600 text-sm mt-3 mb-1">${escapeHtml(p.replace('### ', ''))}</h4>`;
+      const headings = {
+        1: ['h2', 'font-extrabold text-[var(--foreground)] text-lg mb-2'],
+        2: ['h3', 'font-bold text-[var(--foreground)] text-base mt-4 mb-2 pb-1 border-b border-[var(--border)]'],
+        3: ['h4', 'font-bold text-emerald-600 text-sm mt-3 mb-1']
+      };
+      const html = [];
+      let paragraph = [];
+      let items = [];
+      const flush = () => {
+        if (paragraph.length) html.push(`<p class="leading-relaxed text-xs text-[var(--foreground)]/90 bg-[var(--card)] p-3 rounded-xl border border-[var(--border)]">${paragraph.map(formatTheoryInline).join('<br>')}</p>`);
+        if (items.length) html.push(`<ul class="space-y-1.5 text-xs text-[var(--foreground)]/90">${items.join('')}</ul>`);
+        paragraph = [];
+        items = [];
+      };
+      for (const raw of String(text).split(/\r?\n/)) {
+        const line = raw.trim();
+        const heading = line.match(/^(#{1,3})\s+(.+)$/);
+        const bullet = line.match(/^[-*]\s+(.+)$/);
+        const numbered = line.match(/^(\d+)\.\s+(.+)$/);
+        if (!line) flush();
+        else if (heading) {
+          flush();
+          const [tag, className] = headings[heading[1].length];
+          html.push(`<${tag} class="${className}">${formatTheoryInline(heading[2])}</${tag}>`);
+        } else if (bullet || numbered) {
+          if (paragraph.length) flush();
+          const nested = /^\s{2,}/.test(raw) ? ' ml-5' : '';
+          items.push(`<li class="flex gap-2${nested}"><span class="shrink-0 font-bold text-emerald-600" aria-hidden="true">${numbered ? numbered[1] + '.' : '•'}</span><span class="min-w-0">${formatTheoryInline(bullet ? bullet[1] : numbered[2])}</span></li>`);
+        } else {
+          if (items.length) flush();
+          paragraph.push(line);
         }
-        if (p.startsWith('## ')) {
-          return `<h3 class="font-bold text-[var(--foreground)] text-base mt-4 mb-2 pb-1 border-b border-[var(--border)]">${escapeHtml(p.replace('## ', ''))}</h3>`;
-        }
-        if (p.startsWith('# ')) {
-          return `<h2 class="font-extrabold text-[var(--foreground)] text-lg mb-2">${escapeHtml(p.replace('# ', ''))}</h2>`;
-        }
-        if (p.startsWith('- ') || p.startsWith('* ')) {
-          const items = p.split('\n').map(li => `<li class="ml-4 list-disc">${escapeHtml(li.replace(/^[-*]\s+/, ''))}</li>`).join('');
-          return `<ul class="space-y-1 text-xs text-[var(--foreground)]/90">${items}</ul>`;
-        }
-        return `<p class="leading-relaxed text-xs text-[var(--foreground)]/90 bg-[var(--card)] p-3 rounded-xl border border-[var(--border)]">${escapeHtml(p)}</p>`;
-      }).join('');
+      }
+      flush();
+      return html.join('');
     }
 
     function closeTheoryModal() {

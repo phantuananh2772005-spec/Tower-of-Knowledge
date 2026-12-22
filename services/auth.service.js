@@ -111,18 +111,19 @@ function validateDisplayName(value) {
 }
 
 async function createAccount(tx, { username, email, display_name, password_hash = null,
-  google_sub = null, google_verified_email = null }) {
+  google_sub = null, google_verified_email = null, theme = null }) {
   const user = await tx.queryOne(
     'INSERT INTO users (username, email, display_name, password_hash, google_sub, google_verified_email)'
       + ' VALUES ($1, $2, $3, $4, $5, $6) RETURNING *',
     [username, email, display_name, password_hash, google_sub, google_verified_email]
   );
-  await tx.execute('INSERT INTO user_settings (user_id) VALUES ($1)', [user.id]);
+  // Giữ nền sáng/tối đang xem lúc đăng ký; web mặc định là nền sáng.
+  await tx.execute('INSERT INTO user_settings (user_id, theme) VALUES ($1, $2)', [user.id, theme === 'DARK' ? 'DARK' : 'LIGHT']);
   await tx.execute("INSERT INTO user_pets (user_id, pet_id) VALUES ($1, 'pet_sparky')", [user.id]);
   return tx.queryOne("UPDATE users SET equipped_pet_id = 'pet_sparky' WHERE id = $1 RETURNING *", [user.id]);
 }
 
-async function register({ username, email, password, display_name }) {
+async function register({ username, email, password, display_name, theme }) {
   let accountName = normalizeIdentifier(username);
   let accountEmail = normalizeIdentifier(email);
   if (accountName.includes('@')) {
@@ -142,7 +143,7 @@ async function register({ username, email, password, display_name }) {
 
   try {
     const user = await db.transaction(tx => createAccount(tx, {
-      username: accountName, email: accountEmail, display_name: displayName, password_hash: passwordHash
+      username: accountName, email: accountEmail, display_name: displayName, password_hash: passwordHash, theme
     }));
     return { token: generateToken(user, { auth_method: 'PASSWORD' }), user: await formatUserResponse(user) };
   } catch (error) {

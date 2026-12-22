@@ -82,6 +82,17 @@
       padding-right: 0.5rem !important;
     }
 
+    /* Điện thoại: menu là ngăn trượt đè lên nội dung, bảng rộng thì cuộn ngang trong khung của nó. */
+    #admin-sidebar-backdrop { display: none; }
+    @media (max-width: 767px) {
+      #admin-sidebar { position: fixed; left: 0; top: 0; z-index: 40; height: 100dvh; transition: transform .25s ease; box-shadow: 0 0 40px rgb(0 0 0 / .25); }
+      #admin-sidebar.collapsed { width: 16rem !important; transform: translateX(-105%); visibility: hidden; }
+      #admin-sidebar:not(.collapsed) + #admin-sidebar-backdrop { display: block; position: fixed; inset: 0; z-index: 30; background: rgb(0 0 0 / .45); }
+      main .overflow-hidden:has(> table) { overflow-x: auto; }
+      main :is(.overflow-x-auto, .overflow-hidden) > table { min-width: 760px; }
+      #panel-analytics .overflow-x-auto > table { min-width: 480px; }
+    }
+
     /* TABLE LAYOUT NO-SCROLL STANDARD */
     .table-fixed-layout {
       table-layout: fixed;
@@ -192,6 +203,7 @@
     </div>
   </aside>
 
+  <div id="admin-sidebar-backdrop" onclick="toggleSidebar()" aria-hidden="true"></div>
   <!-- MAIN ADMIN CONTENT -->
   <main class="flex-1 flex flex-col h-screen overflow-hidden min-w-0">
     <header class="shrink-0 h-16 border-b border-[var(--border)] bg-[var(--background)]/90 backdrop-blur-md px-4 sm:px-6 flex items-center justify-between">
@@ -1427,7 +1439,7 @@
     }
 
     function initSidebarState() {
-      if (localStorage.getItem('tok_admin_sidebar_collapsed') === '1') {
+      if (innerWidth < 768 || localStorage.getItem('tok_admin_sidebar_collapsed') === '1') {
         const sidebar = document.getElementById('admin-sidebar');
         if (sidebar) sidebar.classList.add('collapsed');
         const toggleBtn = document.getElementById('btn-toggle-sidebar');
@@ -1536,6 +1548,7 @@
     }
 
     async function switchTab(tab) {
+      if (innerWidth < 768 && !document.getElementById('admin-sidebar').classList.contains('collapsed')) toggleSidebar();
       const tabs = ['analytics', 'curriculum', 'questions', 'users', 'logs', 'transactions', 'pets'];
       tabs.forEach(t => {
         const panel = document.getElementById(`panel-${t}`);
@@ -1570,6 +1583,15 @@
     }
 
     const SESSION_KIND_LABELS = { STEP: 'Chặng học', MILESTONE: 'Kiểm tra mốc', EXTREME: 'Cực hạn', DAILY: 'Thử thách ngày' };
+    const COIN_KIND_LABELS = {
+      STREAK_REWARD: 'Thưởng chuỗi ngày', MILESTONE_REWARD: 'Thưởng mốc học', MATCH_REWARD: 'Thưởng trận đấu',
+      EXTREME_REWARD: 'Thưởng Cực Hạn', DAILY_QUEST_REWARD: 'Thưởng nhiệm vụ ngày', ONBOARDING_REWARD: 'Quà người mới',
+      SEASON_REWARD: 'Thưởng mùa giải', TOUR_REWARD: 'Thưởng xem hướng dẫn', DAILY_CHALLENGE_REWARD: 'Thưởng thử thách ngày',
+      MEMORY_GAME_REWARD: 'Thưởng Lật thẻ', WORLD_BOSS_REWARD: 'Thưởng Boss mùa', PET_PURCHASE: 'Mua linh thú',
+      ACCESSORY_PURCHASE: 'Mua phụ kiện', THEME_PURCHASE: 'Mua giao diện', PET_FEED: 'Cho pet ăn', PET_STROKE: 'Vuốt ve pet',
+      ADMIN_ADJUSTMENT: 'Quản trị viên điều chỉnh'
+    };
+    const RANK_LABELS = { TAN_THU: 'Tân thủ', TAP_SU: 'Tập sự', THONG_THAI_1: 'Thông thái I', THONG_THAI_2: 'Thông thái II', THONG_THAI_3: 'Thông thái III', DAI_SU: 'Đại sư' };
     const MATCH_MODE_LABELS = { RANKED: 'Xếp hạng', CASUAL: 'Giao hữu', PRACTICE: 'Đấu với máy' };
     const MATCH_STATUS_LABELS = { FINISHED: 'Đã xong', ACTIVE: 'Đang đấu', WAITING: 'Đang chờ', CANCELLED: 'Đã hủy' };
     const FINISH_REASON_LABELS = { KNOCKOUT: 'Hạ gục', FORFEIT: 'Bỏ cuộc', TIMEOUT: 'Hết giờ', DRAW: 'Hòa', CANCELLED: 'Hủy' };
@@ -3060,7 +3082,7 @@
                   <div class="flex items-center gap-1.5 text-[10px] text-[var(--muted)] font-mono">
                     <span class="text-amber-500">@${escapeHtml(l.username)}</span>
                     <span>•</span>
-                    <span class="text-purple-400 font-bold">${escapeHtml(l.rank_title || 'TÂN THỦ')}</span>
+                    <span class="text-purple-400 font-bold">${escapeHtml(RANK_LABELS[l.rank_title] || l.rank_title || 'Tân thủ')}</span>
                   </div>
                 </div>
               </div>
@@ -3115,7 +3137,7 @@
         // Populate User Info
         document.getElementById('telemetry-user-name').innerText = data.user.display_name;
         document.getElementById('telemetry-user-username').innerText = `@${data.user.username}`;
-        document.getElementById('telemetry-user-rank').innerText = data.user.rank_title || 'TÂN THỦ';
+        document.getElementById('telemetry-user-rank').innerText = RANK_LABELS[data.user.rank_title] || data.user.rank_title || 'Tân thủ';
         document.getElementById('telemetry-user-email').innerText = data.user.email || 'Chưa liên kết email';
         document.getElementById('telemetry-user-coins').innerText = data.user.coin_balance;
         document.getElementById('telemetry-user-exp').innerText = data.user.xp;
@@ -3452,7 +3474,7 @@
               <td class="py-2.5 px-3 font-semibold">${escapeHtml(t.display_name)} <span class="text-[10px] text-[var(--muted)]">(@${escapeHtml(t.username)})</span></td>
               <td class="py-2.5 px-3 font-bold ${isPlus ? 'text-emerald-400' : 'text-rose-400'}">${isPlus ? '+' : ''}${t.delta} 🪙</td>
               <td class="py-2.5 px-3 font-bold text-amber-400">${t.balance_after} 🪙</td>
-              <td class="py-2.5 px-3"><span class="px-1.5 py-0.5 rounded text-[10px] bg-amber-500/10 text-amber-400">${t.kind}</span></td>
+              <td class="py-2.5 px-3"><span class="px-1.5 py-0.5 rounded text-[10px] bg-amber-500/10 text-amber-400">${COIN_KIND_LABELS[t.kind] || escapeHtml(t.kind)}</span></td>
               <td class="py-2.5 px-3 text-[11px] text-[var(--muted)]">${escapeHtml(t.note || '–')}</td>
               <td class="py-2.5 px-3 text-[10px] text-[var(--muted)]">${new Date(t.occurred_at).toLocaleString('vi-VN')}</td>
             </tr>

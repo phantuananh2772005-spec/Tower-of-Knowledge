@@ -213,3 +213,14 @@ test('verified Google sign-in, link and reset use V1 identity and challenge reco
     else process.env.GOOGLE_CLIENT_ID = priorGoogleClient;
   }
 });
+
+test('a new account keeps the theme shown at sign-up and is light when none is sent', async () => {
+  await useRolledBackDatabase(async tx => {
+    for (const [sent, stored] of [['DARK', 'DARK'], ['LIGHT', 'LIGHT'], [undefined, 'LIGHT'], ['purple', 'LIGHT']]) {
+      const username = 'v1_theme_' + randomUUID().slice(0, 8);
+      await auth.register({ username, password: 'con meo vang ngoi tren mai nha 27', display_name: username, theme: sent });
+      const row = await tx.queryOne('SELECT s.theme FROM user_settings s JOIN users u ON u.id = s.user_id WHERE u.username = $1', [username]);
+      assert.equal(row.theme, stored);
+    }
+  });
+});

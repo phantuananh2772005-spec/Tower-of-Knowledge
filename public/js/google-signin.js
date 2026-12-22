@@ -32,7 +32,7 @@ async function openGoogleDialog(mode='login',recoveryLookupToken=null){
       status.textContent='Đang xác minh tài khoản…';
       try{
         if(mode==='link'&&token!==localStorage.getItem('tok_token'))throw Error('Tài khoản đã thay đổi. Hãy mở lại phần liên kết.');
-        const response=await fetch('/api/auth/google'+(mode==='link'?'/link':mode==='recover'?'/recover':''),{method:'POST',headers:{'Content-Type':'application/json',...(mode==='link'?{Authorization:'Bearer '+token}:{})},body:JSON.stringify({credential:credential.credential,csrf:challenge.csrf,...(mode==='recover'?{lookupToken:recoveryLookupToken}:{})})});
+        const response=await fetch('/api/auth/google'+(mode==='link'?'/link':mode==='recover'?'/recover':''),{method:'POST',headers:{'Content-Type':'application/json',...(mode==='link'?{Authorization:'Bearer '+token}:{})},body:JSON.stringify({credential:credential.credential,csrf:challenge.csrf,theme:document.documentElement.classList.contains('dark')?'DARK':'LIGHT',...(mode==='recover'?{lookupToken:recoveryLookupToken}:{})})});
         const result=await response.json();if(!result.success)throw Error(result.error?.message||'Không xác thực được Google.');
         if(mode==='recover'){
           window.dispatchEvent(new CustomEvent('tok-google-recovery',{detail:result.data}));

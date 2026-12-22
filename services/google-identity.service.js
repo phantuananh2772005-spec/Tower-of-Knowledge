@@ -105,7 +105,8 @@ function createGoogleIdentity({
           display_name: identity.name,
           password_hash: null,
           google_sub: identity.sub,
-          google_verified_email: identity.email
+          google_verified_email: identity.email,
+          theme: body?.theme
         });
         return { user: created, created: true };
       });

@@ -34,7 +34,7 @@
   color: var(--muted-foreground); background: color-mix(in srgb, var(--foreground) 6%, transparent); }
 .acc-scope.is-pet { color: #7c4dce; background: rgb(124 77 206 / .1); }
 .shop-item-card[data-state="worn"] { border-color: rgb(16 185 129 / .55); }
-.acc-action[data-state="buy"] { background: #d97706; border-color: #d97706; color: #fff; }
+.acc-action[data-state="buy"] { background: #b45309; border-color: #b45309; color: #fff; }
 .acc-action[data-state="owned"] { background: rgb(16 185 129 / .1); }
 .acc-action:disabled { opacity: .75; }
 .acc-action[data-state="worn"] { opacity: 1; background: rgb(16 185 129 / .12); }

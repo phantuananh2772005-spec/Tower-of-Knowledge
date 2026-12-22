@@ -62,8 +62,8 @@ router.delete('/google/link',authenticate,async(req,res)=>{
 
 router.post('/register', authAttemptLimit, async (req, res) => {
   try {
-    const { username, email, password, display_name } = req.body || {};
-    const result = await authService.register({ username, email, password, display_name });
+    const { username, email, password, display_name, theme } = req.body || {};
+    const result = await authService.register({ username, email, password, display_name, theme });
     return res.apiSuccess(result, 201);
   } catch (err) {
     return res.apiError(err.message, 'REGISTRATION_FAILED', 400);

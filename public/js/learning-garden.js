@@ -76,7 +76,7 @@ function renderLearningGarden(courseData) {
     const boss=[...(ch.milestones||[])].reverse().find(x=>x.kind==='BOSS');
     const bossState=!boss?'':done(boss)?'Đã vượt qua':boss.status==='OPEN'?'Đang mở':'Chưa mở';
     const q=(typeof dailyQuestsState!=='undefined'&&dailyQuestsState)||{progress:{},claimed:{},rewards:{}};
-    const quests=[['STUDY','📘','Học 1 chặng'],['BATTLE','⚔️','Thi đấu 1 trận'],['PET_CARE','🐾','Chăm sóc pet']].map(([code,icon,label])=>{
+    const quests=[['STUDY','📘','Học 1 chặng'],['BATTLE','⚔️','Đấu 1 trận'],['PET_CARE','🐾','Chăm sóc Pet']].map(([code,icon,label])=>{
       const isDone=Boolean(q.progress?.[code]), claimed=Boolean(q.claimed?.[code]), reward=q.rewards?.[code];
       const action=claimed?'<span class="gr-done">✓ Đã nhận</span>':isDone?`<button type="button" class="gr-claim" data-claim="${code}">Nhận ${reward?'+'+reward.reward_coins+' Xu':''}</button>`:`<span class="gr-count">0/1</span>`;
       return `<li class="${claimed||isDone?'is-done':''}"><span class="gr-qicon" aria-hidden="true">${icon}</span><span class="gr-qname">${esc(reward?.title||label)}<i class="gr-bar"><span style="width:${claimed||isDone?100:0}%"></span></i></span>${action}</li>`;

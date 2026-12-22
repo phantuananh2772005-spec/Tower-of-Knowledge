@@ -112,3 +112,8 @@ html.scenic-skin:where(:not(.dark)) #step-review-dialog:not([data-stars="0"]) #s
 html.scenic-skin:where(:not(.dark)) .ut-chip[aria-pressed="true"]:not([style*="--sw-accent"]) { border-color: var(--tone-fill); box-shadow: inset 0 0 0 1px var(--tone-fill); color: var(--tone-text); }
 html.scenic-skin:where(:not(.dark)) .ut-chip:not([style*="--sw-btn"]) .ut-dot { background: var(--tone-btn); }
 html.scenic-skin:where(:not(.dark)) :is(.collection-state.is-open, .collection-event-claim:disabled, .kind-achievement .collection-kind, .kind-level .collection-kind) { background: var(--tone-soft); color: #1a5f9c; }
+
+/* ---------- Màn luôn nền tối (VS, mở quà) ---------- */
+html.scenic-skin:where(:not(.dark)) :is(#modal-versus, #modal-unboxing-pet) .text-amber-400 { color: #fbbf24 !important; }
+html.scenic-skin:where(:not(.dark)) :is(#modal-versus, #modal-unboxing-pet) .text-emerald-400 { color: #7dc4f5 !important; }
+html:where(:not(.dark)) :is(#op-battle-pet-name, #op-hp-txt) { color: #be123c; }

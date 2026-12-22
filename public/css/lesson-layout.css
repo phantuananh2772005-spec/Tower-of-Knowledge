@@ -1,3 +1,6 @@
+/* Matches use the same focus mode: `md:flex` on the sidebar would otherwise win over `hidden`. */
+body:has(#view-battle:not(.hidden)) #app-sidebar,
+body:has(#view-extreme:not(.hidden)) #app-sidebar{display:none!important}
 /* A lesson occupies the available screen; only its reading area scrolls. */
 body:has(#view-play:not(.hidden)) #app-sidebar,
 body:has(#view-play:not(.hidden)) #app-topbar,

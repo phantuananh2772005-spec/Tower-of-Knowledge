@@ -102,3 +102,8 @@
 @media(prefers-reduced-motion:reduce){.course-loading-card>*{animation:none}}
 
 #topbar-breadcrumb:empty { display:none; height:0; margin:0; }
+
+/* Header with a back arrow: arrow and title share one line. */
+:has(> #topbar-breadcrumb > button[aria-label]) { display:flex; align-items:center; gap:8px; }
+:has(> #topbar-breadcrumb > button[aria-label]) > #topbar-breadcrumb { height:auto; margin:0; overflow:visible; }
+#topbar-breadcrumb > button[aria-label] { min-width:32px; min-height:32px; font-size:18px; }

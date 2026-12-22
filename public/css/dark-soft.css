@@ -14,3 +14,23 @@ html.dark:not(.ui-themed) :is(button, a, span, div):is([class*="bg-emerald-5"]:n
 /* Bright coloured text on dark: a touch less vivid. */
 html.dark:not(.ui-themed) :is(.text-emerald-400, .text-emerald-500, .text-emerald-600, .text-cyan-500, .text-cyan-600) { filter: saturate(.8); }
 html.dark :is(.text-amber-500, .text-amber-600, .text-rose-500, .text-orange-500) { filter: saturate(.8) brightness(.97); }
+
+/* Tailwind's -600/-700 text shades are made for light backgrounds; use the lighter step in dark mode. */
+html.dark:not(.ui-themed) :is(.text-emerald-600, .text-emerald-700, .text-teal-600):not(.text-white, .acc-action[data-state="buy"]) { color: #34d399; }
+html.dark :is(.text-cyan-600, .text-cyan-700) { color: #22d3ee; }
+html.dark :is(.text-sky-600, .text-sky-700, .text-blue-600) { color: #38bdf8; }
+html.dark :is(.text-violet-600, .text-violet-700, .text-purple-600, .text-indigo-600) { color: #c4b5fd; }
+html.dark :is(.text-red-600, .text-red-700, .text-rose-600, .text-rose-700) { color: #fb7185; }
+html.dark :is(.text-amber-600, .text-amber-700, .text-orange-600) { color: #fbbf24; }
+html.dark .collection-kind { color: #c4b5fd; }
+html.dark .kind-event .collection-kind { color: #fda4af; }
+html.dark :is(.kind-special, .kind-season) .collection-kind { color: #fcd34d; }
+html.dark :is(.kind-achievement, .kind-level) .collection-kind { color: #6ee7b7; }
+/* Wardrobe, shop and pet-companion labels that hard-code a light-mode colour. */
+html.dark :is(.acc-scope.is-pet, .wardrobe-tile.is-earn small, .shop-earn-more,
+  .collection-tags .collection-state:not(.is-open):not(.is-locked)) { color: #c4b5fd; }
+html.dark .wardrobe-tile.is-buy small { color: #fdba74; }
+html.dark:not(.ui-themed) :is(#wardrobe-count, .pet-side-tabs [role="tab"] span, .wardrobe-tile.is-worn small,
+  .wardrobe-tile.is-worn::after, .owned-pet-tile.is-current .owned-pet-name, .tour-chapter, #tour-resume-banner button,
+  .tower-buddy-name, .tb-feedback-line b) { color: #34d399; }
+html.dark:not(.ui-themed) .ut-chip[aria-pressed="true"]:not([style*="--sw-accent"]) { color: #34d399; }
