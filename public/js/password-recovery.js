@@ -7,7 +7,7 @@
     panel.id='modal-password-recovery';panel.className='fixed inset-0 z-[95] flex items-center justify-center p-3 bg-black/60';
     panel.innerHTML=`<section role="dialog" aria-modal="true" aria-labelledby="recovery-title" class="bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] rounded-2xl p-5 w-full max-w-sm max-h-[90dvh] overflow-y-auto space-y-4">
       <div class="flex justify-between items-center"><h2 id="recovery-title" class="font-bold">Quên mật khẩu</h2><button type="button" id="recovery-close" aria-label="Đóng" class="w-11 h-11">×</button></div>
-      <p class="text-xs">Nhập tên đăng nhập để tìm tài khoản của bạn.</p>
+      <p id="recovery-intro" class="text-xs">Nhập tên đăng nhập để tìm tài khoản của bạn.</p>
       <form id="recovery-search" class="space-y-3"><label class="block text-xs">Tên đăng nhập<input id="recovery-username" autocomplete="username" required maxlength="100" class="block w-full mt-1 p-3 rounded-xl border border-[var(--border)] bg-[var(--background)]"></label><button id="recovery-find" class="w-full p-3 rounded-xl bg-emerald-600 text-white">Tìm tài khoản</button></form>
       <div id="recovery-google-flow" hidden class="space-y-3"><p id="recovery-hint" class="text-xs break-all"></p><button id="recovery-google" type="button" class="w-full p-3 rounded-xl bg-emerald-600 text-white">Tiếp tục với Google</button><button id="recovery-back" type="button" class="w-full p-2 text-xs underline">Tìm tài khoản khác</button></div>
       <p id="recovery-verified" class="text-xs break-all" role="status"></p>
@@ -44,10 +44,10 @@
       const result=await post('lookup',{username:find('username').value});
       if(dialog!==panel)return;
       lookupToken=result.lookupToken;find('hint').textContent='Để đặt lại mật khẩu, hãy đăng nhập bằng tài khoản Google '+result.maskedEmail+'.';
-      find('search').hidden=true;find('google-flow').hidden=false;status('');find('google').focus();
+      find('search').hidden=find('intro').hidden=true;find('google-flow').hidden=false;status('');find('google').focus();
     });};
     find('google').onclick=()=>openGoogleDialog('recover',lookupToken);
-    find('back').onclick=()=>{lookupToken=recoveryToken=null;find('google-flow').hidden=true;find('search').hidden=false;status('');find('username').focus();};
+    find('back').onclick=()=>{lookupToken=recoveryToken=null;find('google-flow').hidden=true;find('search').hidden=find('intro').hidden=false;status('');find('username').focus();};
     find('form').onsubmit=event=>{event.preventDefault();if(!recoveryToken){status('Hãy xác minh bằng Google trước.');return;}if(find('password').value!==find('confirm').value){status('Hai mật khẩu chưa trùng nhau.');return;}run(async()=>{
       const result=await post('reset',{email,recovery_token:recoveryToken,password:find('password').value});
       find('password').value=find('confirm').value='';recoveryToken=lookupToken=null;find('password-flow').hidden=true;find('verified').textContent='';status(result.message);

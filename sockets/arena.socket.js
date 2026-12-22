@@ -539,7 +539,7 @@ function initArenaSocket(io) {
       try {
         await pairMatch(io, state, { userId, socket }, { userId: guestSocket.user.id, socket: guestSocket },
           room.subject_id, 'CASUAL', true, room.round_count);
-        removeCasualRoom(io, state, room);
+        // Giữ phòng sau trận để hai người bấm Đấu tiếp với nhau.
       } finally {
         room.starting = false;
       }

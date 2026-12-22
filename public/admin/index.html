@@ -84,6 +84,7 @@
 
     /* Điện thoại: menu là ngăn trượt đè lên nội dung, bảng rộng thì cuộn ngang trong khung của nó. */
     #admin-sidebar-backdrop { display: none; }
+    .learner-modal-tabs > button { flex: none; white-space: nowrap; }
     @media (max-width: 767px) {
       #admin-sidebar { position: fixed; left: 0; top: 0; z-index: 40; height: 100dvh; transition: transform .25s ease; box-shadow: 0 0 40px rgb(0 0 0 / .25); }
       #admin-sidebar.collapsed { width: 16rem !important; transform: translateX(-105%); visibility: hidden; }
@@ -1355,7 +1356,7 @@
       </div>
 
       <!-- Navigation Tabs inside Modal -->
-      <div class="px-4 pt-3 border-b border-[var(--border)] flex items-center gap-2 shrink-0 bg-[var(--card)]">
+      <div class="px-4 pt-3 border-b border-[var(--border)] flex items-center gap-2 shrink-0 overflow-x-auto learner-modal-tabs bg-[var(--card)]">
         <button id="modal-tab-btn-sessions" onclick="switchLearnerModalTab('sessions')" class="px-3.5 py-2 border-b-2 border-amber-500 text-amber-400 font-bold text-xs flex items-center gap-1.5 transition cursor-pointer">
           <span>📝</span> Lịch Sử Các Phiên & Từng Câu (<span id="modal-badge-session-count">0</span>)
         </button>
@@ -2806,7 +2807,9 @@
         return;
       }
       try {
-        const questionsArray = JSON.parse(text);
+        let questionsArray;
+        try { questionsArray = JSON.parse(text); }
+        catch { throw new Error('Dữ liệu chưa đúng định dạng JSON. Kiểm tra lại dấu ngoặc, dấu phẩy và dấu nháy kép.'); }
         const result = await apiFetch('/api/admin/questions/bulk', {
           method: 'POST',
           body: JSON.stringify({ questions: questionsArray, default_milestone_id: mocId })

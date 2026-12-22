@@ -107,3 +107,6 @@
 :has(> #topbar-breadcrumb > button[aria-label]) { display:flex; align-items:center; gap:8px; }
 :has(> #topbar-breadcrumb > button[aria-label]) > #topbar-breadcrumb { height:auto; margin:0; overflow:visible; }
 #topbar-breadcrumb > button[aria-label] { min-width:32px; min-height:32px; font-size:18px; }
+
+/* Điện thoại: trang Minigame cao theo nội dung, để phần cuối không nằm dưới thanh điều hướng. */
+@media (max-width: 767px) { #view-minigame { flex: 1 0 auto; } }

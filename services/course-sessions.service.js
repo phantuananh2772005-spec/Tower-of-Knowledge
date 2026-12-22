@@ -125,14 +125,19 @@ async function startSession(milestoneId, userId, { kind, step_no = null } = {}) 
     );
     if (previous) return describeSession(tx, previous);
 
-    const pool = await tx.query(
+    const questionsWhere = (condition, value) => tx.query(
       "SELECT q.id, q.bloom_level FROM questions q JOIN milestones m ON m.id = q.milestone_id"
-        + " WHERE m.status = 'ACTIVE' AND q.status = 'ACTIVE'"
-        + ' AND (CASE WHEN $1::boolean THEN m.chapter_id = $2 ELSE m.id = $3 END)'
-        + ' AND NOT (q.id = ANY($4::uuid[]))'
+        + " WHERE m.status = 'ACTIVE' AND q.status = 'ACTIVE' AND " + condition
+        + ' AND NOT (q.id = ANY($2::uuid[]))'
         + ' ORDER BY m.id, q.id FOR SHARE OF m, q',
-      [milestone.kind === 'BOSS', milestone.chapter_id, milestoneId, getStudyQuestionExclusions(milestoneId)]
+      [value, getStudyQuestionExclusions(milestoneId)]
     );
+    let pool = milestone.kind === 'BOSS'
+      ? await questionsWhere('m.chapter_id = $1', milestone.chapter_id)
+      : await questionsWhere('m.id = $1', milestoneId);
+    // A practice milestone without questions of its own practises the chapter's theory milestones,
+    // which hold questions but have no exercises: otherwise the learner could never move past it.
+    if (!pool.length) pool = await questionsWhere("m.kind = 'THEORY' AND m.chapter_id = $1", milestone.chapter_id);
     if (!pool.length) throw new Error('Mốc bài học chưa có câu hỏi.');
     const activeStep = step_no ?? (milestone.progress.current_step || 1);
     const selected = pickStudyQuestions(

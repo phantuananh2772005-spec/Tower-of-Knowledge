@@ -52,6 +52,7 @@
 
   function closeDailyChallenge() {
     document.getElementById('modal-daily').classList.add('hidden');
+    if (state.run && !state.run.finished_at) setCardStatus({ ...state.today, run: { ...state.run, answers: [...state.answers.values()] } });
   }
 
   function renderSetup(today) {
@@ -199,6 +200,7 @@
       if (typeof refreshUserData === 'function') void refreshUserData();
       if (typeof refreshArenaExpQuota === 'function') void refreshArenaExpQuota();
       if (typeof loadDailyQuests === 'function') loadDailyQuests();
+      state.run = result;
       setCardStatus({ ...state.today, run: result });
       renderResult(result);
     } catch (error) {

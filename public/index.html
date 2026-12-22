@@ -1593,16 +1593,16 @@
           <div class="space-y-3">
             <!-- Mục 1: Auth (Gom tài khoản & mật khẩu lại khi ấn vào mở chi tiết) -->
             <div id="settings-open-account" role="button" tabindex="0" onclick="openSettingsAuthView()" class="p-3.5 rounded-2xl bg-[var(--background)] border border-[var(--border)] hover:border-emerald-500/50 hover:bg-[var(--card)] transition cursor-pointer flex items-center justify-between group shadow-2xs">
-              <div class="flex items-center gap-3">
+              <div class="flex items-center gap-3 min-w-0">
                 <div class="w-9 h-9 rounded-xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center text-base shrink-0 group-hover:scale-105 transition">
                   🔐
                 </div>
-                <div>
+                <div class="min-w-0 [overflow-wrap:anywhere]">
                   <span class="text-xs font-bold text-[var(--foreground)] group-hover:text-emerald-600 transition block">Tài khoản & bảo mật</span>
                   <span id="settings-auth-summary" class="text-[11px] text-[var(--muted-foreground)]">Tài khoản & Mật khẩu</span>
                 </div>
               </div>
-              <div class="flex items-center gap-1 text-[var(--muted-foreground)] group-hover:text-emerald-600 text-xs font-semibold transition">
+              <div class="flex items-center gap-1 shrink-0 whitespace-nowrap pl-2 text-[var(--muted-foreground)] group-hover:text-emerald-600 text-xs font-semibold transition">
                 <span>Chi tiết</span>
                 <span>→</span>
               </div>
@@ -1610,16 +1610,16 @@
 
             <!-- Mục 2: Âm thanh hiệu ứng (bấm vào mở chi tiết các loại âm thanh) -->
             <div id="settings-open-audio" role="button" tabindex="0" onclick="openSettingsAudioView()" class="p-3.5 rounded-2xl bg-[var(--background)] border border-[var(--border)] hover:border-amber-500/50 hover:bg-[var(--card)] transition cursor-pointer flex items-center justify-between group shadow-2xs">
-              <div class="flex items-center gap-3">
+              <div class="flex items-center gap-3 min-w-0">
                 <div class="w-9 h-9 rounded-xl bg-amber-500/10 text-amber-600 flex items-center justify-center text-base shrink-0 group-hover:scale-105 transition">
                   🔊
                 </div>
-                <div>
+                <div class="min-w-0 [overflow-wrap:anywhere]">
                   <span class="text-xs font-bold text-[var(--foreground)] group-hover:text-amber-600 transition block">Âm thanh hiệu ứng</span>
                   <span id="settings-audio-summary" class="text-[11px] text-[var(--muted-foreground)]">Đang bật · 4 hiệu ứng</span>
                 </div>
               </div>
-              <div class="flex items-center gap-1 text-[var(--muted-foreground)] group-hover:text-amber-600 text-xs font-semibold transition">
+              <div class="flex items-center gap-1 shrink-0 whitespace-nowrap pl-2 text-[var(--muted-foreground)] group-hover:text-amber-600 text-xs font-semibold transition">
                 <span>Chi tiết</span>
                 <span>→</span>
               </div>
@@ -1627,16 +1627,16 @@
 
             <!-- Mục 3: Xem lại Hướng dẫn Tân thủ cùng Linh Thú -->
             <div id="settings-open-guide" data-tour="replay" role="button" tabindex="0" onclick="startPetOnboardingTour()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();startPetOnboardingTour()}" class="p-3.5 rounded-2xl bg-[var(--background)] border border-[var(--border)] hover:border-emerald-500/50 hover:bg-[var(--card)] transition cursor-pointer flex items-center justify-between group shadow-2xs">
-              <div class="flex items-center gap-3">
+              <div class="flex items-center gap-3 min-w-0">
                 <div class="w-9 h-9 rounded-xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center text-base shrink-0 group-hover:scale-105 transition">
                   🐉
                 </div>
-                <div>
+                <div class="min-w-0 [overflow-wrap:anywhere]">
                   <span class="text-xs font-bold text-[var(--foreground)] group-hover:text-emerald-600 transition block">Hướng dẫn sử dụng</span>
                   <span class="text-[11px] text-[var(--muted-foreground)]">Xem lại các tính năng chính cùng Sparky</span>
                 </div>
               </div>
-              <div class="flex items-center gap-1 text-[var(--muted-foreground)] group-hover:text-emerald-600 text-xs font-semibold transition">
+              <div class="flex items-center gap-1 shrink-0 whitespace-nowrap pl-2 text-[var(--muted-foreground)] group-hover:text-emerald-600 text-xs font-semibold transition">
                 <span>Bắt đầu</span>
                 <span>→</span>
               </div>
@@ -1644,14 +1644,14 @@
 
             <!-- Mục 4: Thư viện linh vật, vật phẩm và thành tựu -->
             <div id="settings-open-collection" role="button" tabindex="0" onclick="openCollection()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openCollection()}" class="p-3.5 rounded-2xl bg-[var(--background)] border border-[var(--border)] hover:border-violet-500/50 hover:bg-[var(--card)] transition cursor-pointer flex items-center justify-between group shadow-2xs">
-              <div class="flex items-center gap-3">
+              <div class="flex items-center gap-3 min-w-0">
                 <div class="w-9 h-9 rounded-xl bg-violet-500/10 text-violet-600 flex items-center justify-center text-base shrink-0 group-hover:scale-105 transition">📚</div>
-                <div>
+                <div class="min-w-0 [overflow-wrap:anywhere]">
                   <span class="text-xs font-bold text-[var(--foreground)] group-hover:text-violet-600 transition block">Thư viện</span>
                   <span id="settings-collection-summary" class="text-[11px] text-[var(--muted-foreground)]">Linh vật, vật phẩm và thành tựu</span>
                 </div>
               </div>
-              <div class="flex items-center gap-1 text-[var(--muted-foreground)] group-hover:text-violet-600 text-xs font-semibold transition">
+              <div class="flex items-center gap-1 shrink-0 whitespace-nowrap pl-2 text-[var(--muted-foreground)] group-hover:text-violet-600 text-xs font-semibold transition">
                 <span>Xem</span>
                 <span>→</span>
               </div>
@@ -1806,7 +1806,7 @@
                 </div>
               </div>
               <label class="relative inline-flex items-center cursor-pointer">
-                <input type="checkbox" id="toggle-audio-quiz" checked class="sr-only peer audio-sub-toggle" onchange="updateAudioSetting('quiz', this.checked)">
+                <input type="checkbox" id="toggle-audio-quiz" aria-label="Giải đố &amp; Trả lời" checked class="sr-only peer audio-sub-toggle" onchange="updateAudioSetting('quiz', this.checked)">
                 <div class="w-8 h-[18px] bg-[var(--border)] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-3.5 after:w-3.5 after:transition-all peer-checked:bg-emerald-600"></div>
               </label>
             </div>
@@ -1826,7 +1826,7 @@
                 </div>
               </div>
               <label class="relative inline-flex items-center cursor-pointer">
-                <input type="checkbox" id="toggle-audio-reward" checked class="sr-only peer audio-sub-toggle" onchange="updateAudioSetting('reward', this.checked)">
+                <input type="checkbox" id="toggle-audio-reward" aria-label="Phần thưởng &amp; Lên cấp" checked class="sr-only peer audio-sub-toggle" onchange="updateAudioSetting('reward', this.checked)">
                 <div class="w-8 h-[18px] bg-[var(--border)] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-3.5 after:w-3.5 after:transition-all peer-checked:bg-emerald-600"></div>
               </label>
             </div>
@@ -1846,7 +1846,7 @@
                 </div>
               </div>
               <label class="relative inline-flex items-center cursor-pointer">
-                <input type="checkbox" id="toggle-audio-battle" checked class="sr-only peer audio-sub-toggle" onchange="updateAudioSetting('battle', this.checked)">
+                <input type="checkbox" id="toggle-audio-battle" aria-label="Đấu trường 1v1" checked class="sr-only peer audio-sub-toggle" onchange="updateAudioSetting('battle', this.checked)">
                 <div class="w-8 h-[18px] bg-[var(--border)] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-3.5 after:w-3.5 after:transition-all peer-checked:bg-emerald-600"></div>
               </label>
             </div>
@@ -1867,7 +1867,7 @@
                 </div>
               </div>
               <label class="relative inline-flex items-center cursor-pointer">
-                <input type="checkbox" id="toggle-audio-outcome" checked class="sr-only peer audio-sub-toggle" onchange="updateAudioSetting('outcome', this.checked)">
+                <input type="checkbox" id="toggle-audio-outcome" aria-label="Kết quả Trận Đấu" checked class="sr-only peer audio-sub-toggle" onchange="updateAudioSetting('outcome', this.checked)">
                 <div class="w-8 h-[18px] bg-[var(--border)] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-3.5 after:w-3.5 after:transition-all peer-checked:bg-emerald-600"></div>
               </label>
             </div>
@@ -1887,7 +1887,7 @@
                 </div>
               </div>
               <label class="relative inline-flex items-center cursor-pointer">
-                <input type="checkbox" id="toggle-audio-bgm" class="sr-only peer audio-sub-toggle" onchange="updateAudioSetting('bgm', this.checked)">
+                <input type="checkbox" id="toggle-audio-bgm" aria-label="Nhạc nền Lo-Fi (BGM)" class="sr-only peer audio-sub-toggle" onchange="updateAudioSetting('bgm', this.checked)">
                 <div class="w-8 h-[18px] bg-[var(--border)] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-3.5 after:w-3.5 after:transition-all peer-checked:bg-emerald-600"></div>
               </label>
             </div>
@@ -3360,6 +3360,7 @@
       closeLeaveBattleWarningModal();
       // Thực hiện xử thua (đầu hàng) chính thức
       executeSurrender();
+      forgetBattle();
       currentLiveMatch = null;
       showToast('⚠️ Bạn đã rời trận đấu và bị tính xử thua!', 'info');
       setTimeout(() => {
@@ -3438,6 +3439,10 @@
         return e.returnValue;
       }
     });
+
+    // Trình duyệt có thể giữ trang cũ (và kết nối) khi chuyển sang trang khác: báo rời đi ngay để đối thủ không phải đợi.
+    window.addEventListener('pagehide', () => liveSocket?.disconnect());
+    window.addEventListener('pageshow', event => { if (event.persisted) liveSocket?.connect(); });
 
     // Hệ thống tiền tệ & Shop Pet
     const KITSUNE_ANIM_GIF = "/assets/kitsune_idle.webp";
@@ -4567,11 +4572,95 @@
     return result.data.map(row => arenaOpponent({ ...row, role: 'SYSTEM' }));
   }
 
+  // ---- Tải lại trang giữa trận: tab này nhớ trận đang đấu để vào lại đúng hiệp ----
+  const BATTLE_RESUME_KEY = 'tok_active_battle';
+
+  function rememberBattle(match, opponent) {
+    try {
+      sessionStorage.setItem(BATTLE_RESUME_KEY, JSON.stringify({
+        matchId: match.id, userId: currentUserAccount.userId, opponent, arenaMode: currentArenaMode,
+        ticket: match.local_bot || null, turns: [], round: 0, startedAt: 0
+      }));
+    } catch {}
+  }
+
+  function readRememberedBattle() {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(BATTLE_RESUME_KEY));
+      return saved?.matchId && saved.opponent ? saved : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function updateRememberedBattle(changes) {
+    const saved = readRememberedBattle();
+    if (!saved || saved.matchId !== currentLiveMatch?.id) return;
+    try { sessionStorage.setItem(BATTLE_RESUME_KEY, JSON.stringify({ ...saved, ...changes })); } catch {}
+  }
+
+  function forgetBattle() {
+    try { sessionStorage.removeItem(BATTLE_RESUME_KEY); } catch {}
+  }
+
+  async function resumeRememberedBattle() {
+    const saved = readRememberedBattle();
+    if (!saved) return;
+    if (saved.userId !== currentUserAccount.userId) {
+      forgetBattle();
+      return;
+    }
+    if (currentLiveMatch) return;
+    let match = null;
+    for (let attempt = 0; attempt < 3 && !match; attempt++) {
+      if (attempt) await new Promise(resolve => setTimeout(resolve, 1000));
+      match = await fetchBattleState(saved.matchId).catch(() => null);
+    }
+    if (currentLiveMatch || saved.userId !== currentUserAccount.userId) return;
+    if (!match) {
+      showToast('Chưa vào lại được trận đang đấu. Hãy tải lại trang.', 'error');
+      return;
+    }
+    if (match.status === 'ACTIVE' && saved.ticket) match.local_bot = saved.ticket;
+    currentArenaMode = saved.arenaMode || currentArenaMode;
+    startActualBattle(saved.opponent, match, saved);
+    showToast(match.status === 'ACTIVE' ? 'Đã đưa bạn trở lại trận đang đấu.' : 'Trận đấu đã kết thúc khi bạn rời trang.', 'info');
+  }
+
+  // Dựng lại trận đấu Bot từ các câu đã trả lời: cùng hạt giống nên Bot ra đòn y hệt lúc trước.
+  function replayLocalTurns(turns) {
+    for (const question of B.list) {
+      const turn = turns[question.round_no - 1];
+      if (!turn || B.my <= 0 || B.op <= 0) break;
+      const move = ArenaBot.turn({
+        variantId: B.local.variant, next: B.local.next, type: question.type, stem: question.stem,
+        myHp: B.my, botHp: B.op, userCombo: B.combo
+      });
+      const { round_no: round, answer_ms: answerMs, ...answer } = turn;
+      const correct = !!(question.key && window.LocalGrade)
+        && window.LocalGrade.isCorrect(question.type, window.LocalGrade.arenaExpected(question), answer);
+      const myDamage = correct ? arenaHitDamage(round, answerMs) : 0;
+      const fastBot = move.ms / 1000 <= ARENA_HIT.fastSeconds;
+      const botDamage = move.correct ? ARENA_HIT.base + (fastBot ? ARENA_HIT.fastBonus : 0) : 0;
+      B.local.turns[round - 1] = turn;
+      B.shownTurns.set(round + ':' + B.myUserId, { round, userId: B.myUserId, damage: myDamage });
+      B.shownTurns.set(round + ':bot', { round, userId: 'bot', damage: botDamage });
+      B.op = Math.max(0, B.op - myDamage);
+      B.my = Math.max(0, B.my - botDamage);
+      B.combo = correct ? B.combo + 1 : 0;
+      B.maxCombo = Math.max(B.maxCombo, B.combo);
+      B.userCorrectCount += Number(correct);
+      B.qi = round;
+    }
+    updHp();
+  }
+
   function showVersusScreen(opponent, matchData) {
     if (!matchData?.id || !matchData.rounds?.length) {
       showToast('Chưa tải được trận đấu. Hãy thử lại.', 'error');
       return;
     }
+    rememberBattle(matchData, opponent);
     const vsModal = document.getElementById('modal-versus');
     if (!vsModal) return;
     vsModal.classList.remove('hidden');
@@ -4626,6 +4715,11 @@
     if (currentArenaMode === 'casual') {
       if (currentCasualParty.partner) {
         handleCasualStartClick();
+      } else if (B.isBot === false) {
+        // Trận vừa rồi là với bạn, bạn đã rời phòng: về sảnh thay vì âm thầm đổi sang Bot.
+        leaveBattle();
+        selectArenaMode('casual');
+        showToast('Bạn chơi đã rời phòng. Mời lại bằng mã phòng nhé.', 'info');
       } else {
         startBotPractice();
       }
@@ -4652,22 +4746,31 @@
     updHp();
   }
 
-  function startActualBattle(opponent, match) {
+  function startActualBattle(opponent, match, resumed = null) {
     clearBattleTimers();
     const userId = currentUserAccount.userId;
     if (!match.players.some(player => player.user_id === userId)) return;
     currentLiveMatch = match;
+    if (!resumed) rememberBattle(match, opponent);
     Object.assign(B, {
       subject: match.subject_id, myUserId: userId, list: match.rounds, qi: (match.current_round_no || 1) - 1,
       combo: 0, maxCombo: 0, userCorrectCount: 0, isBot: opponent.isBot, over: false,
       isCasual: match.mode !== 'RANKED', isFriendMatch: match.mode === 'CASUAL', pendingTurns: [],
       // Answers shown on this screen before the server saved them, by 'round:user'.
       shownTurns: new Map(), pendingPreviews: [], myAnswer: null, locked: false,
+      // Sau khi tải lại trang: đồng hồ của hiệp dở chạy tiếp, không đếm lại từ đầu.
+      resumedRound: resumed?.round ? { round: resumed.round, startedAt: resumed.startedAt } : null,
       // Against the bot the whole match runs on this screen; the server gets every answer once, at the end.
       local: match.local_bot && window.ArenaBot && match.status === 'ACTIVE'
         ? { ...match.local_bot, next: ArenaBot.rng(match.local_bot.seed), turns: [], botMove: null, settling: false }
         : null
     });
+    for (const turn of match.turns || []) {
+      if (turn.user_id !== userId) continue;
+      B.combo = turn.is_correct ? B.combo + 1 : 0;
+      B.maxCombo = Math.max(B.maxCombo, B.combo);
+      B.userCorrectCount += Number(turn.is_correct);
+    }
     window.BattleReactions?.start(liveSocket, match.id, userId, B.isBot);
     const resolvedTurns = new Set((match.turns || []).map(turn => turn.round_no + ':' + turn.user_id));
     B.onTurnResolved = event => {
@@ -4784,7 +4887,11 @@
     syncAllPetDisplays();
     navTo('battle');
     setBattleHealth(match);
-    if (match.status === 'ACTIVE') nextRound();
+    if (B.local && resumed) replayLocalTurns(resumed.turns || []);
+    const allAnswered = match.status === 'ACTIVE' && !match.current_round_no && match.turns?.length > 0;
+    if (allAnswered) B.qi = B.list.length;
+    if (allAnswered || B.my <= 0 || B.op <= 0 || (B.local && B.qi >= B.list.length)) B.pDone = B.bDone = true;
+    if (match.status === 'ACTIVE' && !(B.pDone && B.bDone && resumed)) nextRound();
     else checkEnd();
   }
 
@@ -5146,7 +5253,9 @@
     // Thời gian hiệp đấu linh hoạt theo độ phức tạp dạng câu hỏi
     const roundDurationMs = B.local ? ArenaBot.roundMs(q.type, B.local.variant)
       : q.type === 'MATCHING' ? 18000 : (q.type === 'ORDERING' ? 16000 : (q.type === 'FILL_BLANK' ? 12000 : 10000));
-    B.t0 = Date.now();
+    B.t0 = B.resumedRound?.round === q.round_no ? Math.min(Date.now(), B.resumedRound.startedAt) : Date.now();
+    B.resumedRound = null;
+    updateRememberedBattle({ round: q.round_no, startedAt: B.t0 });
     const bar = document.getElementById('b-timer');
     clearInterval(B.tick);
     B.tick = setInterval(() => {
@@ -5256,10 +5365,14 @@
   // when answered within the fast window and no pet skill helped this round (DB: v1_arena_base_damage 12,
   // v1_arena_fast_bonus 3, v1_arena_fast_answer_seconds 5). The server's reply then sets the true HP.
   const ARENA_HIT = { base: 12, fastBonus: 3, fastSeconds: 5 };
-  function predictMyTurn(round, isCorrect, answerMs) {
+  function arenaHitDamage(round, answerMs) {
     const helped = (currentLiveMatch?.pet_skills || []).some(used => used.user_id === B.myUserId && used.round_no === round);
     const fast = answerMs / 1000 <= ARENA_HIT.fastSeconds && !helped;
-    const damage = isCorrect ? ARENA_HIT.base + (fast ? ARENA_HIT.fastBonus : 0) : 0;
+    return ARENA_HIT.base + (fast ? ARENA_HIT.fastBonus : 0);
+  }
+
+  function predictMyTurn(round, isCorrect, answerMs) {
+    const damage = isCorrect ? arenaHitDamage(round, answerMs) : 0;
     B.shownTurns.set(round + ':' + B.myUserId, { round, userId: B.myUserId, damage });
     if (liveSocket?.connected && !B.local) {
       liveSocket.emit('turn_preview', { match_id: currentLiveMatch.id, round_no: round, is_correct: isCorrect, damage });
@@ -5396,7 +5509,7 @@
       // Knocked out before answering: this round is over for the player (the server replays it the same way).
       if (B.my <= 0 && !B.pDone) localPlayerAnswer({ response: { kind: 'TIMEOUT' } });
       else roundCheck();
-    }, move.ms);
+    }, Math.max(0, move.ms - (Date.now() - B.t0)));
   }
 
   function localPlayerAnswer(answer) {
@@ -5408,6 +5521,7 @@
     const correct = !!(question?.key && window.LocalGrade)
       && window.LocalGrade.isCorrect(question.type, window.LocalGrade.arenaExpected(question), answer);
     B.local.turns[round - 1] = { round_no: round, answer_ms: answerMs, ...answer };
+    updateRememberedBattle({ turns: B.local.turns });
     markArenaAnswer(answer, correct, question?.key);
     predictMyTurn(round, correct, answerMs);
     B.pDone = true;
@@ -5544,6 +5658,7 @@
     const isSurrender = settled.finish_reason === 'FORFEIT' && !win;
     const isOpSurrender = settled.finish_reason === 'FORFEIT' && win;
     B.over = true;
+    forgetBattle();
     clearBattleTimers();
     setBattleHealth(settled);
     trackDailyQuestAction();
@@ -5595,7 +5710,7 @@
         if (koTitle) koTitle.textContent = settled.finish_reason === 'KNOCKOUT' ? "🏆 K.O. CHIẾN THẮNG!" : "🏆 CHIẾN THẮNG!";
         if (koSub) koSub.textContent = isCasual
           ? "Đấu tập luyện · Không tính rank"
-          : "Đấu Xếp Hạng · Thăng hạng xuất sắc";
+          : "Đấu Xếp Hạng · Chiến thắng xứng đáng";
         if (audioSettings.outcome) playAdvancedSound('win-fanfare');
         showToast(coinsReward||expReward?`Kết thúc trận: +${coinsReward} Xu · +${expReward} EXP`:'Kết thúc trận đấu.','info');
       } else {
@@ -5752,7 +5867,7 @@
       }
       toast.innerHTML = `<div class="flex items-center gap-2.5 px-4 py-2.5 rounded-2xl shadow-xl font-medium text-xs ${bg}">
         <span class="font-bold text-sm">${icon}</span>
-        <span>${message}</span>
+        <span>${escapeHtml(message)}</span>
       </div>`;
       void toast.offsetWidth;
       toast.classList.remove('translate-y-4', 'opacity-0');
@@ -6505,7 +6620,7 @@
 
       const sum = document.getElementById('settings-auth-summary');
       if (sum) {
-        sum.textContent = '@' + currentUserAccount.username + (currentUserAccount.hasGoogleLinked ? ' · Đã liên kết GG' : ' · Chỉ dùng Username');
+        sum.textContent = '@' + currentUserAccount.username + (currentUserAccount.hasGoogleLinked ? ' · Đã liên kết Google' : ' · Dùng mật khẩu');
       }
       syncAudioSummary();
     }
@@ -6655,15 +6770,19 @@
       }
     }
 
+    // Chỉ nối lại khi đổi tài khoản: ngắt socket sẽ đóng phòng bạn bè đang chờ đấu.
+    function syncSocketAccount() {
+      const token = localStorage.getItem('tok_token');
+      if (liveSocket.connected && liveSocket.auth?.token === token) return;
+      liveSocket.auth = { token };
+      if (liveSocket.connected) liveSocket.disconnect();
+      liveSocket.connect();
+    }
+
     async function reloadAllAccountData() {
       // 1. Kết nối lại Socket thời gian thực với token của tài khoản mới
       if (typeof liveSocket !== 'undefined' && liveSocket) {
-        liveSocket.auth = { token: localStorage.getItem('tok_token') };
-        if (liveSocket.connected) {
-          liveSocket.disconnect().connect();
-        } else {
-          liveSocket.connect();
-        }
+        syncSocketAccount();
       }
 
       // 2. Nạp mới toàn bộ dữ liệu từ máy chủ ứng với tài khoản mới
@@ -7028,7 +7147,7 @@
       }
 
       const authSum = document.getElementById('settings-auth-summary');
-      if (authSum) authSum.textContent = '@' + currentUserAccount.username + (currentUserAccount.hasGoogleLinked ? ' · Đã liên kết GG' : ' · Chỉ dùng Username');
+      if (authSum) authSum.textContent = '@' + currentUserAccount.username + (currentUserAccount.hasGoogleLinked ? ' · Đã liên kết Google' : ' · Dùng mật khẩu');
       const authUserVal = document.getElementById('auth-username-val');
       if (authUserVal) authUserVal.textContent = '@' + currentUserAccount.username;
       const inputEditU = document.getElementById('input-edit-username');
@@ -7037,12 +7156,7 @@
       syncUserDataToUI();
 
       if (typeof liveSocket !== 'undefined' && liveSocket) {
-        liveSocket.auth = { token: localStorage.getItem('tok_token') };
-        if (liveSocket.connected) {
-          liveSocket.disconnect().connect();
-        } else {
-          liveSocket.connect();
-        }
+        syncSocketAccount();
       }
     }
 
@@ -8934,6 +9048,11 @@
           });
           liveSocket.on('connect', () => {
             console.log('✓ Socket.IO Đấu trường 1v1 đã kết nối:', liveSocket.id);
+            // Vừa tải lại trang giữa trận với người thật: báo đã quay lại ngay, trước khi máy chủ xử thua.
+            const unfinished = readRememberedBattle();
+            if (unfinished && !unfinished.ticket && !currentLiveMatch) {
+              liveSocket.emit('join_match_room', { match_id: unfinished.matchId }, () => {});
+            }
           });
           liveSocket.on('error_msg', (msg) => {
             console.warn('Socket error message:', msg);
@@ -8948,8 +9067,12 @@
           liveSocket.on('casual_room_closed', (data) => {
             handleCasualRoomClosed(data);
           });
+          liveSocket.on('disconnect', () => {
+            const partner = currentCasualParty.partner;
+            if (partner && !partner.isBot) handleCasualRoomClosed({ message: 'Mất kết nối nên phòng đã đóng. Hãy tạo lại phòng.' });
+          });
           liveSocket.on('casual_error', (msg) => {
-            showToast('⚠️ ' + msg, 'warning');
+            showToast(msg, 'warning');
           });
           liveSocket.on('match_found', (data) => {
             if (data?.is_casual) {
@@ -8961,7 +9084,10 @@
         }
       }
       // Load real system dynamic data
-      try { await reloadAllAccountData(); }
+      try {
+        await reloadAllAccountData();
+        await resumeRememberedBattle();
+      }
       finally { window.PageReady?.done('data'); }   // content is drawn: drop the skeleton, then decorations may start
     }
 
@@ -9395,6 +9521,9 @@
       liveSocket.emit('casual_join_room', { roomCode: code, playerInfo: getMyCasualPlayerInfo() });
     }
 
+    // Trong trận, sân đấu tự báo đối thủ mất hay có lại kết nối: không báo thêm chuyện phòng chờ.
+    const battleRunning = () => Boolean(currentLiveMatch && !B.over);
+
     function handleCasualRoomUpdated(data) {
       const myId = currentUserAccount?.userId;
       if (!data || !myId) return;
@@ -9418,7 +9547,7 @@
           }
         } else {
           clearCasualPartner();
-          if (previousPartner && !previousPartner.isBot) {
+          if (previousPartner && !previousPartner.isBot && !battleRunning()) {
             showToast(`${previousPartner.name} đã rời phòng.`, 'info');
           }
         }
@@ -9437,7 +9566,7 @@
       clearCasualPartner();
       currentCasualParty.isHost = true;
       currentCasualParty.roomCode = currentCasualRoomCode;
-      showToast(data?.message || 'Chủ phòng đã giải tán phòng.', 'warning');
+      if (!battleRunning()) showToast(data?.message || 'Chủ phòng đã giải tán phòng.', 'warning');
     }
 
     function handleCasualMatchFound(data) {

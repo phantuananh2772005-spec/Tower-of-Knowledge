@@ -34,3 +34,4 @@ html.dark:not(.ui-themed) :is(#wardrobe-count, .pet-side-tabs [role="tab"] span,
   .wardrobe-tile.is-worn::after, .owned-pet-tile.is-current .owned-pet-name, .tour-chapter, #tour-resume-banner button,
   .tower-buddy-name, .tb-feedback-line b) { color: #34d399; }
 html.dark:not(.ui-themed) .ut-chip[aria-pressed="true"]:not([style*="--sw-accent"]) { color: #34d399; }
+html.dark :is(#view-extreme, #modal-extreme-summary, #modal-extreme-quit-confirm) .text-rose-500 { color: #fb7185; }

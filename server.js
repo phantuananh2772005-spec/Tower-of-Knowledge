@@ -61,6 +61,15 @@ app.get(/\.(?:gif|png|jpe?g|avif)$/i, (req, res, next) => {
   if (!fs.existsSync(webp)) return next();
   res.sendFile(webp, { maxAge: '7d' });
 });
+// Pages the team uses while building the site (sprite studio, pet gallery, map demo): not for visitors.
+if (process.env.NODE_ENV === 'production') {
+  app.use((req, res, next) => {
+    let page;
+    try { page = decodeURIComponent(req.path).toLowerCase(); } catch { return next(); }
+    if (!/^\/+(?:pet-studio|pet-gallery|demo_learning_map)\.html$/.test(page)) return next();
+    res.status(404).sendFile(path.join(publicDir, '404.html'));
+  });
+}
 app.use(express.static(path.join(__dirname, 'public')));
 
 // Health check endpoint
@@ -97,6 +106,10 @@ if (require('fs').existsSync(devAccountFile)) {
 // Fallback 404 handler
 app.use('/api/*', (req, res) => {
   res.apiError('Endpoint API không tồn tại.', 'NOT_FOUND', 404);
+});
+
+app.use((req, res) => {
+  res.status(404).sendFile(path.join(__dirname, 'public', '404.html'));
 });
 
 // Global Error Handler

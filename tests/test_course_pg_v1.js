@@ -352,3 +352,24 @@ test('matching, ordering, and fill responses are graded by the server and keep t
   assert.equal(await db.queryOne('SELECT id FROM subjects WHERE slug = $1', [slug]), null);
   assert.equal(await db.queryOne('SELECT id FROM users WHERE username = $1', [learnerName]), null);
 });
+
+test('a practice milestone without its own questions practises the chapter theory questions', async () => {
+  const key = randomUUID().slice(0, 8);
+  const slug = 'v1-course-empty-' + key;
+  await withRolledBackDatabase(async tx => {
+    const { theoryId, quizId, questionId } = await seedCourse(tx, slug);
+    await tx.execute("UPDATE questions SET status = 'ARCHIVED' WHERE id = $1", [questionId]);
+    await tx.execute(
+      "INSERT INTO questions (milestone_id, type, bloom_level, step_no, difficulty, stem, status, payload)"
+      + " VALUES ($1, 'FILL_BLANK', 'REMEMBER', 1, 1, 'Điền từ', 'ACTIVE', $2)",
+      [theoryId, { sentence_template: 'Hai là số {blank}.', options: ['lẻ', 'chẵn'], blank_answer: 'chẵn' }]
+    );
+    const { token } = await auth.register({ username: 'course_empty_' + key, password: 'cerulean' });
+    await withStudyApi(async send => {
+      success(await send('POST', '/courses/' + slug + '/enroll', { token }));
+      success(await send('POST', '/checkpoints/' + theoryId + '/complete-theory', { token }));
+      const session = await startStep(send, quizId, token, 1);
+      assert.deepEqual(session.questions.map(question => question.stem), ['Điền từ']);
+    });
+  });
+});

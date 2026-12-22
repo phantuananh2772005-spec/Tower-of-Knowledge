@@ -1,8 +1,9 @@
 /* Lật Thẻ Trí Nhớ: a card turns over to show its text; matched cards stay open. */
-.memory-card{position:relative;height:96px;perspective:700px;cursor:pointer;border:0;background:none;padding:0}
-.memory-card-inner{position:absolute;inset:0;display:block;transform-style:preserve-3d;transition:transform .3s ease}
+[data-memory-grid]{grid-auto-rows:1fr}
+.memory-card{position:relative;min-height:96px;height:100%;perspective:700px;cursor:pointer;border:0;background:none;padding:0}
+.memory-card-inner{display:grid;height:100%;transform-style:preserve-3d;transition:transform .3s ease}
 .memory-card.is-open .memory-card-inner{transform:rotateY(180deg)}
-.memory-card-face{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:6px;border-radius:12px;border:1px solid var(--border);backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;overflow-wrap:anywhere;text-align:center;font-size:11px;line-height:1.25;font-weight:600}
+.memory-card-face{grid-area:1/1;min-width:0;overflow-wrap:anywhere;display:flex;align-items:center;justify-content:center;padding:6px;border-radius:12px;border:1px solid var(--border);backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;overflow-wrap:anywhere;text-align:center;font-size:11px;line-height:1.25;font-weight:600}
 .memory-card-back{background:repeating-linear-gradient(45deg,#0ea5e91a 0 8px,#0ea5e90d 8px 16px),var(--card);color:#0284c7;font-size:22px;font-weight:800}
 .memory-card-front{transform:rotateY(180deg);color:var(--foreground)}
 .memory-card-front.is-question{background:#f59e0b1f;border-color:#f59e0b80}
@@ -12,7 +13,7 @@
 .memory-card.is-wrong .memory-card-front{border-color:#f43f5e;background:#f43f5e1f}
 .memory-card:not(.is-open):hover .memory-card-back{border-color:#0ea5e9}
 .memory-card:focus-visible{outline:2px solid #0ea5e9;outline-offset:2px;border-radius:12px}
-@media (min-width:640px){.memory-card{height:108px}.memory-card-face{font-size:12px}}
+@media (min-width:640px){.memory-card{min-height:108px}.memory-card-face{font-size:12px}}
 @media (prefers-reduced-motion:reduce){.memory-card-inner{transition:none}}
 .boss-hit-chip{position:fixed;right:16px;top:64px;z-index:70;max-width:min(320px,calc(100vw - 32px));padding:8px 12px;border-radius:12px;border:1px solid rgb(239 68 68/.4);background:var(--card);color:var(--foreground);font-size:12px;box-shadow:0 8px 24px rgb(0 0 0/.15);opacity:0;transform:translateY(-8px);pointer-events:none;transition:opacity .2s ease,transform .2s ease}
 .boss-hit-chip.is-shown{opacity:1;transform:none}

@@ -304,7 +304,7 @@ async function getLearnersTelemetryList() {
 function collectWeaknesses(sessions, memoryRows) {
   const weightByQuestion = new Map();
   for (const { memory } of memoryRows) {
-    for (const [questionId, entry] of Object.entries(memory)) {
+    for (const [questionId, entry] of Object.entries(memory ?? {})) {
       const weight = numeric(entry?.trong_so);
       if (!Number.isFinite(weight)) continue;
       weightByQuestion.set(questionId, Math.max(weightByQuestion.get(questionId) ?? weight, weight));
