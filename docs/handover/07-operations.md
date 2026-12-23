@@ -13,7 +13,8 @@
 | `PORT`, `RENDER`, `PUBLIC_APP_URL` | Port, proxy, URL gốc mời phòng. |
 | `JWT_SECRET`, `PASSWORD_RECOVERY_SECRET` | Ký JWT và proof khôi phục. Recovery có fallback JWT secret. |
 | `GOOGLE_CLIENT_ID` | Xác thực audience. Origin thực tế kiểm tại Google Cloud. |
-| `RESEND_API_KEY`, `RECOVERY_MAIL_FROM` | Kích hoạt nhánh gửi mã email. |
+| `RESEND_API_KEY`, `RECOVERY_MAIL_FROM` | Kích hoạt nhánh gửi mã email qua Resend. |
+| `RECOVERY_MAIL_SCRIPT_URL`, `RECOVERY_MAIL_SCRIPT_SECRET` | Kích hoạt nhánh gửi mã email qua Google Apps Script, được ưu tiên hơn Resend. [Cách cài](../recovery-mail-setup.md). |
 | `MSSQL_SERVER`, `MSSQL_DATABASE` | Nhánh local SQL Server qua sqlcmd. |
 
 ## Kiểm thử theo thay đổi

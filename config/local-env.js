@@ -37,7 +37,7 @@ function loadLocalEnvironment() {
 
   // The local runtime never reads .env or takes a deploy database URL from the parent process.
   for (const key of ['JWT_SECRET', 'GOOGLE_CLIENT_ID', 'PASSWORD_RECOVERY_SECRET',
-    'RESEND_API_KEY', 'RECOVERY_MAIL_FROM', 'PUBLIC_APP_URL']) {
+    'RESEND_API_KEY', 'RECOVERY_MAIL_FROM', 'RECOVERY_MAIL_SCRIPT_URL', 'RECOVERY_MAIL_SCRIPT_SECRET', 'PUBLIC_APP_URL']) {
     if (values[key] === undefined) delete process.env[key];
     else process.env[key] = values[key];
   }

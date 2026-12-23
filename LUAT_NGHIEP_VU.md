@@ -144,7 +144,7 @@ Phạm vi là bản sao nhánh `local-pg-v1`. Đã đối chiếu đủ **82 end
 
 | Endpoint | Khai báo | Trường/luồng frontend đang dùng |
 |---|---|---|
-| GET `/api/auth/config` | `routes/auth.routes.js:16` | `googleClientId` để hiện chức năng Google tại `public/js/google-signin.js:75`. Chưa thấy UI đọc `passwordRecoveryEmail`. |
+| GET `/api/auth/config` | `routes/auth.routes.js:16` | `googleClientId` để hiện chức năng Google tại `public/js/google-signin.js:75`. UI không đọc `passwordRecoveryEmail`, dùng `emailCode` của lookup. |
 | POST `/api/auth/register` | `routes/auth.routes.js:63` | `token, nguoi_dung` rồi nạp hồ sơ tại `public/index.html:6293-6305`. |
 | POST `/api/auth/login` | `routes/auth.routes.js:72` | `token, nguoi_dung`, kiểm `nguoi_dung.vai_tro` và chuyển sang admin nếu cần, `public/index.html:6340-6363`, `public/admin/index.html:1303-1318`, `public/admin.html:723-734`. Chưa thấy UI đọc `streak_info` ở response này. |
 | GET `/api/auth/me` | `routes/auth.routes.js:81` | Hồ sơ trực tiếp hoặc nhánh fallback `nguoi_dung` ở `public/index.html:8525-8554`; admin đọc tên, vai trò ở `public/admin/index.html:1279-1289`. Dùng danh mục trường hồ sơ bên dưới. |
@@ -156,8 +156,8 @@ Phạm vi là bản sao nhánh `local-pg-v1`. Đã đối chiếu đủ **82 end
 | POST `/api/auth/google/link` | `routes/auth.routes.js:54` | Hồ sơ người dùng trực tiếp dùng qua `applyUserData` ở `public/js/google-signin.js:35-41`. |
 | DELETE `/api/auth/google/link` | `routes/auth.routes.js:58` | Hồ sơ người dùng trực tiếp ở `public/js/google-signin.js:69-71`. |
 | POST `/api/auth/google/recover` | `routes/auth.routes.js:49` | `recoveryToken, email` truyền qua event `tok-google-recovery`, `public/js/google-signin.js:35-38`, `public/js/password-recovery.js:57-60`. |
-| POST `/api/auth/password-recovery/lookup` | Route sinh trong vòng lặp `routes/auth.routes.js:29-34` | `lookupToken, maskedEmail` ở `public/js/password-recovery.js:40-46`. |
-| POST `/api/auth/password-recovery/request` | Route sinh trong vòng lặp `routes/auth.routes.js:29-34` | Endpoint gửi mã email theo `services/password-recovery.service.js:27-48`. Chưa thấy caller UI hiện hành, recovery UI gọi động chỉ `lookup/reset` và Google proof. |
+| POST `/api/auth/password-recovery/lookup` | Route sinh trong vòng lặp `routes/auth.routes.js:29-34` | `lookupToken, maskedEmail, emailCode` ở `public/js/password-recovery.js:40-46`. |
+| POST `/api/auth/password-recovery/request` | Route sinh trong vòng lặp `routes/auth.routes.js:29-34` | Endpoint gửi mã email theo `services/password-recovery.service.js:27-48`. Recovery UI gọi khi bấm Gửi mã về email, kèm `lookup_token`. |
 | POST `/api/auth/password-recovery/reset` | Route sinh trong vòng lặp `routes/auth.routes.js:29-34` | `message` hiển thị sau khi đặt lại, `public/js/password-recovery.js:52-53`. |
 | GET `/api/profile/journey` | `routes/profile.routes.js:4-23` | `courses[]{slug,ten_mon,total,completed}`, `activity[]{day,sessions}`, `seasonAwards[]{mua,vi_tri,xu_thuong}`; `public/js/personal-journey.js:4-28`. SQL chọn ngày ghi danh/ngày hoàn thành để sắp xếp nhưng UI hiện không đọc ngày này từ JSON. |
 
