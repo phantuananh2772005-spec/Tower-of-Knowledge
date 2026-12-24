@@ -37,7 +37,7 @@
 }
 .tt-motion-ready :is(#view-hub,#view-enrolled,#view-catalog,#view-minigame,#view-pet,#view-shop,#modal-auth) button:is([class*="bg-emerald-600"],[class*="bg-gradient-to"],[class*="bg-linear-to"]):not(:disabled):active{transform:scale(.96)}
 :is(#arena-modes-bar>div[onclick],#hub-enrolled-courses-grid>div[onclick],#view-hub div[onclick*="navTo"]){transition:transform 200ms var(--ease-out),box-shadow 200ms var(--ease-out)}
-#app-toast{opacity:0;transform:translateY(20px);transition:opacity 300ms var(--ease-out),transform 300ms var(--ease-out)}
+#app-toast{max-width:calc(100vw - 48px);opacity:0;transform:translateY(20px);transition:opacity 300ms var(--ease-out),transform 300ms var(--ease-out)}
 #app-toast.opacity-100{opacity:1;transform:translateY(0)}
 .season-thumb{transition:transform 400ms var(--ease-main)}
 .season-day,.season-night{transition:opacity 400ms var(--ease-main)}

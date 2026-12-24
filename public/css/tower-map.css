@@ -164,6 +164,10 @@
   left: calc(50% + 44px); bottom: 62px; transform: none; border-radius: 0; border: 2px solid var(--pp-o);
   background: #fffdf1; color: #1d2b4d; box-shadow: 3px 3px 0 #1d2b4d33; padding: 4px 8px;
 }
+/* Màn hẹp: chặng nằm lệch phải thì câu nói của linh vật đặt bên trái, không bị mép bản đồ cắt. */
+@media (max-width: 767px) {
+  .is-pixel .garden-stop.is-right .garden-current-speech { left: auto; right: calc(50% + 44px); }
+}
 .dark .is-pixel .garden-current-speech { background: #20392d; color: #eeeadd; }
 
 /* Huy hiệu pixel: dấu tích, ổ khoá */

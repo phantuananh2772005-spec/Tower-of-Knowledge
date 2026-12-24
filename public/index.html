@@ -1072,7 +1072,7 @@
 
           <!-- Chọn môn thi đấu -->
           <div class="flex flex-wrap items-center justify-center gap-3 shrink-0 py-1">
-            <select id="casual-subject" class="text-xs font-semibold bg-[var(--background)] border border-[var(--border)] rounded-xl px-3 py-2 cursor-pointer">
+            <select id="casual-subject" onchange="syncCasualRoomSettings()" title="Môn thi đấu" class="text-xs font-semibold bg-[var(--background)] border border-[var(--border)] rounded-xl px-3 py-2 cursor-pointer">
               <option value="csdl">Cơ sở dữ liệu</option>
             </select>
             <select id="casual-rounds" onchange="syncCasualRoomSettings()" title="Số câu của trận" class="text-xs font-semibold bg-[var(--background)] border border-[var(--border)] rounded-xl px-3 py-2 cursor-pointer">
@@ -4411,6 +4411,7 @@
 
   async function executeSurrender() {
     closeSurrenderModal();
+    B.surrendered = true;
     if (B.local && !B.over) {
       clearInterval(B.tick);
       clearTimeout(B.botTimer);
@@ -4429,6 +4430,7 @@
         if (!result.success) throw Error(result.error?.message || 'Không thể xác nhận đầu hàng.');
         currentLiveMatch = result.data;
       } catch (error) {
+        B.surrendered = false;
         showToast(error.message, 'error');
         return;
       }
@@ -4802,7 +4804,7 @@
     if (!resumed) rememberBattle(match, opponent);
     Object.assign(B, {
       subject: match.subject_id, myUserId: userId, list: match.rounds, qi: (match.current_round_no || 1) - 1,
-      combo: 0, maxCombo: 0, userCorrectCount: 0, isBot: opponent.isBot, over: false,
+      combo: 0, maxCombo: 0, userCorrectCount: 0, isBot: opponent.isBot, over: false, surrendered: false,
       isCasual: match.mode !== 'RANKED', isFriendMatch: match.mode === 'CASUAL', pendingTurns: [],
       // Answers shown on this screen before the server saved them, by 'round:user'.
       shownTurns: new Map(), pendingPreviews: [], myAnswer: null, locked: false,
@@ -4899,22 +4901,38 @@
     B.onSocketReconnect = () => {
       if (B.over || currentLiveMatch?.id !== match.id) return;
       liveSocket.emit('join_match_room', { match_id: match.id }, reply => {
+        setBattleReconnecting(false);
         if (reply?.ok) syncBattleFromServer(reply.data?.match);
         else fetchBattleState(match.id).then(syncBattleFromServer).catch(() => {});
       });
     };
+    B.onSocketLost = () => {
+      if (!B.over && currentLiveMatch?.id === match.id) setBattleReconnecting(true);
+    };
     B.onOpponentConnection = event => {
       if (B.over || event?.user_id === B.myUserId) return;
+      clearInterval(B.graceTimer);
       const status = document.getElementById('b-bot-status');
-      if (status) status.textContent = event.connected
-        ? 'Đối thủ đã kết nối lại'
-        : `Đối thủ mất kết nối · chờ ${event.grace_seconds || 15}s`;
+      if (!status) return;
+      if (event.connected) {
+        status.textContent = 'Đối thủ đã kết nối lại';
+        return;
+      }
+      const until = Date.now() + (event.grace_seconds || 15) * 1000;
+      const count = () => {
+        const left = Math.max(0, Math.ceil((until - Date.now()) / 1000));
+        status.textContent = left ? `Đối thủ mất kết nối · chờ ${left}s` : 'Đối thủ mất kết nối · đang kết thúc trận…';
+        if (!left) clearInterval(B.graceTimer);
+      };
+      count();
+      B.graceTimer = setInterval(count, 500);
     };
     if (liveSocket && !B.local) {
       liveSocket.on('turn_resolved', B.onTurnResolved);
       liveSocket.on('turn_preview', B.onTurnPreview);
       liveSocket.on('match_ended', B.onMatchEnded);
       liveSocket.on('connect', B.onSocketReconnect);
+      liveSocket.on('disconnect', B.onSocketLost);
       liveSocket.on('opponent_connection', B.onOpponentConnection);
       if (liveSocket.connected) liveSocket.emit('join_match_room', { match_id: match.id });
     }
@@ -4954,6 +4972,21 @@
     if (B.onMatchEnded) liveSocket?.off('match_ended', B.onMatchEnded);
     if (B.onSocketReconnect) liveSocket?.off('connect', B.onSocketReconnect);
     if (B.onOpponentConnection) liveSocket?.off('opponent_connection', B.onOpponentConnection);
+    if (B.onSocketLost) liveSocket?.off('disconnect', B.onSocketLost);
+    clearInterval(B.graceTimer);
+    setBattleReconnecting(false);
+  }
+
+  // Chính mình rớt khỏi trận trong khi máy vẫn có mạng: báo web đang tự nối lại.
+  function setBattleReconnecting(on) {
+    B.reconnectBar?.remove();
+    B.reconnectBar = null;
+    if (!on) return;
+    B.reconnectBar = document.createElement('div');
+    B.reconnectBar.className = 'connection-bar connection-bar-slow';
+    B.reconnectBar.setAttribute('role', 'status');
+    B.reconnectBar.textContent = 'Mất kết nối với trận đấu, đang nối lại…';
+    document.body.append(B.reconnectBar);
   }
 
   // Bring the battle screen in line with the match as the server has it (after a reconnect,
@@ -5272,7 +5305,7 @@
 
         submitBtn.onclick = () => {
           if (B.pDone || B.answerPending || B.over) return;
-          if (placedWords.length === 0) return;
+          if (placedWords.length === 0) return showToast('Hãy bấm các thẻ theo thứ tự trước khi xác nhận.', 'info');
           playerAnswer({ response: { kind: 'ORDERING', tokens: placedWords } });
         };
 
@@ -5733,19 +5766,22 @@
       const expLevelName = expLevel.icon+' '+expLevel.label;
 
       if (draw) {
+        if (koBadge) koBadge.className = "inline-block bg-gradient-to-r from-slate-600 to-sky-700 text-white px-5 py-2 rounded-2xl shadow-xl border-2 border-white/80";
         if (koTitle) koTitle.textContent='Hòa trận';
         if (koSub) koSub.textContent='Trận đấu đã kết thúc';
       } else if (isSurrender) {
         if (koBadge) koBadge.className = "inline-block bg-gradient-to-r from-zinc-700 to-rose-700 text-white px-5 py-2 rounded-2xl transform rotate-1 shadow-xl border-2 border-white/80";
-        if (koTitle) koTitle.textContent = "🏳️ ĐÃ ĐẦU HÀNG";
-        if (koSub) koSub.textContent = isCasual
+        if (koTitle) koTitle.textContent = B.surrendered ? "🏳️ ĐÃ ĐẦU HÀNG" : "📡 MẤT KẾT NỐI";
+        if (koSub) koSub.textContent = !B.surrendered
+          ? "Mất kết nối quá lâu nên trận tính thua"
+          : isCasual
           ? "Đấu tập luyện · Dừng trận sớm"
           : "Đấu Xếp Hạng · Đã nhận thua";
         if (audioSettings.outcome) playAdvancedSound('defeat-sad');
         showToast(coinsReward||expReward?`Kết thúc trận: +${coinsReward} Xu · +${expReward} EXP`:'Kết thúc trận đấu.','info');
       } else if (isOpSurrender) {
         if (koBadge) koBadge.className = "inline-block bg-gradient-to-r from-fuchsia-600 via-rose-500 to-cyan-400 text-white px-5 py-2 rounded-2xl transform -rotate-1 shadow-xl border-2 border-white animate-bounce";
-        if (koTitle) koTitle.textContent = "🏆 ĐỐI THỦ ĐẦU HÀNG!";
+        if (koTitle) koTitle.textContent = "🏆 ĐỐI THỦ BỎ CUỘC!";
         if (koSub) koSub.textContent = isCasual
           ? "Đấu tập luyện · Không tính rank"
           : "Đấu Xếp Hạng · Chiến thắng trọn vẹn";
@@ -5771,9 +5807,8 @@
 
       // Render pet in result
       if (petImg) {
-        const curPet = (typeof currentEquippedPet !== 'undefined' && currentEquippedPet) ? currentEquippedPet.id : 'dragon';
-        if (curPet === 'fox') petImg.src = KITSUNE_ANIM_GIF;
-        else petImg.src = SPARKY_ANIM_GIF;
+        petImg.src = currentEquippedPet?.image || SPARKY_ANIM_GIF;
+        petImg.alt = currentEquippedPet?.name || '';
       }
 
       // Thông tin kết quả trận đấu: Tỉ số · Số câu đúng · Combo cao nhất
@@ -5783,12 +5818,7 @@
       if (elAcc) elAcc.textContent = `${userCorrect}/${totalQ} câu`;
       const elCombo = document.getElementById('res-stat-combo');
       if (elCombo) {
-        if (userMaxCombo >= 2) {
-          elCombo.textContent = `🔥 combo x${userMaxCombo}`;
-          elCombo.classList.remove('hidden');
-        } else {
-          elCombo.textContent = `🔥 x1`;
-        }
+        elCombo.textContent = `🔥 combo x${userMaxCombo}`;
       }
 
       // Hai huy hiệu phần thưởng lớn nổi bật (Xu & EXP)
@@ -9415,18 +9445,33 @@
       };
     }
 
+    // Khách đang ở phòng của bạn thì mã hiện, mã sao chép và mã QR đều là mã của phòng đó.
+    const shownCasualRoomCode = () => (!currentCasualParty.isHost && currentCasualParty.roomCode) || currentCasualRoomCode;
+
+    function renderCasualRoomCode() {
+      const code = shownCasualRoomCode();
+      for (const id of ['casual-room-code-display', 'qr-modal-code-display']) {
+        const el = document.getElementById(id);
+        if (el) el.textContent = code;
+      }
+      const qr = document.getElementById('room-qr-svg');
+      if (qr && qr.dataset.code !== code) {
+        qr.dataset.code = code;
+        qr.innerHTML = generateRoomQrImage(code);
+      }
+    }
+
     function createCasualRoomCode() {
+      // Khách tự tạo phòng riêng thì rời phòng đang ở, để chủ phòng cũ không chờ nhầm.
+      if (!currentCasualParty.isHost && currentCasualParty.partner && liveSocket?.connected) {
+        liveSocket.emit('casual_leave_room', { roomCode: currentCasualParty.roomCode });
+      }
       currentCasualRoomCode = 'TOK-' + Math.floor(1000 + Math.random() * 9000);
       currentCasualParty.roomCode = currentCasualRoomCode;
       currentCasualParty.isHost = true;
       clearCasualPartner();
 
-      const codeEl = document.getElementById('casual-room-code-display');
-      if (codeEl) codeEl.textContent = currentCasualRoomCode;
-      const modalCodeEl = document.getElementById('qr-modal-code-display');
-      if (modalCodeEl) modalCodeEl.textContent = currentCasualRoomCode;
-      const qrSvgContainer = document.getElementById('room-qr-svg');
-      if (qrSvgContainer) qrSvgContainer.innerHTML = generateRoomQrImage(currentCasualRoomCode);
+      renderCasualRoomCode();
 
       // Đồng bộ thông tin phòng lên Socket.IO
       if (typeof liveSocket !== 'undefined' && liveSocket && liveSocket.connected) {
@@ -9446,14 +9491,15 @@
       if (!currentCasualRoomCode) {
         currentCasualRoomCode = 'TOK-' + Math.floor(1000 + Math.random() * 9000);
       }
+      const code = shownCasualRoomCode();
       if (navigator && navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(currentCasualRoomCode).then(() => {
-          showToast('📋 Đã sao chép mã phòng: ' + currentCasualRoomCode + ' vào bộ nhớ tạm! Gửi cho bạn bè để cùng vào đấu nhé.', 'success');
+        navigator.clipboard.writeText(code).then(() => {
+          showToast('📋 Đã sao chép mã phòng: ' + code + ' vào bộ nhớ tạm! Gửi cho bạn bè để cùng vào đấu nhé.', 'success');
         }).catch(() => {
-          showToast('Mã phòng: ' + currentCasualRoomCode, 'info');
+          showToast('Mã phòng: ' + code, 'info');
         });
       } else {
-        showToast('Mã phòng: ' + currentCasualRoomCode, 'info');
+        showToast('Mã phòng: ' + code, 'info');
       }
     }
 
@@ -9464,16 +9510,23 @@
     function showRoomQRModal() {
       const modal = document.getElementById('modal-room-qr');
       if (!modal) return;
-      const modalCodeEl = document.getElementById('qr-modal-code-display');
-      if (modalCodeEl) modalCodeEl.textContent = currentCasualRoomCode;
-      const qrSvgContainer = document.getElementById('room-qr-svg');
-      if (qrSvgContainer) qrSvgContainer.innerHTML = generateRoomQrImage(currentCasualRoomCode);
+      renderCasualRoomCode();
       modal.classList.remove('hidden');
     }
 
     function closeRoomQRModal() {
       const modal = document.getElementById('modal-room-qr');
       if (modal) modal.classList.add('hidden');
+    }
+
+    // Chỉ chủ phòng được chọn môn và số câu; khách thấy đúng vai trò của mình.
+    function setCasualRole(isHost) {
+      const role = document.getElementById('casual-lobby-p1-role');
+      if (role) role.textContent = isHost ? '👑 CHỦ PHÒNG' : '● KHÁCH';
+      for (const id of ['casual-subject', 'casual-rounds']) {
+        const select = document.getElementById(id);
+        if (select) select.disabled = !isHost;
+      }
     }
 
     // Cập nhật linh thú và đối thủ vào ô [+] của Đội / Sảnh giao hữu
@@ -9502,8 +9555,9 @@
       if (p2PetName) p2PetName.textContent = '🐾 ' + (partner.petName || 'Linh thú đồng hành');
       const p2Badge = document.getElementById('casual-lobby-p2-badge');
       if (p2Badge) {
-        p2Badge.textContent = partner.isBot ? '● BOT SẴN SÀNG' : '● ĐÃ VÀO ĐỘI';
+        p2Badge.textContent = partner.isBot ? '● BOT SẴN SÀNG' : isHost ? '● ĐÃ VÀO ĐỘI' : '👑 CHỦ PHÒNG';
       }
+      setCasualRole(isHost);
 
       // Huy hiệu VS ở giữa chuyển thành trạng thái Đã kết đội
       const vsIcon = document.getElementById('casual-lobby-vs-icon');
@@ -9537,8 +9591,7 @@
     function clearCasualPartner() {
       currentCasualParty.partner = null;
       syncBotVariantVisibility();
-      const roundsSelect = document.getElementById('casual-rounds');
-      if (roundsSelect) roundsSelect.disabled = false;
+      setCasualRole(true);
 
       const p2Empty = document.getElementById('casual-p2-empty');
       const p2Occupied = document.getElementById('casual-p2-occupied');
@@ -9574,6 +9627,7 @@
       clearCasualPartner();
       currentCasualParty.isHost = true;
       currentCasualParty.roomCode = currentCasualRoomCode;
+      renderCasualRoomCode();
       syncAllPetDisplays();
       showToast('Đã rời đội / làm mới sảnh.', 'info');
     }
@@ -9628,7 +9682,6 @@
       if (subject && data.subject_id) subject.value = data.subject_id;
       const rounds = document.getElementById('casual-rounds');
       if (rounds && data.round_count) rounds.value = String(data.round_count);
-      if (rounds) rounds.disabled = Boolean(data.guest?.userId === myId && data.host?.userId !== myId);
       const previousPartner = currentCasualParty.roomCode === data.roomCode
         ? currentCasualParty.partner
         : null;
@@ -9657,12 +9710,14 @@
           showToast(`Đã vào phòng của ${data.host.name}. Chờ chủ phòng bắt đầu trận.`, 'success');
         }
       }
+      renderCasualRoomCode();
     }
 
     function handleCasualRoomClosed(data) {
       clearCasualPartner();
       currentCasualParty.isHost = true;
       currentCasualParty.roomCode = currentCasualRoomCode;
+      renderCasualRoomCode();
       if (!battleRunning()) showToast(data?.message || 'Chủ phòng đã giải tán phòng.', 'warning');
     }
 
@@ -9751,21 +9806,16 @@
     }
 
     function renderCasualLobby() {
-      const codeEl = document.getElementById('casual-room-code-display');
-      if (codeEl) codeEl.textContent = currentCasualRoomCode;
-      const modalCodeEl = document.getElementById('qr-modal-code-display');
-      if (modalCodeEl) modalCodeEl.textContent = currentCasualRoomCode;
-      const qrSvgContainer = document.getElementById('room-qr-svg');
-      if (qrSvgContainer && !qrSvgContainer.innerHTML) {
-        qrSvgContainer.innerHTML = generateRoomQrImage(currentCasualRoomCode);
-      }
+      renderCasualRoomCode();
 
       // Sync subjects
       const casualSub = document.getElementById('casual-subject');
       const lobbySub = document.getElementById('lobby-subject');
       if (casualSub && lobbySub) {
+        // Đang ở phòng với bạn thì giữ môn của phòng, không lấy lại môn của sảnh đấu hạng.
+        const subject = currentCasualParty.partner ? casualSub.value : lobbySub.value;
         casualSub.innerHTML = lobbySub.innerHTML;
-        casualSub.value = lobbySub.value;
+        casualSub.value = subject;
       }
 
       // Sync Left player (Player 1)

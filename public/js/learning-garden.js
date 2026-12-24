@@ -137,7 +137,7 @@ function renderLearningGarden(courseData) {
       const locked = !entry.available || (!theory && !isDone && step !== m.current_step);
       const isActive = m === active.m && (m.kind === 'THEORY' ? theory : step === (done(m) ? m.step_count : m.current_step));
       const isBoss = m.kind === 'BOSS' && step === m.step_count;
-      const wrapper=document.createElement('div');wrapper.className='garden-stop '+(isDone?'is-done':locked?'is-locked':'is-open');wrapper.style.left=offsets[i%offsets.length]+'%';wrapper.style.top=(118+i*170)+'px';
+      const wrapper=document.createElement('div');wrapper.className='garden-stop '+(isDone?'is-done':locked?'is-locked':'is-open');if(offsets[i%offsets.length]>55)wrapper.classList.add('is-right');wrapper.style.left=offsets[i%offsets.length]+'%';wrapper.style.top=(118+i*170)+'px';
       if(isActive)wrapper.id='active-learning-node';
       const stars = m.record?.steps?.[step]?.stars ?? 0;
       const buttonId = 'garden-stop-' + m.id + '-' + (step ?? 'theory');
