@@ -306,3 +306,34 @@ test('Admin APIs reject guests and learners and adjust the wallet through the le
   });
   assert.equal(await db.queryOne('SELECT id FROM users WHERE username = $1', ['learner_adminv1_' + tag]), null);
 });
+
+test('Dashboard dates a session from its finish time when the first versions stored no other time', async () => {
+  await withRolledBackDatabase(async tx => {
+    const { user } = await auth.register({ username: 'insights_' + randomUUID().slice(0, 8), password });
+    const question = await tx.queryOne('SELECT id, milestone_id FROM questions WHERE milestone_id IS NOT NULL LIMIT 1');
+    const addSession = async (startedAt, answeredAt, finishedAt) => {
+      const { id } = await tx.queryOne(
+        "INSERT INTO study_sessions (user_id, kind, milestone_id, started_at, finished_at, finish_kind)"
+          + " VALUES ($1, 'MILESTONE', $2, $3, $4, 'SUBMITTED') RETURNING id",
+        [user.id, question.milestone_id, startedAt, finishedAt]
+      );
+      await tx.execute('INSERT INTO study_session_questions (session_id, position, question_id) VALUES ($1, 1, $2)', [id, question.id]);
+      await tx.execute(
+        'INSERT INTO session_answers (session_id, attempt_no, question_position, is_correct, selected_option_position, answered_at)'
+          + ' VALUES ($1, 1, 1, true, 0, $2)', [id, answeredAt]
+      );
+      return id;
+    };
+    const now = Date.now();
+    const at = minutes => new Date(now + minutes * 60_000);
+    const oldSession = await addSession(null, null, at(-3 * 24 * 60));
+    const newSession = await addSession(at(-3), at(-2), at(-1));
+
+    const { recent_sessions: recent, new_users: newUsers } = await require('../services/admin.service').getDashboardInsights();
+    assert.equal(recent[0].id, newSession);
+    assert.ok(recent.every(session => session.last_answer_at));
+    const old = recent.find(session => session.id === oldSession);
+    if (old) assert.equal(new Date(old.last_answer_at).getTime(), at(-3 * 24 * 60).getTime());
+    assert.equal(newUsers.find(row => row.id === user.id).session_count, 2);
+  });
+});

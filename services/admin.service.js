@@ -401,8 +401,9 @@ const LOCAL_TZ = 'Asia/Ho_Chi_Minh';
 const SESSION_ACTIVITY_CTE = `
   session_activity AS (
     SELECT s.id, s.user_id, s.kind, s.milestone_id, s.subject_id, s.finished_at,
-           COALESCE(s.started_at, min(a.answered_at)) AS started_at,
-           max(a.answered_at) AS last_answer_at,
+           -- Sessions from the first versions have no start or answer times, only the finish time.
+           COALESCE(s.started_at, min(a.answered_at), s.finished_at) AS started_at,
+           COALESCE(max(a.answered_at), s.finished_at) AS last_answer_at,
            count(*)::integer AS answer_count,
            count(*) FILTER (WHERE a.is_correct)::integer AS correct_count
     FROM study_sessions AS s
@@ -502,7 +503,7 @@ async function getDashboardInsights({ minAttempts = 3 } = {}) {
       LEFT JOIN chapters AS c ON c.id = m.chapter_id
       LEFT JOIN subjects AS sub ON sub.id = c.subject_id
       LEFT JOIN subjects AS sub2 ON sub2.id = s.subject_id
-      ORDER BY s.last_answer_at DESC
+      ORDER BY s.last_answer_at DESC NULLS LAST
       LIMIT 12
     `),
     db.query(`
