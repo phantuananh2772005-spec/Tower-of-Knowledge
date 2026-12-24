@@ -104,7 +104,9 @@ async function buyPet(petId, userId) {
     if (!ownership) return alreadyOwned;
 
     const wallet = price > 0
-      ? await mutateCoinsInTransaction(tx, user.id, -price, 'PET_PURCHASE', { note: `Mua linh thú: ${pet.name}` })
+      ? await mutateCoinsInTransaction(tx, user.id, -price, 'PET_PURCHASE', {
+        pet_id: pet.id, note: `Mua linh thú: ${pet.name}`
+      })
       : user;
     return { pet_id: pet.id, already_owned: false, coin_balance: wallet.coin_balance };
   });
@@ -135,16 +137,15 @@ async function strokesToday(conn, userId) {
 }
 
 // Pet energy is worked out from what the pet did, so it needs no column of its own: arena skill uses
-// (match_pet_skills) spend it; feeding and stroking (coin_ledger, the pet's id in the note) restore it.
+// (match_pet_skills) spend it; feeding and stroking (coin_ledger.pet_id) restore it.
 // A pet starts full, and anything older than the window has long refilled (empty to full takes 20 hours).
 const ENERGY_SINCE = '2026-12-18T00:00:00Z';
 const ENERGY_WINDOW_DAYS = 30;
-const careNote = (action, petId) => (action === 'feed' ? 'Cho Pet ăn' : 'Vuốt ve Pet') + ' · ' + petId;
 
 async function readPetEnergyRow(conn, userId, petId) {
   const { now, owned, events } = await conn.queryOne(
     `WITH since AS (
-       SELECT greatest($5::timestamptz, clock_timestamp() - make_interval(days => $6)) AS at
+       SELECT greatest($3::timestamptz, clock_timestamp() - make_interval(days => $4)) AS at
      ), events AS (
        SELECT s.used_at AS at, 'skill' AS action
        FROM match_players AS p JOIN match_pet_skills AS s ON s.match_id = p.match_id AND s.slot = p.slot, since
@@ -152,13 +153,12 @@ async function readPetEnergyRow(conn, userId, petId) {
        UNION ALL
        SELECT l.occurred_at, CASE l.kind WHEN 'PET_FEED' THEN 'feed' ELSE 'stroke' END
        FROM coin_ledger AS l, since
-       WHERE l.user_id = $1 AND l.occurred_at >= since.at
-         AND ((l.kind = 'PET_FEED' AND l.note = $3) OR (l.kind = 'PET_STROKE' AND l.note = $4))
+       WHERE l.user_id = $1 AND l.pet_id = $2 AND l.occurred_at >= since.at AND l.kind IN ('PET_FEED', 'PET_STROKE')
      )
      SELECT clock_timestamp() AS now,
        EXISTS (SELECT 1 FROM user_pets WHERE user_id = $1 AND pet_id = $2) AS owned,
        (SELECT coalesce(json_agg(json_build_object('at', at, 'action', action) ORDER BY at), '[]'::json) FROM events) AS events`,
-    [userId, petId, careNote('feed', petId), careNote('pet', petId), ENERGY_SINCE, ENERGY_WINDOW_DAYS]
+    [userId, petId, ENERGY_SINCE, ENERGY_WINDOW_DAYS]
   );
   return owned ? { pet_id: petId, now, ...energyRules.replayEnergy(events, now) } : null;
 }
@@ -214,7 +214,7 @@ async function carePet(userId, action) {
     const change = energyRules.changeEnergy(row.energy, row.energy_at, row.now, gain);
     const { coin_balance } = await mutateCoinsInTransaction(
       tx, user.id, feeding ? -energyRules.FEED_COST_COINS : 0, feeding ? 'PET_FEED' : 'PET_STROKE',
-      { note: careNote(action, petId) }
+      { pet_id: petId, note: feeding ? 'Cho Pet ăn' : 'Vuốt ve Pet' }
     );
     const energy = energyRules.describeEnergy(change.value, change.anchor, row.now, strokes + (feeding ? 0 : 1));
     return { action, coin_balance, gained: change.value - change.before, energy: { pet_id: petId, ...energy } };

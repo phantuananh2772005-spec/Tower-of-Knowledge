@@ -17,7 +17,7 @@ async function getRepeatExperienceQuota(userId, connection = db, { occurred_at =
   `, [userId, occurred_at]);
 }
 
-async function awardRepeatXpInTransaction(tx, userId, requestedXp, { occurred_at = null } = {}) {
+async function awardRepeatXpInTransaction(tx, userId, requestedXp, { kind, occurred_at = null, study_session_id = null } = {}) {
   if (!Number.isSafeInteger(requestedXp) || requestedXp < 0) {
     throw new TypeError('EXP thi đấu phải là số nguyên không âm.');
   }
@@ -35,7 +35,7 @@ async function awardRepeatXpInTransaction(tx, userId, requestedXp, { occurred_at
       DO UPDATE SET xp = weekly_xp_usage.xp + EXCLUDED.xp
     `, [userId, quota.week_start, xpAwarded]);
 
-    await addXpInTransaction(tx, userId, xpAwarded, { occurred_at });
+    await addXpInTransaction(tx, userId, xpAwarded, { kind, occurred_at, study_session_id });
   }
 
   return {

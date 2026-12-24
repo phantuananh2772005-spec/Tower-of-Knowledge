@@ -41,7 +41,8 @@ function seasonWindow(connection) {
   `);
 }
 
-const BOSS_COLUMNS = 'id, season_no, tier, name, art, max_hp, started_at, ends_at, defeated_at';
+const BOSS_COLUMNS = 'id, season_no, tier, name, max_hp, started_at, defeated_at';
+const artOf = name => BOSSES.find(boss => boss.name === name)?.art ?? '👾';
 
 // The living boss of this season, spawning the next tier when the last one fell.
 async function ensureBoss(tx) {
@@ -66,9 +67,9 @@ async function ensureBoss(tx) {
   const maxHp = Math.round((BASE_HP + HP_PER_ACTIVE_LEARNER * active) * TIER_GROWTH ** (tier - 1) / 50) * 50;
   const look = BOSSES[(season.season_no + tier - 2) % BOSSES.length];
   const boss = await tx.queryOne(
-    'INSERT INTO world_bosses (season_no, tier, name, art, max_hp, started_at, ends_at)'
-      + ' VALUES ($1, $2, $3, $4, $5, clock_timestamp(), $6) RETURNING ' + BOSS_COLUMNS,
-    [season.season_no, tier, look.name, look.art, maxHp, season.ends_at]
+    'INSERT INTO world_bosses (season_no, tier, name, max_hp, started_at)'
+      + ' VALUES ($1, $2, $3, $4, clock_timestamp()) RETURNING ' + BOSS_COLUMNS,
+    [season.season_no, tier, look.name, maxHp]
   );
   return { boss, season };
 }
@@ -127,7 +128,7 @@ async function strikeBoss(tx, userId, questionId, power = {}) {
     }
     await tx.execute('RELEASE SAVEPOINT world_boss_strike');
     return {
-      damage, capped: today.damage + damage >= DAILY_DAMAGE_CAP, defeated, boss_name: boss.name, art: boss.art,
+      damage, capped: today.damage + damage >= DAILY_DAMAGE_CAP, defeated, boss_name: boss.name, art: artOf(boss.name),
       combo: strike.combo, pet_bonus: strike.pet_bonus,
       today_damage: today.damage + damage, daily_cap: DAILY_DAMAGE_CAP,
       hp_left: Math.max(0, boss.max_hp - dealt.damage), max_hp: boss.max_hp
@@ -162,7 +163,7 @@ async function settleRewards() {
       for (const hit of due) {
         const coins = rewardCoins(hit.damage, rankOf.get(hit.user_id));
         await mutateCoinsInTransaction(tx, hit.user_id, coins, 'WORLD_BOSS_REWARD', { note: 'Hạ Boss ' + boss.name });
-        const xp = await awardRepeatXpInTransaction(tx, hit.user_id, REWARD_XP);
+        const xp = await awardRepeatXpInTransaction(tx, hit.user_id, REWARD_XP, { kind: 'WORLD_BOSS_REWARD' });
         await tx.execute(
           'UPDATE world_boss_hits SET coins_awarded = $3, xp_awarded = $4, rewarded_at = clock_timestamp()'
             + ' WHERE boss_id = $1 AND user_id = $2', [id, hit.user_id, coins, xp.xp_awarded]
@@ -202,7 +203,7 @@ async function getBossState(userId) {
       'SELECT damage FROM world_boss_daily_damage WHERE user_id = $1 AND day = $2::date', [userId, season.day]
     ) : null;
     const fallen = await tx.query(
-      'SELECT b.tier, b.name, b.art, b.max_hp, b.defeated_at, h.damage, h.coins_awarded, h.xp_awarded'
+      'SELECT b.tier, b.name, b.max_hp, b.defeated_at, h.damage, h.coins_awarded, h.xp_awarded'
         + ' FROM world_bosses b LEFT JOIN world_boss_hits h ON h.boss_id = b.id AND h.user_id = $2'
         + ' WHERE b.season_no = $1 AND b.defeated_at IS NOT NULL ORDER BY b.tier DESC',
       [season.season_no, userId]
@@ -211,7 +212,7 @@ async function getBossState(userId) {
       season_no: season.season_no,
       season_ends_at: season.ends_at,
       boss: {
-        tier: boss.tier, name: boss.name, art: boss.art, max_hp: boss.max_hp,
+        tier: boss.tier, name: boss.name, art: artOf(boss.name), max_hp: boss.max_hp,
         hp: Math.max(0, boss.max_hp - dealt.damage), heroes: dealt.heroes, started_at: boss.started_at
       },
       top,
@@ -219,7 +220,7 @@ async function getBossState(userId) {
         damage: mine?.damage ?? 0, hits: mine?.hits ?? 0,
         today_damage: today?.damage ?? 0, daily_cap: DAILY_DAMAGE_CAP
       } : null,
-      fallen,
+      fallen: fallen.map(row => ({ ...row, art: artOf(row.name) })),
       damage_by_bloom: DAMAGE_BY_BLOOM
     };
   });

@@ -83,8 +83,7 @@ async function applyReward(tx, user, quest, { kind, note, at }) {
     coin_balance = wallet.coin_balance;
   }
   if (xp > 0) {
-    // The starter gift is not earned by studying, so it does not count for the weekly rank.
-    const updated = await addXpInTransaction(tx, user.id, xp, { occurred_at: at, ranked: kind !== 'ONBOARDING_REWARD' });
+    const updated = await addXpInTransaction(tx, user.id, xp, { kind, occurred_at: at });
     totalXp = updated.xp;
   }
   return rewardResult({ coin_balance, xp: totalXp }, code, coins, xp, false);

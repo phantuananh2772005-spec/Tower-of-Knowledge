@@ -108,10 +108,11 @@ async function getCollection(userId) {
         ORDER BY (p.status <> 'ACTIVE'), (p.required_role IS NOT NULL), p.price_coins, p.id`, [userId]),
       tx.query(`
         SELECT a.id, a.name, a.description, a.price_coins, a.minimum_level, a.status, a.pet_id, a.slot, a.icon,
-               a.set_id, a.unlock_source, a.unlock_ref, a.event_starts_at, a.event_ends_at,
+               a.set_id, a.unlock_source, a.unlock_ref, e.starts_at AS event_starts_at, e.ends_at AS event_ends_at,
                p.name AS pet_name, ua.user_id IS NOT NULL AS owned, ua.acquired_at, ua.acquired_via
         FROM accessories AS a
         LEFT JOIN accessory_sets AS s ON s.id = a.set_id
+        LEFT JOIN events AS e ON e.code = a.event_code
         LEFT JOIN pets AS p ON p.id = a.pet_id
         LEFT JOIN user_accessories AS ua ON ua.accessory_id = a.id AND ua.user_id = $1
         ORDER BY s.sort_order NULLS LAST, a.slot, a.price_coins,
@@ -152,9 +153,9 @@ async function claimEvent(userId, eventRef) {
   if (typeof eventRef !== 'string' || !/^[a-z0-9_]{1,40}$/.test(eventRef)) throw new Error('Mã sự kiện không hợp lệ.');
   return db.transaction(async tx => {
     const items = await tx.query(`
-      SELECT id FROM accessories
-      WHERE unlock_source = 'EVENT' AND unlock_ref = $1 AND status = 'ACTIVE'
-        AND CURRENT_TIMESTAMP >= event_starts_at AND CURRENT_TIMESTAMP < event_ends_at`, [eventRef]);
+      SELECT a.id FROM accessories AS a JOIN events AS e ON e.code = a.event_code
+      WHERE e.code = $1 AND a.status = 'ACTIVE'
+        AND CURRENT_TIMESTAMP >= e.starts_at AND CURRENT_TIMESTAMP < e.ends_at`, [eventRef]);
     if (!items.length) throw new Error('Sự kiện này chưa mở hoặc đã kết thúc.');
     const rows = await tx.query(`
       INSERT INTO user_accessories (user_id, accessory_id, acquired_via)

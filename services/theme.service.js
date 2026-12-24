@@ -1,18 +1,12 @@
-// UI themes: whole-app looks sold in the Shop for Xu (or claimed during a timed event).
+// UI themes: whole-app looks sold in the Shop for Xu.
 // A user owns any number of themes and wears at most one; null means the default look.
 const db = require('../database/db');
 const { deriveUserLevel } = require('../core/rules/economy.rules');
 const { mutateCoinsInTransaction } = require('./wallet.service');
 
-function eventOpen(theme, now = Date.now()) {
-  return theme.unlock_source === 'EVENT'
-    && now >= new Date(theme.event_starts_at).getTime() && now < new Date(theme.event_ends_at).getTime();
-}
-
 async function listThemes(userId) {
   const rows = await db.query(
     `SELECT t.id, t.name, t.tagline, t.description, t.icon, t.price_coins, t.minimum_level, t.status,
-            t.unlock_source, t.event_starts_at, t.event_ends_at,
             ut.theme_id IS NOT NULL AS owned, COALESCE(ut.equipped, false) AS equipped, ut.acquired_at
      FROM users AS u
      CROSS JOIN ui_themes AS t
@@ -39,7 +33,7 @@ async function readTheme(tx, themeId) {
   return theme;
 }
 
-/** Buy a theme with Xu, or claim an event theme while its event runs. Wears it right away. */
+/** Buy a theme with Xu. Wears it right away. */
 async function buyTheme(userId, themeId) {
   return db.transaction(async tx => {
     const user = await lockUser(tx, userId);
@@ -51,26 +45,20 @@ async function buyTheme(userId, themeId) {
       throw new Error(`Cần đạt Cấp ${theme.minimum_level} để mở chủ đề này.`);
     }
 
-    let via = 'SHOP';
+    if (user.coin_balance < theme.price_coins) {
+      throw new Error(`Bạn cần thêm ${theme.price_coins - user.coin_balance} Xu để mua chủ đề này.`);
+    }
     let coinBalance = user.coin_balance;
-    if (theme.unlock_source === 'EVENT') {
-      if (!eventOpen(theme)) throw new Error('Sự kiện của chủ đề này chưa mở hoặc đã kết thúc.');
-      via = 'EVENT';
-    } else {
-      if (user.coin_balance < theme.price_coins) {
-        throw new Error(`Bạn cần thêm ${theme.price_coins - user.coin_balance} Xu để mua chủ đề này.`);
-      }
-      if (theme.price_coins > 0) {
-        const wallet = await mutateCoinsInTransaction(tx, userId, -theme.price_coins, 'ACCESSORY_PURCHASE', {
-          note: `Mua chủ đề giao diện: ${theme.name}`
-        });
-        coinBalance = wallet.coin_balance;
-      }
+    if (theme.price_coins > 0) {
+      const wallet = await mutateCoinsInTransaction(tx, userId, -theme.price_coins, 'THEME_PURCHASE', {
+        note: `Mua chủ đề giao diện: ${theme.name}`
+      });
+      coinBalance = wallet.coin_balance;
     }
     await tx.execute('UPDATE user_ui_themes SET equipped = false WHERE user_id = $1 AND equipped', [userId]);
     await tx.execute(
-      'INSERT INTO user_ui_themes (user_id, theme_id, acquired_via, equipped) VALUES ($1, $2, $3, true)',
-      [userId, themeId, via]
+      'INSERT INTO user_ui_themes (user_id, theme_id, equipped) VALUES ($1, $2, true)',
+      [userId, themeId]
     );
     return { already_owned: false, coin_balance: coinBalance, equipped: themeId };
   });

@@ -251,7 +251,9 @@ async function finishRun(userId) {
         note: 'Thưởng Thử thách hằng ngày ' + run.challenge_date, occurred_at: now
       });
     }
-    const xp = correct ? await awardRepeatXpInTransaction(tx, userId, correct * XP_PER_CORRECT, { occurred_at: now }) : null;
+    const xp = correct ? await awardRepeatXpInTransaction(tx, userId, correct * XP_PER_CORRECT, {
+      kind: 'DAILY_CHALLENGE_REWARD', occurred_at: now, study_session_id: run.session_id
+    }) : null;
     await tx.execute(
       "UPDATE study_sessions SET finished_at = $2, finish_kind = 'SUBMITTED' WHERE id = $1", [run.session_id, now]
     );

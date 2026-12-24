@@ -114,8 +114,8 @@ test('an edited question keeps its lineage and learner stats follow every mode a
     await recordQuestionAnswer(tx, learner.id, original.id, true);
     await recordQuestionAnswer(tx, learner.id, edited.id, true);
     let stats = await tx.queryOne('SELECT * FROM user_question_stats WHERE user_id = $1', [learner.id]);
-    assert.deepEqual([stats.lineage_id, stats.last_question_id, stats.attempts, stats.correct, stats.streak],
-      [original.id, edited.id, 2, 2, 2]);
+    assert.deepEqual([stats.lineage_id, stats.attempts, stats.correct, stats.streak],
+      [original.id, 2, 2, 2]);
     assert.equal(stats.last_wrong_at, null);
     await recordQuestionAnswer(tx, learner.id, edited.id, false);
     stats = await tx.queryOne('SELECT * FROM user_question_stats WHERE user_id = $1', [learner.id]);

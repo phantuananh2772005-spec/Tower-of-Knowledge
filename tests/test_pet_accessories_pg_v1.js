@@ -174,8 +174,8 @@ test('Cosmetics progression: achievement and level rewards are granted once, eve
       const swap = assertSuccess(await send('PUT', '/items/equipped', { accessory_id: null, slot: 'HEAD', pet_id: 'pet_kitsune' }));
       assert.deepEqual(swap.equipped_accessories, []);
 
-      await tx.execute(`UPDATE accessories SET event_starts_at = now() - interval '1 day', event_ends_at = now() + interval '1 day' WHERE unlock_ref = 'tet_2027'`);
-      await tx.execute(`UPDATE accessories SET event_starts_at = now() - interval '3 day', event_ends_at = now() - interval '1 day' WHERE unlock_ref = 'halloween_2026'`);
+      await tx.execute(`UPDATE events SET starts_at = now() - interval '1 day', ends_at = now() + interval '1 day' WHERE code = 'tet_2027'`);
+      await tx.execute(`UPDATE events SET starts_at = now() - interval '3 day', ends_at = now() - interval '1 day' WHERE code = 'halloween_2026'`);
       const claimed = assertSuccess(await send('POST', '/collection/events/tet_2027/claim'));
       assert.deepEqual(claimed.claimed.sort(), ['aura_lixi', 'head_mai']);
       assert.deepEqual(assertSuccess(await send('POST', '/collection/events/tet_2027/claim')).claimed, []);

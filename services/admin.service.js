@@ -113,12 +113,8 @@ async function adjustUserCoins(userId, delta, note, adminId = null) {
   }
   if (note != null && typeof note !== 'string') throw new Error('Lý do điều chỉnh không hợp lệ.');
   return db.transaction(async tx => {
-    const admin = adminId
-      ? await tx.queryOne('SELECT display_name, username FROM users WHERE id = $1', [adminId])
-      : null;
     const reason = note?.trim() || 'Điều chỉnh bởi quản trị viên';
-    const by = admin ? ' (bởi ' + (admin.display_name || admin.username) + ')' : '';
-    return mutateCoinsInTransaction(tx, userId, delta, 'ADMIN_ADJUSTMENT', { note: reason + by });
+    return mutateCoinsInTransaction(tx, userId, delta, 'ADMIN_ADJUSTMENT', { note: reason, actor_id: adminId });
   });
 }
 
@@ -301,15 +297,8 @@ async function getLearnersTelemetryList() {
   }));
 }
 
-function collectWeaknesses(sessions, memoryRows) {
-  const weightByQuestion = new Map();
-  for (const { memory } of memoryRows) {
-    for (const [questionId, entry] of Object.entries(memory ?? {})) {
-      const weight = numeric(entry?.trong_so);
-      if (!Number.isFinite(weight)) continue;
-      weightByQuestion.set(questionId, Math.max(weightByQuestion.get(questionId) ?? weight, weight));
-    }
-  }
+function collectWeaknesses(sessions, weights) {
+  const weightByQuestion = new Map(weights.map(row => [row.question_id, numeric(row.review_weight)]));
   const byQuestion = new Map();
   for (const session of sessions) {
     if (session.kind === 'EXTREME') continue;
@@ -348,10 +337,11 @@ function collectWeaknesses(sessions, memoryRows) {
 async function getLearnerDeepTelemetry(userId) {
   const user = await db.queryOne('SELECT ' + userColumns + ' FROM users WHERE id = $1', [userId]);
   if (!user) throw new Error('Không tìm thấy học viên.');
-  const [sessions, checkpoints_progress, memory] = await Promise.all([
+  const [sessions, checkpoints_progress, weights] = await Promise.all([
     loadSessions(userId),
     getActivityLogs(userId),
-    db.query('SELECT memory FROM milestone_progress WHERE user_id = $1', [userId])
+    db.query('SELECT q.id AS question_id, st.review_weight FROM user_question_stats st'
+      + ' JOIN questions q ON q.lineage_id = st.lineage_id WHERE st.user_id = $1', [userId])
   ]);
 
   let total_questions = 0;
@@ -388,16 +378,18 @@ async function getLearnerDeepTelemetry(userId) {
       completed_checkpoints: checkpoints_progress.filter(p => p.status === 'COMPLETED').length
     },
     sessions,
-    weaknesses: collectWeaknesses(sessions, memory),
+    weaknesses: collectWeaknesses(sessions, weights),
     checkpoints_progress
   };
 }
 
 async function getAllTransactions() {
   const rows = await db.query(`
-    SELECT h.id, h.user_id, u.username, u.display_name, h.kind, h.delta, h.balance_after, h.note,
+    SELECT h.id, h.user_id, u.username, u.display_name, h.kind, h.delta, h.balance_after,
+           h.note || COALESCE(' (bởi ' || actor.display_name || ')', '') AS note,
            h.occurred_at, h.match_id, h.milestone_id, h.season_no
     FROM v_coin_history h JOIN users u ON u.id = h.user_id
+    JOIN coin_ledger l ON l.id = h.id LEFT JOIN users actor ON actor.id = l.actor_id
     ORDER BY h.occurred_at DESC, h.id DESC
   `);
   return rows.map(row => ({ ...row, balance_after: Number(row.balance_after) }));

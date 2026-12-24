@@ -220,7 +220,7 @@ test('Vietnam daily quest eligibility and rewards move together across UTC 17:00
     await withEconomyApi(async send => {
       const getStatus = async () => success(await send('GET', '/economy/quests-status', { token }));
       const recordStroke = occurred_at => db.transaction(inner =>
-        mutateCoinsInTransaction(inner, user.id, 0, 'PET_STROKE', { occurred_at })
+        mutateCoinsInTransaction(inner, user.id, 0, 'PET_STROKE', { occurred_at, pet_id: 'pet_sparky' })
       );
       await recordStroke(before);
       assert.equal((await getStatus()).progress.PET_CARE, true);
@@ -297,7 +297,7 @@ test('repeat EXP combines awards until 1,500 and starts a new week at Vietnam mi
       assert.equal(before.remaining_xp, 1500);
 
       const grant = (xp, occurred_at) => db.transaction(inner => economy.awardRepeatXpInTransaction(
-        inner, user.id, xp, { occurred_at }
+        inner, user.id, xp, { kind: 'MATCH_REWARD', occurred_at }
       ));
       const lastSunday = '2021-01-10T16:59:59.999Z';
       const startMonday = '2021-01-10T17:00:00.000Z';

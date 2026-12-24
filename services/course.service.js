@@ -71,7 +71,7 @@ async function lockOpenMilestone(tx, milestoneId, userId, { allowArchived = fals
   }
 
   const progress = await tx.queryOne(`
-    SELECT p.current_step, p.completed_at, p.xp_earned, p.memory
+    SELECT p.current_step, p.completed_at, p.xp_earned
     FROM enrollments AS e
     JOIN milestone_progress AS p ON p.user_id = e.user_id AND p.milestone_id = $3
     WHERE e.user_id = $1 AND e.subject_id = $2
@@ -188,7 +188,7 @@ async function getCheckpointPreview(milestoneId, userId) {
   return { ...preview, step_configs: stepConfigs };
 }
 
-async function applyMilestoneProgress(tx, milestone, userId, { completed, nextStep = null, xp, coins, note, at }) {
+async function applyMilestoneProgress(tx, milestone, userId, { completed, nextStep = null, xp, coins, note, at, study_session_id = null }) {
   // The caller holds user, milestone and progress locks in this order.
   const progress = await tx.queryOne(`
     UPDATE milestone_progress
@@ -200,7 +200,7 @@ async function applyMilestoneProgress(tx, milestone, userId, { completed, nextSt
 
   const user = xp === 0
     ? await tx.queryOne('SELECT xp, coin_balance FROM users WHERE id = $1', [userId])
-    : await addXpInTransaction(tx, userId, xp, { occurred_at: at });
+    : await addXpInTransaction(tx, userId, xp, { kind: 'MILESTONE_REWARD', occurred_at: at, study_session_id });
   let balance = user.coin_balance;
   if (coins > 0) {
     ({ coin_balance: balance } = await mutateCoinsInTransaction(tx, userId, coins, 'MILESTONE_REWARD', {

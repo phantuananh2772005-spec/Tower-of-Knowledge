@@ -45,14 +45,13 @@ function shuffle(items) {
   return values;
 }
 
-function chooseAdaptive(candidates, memory, count) {
+function chooseAdaptive(candidates, reviewState, count) {
   if (!count) return [];
-  // Reuse the existing memory selector with its internal question identifier.
   const choices = candidates.map(question => ({ ma_cau_hoi: question.id, question }));
-  return selectAdaptiveQuestions(choices, memory, count).slice(0, count).map(choice => choice.question);
+  return selectAdaptiveQuestions(choices, reviewState, count).slice(0, count).map(choice => choice.question);
 }
 
-function pickStudyQuestions(questions, count, config, memory = {}) {
+function pickStudyQuestions(questions, count, config, reviewState = {}) {
   if (questions.length <= count) return shuffle(questions);
 
   const remember = Math.round(count * config.remember_pct / 100);
@@ -60,11 +59,11 @@ function pickStudyQuestions(questions, count, config, memory = {}) {
   const needs = [remember, understand, count - remember - understand];
   const picked = new Set(BLOOM_LEVELS.flatMap((level, index) => chooseAdaptive(
     questions.filter(question => question.bloom_level === level),
-    memory,
+    reviewState,
     needs[index]
   )));
   const remaining = questions.filter(question => !picked.has(question));
-  return shuffle([...picked, ...chooseAdaptive(remaining, memory, count - picked.size)]);
+  return shuffle([...picked, ...chooseAdaptive(remaining, reviewState, count - picked.size)]);
 }
 
 function shuffledPresentation(items, sessionId, questionId, field) {

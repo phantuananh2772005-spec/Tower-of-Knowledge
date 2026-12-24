@@ -104,7 +104,7 @@ test('studying moves the weekly rank, and a finished week pays once', async () =
       people[name] = (await auth.register({ username: name + '_' + tag, password: 'nebulasky', display_name: name })).user.id;
     }
     await courses.enrollCourse(subject.slug, people.an);
-    const give = (name, xp) => db.transaction(inner => addXpInTransaction(inner, people[name], xp));
+    const give = (name, xp) => db.transaction(inner => addXpInTransaction(inner, people[name], xp, { kind: 'DAILY_QUEST_REWARD' }));
     await give('binh', 100);
     await give('chi', 15);
 

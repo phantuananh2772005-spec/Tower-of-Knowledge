@@ -306,7 +306,8 @@ async function finalizeDurable(userId, id) {
     const summary = extremeSummary(stats, (session.finished_at ?? now) - session.started_at);
     const rewards = extremeRewards(stats);
     if (session.finished_at) {
-      return { result: finishResult(summary, rewards.coins, rewards.xp ? null : 0, user, true) };
+      const paid = await tx.queryOne('SELECT amount FROM xp_ledger WHERE study_session_id = $1', [session.id]);
+      return { result: finishResult(summary, rewards.coins, paid?.amount ?? (rewards.xp ? null : 0), user, true) };
     }
 
     await tx.execute(
@@ -315,13 +316,15 @@ async function finalizeDurable(userId, id) {
     );
     if (rewards.coins) {
       const wallet = await mutateCoinsInTransaction(tx, userId, rewards.coins, 'EXTREME_REWARD', {
-        note: 'Thưởng Cực Hạn', occurred_at: now
+        note: 'Thưởng Cực Hạn', study_session_id: session.id, occurred_at: now
       });
       user.coin_balance = wallet.coin_balance;
     }
     let xpAwarded = 0;
     if (rewards.xp) {
-      const xp = await awardRepeatXpInTransaction(tx, userId, rewards.xp, { occurred_at: now });
+      const xp = await awardRepeatXpInTransaction(tx, userId, rewards.xp, {
+        kind: 'EXTREME_REWARD', occurred_at: now, study_session_id: session.id
+      });
       xpAwarded = xp.xp_awarded;
       user.xp = xp.total_xp;
     }

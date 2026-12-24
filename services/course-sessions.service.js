@@ -1,10 +1,9 @@
 const { isDeepStrictEqual } = require('node:util');
 const db = require('../database/db');
-const { calculateQuestionWeight } = require('../core/rules/adaptive.rules');
 const { getStudyQuestionExclusions, getStudyTheorySection } = require('../core/rules/seeded-study-content');
 const { applyMilestoneProgress, lockCourseUser, lockOpenMilestone } = require('./course.service');
 const { correctAnswer, getStepConfig, gradeQuestion, pairMatches, pickStudyQuestions, presentQuestion } = require('./study-questions');
-const { recordQuestionAnswer } = require('./question-stats');
+const { readReviewState, recordQuestionAnswer } = require('./question-stats');
 const { strikeBoss } = require('./world-boss.service');
 const { getEquippedStrength } = require('./pet.service');
 const { readStreak, rewardWithStrength } = require('../core/rules/study-power.rules');
@@ -143,7 +142,8 @@ async function startSession(milestoneId, userId, { kind, step_no = null } = {}) 
     if (!pool.length) throw new Error('Mốc bài học chưa có câu hỏi.');
     const activeStep = step_no ?? (milestone.progress.current_step || 1);
     const selected = pickStudyQuestions(
-      pool, milestone.questions_per_step, getStepConfig(milestone, activeStep), milestone.progress.memory ?? {}
+      pool, milestone.questions_per_step, getStepConfig(milestone, activeStep),
+      await readReviewState(tx, userId, pool.map(question => question.id))
     );
     const session = await tx.queryOne(
       'INSERT INTO study_sessions (user_id, kind, milestone_id, step_no) VALUES ($1, $2, $3, $4)'
@@ -251,7 +251,7 @@ async function answer(milestoneId, userId, sessionId, submission = {}) {
         graded.selected_option_position, graded.submitted_text, graded.response
       ]
     );
-    await recordQuestionAnswer(tx, userId, question.id, graded.is_correct);
+    await recordQuestionAnswer(tx, userId, question.id, graded.is_correct, { seconds, lookups: lookups.length });
     // A correct answer on the tower also hits the season's world boss (never blocks the answer).
     // Consecutive correct answers in this step hit harder; the equipped pet adds its own strength.
     const strength = await getEquippedStrength(tx, userId);
@@ -288,20 +288,6 @@ async function checkPair(milestoneId, userId, sessionId, { position, left, right
   });
 }
 
-function memoryAfterAttempts(memory, questionsByPosition, attempts) {
-  const next = { ...(memory ?? {}) };
-  for (const attempt of attempts) {
-    const questionId = questionsByPosition.get(attempt.position);
-    // The existing adaptive function receives telemetry; the measured detail remains in session tables.
-    next[questionId] = calculateQuestionWeight(next[questionId], {
-      la_dung: attempt.is_correct,
-      thoi_gian_giay: attempt.seconds,
-      so_lan_tra_cuu: attempt.lookups.length
-    });
-  }
-  return next;
-}
-
 async function finish(milestoneId, userId, sessionId, { finish_kind } = {}) {
   if (!['SUBMITTED', 'ABANDONED'].includes(finish_kind)) throw new Error('Cách kết thúc phiên không hợp lệ.');
 
@@ -331,14 +317,7 @@ async function finish(milestoneId, userId, sessionId, { finish_kind } = {}) {
     if (result.already_finished) return result;
 
     const { now } = await tx.queryOne('SELECT clock_timestamp() AS now');
-    const { questions, attempts } = await describeSession(tx, session);
-    const memory = memoryAfterAttempts(
-      milestone.progress.memory, new Map(questions.map(question => [question.position, question.id])), attempts
-    );
-    await tx.execute(
-      'UPDATE milestone_progress SET memory = $1 WHERE user_id = $2 AND milestone_id = $3',
-      [memory, userId, milestoneId]
-    );
+    const { attempts } = await describeSession(tx, session);
 
     const isStep = session.kind === 'STEP';
     if (passed && !milestone.progress.completed_at && (!isStep || session.step_no === milestone.progress.current_step)) {
@@ -356,7 +335,8 @@ async function finish(milestoneId, userId, sessionId, { finish_kind } = {}) {
         xp: earned.xp,
         coins: earned.coins,
         note: isStep ? 'Hoàn thành chặng ' + session.step_no + ' · ' + milestone.title : 'Hoàn thành mốc · ' + milestone.title,
-        at: now
+        at: now,
+        study_session_id: session.id
       });
       Object.assign(result, {
         coins_awarded: advanced.coins_awarded,

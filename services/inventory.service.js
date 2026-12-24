@@ -33,7 +33,7 @@ async function listItems(userId) {
   return db.query(
     `SELECT a.id, a.name, a.description, a.price_coins, a.minimum_level, a.status, a.pet_id, a.slot,
             a.icon, a.set_id, s.name AS set_name, s.icon AS set_icon, a.unlock_source, a.unlock_ref,
-            a.event_starts_at, a.event_ends_at, ua.acquired_at,
+            e.starts_at AS event_starts_at, e.ends_at AS event_ends_at, ua.acquired_at,
             p.name AS pet_name,
             ua.accessory_id IS NOT NULL AS owned,
             (a.pet_id IS NULL OR up.pet_id IS NOT NULL) AS pet_owned,
@@ -45,6 +45,7 @@ async function listItems(userId) {
      CROSS JOIN accessories AS a
      LEFT JOIN pets AS p ON p.id = a.pet_id
      LEFT JOIN accessory_sets AS s ON s.id = a.set_id
+     LEFT JOIN events AS e ON e.code = a.event_code
      LEFT JOIN user_accessories AS ua ON ua.user_id = u.id AND ua.accessory_id = a.id
      LEFT JOIN user_pets AS up ON up.user_id = u.id AND up.pet_id = a.pet_id
      WHERE u.id = $1 AND u.disabled_at IS NULL

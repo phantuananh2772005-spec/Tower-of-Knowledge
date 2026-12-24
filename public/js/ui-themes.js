@@ -1165,7 +1165,7 @@
   async function buyTheme(id) {
     const theme = themeList.find(t => t.id === id);
     if (!theme || pending) return;
-    const price = theme.unlock_source === 'EVENT' ? 'miễn phí (quà sự kiện)' : `với ${theme.price_coins} Xu`;
+    const price = `với ${theme.price_coins} Xu`;
     if (!confirm(`Mua bộ giao diện «${theme.name}» ${price}? Giao diện sẽ được dùng ngay.`)) return;
     pending = true; renderAll();
     try {
@@ -1244,7 +1244,7 @@
       if (theme.equipped) main.textContent = '✓ Đang dùng';
       else if (theme.owned) { main.textContent = 'Dùng giao diện'; main.onclick = () => equip(theme.id); }
       else {
-        main.innerHTML = theme.unlock_source === 'EVENT' ? 'Nhận quà sự kiện' : `Mua <span class="ut-price">${theme.price_coins}</span> 🪙`;
+        main.innerHTML = `Mua <span class="ut-price">${theme.price_coins}</span> 🪙`;
         main.onclick = () => buyTheme(theme.id);
       }
       actions.append(tryBtn, main);
@@ -1310,7 +1310,7 @@
       tile.appendChild(mini(key));
       tile.appendChild(html('strong', '', `${theme.icon} ${theme.name}`));
       tile.appendChild(html('span', '', theme.equipped ? '✓ Đang dùng' : theme.owned ? 'Đã sở hữu · bấm để dùng'
-        : theme.unlock_source === 'EVENT' ? 'Quà sự kiện' : `Cửa hàng · ${theme.price_coins} Xu${theme.minimum_level > 1 ? ` · Cấp ${theme.minimum_level}` : ''}`));
+        : `Cửa hàng · ${theme.price_coins} Xu${theme.minimum_level > 1 ? ` · Cấp ${theme.minimum_level}` : ''}`));
       tile.onclick = () => {
         if (theme.owned) { if (!theme.equipped) equip(theme.id); return; }
         window.closeCollection?.();

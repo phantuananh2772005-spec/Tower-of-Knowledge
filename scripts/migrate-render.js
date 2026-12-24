@@ -1,33 +1,40 @@
-// One-off: bring the Render production database up to migrations 003-011 before deploying.
-//   1. Reads the database OWNER url from RENDER_ADMIN_DATABASE_URL (Render dashboard > database >
-//      Connections > External Database URL). The app's own V1_DATABASE_URL cannot run DDL.
-//   2. Takes a full pg_dump backup first (Docker postgres image), outside the repository.
-//   3. Applies each migration in order, each in its own transaction; stops at the first error, so a
-//      failure leaves the earlier (additive) migrations applied and the running site untouched.
-// Every migration is written to be safe to run more than once.
+// Bring the Render production database up to date. Two steps, because the site keeps serving while the
+// database changes:
+//   node scripts/migrate-render.js upgrade    002-012, before the new code is deployed
+//   node scripts/migrate-render.js cleanup    013, after the new code is live (removes old columns)
+// Reads the database OWNER url from RENDER_ADMIN_DATABASE_URL (Render dashboard > database >
+// Connections > External Database URL). The app's own V1_DATABASE_URL cannot run DDL.
+// Takes a full pg_dump backup first (Docker postgres image), outside the repository, then applies the
+// missing migrations in order, each in its own transaction, and stops at the first error.
 const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 const { Client } = require('pg');
 
+const column = (table, name) => "EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'app_v1'"
+  + ` AND table_name = '${table}' AND column_name = '${name}')`;
+const table = name => `to_regclass('app_v1.${name}') IS NOT NULL`;
+// Each migration with the question "has it run already?". Later migrations change the same rows, so an
+// old one is never run again.
 const MIGRATIONS = [
-  '003_pet_accessories.sql', '004_cosmetics_progression.sql', '005_ui_themes.sql',
-  '006_question_bank_and_stats.sql', '007_daily_challenge.sql', '008_memory_cards.sql',
-  '009_world_boss.sql', '010_match_pet_skills.sql', '011_weekly_rank.sql'
+  ['003_pet_accessories.sql', table('user_pet_accessories')],
+  ['004_cosmetics_progression.sql', table('accessory_sets')],
+  ['005_ui_themes.sql', table('ui_themes')],
+  ['006_question_bank_and_stats.sql', table('user_question_stats')],
+  ['007_daily_challenge.sql', table('daily_challenge_runs')],
+  ['008_memory_cards.sql', table('memory_game_runs')],
+  ['009_world_boss.sql', table('world_bosses')],
+  ['010_match_pet_skills.sql', table('match_pet_skills')],
+  ['011_weekly_rank.sql', column('weekly_xp_usage', 'rank_xp')],
+  ['012_schema_reform.sql', table('xp_ledger')],
+  ['013_schema_reform_cleanup.sql', 'NOT ' + column('milestone_progress', 'memory')]
 ];
-const CHECK_TABLES = [
-  ['003', 'user_pet_accessories'], ['004', 'accessory_sets'], ['005', 'ui_themes'],
-  ['006', 'user_question_stats'], ['007', 'daily_challenge_runs'], ['008', 'memory_game_runs'],
-  ['009', 'world_bosses'], ['010', 'match_pet_skills']
-];
+const CLEANUP = '013_schema_reform_cleanup.sql';
 
-async function state(client) {
-  const rows = await client.query(
-    "SELECT table_name FROM information_schema.tables WHERE table_schema = 'app_v1' AND table_name = ANY($1)",
-    [CHECK_TABLES.map(([, table]) => table)]
-  );
-  const present = new Set(rows.rows.map(row => row.table_name));
-  return CHECK_TABLES.map(([no, table]) => `${no} ${present.has(table) ? '✓' : '·'} ${table}`).join('\n');
+async function pendingMigrations(client) {
+  const { rows } = await client.query(
+    'SELECT ' + MIGRATIONS.map(([, applied], index) => `${applied} AS m${index}`).join(', '));
+  return MIGRATIONS.filter((_, index) => !rows[0]['m' + index]).map(([name]) => name);
 }
 
 // Asks for the URL in the terminal without echoing it, so it never shows on screen or in history.
@@ -45,6 +52,8 @@ function askHidden(question) {
 }
 
 async function main() {
+  const step = process.argv[2];
+  if (step !== 'upgrade' && step !== 'cleanup') throw new Error('Chọn upgrade (trước khi deploy) hoặc cleanup (sau khi deploy).');
   const raw = process.env.RENDER_ADMIN_DATABASE_URL
     || (process.stdin.isTTY ? await askHidden('Dán External Database URL của Render rồi nhấn Enter (sẽ không hiện ra): ') : '');
   if (!raw) throw new Error('Đặt RENDER_ADMIN_DATABASE_URL (External Database URL của database trên Render) rồi chạy lại.');
@@ -60,12 +69,16 @@ async function main() {
     )).rows[0];
     console.log(`Kết nối: ${who.login}@${who.db}\n${who.version.split(',')[0]}`);
     if (!who.can_create) throw new Error('Tài khoản này không có quyền sửa schema app_v1. Hãy dùng URL của chủ database.');
-    console.log('\nTrước khi chạy:\n' + await state(client));
+    const pending = await pendingMigrations(client);
+    if (step === 'cleanup' && pending.some(name => name !== CLEANUP)) throw new Error('Hãy chạy upgrade và deploy trước.');
+    const wanted = pending.filter(name => (name === CLEANUP) === (step === 'cleanup'));
+    if (!wanted.length) { console.log('\nKhông còn gì để chạy.'); return; }
+    console.log('\nSẽ chạy: ' + wanted.join(', '));
 
     const major = Number((await client.query('SHOW server_version_num')).rows[0].server_version_num.slice(0, -4));
     const backupDir = path.resolve(__dirname, '..', '..', 'render-backups');
     fs.mkdirSync(backupDir, { recursive: true });
-    const file = path.join(backupDir, `before-003-011-${new Date().toISOString().replace(/[:.]/g, '-')}.dump`);
+    const file = path.join(backupDir, `before-${step}-${new Date().toISOString().replace(/[:.]/g, '-')}.dump`);
     console.log(`\nĐang sao lưu vào ${file} ...`);
     const dump = execFileSync('docker', ['run', '--rm', '-e', 'PGURL', `postgres:${Math.max(major, 16)}`,
       'sh', '-c', 'pg_dump -Fc "$PGURL"'], { env: { ...process.env, PGURL: raw }, maxBuffer: 1 << 30 });
@@ -73,16 +86,7 @@ async function main() {
     fs.writeFileSync(file, dump);
     console.log(`Đã sao lưu ${(dump.length / 1024).toFixed(0)} KB.`);
 
-    // A migration whose table already exists was applied earlier; later migrations change the same
-    // rows, so running an old one again is not safe. Only the missing ones run.
-    const existing = new Set((await client.query(
-      "SELECT table_name FROM information_schema.tables WHERE table_schema = 'app_v1'"
-    )).rows.map(row => row.table_name));
-    for (const [index, name] of MIGRATIONS.entries()) {
-      if (existing.has(CHECK_TABLES[index][1])) {
-        console.log(`Bỏ qua ${name} (đã có)`);
-        continue;
-      }
+    for (const name of wanted) {
       const sql = fs.readFileSync(path.join(__dirname, '..', 'database', 'pg-v1', 'migrations', name), 'utf8');
       process.stdout.write(`Chạy ${name} ... `);
       try {
@@ -94,8 +98,7 @@ async function main() {
         throw new Error(`${name}: ${error.message}${error.detail ? ' (' + error.detail + ')' : ''}`);
       }
     }
-    console.log('\nSau khi chạy:\n' + await state(client));
-    console.log('\nXONG: database Render đã có đủ 003-011.');
+    console.log('\nXONG.');
   } finally {
     await client.end();
   }

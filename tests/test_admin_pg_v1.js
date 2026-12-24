@@ -245,10 +245,6 @@ test('Admin content paths version immutable questions and preserve archived atte
 
       const deep = ok(await send('GET', '/admin/learners/' + learner.user.id + '/telemetry', admin.token));
       assertAdminAttempts(deep, { session, original, questionBody });
-      // Mốc đang học dở chưa có memory: hồ sơ học viên vẫn phải mở được.
-      const cleared = await tx.query('UPDATE milestone_progress SET memory = NULL WHERE user_id = $1 RETURNING user_id', [learner.user.id]);
-      assert.ok(cleared.length > 0);
-      ok(await send('GET', '/admin/learners/' + learner.user.id + '/telemetry', admin.token));
       const feed = ok(await send('GET', '/admin/learning-activity', admin.token));
       assertAdminAttempts({ sessions: feed.recent_activities }, { session, original, questionBody });
       const storedStats = await tx.queryOne(

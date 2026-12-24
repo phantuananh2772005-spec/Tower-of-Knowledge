@@ -166,7 +166,7 @@ async function finishGame(userId, { game_id } = {}) {
     if (left > 0) {
       coins = pairCount + (sharp ? Math.ceil(pairCount / 2) : 0);
       await mutateCoinsInTransaction(tx, userId, coins, 'MEMORY_GAME_REWARD', { note: 'Thưởng Lật Thẻ Trí Nhớ' });
-      xp = (await awardRepeatXpInTransaction(tx, userId, pairCount * 3)).xp_awarded;
+      xp = (await awardRepeatXpInTransaction(tx, userId, pairCount * 3, { kind: 'MEMORY_GAME_REWARD' })).xp_awarded;
     }
     await tx.execute(
       'INSERT INTO memory_game_runs (id, user_id, subject_id, play_date, pair_count, moves, duration_seconds,'

@@ -77,7 +77,6 @@ async function formatUserResponse(user, connection = db) {
     streak_days: user.streak_days,
     last_active_date: user.last_active_date,
     equipped_pet_id: user.equipped_pet_id,
-    equipped_accessory_id: user.equipped_accessory_id,
     google_linked: Boolean(user.google_sub),
     google_verified_email: user.google_verified_email,
     has_password: user.password_hash !== null,

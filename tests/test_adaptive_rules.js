@@ -1,39 +1,26 @@
 const assert = require('assert');
 const {
-  calculateQuestionWeight,
+  nextReviewWeight,
   aggregateSessionTelemetry,
   selectAdaptiveQuestions
 } = require('../core/rules/adaptive.rules');
 
 console.log('=== TEST ADAPTIVE RULES & SESSION TELEMETRY ===');
 
-// 1. Test fast correct answer reduces weight
-let mem1 = calculateQuestionWeight(null, { la_dung: true, thoi_gian_giay: 4.0, so_lan_tra_cuu: 0 });
-assert.strictEqual(mem1.so_lan_lam, 1);
-assert.strictEqual(mem1.so_lan_dung, 1);
-assert.strictEqual(mem1.so_lan_sai, 0);
-assert.strictEqual(mem1.streak, 1);
-assert.ok(mem1.trong_so < 1.0, `Expected trong_so < 1.0, got ${mem1.trong_so}`);
+// 1. Fast correct answers push the weight down
+let weight = 1;
+for (const streak of [1, 2, 3]) weight = nextReviewWeight(weight, streak, { is_correct: true, seconds: 4 });
+assert.ok(weight <= 0.25, `Expected deep mastery weight <= 0.25, got ${weight}`);
 
-// Consecutive fast answers reduce weight even further
-mem1 = calculateQuestionWeight(mem1, { la_dung: true, thoi_gian_giay: 3.5, so_lan_tra_cuu: 0 });
-assert.strictEqual(mem1.streak, 2);
-mem1 = calculateQuestionWeight(mem1, { la_dung: true, thoi_gian_giay: 5.0, so_lan_tra_cuu: 0 });
-assert.strictEqual(mem1.streak, 3);
-assert.ok(mem1.trong_so <= 0.25, `Expected deep mastery weight <= 0.25, got ${mem1.trong_so}`);
-console.log('   ✓ Fast correct recall drops weight to deep mastery:', mem1.trong_so);
+// 2. A miss raises it; a miss after reading the theory raises it more
+assert.strictEqual(nextReviewWeight(1, 0, { is_correct: false, seconds: 15 }), 2);
+assert.strictEqual(nextReviewWeight(1, 0, { is_correct: false, seconds: 25, lookups: 2 }), 2.5);
 
-// 2. Test wrong answer increases weight sharply
-let memFail = calculateQuestionWeight(null, { la_dung: false, thoi_gian_giay: 15.0, so_lan_tra_cuu: 0 });
-assert.strictEqual(memFail.so_lan_sai, 1);
-assert.strictEqual(memFail.streak, 0);
-assert.ok(memFail.trong_so >= 2.0, `Expected failure weight >= 2.0, got ${memFail.trong_so}`);
-console.log('   ✓ Wrong answer elevates weight for repetition:', memFail.trong_so);
-
-// 3. Test wrong answer with theory lookup gives highest priority
-let memSevere = calculateQuestionWeight(null, { la_dung: false, thoi_gian_giay: 25.0, so_lan_tra_cuu: 2 });
-assert.ok(memSevere.trong_so >= 2.5, `Expected severe gap weight >= 2.5, got ${memSevere.trong_so}`);
-console.log('   ✓ Wrong answer with theory lookup gets urgent weight:', memSevere.trong_so);
+// 3. Correct but slow or helped stays in rotation, and every result stays inside 0.1 to 5
+assert.ok(nextReviewWeight(0.1, 5, { is_correct: true, seconds: 30 }) >= 1);
+assert.ok(nextReviewWeight(0.1, 5, { is_correct: true, seconds: 3, lookups: 1 }) >= 1);
+assert.strictEqual(nextReviewWeight(5, 0, { is_correct: false, lookups: 3 }), 5);
+assert.strictEqual(nextReviewWeight(0.1, 9, { is_correct: true, seconds: 2 }), 0.1);
 
 // 4. Test session telemetry aggregation
 const sampleDetails = [
@@ -61,10 +48,10 @@ const candidateQuestions = [
 ];
 
 const mockMemory = {
-  q_hard_1: { trong_so: 3.0, so_lan_sai: 2, streak: 0 },
-  q_hard_2: { trong_so: 2.5, so_lan_sai: 1, streak: 0 },
-  q_easy_1: { trong_so: 0.1, so_lan_sai: 0, streak: 4 },
-  q_easy_2: { trong_so: 0.15, so_lan_sai: 0, streak: 3 }
+  q_hard_1: { weight: 3.0, streak: 0 },
+  q_hard_2: { weight: 2.5, streak: 0 },
+  q_easy_1: { weight: 0.1, streak: 4 },
+  q_easy_2: { weight: 0.15, streak: 3 }
 };
 
 const picked = selectAdaptiveQuestions(candidateQuestions, mockMemory, 5);

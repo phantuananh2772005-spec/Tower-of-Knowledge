@@ -101,3 +101,13 @@ docker exec thaptrithuc-pg-v1 psql -X -U postgres -d thaptrithuc_v1 -f /pg-v1/ro
 ```
 
 Tài liệu tham chiếu môi trường [Docker PostgreSQL](https://docs.docker.com/guides/postgresql/) và [psql PostgreSQL 16](https://www.postgresql.org/docs/16/app-psql.html).
+
+## Đợt cải cách 012 và 013
+
+- **012** chỉ thêm và nới, nên bản ứng dụng cũ vẫn chạy được trên CSDL mới. **013** xóa các cột cũ, chỉ chạy sau khi bản mới đã lên.
+- `xp_ledger` ghi từng lần nhận EXP. `users.xp` luôn bằng tổng `xp_ledger.amount` của người đó. `events` giữ ngày của sự kiện một lần, thay vì lặp ở từng phụ kiện.
+- `coin_ledger` có cột riêng cho linh thú, phiên Cực Hạn và quản trị viên. `note` chỉ để hiển thị, mã nguồn không được đọc lại.
+- `user_question_stats.review_weight` thay cho `milestone_progress.memory`.
+- Nâng cấp bản thật: `node scripts/migrate-render.js upgrade`, deploy, rồi `node scripts/migrate-render.js cleanup`. Mỗi bước tự sao lưu trước.
+
+Trước khi thêm bảng hoặc cột: tính ra được thì dùng truy vấn hoặc view; cùng khóa chính với bảng có sẵn thì thêm cột; chỉ thêm bảng cho một loại dữ liệu mới có khóa riêng; mã của đối tượng khác phải là khóa ngoại; mỗi cột phải có nơi đọc.

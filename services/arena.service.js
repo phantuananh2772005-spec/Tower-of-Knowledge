@@ -371,7 +371,7 @@ async function finishMatch(tx, match, players, outcome) {
         rating = await assignRating(tx, match, player.user_id, season.season_no, result, player.hp);
       }
       if (reward.exp > 0) {
-        xpAwarded = (await awardRepeatXpInTransaction(tx, player.user_id, reward.exp, { occurred_at: at })).xp_awarded;
+        xpAwarded = (await awardRepeatXpInTransaction(tx, player.user_id, reward.exp, { kind: 'MATCH_REWARD', occurred_at: at })).xp_awarded;
       }
       if (reward.coins > 0) {
         await mutateCoinsInTransaction(tx, player.user_id, reward.coins, 'MATCH_REWARD', {

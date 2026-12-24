@@ -147,7 +147,7 @@ test('Extreme uses the issued subject pool, records repeated answers, and reward
 
     const learner = await auth.register({ username: slug.replaceAll('-', '_'), password: 'nebulasky' });
     const outsider = await auth.register({ username: slug.replaceAll('-', '_') + '_other', password: 'nebulasky' });
-    const prior = await awardRepeatXpInTransaction(tx, learner.user.id, 1497);
+    const prior = await awardRepeatXpInTransaction(tx, learner.user.id, 1497, { kind: 'MATCH_REWARD' });
     assert.equal(prior.remaining_xp, 3);
 
     await withExtremeApi(async send => {
