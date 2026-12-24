@@ -2948,7 +2948,7 @@
             const badgeClass = isExtreme ? 'bg-rose-500/15 text-rose-400 border-rose-500/40 font-bold' : 'bg-[var(--background)] text-[var(--foreground)] border-[var(--border)]';
             const dateStr = a.started_at ? new Date(a.started_at).toLocaleString('vi-VN') : '--';
             const mocSubtext = isExtreme
-              ? `<span class="text-rose-400 font-bold">🔥 Sinh Tồn Vòng ${a.extreme_stats?.round ?? '–'}</span> • <span class="text-amber-400 font-mono">${a.correct_count || 0}/${a.answer_count || 0} đúng</span>`
+              ? `<span class="text-rose-400 font-bold">🔥 Sinh Tồn Vòng ${a.extreme_stats?.round ?? '–'}</span> • <span class="text-amber-400 font-mono whitespace-nowrap">${a.correct_count || 0}/${a.answer_count || 0} đúng</span>`
               : `🎯 ${escapeHtml(a.milestone_title)} (Chặng ${a.step_no ?? '–'})`;
 
             return `
