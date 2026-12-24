@@ -37,11 +37,16 @@
 @keyframes tb-sad{0%,100%{transform:none}30%{transform:translateY(2px) rotate(-4deg)}60%{transform:translateY(2px) rotate(4deg)}}
 @media (prefers-reduced-motion:reduce){.tower-buddy-bubble.is-new,.tb-feedback-line,.tower-buddy .tower-buddy-pet{animation:none!important}}
 
+/* Bong bóng nằm dưới hàng nút để không che đáp án cuối; máy tính thì cạnh "Xem lại thẻ bài giảng". */
+.tower-buddy-bubble{top:calc(100% + 8px);bottom:auto;max-width:min(360px,38%);padding:5px 12px 6px;border-radius:4px 14px 14px 14px;font-size:12.5px}
+.tower-buddy-bubble::after{top:-7px;bottom:auto;transform:rotate(225deg)}
+.tower-buddy-name{display:none}
+
 /* Điện thoại: pet nhỏ bằng chiều cao nút, bong bóng tối đa 3 dòng */
 @media (max-width:767px){
   .tb-action-row{gap:8px}
   .tower-buddy-pet{width:40px;height:40px}
-  .tower-buddy-bubble{font-size:12px;padding:6px 10px;max-width:calc(100% - 8px);bottom:calc(100% + 8px)}
+  .tower-buddy-bubble{font-size:12px;padding:6px 10px;max-width:calc(100% - 8px)}
   .tower-buddy-name{display:none}
   .tower-buddy-text{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
   .tb-feedback-line{font-size:11.5px;margin-top:6px!important;padding-top:6px}

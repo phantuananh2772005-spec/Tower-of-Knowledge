@@ -2495,10 +2495,10 @@
         let answerTooltip = '';
         if (type === 'MATCHING') {
           answerTooltip = `${q.payload.pairs.length} cặp tương ứng`;
-          answerPreview = `<span class="font-mono text-purple-400">${answerTooltip}</span>`;
+          answerPreview = `<span class="font-mono text-purple-400 whitespace-normal">${answerTooltip}</span>`;
         } else if (type === 'FILL_BLANK') {
           const dtWord = q.payload.blank_answer;
-          answerPreview = `<span class="font-mono text-amber-400 font-bold">[${escapeHtml(dtWord || 'Từ đúng')}]</span>`;
+          answerPreview = `<span class="font-mono text-amber-400 font-bold whitespace-normal break-words">[${escapeHtml(dtWord || 'Từ đúng')}]</span>`;
           answerTooltip = 'Từ đúng: ' + (dtWord || '');
         } else if (type === 'ORDERING') {
           answerPreview = '<span class="font-mono text-emerald-400">Ghép câu</span>';
@@ -2830,7 +2830,7 @@
         const tbody = document.getElementById('table-users');
         tbody.innerHTML = users.map(u => `
           <tr class="hover:bg-[var(--background)]/40 transition">
-            <td class="py-2.5 px-3 font-mono font-bold text-[11px] text-[var(--muted)]">${u.id}</td>
+            <td class="py-2.5 px-3 font-mono font-bold text-[11px] text-[var(--muted)] whitespace-nowrap" title="${u.id}">${u.id.slice(0, 8)}…</td>
             <td class="py-2.5 px-3 font-mono font-bold text-amber-500">${escapeHtml(u.username)}</td>
             <td class="py-2.5 px-3 font-semibold">${escapeHtml(u.display_name)}${u.disabled_at ? ' <span class="text-rose-400">Đã khóa</span>' : ''}</td>
             <td class="py-2.5 px-3">
@@ -2840,7 +2840,7 @@
                 <option value="ADMIN" ${u.role === 'ADMIN' ? 'selected' : ''}>Quản trị viên</option>
               </select>
             </td>
-            <td class="py-2.5 px-3 font-mono text-amber-400 font-bold">${u.coin_balance} 🪙</td>
+            <td class="py-2.5 px-3 whitespace-nowrap font-mono text-amber-400 font-bold">${u.coin_balance} 🪙</td>
             <td class="py-2.5 px-3 font-mono text-blue-400 font-bold">${u.xp}</td>
             <td class="py-2.5 px-3 font-mono text-rose-400">🔥 ${u.streak_days}</td>
             <td class="py-2.5 px-3 text-right whitespace-nowrap">
@@ -2936,7 +2936,7 @@
             const isExtreme = a.kind === 'EXTREME';
             const accClass = a.accuracy_percent >= 80 ? 'text-emerald-400 bg-emerald-500/10 border-emerald-500/30' : a.accuracy_percent >= 50 ? 'text-amber-400 bg-amber-500/10 border-amber-500/30' : 'text-rose-400 bg-rose-500/10 border-rose-500/30';
             const sessionBadge = isExtreme ? '🔥 Cực Hạn' : a.finish_kind === 'ABANDONED' ? '⏸️ Làm dở' : '📘 Chặng học';
-            const badgeClass = isExtreme ? 'bg-rose-500/15 text-rose-400 border-rose-500/40 font-bold' : 'bg-slate-800 text-[var(--muted)] border-[var(--border)]';
+            const badgeClass = isExtreme ? 'bg-rose-500/15 text-rose-400 border-rose-500/40 font-bold' : 'bg-[var(--background)] text-[var(--foreground)] border-[var(--border)]';
             const dateStr = a.started_at ? new Date(a.started_at).toLocaleString('vi-VN') : '--';
             const mocSubtext = isExtreme
               ? `<span class="text-rose-400 font-bold">🔥 Sinh Tồn Vòng ${a.extreme_stats?.round ?? '–'}</span> • <span class="text-amber-400 font-mono">${a.correct_count || 0}/${a.answer_count || 0} đúng</span>`
@@ -3475,8 +3475,8 @@
             <tr class="hover:bg-[var(--background)]/40 transition">
               <td class="py-2.5 px-3 font-mono text-[10px] text-[var(--muted)]">${t.id}</td>
               <td class="py-2.5 px-3 font-semibold">${escapeHtml(t.display_name)} <span class="text-[10px] text-[var(--muted)]">(@${escapeHtml(t.username)})</span></td>
-              <td class="py-2.5 px-3 font-bold ${isPlus ? 'text-emerald-400' : 'text-rose-400'}">${isPlus ? '+' : ''}${t.delta} 🪙</td>
-              <td class="py-2.5 px-3 font-bold text-amber-400">${t.balance_after} 🪙</td>
+              <td class="py-2.5 px-3 whitespace-nowrap font-bold ${isPlus ? 'text-emerald-400' : 'text-rose-400'}">${isPlus ? '+' : ''}${t.delta} 🪙</td>
+              <td class="py-2.5 px-3 whitespace-nowrap font-bold text-amber-400">${t.balance_after} 🪙</td>
               <td class="py-2.5 px-3"><span class="px-1.5 py-0.5 rounded text-[10px] bg-amber-500/10 text-amber-400">${COIN_KIND_LABELS[t.kind] || escapeHtml(t.kind)}</span></td>
               <td class="py-2.5 px-3 text-[11px] text-[var(--muted)]">${escapeHtml(t.note || '–')}</td>
               <td class="py-2.5 px-3 text-[10px] text-[var(--muted)]">${new Date(t.occurred_at).toLocaleString('vi-VN')}</td>

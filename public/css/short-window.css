@@ -1,0 +1,45 @@
+/* Cửa sổ thấp: laptop phóng 125–150% ở mức zoom 100% chỉ còn khoảng 580–730px chiều cao.
+   Thu gọn khoảng trống để thấy trọn nội dung chính mà không phải cuộn. */
+@media (min-width: 768px) and (max-height: 700px) {
+  /* Trận đấu: câu hỏi có đồng hồ đếm giờ nên mọi đáp án phải nằm trong màn hình. */
+  #view-battle { max-width: 820px; padding: 10px 24px; gap: 8px; }
+  #view-battle > .grid { padding-bottom: 6px; }
+  #view-battle > .grid .h-16 { height: 48px; margin-top: 2px; }
+  #view-battle :is(#my-pet, #op-pet) { width: 48px; height: 48px; font-size: 36px; }
+  #view-battle :is(#my-pet, #op-pet) img { max-width: 48px; max-height: 48px; }
+  #view-battle > .flex-1 { padding-top: 0; }
+  #view-battle > .flex-1 > * + * { margin-top: 8px; }
+  #view-battle #b-prompt { font-size: 15px; line-height: 1.45; }
+  #view-battle #b-options { gap: 6px; }
+  #view-battle #b-options > button { padding-block: 9px; }
+  #view-battle .battle-match-grid { row-gap: 6px; }
+  #view-battle .battle-match-column button { padding-block: 7px; }
+
+  /* Sảnh đấu hạng: hạ sân đấu để thấy cả ô chọn môn, số câu và nút tìm trận. */
+  .arena-garden-heading { padding: 10px 20px !important; }
+  .arena-garden-stage { min-height: 0; padding-block: 10px 14px !important; }
+  .arena-garden-pet { height: 104px !important; }
+  #arena-lobby-pet > img { width: 84px; height: 90px; }
+  .arena-garden-pet .arena-unknown-pet { width: 76px; height: 76px; }
+  .arena-garden-name { margin-top: 12px !important; padding-block: 5px; min-height: 0; }
+  .arena-garden-controls { padding-block: 12px 14px; }
+  .arena-garden-subject label { margin-bottom: 3px; }
+  .arena-garden-subject select { min-height: 36px; padding-block: 6px; }
+}
+
+/* Cửa sổ hẹp ngang: huy hiệu chuỗi học nằm trên dòng nhãn, nhường cả chiều ngang cho lời chào và tên. */
+@media (min-width: 768px) and (max-width: 1400px) {
+  #view-hub .hd-hero-head { position: relative; }
+  #view-hub .hd-hello { width: 100%; }
+  #view-hub #hub-streak-badge.hd-streak { position: absolute; top: -4px; right: 0; height: 26px; }
+  #view-hub #hub-welcome-title.hd-title { margin-top: 10px; }
+}
+
+/* Chưa mở môn nào thì không hiện ô nhãn trống ở mục Bản đồ leo tháp. */
+#sidebar-saga-course-tag:empty { display: none; }
+
+/* Sảnh giao hữu: khung cao theo nội dung, thiếu chỗ thì trang cuộn chứ nút không tràn mép khung. */
+@media (min-width: 768px) {
+  #arena-casual { flex-shrink: 0; min-height: auto; }
+  #arena-casual > div { flex: 1 0 auto; min-height: auto; }
+}
