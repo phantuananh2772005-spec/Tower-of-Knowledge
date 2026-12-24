@@ -62,11 +62,11 @@ BEGIN
     IF pg_catalog.obj_description(schema_id, 'pg_namespace')
             IS DISTINCT FROM 'Thap Tri Thuc / local PostgreSQL V1 / 001'
         OR (SELECT count(*) FROM pg_catalog.pg_class
-            WHERE relnamespace = schema_id AND relkind = 'r') <> 29
+            WHERE relnamespace = schema_id AND relkind = 'r') <> 30
         OR (SELECT count(*) FROM pg_catalog.pg_attribute AS a
             JOIN pg_catalog.pg_class AS c ON c.oid = a.attrelid
             WHERE c.relnamespace = schema_id AND c.relkind = 'r'
-              AND a.attnum > 0 AND NOT a.attisdropped) <> 169
+              AND a.attnum > 0 AND NOT a.attisdropped) <> 175
     THEN
         RAISE EXCEPTION 'app_v1 does not match the approved V1 schema';
     END IF;

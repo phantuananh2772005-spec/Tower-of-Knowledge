@@ -21,13 +21,12 @@ try {
 }
 ```
 
-Đợi Docker Engine sẵn sàng trước khi pull. Kiểm tra kết nối đến khi báo **accepting connections**, sau đó chạy theo thứ tự dưới đây. Các script dừng ở lỗi đầu tiên. Kết nối bằng **docker exec** để psql dùng socket trong container. Cổng **127.0.0.1:55432** dành cho kết nối ứng dụng local sau này.
+Đợi Docker Engine sẵn sàng trước khi pull. Kiểm tra kết nối đến khi báo **accepting connections**, sau đó chạy theo thứ tự dưới đây. `npm run migrate` chạy lần lượt `001_schema.sql`, `seed_reference.sql` và các tệp `migrations/003` đến `013` trên cơ sở dữ liệu trống. Các script dừng ở lỗi đầu tiên. Kết nối bằng **docker exec** để psql dùng socket trong container. Cổng **127.0.0.1:55432** dành cho kết nối ứng dụng local sau này.
 
 ```powershell
 docker exec thaptrithuc-pg-v1 pg_isready -U postgres -d thaptrithuc_v1
-docker exec thaptrithuc-pg-v1 psql -X -U postgres -d thaptrithuc_v1 -f /pg-v1/001_schema.sql
-docker exec thaptrithuc-pg-v1 psql -X -U postgres -d thaptrithuc_v1 -f /pg-v1/seed_reference.sql
-docker exec thaptrithuc-pg-v1 psql -X -q -U postgres -d thaptrithuc_v1 -f /pg-v1/verify_v1.sql
+npm run migrate
+npm run test:db
 ```
 
 Mở psql trong container để xem sơ đồ vật lý qua danh mục hoặc chạy truy vấn.
@@ -82,6 +81,9 @@ Dùng PostgreSQL 16 có **psql** và **createdb**, mặc định máy chủ nghe
 createdb -h 127.0.0.1 -U postgres --encoding=UTF8 --template=template0 thaptrithuc_v1
 psql -X -h 127.0.0.1 -U postgres -d thaptrithuc_v1 -f database/pg-v1/001_schema.sql
 psql -X -h 127.0.0.1 -U postgres -d thaptrithuc_v1 -f database/pg-v1/seed_reference.sql
+Get-ChildItem database/pg-v1/migrations/0*.sql | Where-Object { $_.Name -notmatch 'rollback|^002' } | Sort-Object Name | ForEach-Object {
+    psql -X -v ON_ERROR_STOP=1 -h 127.0.0.1 -U postgres -d thaptrithuc_v1 -f $_.FullName
+}
 psql -X -q -h 127.0.0.1 -U postgres -d thaptrithuc_v1 -f database/pg-v1/verify_v1.sql
 ```
 
@@ -89,12 +91,12 @@ psql -X -q -h 127.0.0.1 -U postgres -d thaptrithuc_v1 -f database/pg-v1/verify_v
 
 `npm test` chọn các bộ kiểm ứng dụng đã chuyển sang V1. Các bài kiểm riêng lẻ còn tham chiếu cấu trúc cũ được giữ để đối chiếu lịch sử. Hai tệp `database/seed_postgres*.sql` chỉ cung cấp nội dung gốc cho script chuyển seed V1.
 
-- [001_schema.sql](001_schema.sql) là điểm chạy DDL. Các tệp trong **schema/** được nạp theo thứ tự bằng psql. Lần chạy lại kiểm dấu phiên bản và số bảng/cột, không tạo bản sao hay ghi lại dữ liệu.
+- [001_schema.sql](001_schema.sql) là điểm chạy DDL. Các tệp trong **schema/** được nạp theo thứ tự bằng psql. Tệp này tạo 30 bảng ban đầu. Các bản cập nhật 003 đến 013 đưa cơ sở dữ liệu lên 42 bảng, 278 cột. Bản 002 đã có sẵn trong 001 nên không cần chạy.
 - [seed_reference.sql](seed_reference.sql) nạp danh mục Pet, phụ kiện, hai môn mẫu, nhiệm vụ ngày và mùa đầu từ nguồn trong repo. Dữ liệu đã có được giữ khi chạy lại.
-- [verify_v1.sql](verify_v1.sql) in kết quả theo ca. Fixture chạy trong transaction rồi rollback. Kiểm thử đối soát mọi ví sau khi thưởng, mua và rollback, với ví không có giao dịch được tính là 0 Xu.
+- [verify_v1.sql](verify_v1.sql) in kết quả theo ca. Fixture chạy trong transaction rồi rollback. Kiểm thử đối soát mọi ví sau khi thưởng, mua và rollback, với ví không có giao dịch được tính là 0 Xu, và đối soát EXP với `xp_ledger`. Chạy sau khi đã áp đủ các bản cập nhật.
 - [rollback_001.sql](rollback_001.sql) gỡ schema **app_v1** của V1 và toàn bộ dữ liệu trong schema đó, kể cả seed. Chỉ dùng để đặt lại DB local này. Role dùng chung ở cấp PostgreSQL được giữ để có thể áp lại schema.
 
-Muốn đặt lại V1 trên Docker, chạy lệnh sau rồi chạy lại ba script theo thứ tự ở trên.
+Muốn đặt lại V1 trên Docker, chạy lệnh sau rồi chạy lại `npm run migrate`.
 
 ```powershell
 docker exec thaptrithuc-pg-v1 psql -X -U postgres -d thaptrithuc_v1 -f /pg-v1/rollback_001.sql

@@ -31,14 +31,14 @@ BEGIN
 END;
 $$;
 
-SELECT pg_temp.verify_true('schema matches 29 tables and 169 columns',
-    (SELECT count(*) = 29 FROM information_schema.tables
+SELECT pg_temp.verify_true('schema matches 42 tables and 278 columns',
+    (SELECT count(*) = 42 FROM information_schema.tables
      WHERE table_schema = 'app_v1' AND table_type = 'BASE TABLE')
-    AND (SELECT count(*) = 169 FROM information_schema.columns AS col
+    AND (SELECT count(*) = 278 FROM information_schema.columns AS col
          JOIN information_schema.tables AS tbl USING (table_schema, table_name)
          WHERE col.table_schema = 'app_v1' AND tbl.table_type = 'BASE TABLE'));
-SELECT pg_temp.verify_true('only five physical triggers in the three approved groups',
-    (SELECT count(*) = 5 FROM pg_catalog.pg_trigger AS t
+SELECT pg_temp.verify_true('only seven physical triggers in the approved groups',
+    (SELECT count(*) = 7 FROM pg_catalog.pg_trigger AS t
      JOIN pg_catalog.pg_class AS c ON c.oid = t.tgrelid
      WHERE c.relnamespace = 'app_v1'::regnamespace AND NOT t.tgisinternal));
 SELECT pg_temp.verify_true('no SECURITY DEFINER application function',
@@ -63,7 +63,8 @@ SELECT pg_temp.verify_true('create user, grant and equip Sparky',
 SELECT pg_temp.verify_error('equip unowned Pet', '23503',
     $$UPDATE users SET equipped_pet_id = 'pet_sparky' WHERE username = 'pg_v1_verify_2'$$);
 SELECT pg_temp.verify_error('equip unowned accessory', '23503',
-    $$UPDATE users SET equipped_accessory_id = 'sparky_witch_hat' WHERE username = 'pg_v1_verify_1'$$);
+    $$INSERT INTO user_pet_accessories (user_id, pet_id, slot, accessory_id)
+      VALUES ('f1150000000000000000000000000001', 'pet_sparky', 'HEAD', 'sparky_witch_hat')$$);
 SELECT pg_temp.verify_error('duplicate Pet ownership', '23505',
     $$INSERT INTO user_pets VALUES ('f1150000000000000000000000000001', 'pet_sparky')$$);
 SELECT pg_temp.verify_error('negative wallet', '23514',
@@ -351,6 +352,16 @@ SELECT pg_temp.verify_true('no tentative, failed or duplicate ledger rows surviv
     (SELECT count(*) = 3 AND sum(delta) = 215 - (SELECT price_coins FROM pets WHERE id = 'pet_kitsune')
      FROM coin_ledger WHERE user_id = 'f1150000000000000000000000000001'));
 
+INSERT INTO xp_ledger (user_id, kind, amount, study_session_id)
+    VALUES ('f1150000000000000000000000000001', 'EXTREME_REWARD', 40, 'f1150000000000000000000000000021');
+UPDATE users SET xp = xp + 40 WHERE id = 'f1150000000000000000000000000001';
+SELECT pg_temp.verify_error('cannot award the same session XP twice', '23505',
+    $$INSERT INTO xp_ledger (user_id, kind, amount, study_session_id)
+      VALUES ('f1150000000000000000000000000001', 'EXTREME_REWARD', 40, 'f1150000000000000000000000000021')$$);
+SELECT pg_temp.verify_error('XP award must be positive', '23514',
+    $$INSERT INTO xp_ledger (user_id, kind, amount)
+      VALUES ('f1150000000000000000000000000001', 'MATCH_REWARD', 0)$$);
+SELECT pg_temp.verify_error('runtime cannot UPDATE XP ledger', '42501', $$UPDATE xp_ledger SET amount = amount$$);
 SELECT pg_temp.verify_error('runtime cannot UPDATE ledger', '42501', $$UPDATE coin_ledger SET delta = delta$$);
 SELECT pg_temp.verify_error('runtime cannot DELETE ledger', '42501', $$DELETE FROM coin_ledger$$);
 SELECT pg_temp.verify_error('runtime cannot TRUNCATE ledger', '42501', $$TRUNCATE coin_ledger$$);
@@ -375,6 +386,16 @@ BEGIN
     WHERE u.coin_balance IS DISTINCT FROM COALESCE(l.ledger_balance, 0);
 
     PERFORM pg_temp.verify_true(format('wallet reconciliation for all users (%s mismatches)', mismatches),
+                               mismatches = 0);
+
+    SELECT count(*) INTO mismatches
+    FROM users AS u
+    LEFT JOIN (
+        SELECT user_id, sum(amount) AS ledger_xp FROM xp_ledger GROUP BY user_id
+    ) AS l ON l.user_id = u.id
+    WHERE u.xp IS DISTINCT FROM COALESCE(l.ledger_xp, 0);
+
+    PERFORM pg_temp.verify_true(format('XP reconciliation for all users (%s mismatches)', mismatches),
                                mismatches = 0);
 END;
 $reconcile$;
