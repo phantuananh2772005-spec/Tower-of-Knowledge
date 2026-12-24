@@ -5747,6 +5747,7 @@
     setTimeout(loadRealLeaderboard, 600);
 
     setTimeout(() => {
+      RichContent.closeZoom();
       const koBadge = document.getElementById('b-result-ko-badge');
       const koTitle = document.getElementById('b-result-title');
       const koSub = document.getElementById('b-result-sub');
@@ -10662,6 +10663,7 @@
     async function finishExtremeGame(isDead = false) {
       const session = extremeSession;
       if (!session || session.submittingFinish || session.owner !== currentUserAccount.userId) return;
+      RichContent.closeZoom();
       stopExtremeQuestionTimer();
       session.active = false;
       session.pendingFinish = true;

@@ -75,6 +75,11 @@
     return `<div class="rich-table"><table>${body.join('')}</table></div>`;
   }
 
+  // Sang câu khác hoặc hết trận thì hình đang phóng to của câu cũ phải đóng lại.
+  function closeZoom() {
+    document.querySelector('.rich-zoom[open]')?.close();
+  }
+
   function zoom(source) {
     const box = document.createElement('dialog');
     box.className = 'rich-zoom';
@@ -101,7 +106,7 @@
   });
 
   window.RichContent = {
-    split, plain, stemHtml, imageLine, isRow, table,
-    setStem(element, stem) { if (element) element.innerHTML = stemHtml(stem); }
+    split, plain, stemHtml, imageLine, isRow, table, closeZoom,
+    setStem(element, stem) { closeZoom(); if (element) element.innerHTML = stemHtml(stem); }
   };
 })();
