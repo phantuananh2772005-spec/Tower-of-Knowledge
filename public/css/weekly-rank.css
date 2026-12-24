@@ -1,0 +1,83 @@
+/* Weekly rank (js/weekly-rank.js) and the Boss bar shown during a lesson (js/world-boss.js). */
+
+/* ---- Rewards on the step result ---- */
+#step-review-gains { margin-top:14px; }
+#step-review-gains[hidden] { display:none; }
+#step-review-gains ul { display:flex; flex-wrap:wrap; gap:8px; margin:0; padding:0; list-style:none; }
+#step-review-gains li { padding:6px 12px; border-radius:10px; font-size:15px; font-weight:800; font-variant-numeric:tabular-nums; }
+#step-review-gains .is-xp { color:#047857; background:#d1fae5; }
+#step-review-gains .is-coin { color:#92400e; background:#fef3c7; }
+#step-review-gains .is-boss { color:#b91c1c; background:#fee2e2; }
+html.dark #step-review-gains .is-xp { color:#6ee7b7; background:#064e3b; }
+html.dark #step-review-gains .is-coin { color:#fcd34d; background:#4a3510; }
+html.dark #step-review-gains .is-boss { color:#fca5a5; background:#521c1c; }
+#step-review-gains p { margin:8px 0 0; font-size:14px; line-height:1.45; }
+#step-review-gains .gain-pet { font-size:13px; color:var(--rb-muted); }
+
+/* ---- Climb board and last week's summary ---- */
+#weekly-rank-dialog { --wr-accent:var(--ut-accent, #047857); --wr-ink:var(--ut-btn-ink, #fff); margin:auto; padding:0; width:min(94vw,440px); max-width:none; max-height:94dvh; border:0; background:none; color:var(--ut-fg, var(--foreground)); overflow:visible; }
+html.scenic-skin:not(.dark) :is(#weekly-rank-dialog, .wr-board.is-full) { --wr-accent:var(--tone-btn); --wr-ink:var(--tone-btn-ink); }
+#weekly-rank-dialog::backdrop { background:#0f172ab3; }
+.wr-card { max-height:94dvh; overflow-y:auto; padding:28px 24px 22px; border-radius:24px; border:1px solid var(--ut-border, var(--border)); background:var(--ut-card, var(--card)); text-align:center; }
+.wr-medal { margin:0 0 6px; font-size:52px; line-height:1; }
+.wr-card h2 { margin:0; font-size:26px; font-weight:800; line-height:1.2; text-wrap:balance; }
+.wr-sub, .wr-next { margin:6px 0 0; font-size:14px; color:var(--ut-muted, var(--muted-foreground)); }
+.wr-prize { margin:14px 0 0; padding:10px; border-radius:12px; font-weight:800; color:#92400e; background:#fef3c7; }
+html.dark .wr-prize { color:#fcd34d; background:#4a3510; }
+.wr-board { position:relative; display:grid; gap:6px; margin:18px 0 12px; padding:0; list-style:none; text-align:left; }
+.wr-row { position:relative; display:grid; grid-template-columns:32px 36px minmax(0,1fr) auto; align-items:center; gap:10px; min-height:48px; padding:4px 12px; border-radius:14px; background:var(--ut-card, var(--card)); font-size:14px; }
+.wr-row.is-me { z-index:1; color:var(--wr-ink, #fff); background:var(--wr-accent, #047857); font-weight:800; }
+.wr-rank { text-align:center; font-weight:800; font-size:16px; font-variant-numeric:tabular-nums; }
+.wr-pet { display:grid; place-items:center; width:36px; height:36px; font-size:22px; }
+.wr-pet img { width:34px; height:34px; object-fit:contain; }
+.wr-name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:700; }
+.wr-xp { font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.wr-actions { display:grid; gap:8px; margin-top:18px; }
+.wr-actions button { min-height:46px; border-radius:14px; font-size:15px; font-weight:800; cursor:pointer; }
+.wr-primary { border:0; color:var(--wr-ink); background:var(--wr-accent); }
+.wr-primary:hover { filter:brightness(1.08); }
+.wr-secondary { border:1px solid var(--ut-border, var(--border)); background:transparent; color:inherit; }
+.wr-actions button:focus-visible { outline:3px solid #34d399; outline-offset:2px; }
+
+/* ---- "Tuần này" tab ---- */
+.wr-board-note { margin:0; padding:12px 16px; font-size:12px; color:var(--muted-foreground); }
+.wr-board.is-full { --wr-accent:var(--ut-accent, #047857); --wr-ink:var(--ut-btn-ink, #fff); margin:0; padding:8px; gap:2px; }
+
+/* ---- Home page line ---- */
+#view-hub #hub-weekly-rank { display:flex; align-items:center; gap:10px; width:100%; min-height:36px; padding:4px 16px; border:1px solid var(--hd-line); border-radius:var(--hd-ri); background:var(--hd-inner); color:inherit; font-size:12px; text-align:left; cursor:pointer; }
+#view-hub #hub-weekly-rank[hidden] { display:none; }
+#view-hub #hub-weekly-rank:hover { border-color:var(--hd-accent); }
+#view-hub #hub-weekly-rank.is-passed { border-color:#f59e0b; background:color-mix(in srgb, #f59e0b 12%, var(--hd-inner)); }
+#view-hub .hd-weekly-text { flex:1; min-width:0; }
+#view-hub .hd-weekly-go { white-space:nowrap; font-weight:700; color:var(--hd-accent); }
+@media (min-width:1024px) and (max-height:700px) { #view-hub #hub-weekly-rank { min-height:28px; padding-block:2px; } }
+
+/* ---- Boss bar during a lesson ---- */
+.lesson-boss { position:relative; display:flex; align-items:center; gap:10px; margin-top:4px; padding:5px 12px; border:1px solid var(--border); border-radius:14px; background:var(--card); font-size:12px; }
+.lesson-boss[hidden], #view-play.has-boss-battle .lesson-boss { display:none; }
+.lesson-boss-art { font-size:24px; line-height:1; }
+.lesson-boss-main { flex:1; min-width:0; }
+.lesson-boss-head { display:flex; justify-content:space-between; gap:10px; font-weight:700; }
+.lesson-boss-head span:first-child { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.lesson-boss-hp { font-variant-numeric:tabular-nums; white-space:nowrap; color:#dc2626; }
+html.dark .lesson-boss-hp { color:#f87171; }
+.lesson-boss-track { height:8px; margin-top:3px; border-radius:4px; background:var(--border); overflow:hidden; }
+.lesson-boss-track i { display:block; height:100%; border-radius:inherit; background:#dc2626; transition:width .45s ease-out; }
+.lesson-boss-combo { min-width:74px; padding:4px 8px; border-radius:10px; text-align:center; font-weight:800; line-height:1.25; color:var(--muted-foreground); background:var(--background); }
+.lesson-boss-combo small { display:block; font-size:10px; font-weight:700; }
+.lesson-boss-combo.is-hot { color:#fff; background:#c2410c; }
+.lesson-boss-pop { position:absolute; left:50%; top:3px; z-index:5; padding:2px 10px; translate:-50% 0; border-radius:9px; font-weight:800; color:#fff; background:#b91c1c; opacity:0; pointer-events:none; white-space:nowrap; }
+.lesson-boss-pop.is-kept { background:#1d4ed8; }
+.lesson-boss-pop.is-shown { animation:lesson-boss-pop 1.9s ease-out; }
+.lesson-boss.is-hit .lesson-boss-art { animation:lesson-boss-hit .4s; }
+@keyframes lesson-boss-pop { 0% { opacity:0; transform:translateY(8px); } 12%,75% { opacity:1; transform:none; } 100% { opacity:0; transform:translateY(-6px); } }
+@keyframes lesson-boss-hit { 25% { transform:translateX(-4px) rotate(-8deg); } 60% { transform:translateX(4px) rotate(8deg); } }
+@media (prefers-reduced-motion:reduce) { .lesson-boss-track i { transition:none; } .lesson-boss.is-hit .lesson-boss-art { animation:none; } }
+
+/* The "Boss đã gục" chip must not cover the bar. */
+body:has(#view-play:not(.hidden)) .boss-hit-chip { top:auto; bottom:16px; }
+
+/* ---- Pet strength ---- */
+.pet-strength { font-size:13px; line-height:1.45; }
+.pet-strength b { color:#b45309; }
+html.dark .pet-strength b { color:#fbbf24; }

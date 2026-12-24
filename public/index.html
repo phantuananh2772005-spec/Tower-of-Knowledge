@@ -308,6 +308,7 @@
 <link rel="stylesheet" href="/css/light-tone.css">
 <link rel="stylesheet" href="/css/answer-feedback.css">
 <link rel="stylesheet" href="/css/boss-battle.css">
+<link rel="stylesheet" href="/css/weekly-rank.css">
 <script src="/js/ui-themes.js"></script>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen flex font-sans">
@@ -512,6 +513,8 @@
 
 
         </div>
+        <!-- Boss mùa trong lúc làm bài (js/world-boss.js) -->
+        <div id="lesson-boss" class="lesson-boss" hidden></div>
       </div>
 
       <!-- MAIN CONTAINER: PHASE 1 (THẺ GHI NHỚ LÝ THUYẾT) -->
@@ -626,6 +629,10 @@
             <span id="hub-exp-label" class="hd-level-exp">0 EXP</span>
             <span id="hub-next-level" class="hd-level-next">Còn 100 EXP lên Cấp 2</span>
           </div>
+
+          <button type="button" id="hub-weekly-rank" onclick="WeeklyRank.openBoard()" hidden>
+            <span class="hd-weekly-text" role="status"></span><span class="hd-weekly-go">Bảng tuần →</span>
+          </button>
 
           <div class="hd-hero-body">
             <div id="hub-learning-slot" class="hd-focus-slot">
@@ -1168,6 +1175,7 @@
         </div>
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center p-1 bg-[var(--card)] border border-[var(--border)] rounded-xl text-xs font-semibold">
+            <button id="rk-week" onclick="setRank('week')" class="px-3 py-1.5 rounded-lg">📅 Tuần này</button>
             <button id="rk-hang" onclick="setRank('hang')" class="px-3 py-1.5 rounded-lg">🏆 Hạng</button>
             <button id="rk-speed" onclick="setRank('speed')" class="px-3 py-1.5 rounded-lg">⚡ Tốc độ</button>
             <button id="rk-acc" onclick="setRank('acc')" class="px-3 py-1.5 rounded-lg">🎯 Chính xác</button>
@@ -1180,7 +1188,7 @@
         </div>
         <div id="rank-list" class="bg-[var(--card)] border border-[var(--border)] rounded-2xl overflow-hidden divide-y divide-[var(--border)]"></div>
         <div class="flex items-center justify-between text-[11px] text-[var(--muted-foreground)] px-1">
-          <div class="space-y-1"><p id="arena-season-end"></p><p>Cuối mùa giữ 50% điểm mỗi môn. Top 1, Top 3 và Top 10 bảng tổng nhận huy hiệu và Xu.</p></div>
+          <div id="rank-season-note" class="space-y-1"><p id="arena-season-end"></p><p>Cuối mùa giữ 50% điểm mỗi môn. Top 1, Top 3 và Top 10 bảng tổng nhận huy hiệu và Xu.</p></div>
         </div>
         <div class="pt-2 pb-6 flex items-center justify-center">
           <button id="btn_ve_sanh_dau_bottom" onclick="arenaTab('fight')" class="px-5 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--background)] hover:border-emerald-500/40 text-xs font-bold text-[var(--foreground)] flex items-center gap-2 transition cursor-pointer shadow-xs">
@@ -1463,6 +1471,7 @@
           <div>
             <h2 id="current-pet-name" class="text-xl sm:text-2xl font-bold tracking-tight">Rồng Nhỏ Sparky</h2>
             <p id="current-pet-buff" class="text-xs text-emerald-600 font-semibold mt-1">Rồng con tinh nghịch · Cổ vũ bạn học</p>
+            <p id="current-pet-strength" class="pet-strength mt-2"></p>
           </div>
 
           <!-- Năng lượng & Chăm sóc: năng lượng là thể lực của Pet, dùng cho kỹ năng ở Đấu trường -->
@@ -1561,6 +1570,7 @@
         <div class="min-w-0 space-y-2">
           <h2 id="shop-pet-title" class="text-lg font-bold"></h2>
           <p id="shop-pet-description" class="text-sm text-[var(--muted-foreground)]"></p>
+          <p id="shop-pet-strength" class="pet-strength"></p>
           <p id="shop-pet-status" role="status" class="text-xs font-semibold text-emerald-600"></p>
         </div>
       </div>
@@ -2364,6 +2374,7 @@
       </div>
     </div>
 
+    <dialog id="weekly-rank-dialog"></dialog>
     <dialog id="step-review-dialog" aria-labelledby="step-review-title" class="m-auto w-[calc(100%-2rem)] max-w-lg max-h-[85dvh] overflow-y-auto rounded-2xl border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] p-5 backdrop:bg-black/60">
       <div class="result-spread">
         <div class="result-art"><strong>Tháp Tri Thức</strong><img id="result-book-pet" alt=""></div>
@@ -2377,6 +2388,7 @@
             <p id="step-review-detail"></p>
             <p id="step-review-record" class="text-sm mt-2" role="status"></p>
           </div>
+          <div id="step-review-gains" hidden></div>
           <div class="result-actions">
             <button type="button" id="step-review-action"></button>
             <button type="button" id="step-review-mistakes"></button>
@@ -3247,6 +3259,7 @@
       }
       if (targetView) targetView.classList.remove('hidden');
       if (viewName === 'hub') {
+        window.WeeklyRank?.home();
         if (typeof updateHubWelcomeBanner === 'function') updateHubWelcomeBanner();
         if (typeof renderDailyQuests === 'function') renderDailyQuests();
       }
@@ -3551,6 +3564,13 @@
     let allPets = [];
     let petMutationPending = false;
 
+    // What a pet does while its owner studies (config/pets.json); hidden for pets without a strength.
+    function renderPetStrength(element, pet) {
+      if (!element) return;
+      element.hidden = !pet?.strength;
+      if (pet?.strength) element.innerHTML = `Khi học: <b>${escapeHtml(pet.strength.name)}</b>. ${escapeHtml(pet.strength.text)}`;
+    }
+
     function syncAllPetDisplays() {
       if (!currentEquippedPet) return;
       const { id, name, icon, buff, image } = currentEquippedPet;
@@ -3568,6 +3588,7 @@
       if (curNameEl) curNameEl.textContent = name;
       const curBuffEl = document.getElementById('current-pet-buff');
       if (curBuffEl) curBuffEl.textContent = buff;
+      renderPetStrength(document.getElementById('current-pet-strength'), allPets.find(p => p.id === id));
 
       // 2. Sidebar Footer
       const sideAvatar = document.getElementById('sidebar-pet-avatar');
@@ -3702,7 +3723,7 @@
                 <div class="flex items-center gap-1.5">
                   <span class="font-bold text-xs truncate leading-tight text-[var(--foreground)]">${escapeHtml(p.name)}</span>
                 </div>
-                <p class="text-[10px] text-[var(--muted-foreground)] truncate mt-0.5">${escapeHtml(p.buff)}</p>
+                <p class="text-[10px] text-[var(--muted-foreground)] mt-0.5">${escapeHtml(p.strength ? p.strength.text : p.buff)}</p>
               </div>
             </button>
             ${btnHtml}
@@ -3735,6 +3756,7 @@
       dialog.dataset.petId = petId;
       document.getElementById('shop-pet-title').textContent = pet.name;
       document.getElementById('shop-pet-description').textContent = pet.buff;
+      renderPetStrength(document.getElementById('shop-pet-strength'), pet);
       const status = document.getElementById('shop-pet-status');
       const action = document.getElementById('shop-pet-action');
       const owned = Boolean(ownedPets[petId]);
@@ -3781,7 +3803,7 @@
           ? `<img src="${escapeHtml(p.image)}" alt="" class="pixel-art select-none" />`
           : `<span class="select-none">${escapeHtml(p.icon)}</span>`;
         const label = escapeHtml(p.name) + (isCur ? ' · Đang đồng hành' : ' · Bấm để mang theo');
-        return `<button type="button" data-pet-id="${escapeHtml(p.id)}" class="owned-pet-tile${isCur ? ' is-current' : ''}" title="${escapeHtml(p.name)} · ${escapeHtml(p.buff || '')}" aria-label="${label}" aria-pressed="${isCur}" ${isCur ? '' : `onclick="equipPet(${escapeHtml(JSON.stringify(p.id))})"`}>
+        return `<button type="button" data-pet-id="${escapeHtml(p.id)}" class="owned-pet-tile${isCur ? ' is-current' : ''}" title="${escapeHtml(p.name)} · ${escapeHtml(p.strength?.text || p.buff || '')}" aria-label="${label}" aria-pressed="${isCur}" ${isCur ? '' : `onclick="equipPet(${escapeHtml(JSON.stringify(p.id))})"`}>
           <span class="owned-pet-avatar">${avatarThumb}</span>
           <span class="owned-pet-name">${escapeHtml(p.name)}</span>
           ${isCur ? '<span class="owned-pet-check">✓</span>' : ''}
@@ -3929,10 +3951,14 @@
   function setRank(t) { rankType = t; renderRank(); }
   function renderRank() {
     const sub = document.getElementById('rank-subject').value;
-    ['hang','speed','acc','streak'].forEach(k => {
+    ['week','hang','speed','acc','streak'].forEach(k => {
       document.getElementById('rk-' + k).className = "px-3 py-1.5 rounded-lg " +
         (k === rankType ? "bg-[var(--foreground)] text-[var(--background)] font-bold shadow-xs" : "text-[var(--muted-foreground)]");
     });
+    const weekly = rankType === 'week'; // EXP of the week, one board for every subject
+    document.getElementById('rank-subject').hidden = weekly;
+    document.getElementById('rank-season-note').hidden = weekly;
+    if (weekly) return void window.WeeklyRank?.renderBoard();
     const medals = ['🥇','🥈','🥉'];
     const rankRows = rowsFor(sub, rankType);
     if (!rankRows.length && !window.PageReady?.hasContent) {document.getElementById('rank-list').innerHTML = '<div class="tt-skel-list" role="status" aria-label="Đang tải..."><i class="tt-skel"></i><i class="tt-skel"></i><i class="tt-skel"></i><i class="tt-skel"></i></div>'; return;}
@@ -6714,6 +6740,7 @@
 
     function clearUserDataAndUI() {
       parkExtremeSession();
+      window.WeeklyRank?.reset();
       currentUserAccount = {
         displayName: 'Học viên',
         username: 'guest',
@@ -6792,6 +6819,8 @@
         loadRealItems(),
         typeof loadRealLeaderboard === 'function' ? loadRealLeaderboard() : Promise.resolve()
       ]);
+
+      if (currentAppView === 'hub') window.WeeklyRank?.home();
 
       // 3. Đồng bộ lại toàn bộ UI
       syncUserDataToUI();
@@ -7653,7 +7682,7 @@
             session.unsynced.shift();
             entry.local.lookups = saved.lookups;
             entry.local.is_correct = saved.is_correct;
-            if (saved.boss_hit) window.notifyBossHit?.(saved.boss_hit);
+            window.LessonBoss?.answered(session, saved);
           }
         } finally {
           session.syncing = null;
@@ -7718,7 +7747,7 @@
         showCourseFeedback(question, result);
         window.BossBattle?.answer(session, result, question);
       window.TowerBuddy?.answer(session, result);
-        if (result.boss_hit) window.notifyBossHit?.(result.boss_hit);
+        window.LessonBoss?.answered(session, result);
         return result;
       } catch (error) {
         showToast(error.message, 'error');
@@ -7984,6 +8013,7 @@
       document.getElementById('play-theory-container').classList.add('hidden');
       document.getElementById('play-practice-container').classList.remove('hidden');
       window.BossBattle?.sync(session); // pixel boss fight on the last step of a chapter challenge
+      window.LessonBoss?.show(session); // thanh máu Boss mùa và chuỗi đúng
       window.TowerBuddy?.question(session); // pet đồng hành nói chuyện theo câu hỏi
       document.getElementById('play-title').textContent = session.title;
       document.getElementById('play-progress').style.width = Math.round((number - 1) / total * 100) + '%';
@@ -8523,6 +8553,7 @@
       recordNote.hidden = !recordNote.textContent;
       const action = document.getElementById('step-review-action');
       action.hidden = session.kind !== 'STEP';
+      action.dataset.next = String(next);
       action.textContent = next ? 'Vào chặng ' + result.current_step : 'Thử lại';
       action.onclick = () => {
         dialog.close();
@@ -8702,6 +8733,7 @@
         });
       };
       if (!dialog.open) dialog.showModal();
+      window.WeeklyRank?.showResult(result, session.bossDamage ?? 0);
     }
 
     async function finishAndSubmitStep() {
@@ -8856,8 +8888,10 @@
         const result = await courseRequest(mocId, '/complete-theory', {});
         if (audioSettings.quiz) playAdvancedSound('success');
         showToast(result.already_completed ? 'Bạn đã hoàn thành mốc này.'
-          : `Hoàn thành lý thuyết · +${result.coins_awarded} Xu · +${result.xp_awarded} EXP`);
+          : `Hoàn thành lý thuyết · +${result.coins_awarded} Xu · +${result.xp_awarded} EXP`
+            + (result.weekly_rank ? ` · Hạng ${result.weekly_rank.rank} tuần này` : ''));
         closeTheoryModal();
+        if (result.weekly_rank?.climbed) window.WeeklyRank?.showClimb(result.weekly_rank, result.xp_awarded);
         await Promise.all([refreshUserData(), loadCourseRoadmap()]);
       } catch (error) {
         button.disabled = false;
@@ -8876,7 +8910,7 @@
         allPets = res.data.map(p => ({
           id: p.frontend_id, serverId: p.id, name: p.name, icon: p.icon, buff: p.description,
           price: p.price_coins, requiredLevel: p.minimum_level, image: p.image_path,
-          role: p.required_role === 'ADMIN' ? 'admin' : 'learner', status: p.status
+          role: p.required_role === 'ADMIN' ? 'admin' : 'learner', status: p.status, strength: p.strength
         }));
         for (const p of res.data) {
           ownedPets[p.frontend_id] = p.owned;
@@ -10585,6 +10619,7 @@
   <script src="/js/guided-tour.js"></script>
 <script src="/js/mistake-review.js"></script><script src="/js/question-board.js"></script><script src="/js/local-grade.js"></script><script src="/js/boss-battle.js"></script><script src="/js/tower-buddy-lines.js"></script><script src="/js/tower-buddy.js"></script><script src="/js/boss-roster.js"></script><script src="/js/daily-challenge.js"></script><script src="/js/memory-cards.js"></script>
   <script src="/js/world-boss.js"></script>
+  <script src="/js/weekly-rank.js"></script>
   <script src="/js/pet-skill.js"></script>
   <script src="/js/battle-reactions.js"></script><script src="/js/personal-journey.js"></script>
 <script src="/js/season-switch.js"></script>

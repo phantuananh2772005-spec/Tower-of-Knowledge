@@ -1,6 +1,8 @@
 const db = require('../database/db');
 const { mutateCoinsInTransaction } = require('./wallet.service');
 const { getStepConfig } = require('./study-questions');
+const weeklyRank = require('./weekly-rank.service');
+const { addXpInTransaction } = require('./xp.service');
 
 const subjectSummaryQuery = `
   WITH milestone_counts AS (
@@ -198,7 +200,7 @@ async function applyMilestoneProgress(tx, milestone, userId, { completed, nextSt
 
   const user = xp === 0
     ? await tx.queryOne('SELECT xp, coin_balance FROM users WHERE id = $1', [userId])
-    : await tx.queryOne('UPDATE users SET xp = xp + $2 WHERE id = $1 RETURNING xp, coin_balance', [userId, xp]);
+    : await addXpInTransaction(tx, userId, xp, { occurred_at: at });
   let balance = user.coin_balance;
   if (coins > 0) {
     ({ coin_balance: balance } = await mutateCoinsInTransaction(tx, userId, coins, 'MILESTONE_REWARD', {
@@ -214,6 +216,7 @@ async function applyMilestoneProgress(tx, milestone, userId, { completed, nextSt
     coins_awarded: coins,
     coin_balance: balance,
     total_xp: user.xp,
+    weekly_rank: xp > 0 ? await weeklyRank.rankChange(tx, userId, user.week) : null,
     next_milestone_id: completed ? await openFirstIncomplete(tx, userId, milestone.subject_id) : null
   };
 }

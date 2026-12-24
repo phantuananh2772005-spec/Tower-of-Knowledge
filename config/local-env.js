@@ -2,7 +2,8 @@ const { readFileSync } = require('node:fs');
 const path = require('node:path');
 const dotenv = require('dotenv');
 
-const envPath = path.join(__dirname, '..', '.env.local');
+// The self-running demo (demo/) points at its own file, so it never touches the developer's database.
+const envPath = process.env.TTT_ENV_FILE || path.join(__dirname, '..', '.env.local');
 const loopbackHosts = ['127.0.0.1', 'localhost', '[::1]'];
 
 function loadLocalEnvironment() {

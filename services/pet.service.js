@@ -10,8 +10,15 @@ function formatPet(pet) {
   return {
     ...pet,
     frontend_id: presentation?.id ?? pet.id,
-    icon: presentation?.icon ?? '🐾'
+    icon: presentation?.icon ?? '🐾',
+    strength: presentation?.strength ?? null
   };
+}
+
+// What the learner's equipped pet does while they study (config/pets.json), or null.
+async function getEquippedStrength(conn, userId) {
+  const user = await conn.queryOne('SELECT equipped_pet_id FROM users WHERE id = $1', [userId]);
+  return petPresentation.find(entry => entry.serverId === user?.equipped_pet_id)?.strength ?? null;
 }
 
 async function lockUser(tx, userId) {
@@ -214,4 +221,4 @@ async function carePet(userId, action) {
   });
 }
 
-module.exports = { listPets, buyPet, equipPet, carePet, formatPet, getPetEnergy, spendSkillEnergy };
+module.exports = { listPets, buyPet, equipPet, carePet, formatPet, getEquippedStrength, getPetEnergy, spendSkillEnergy };

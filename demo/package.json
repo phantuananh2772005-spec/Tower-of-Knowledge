@@ -1,0 +1,10 @@
+{
+  "name": "tower-of-knowledge-demo",
+  "private": true,
+  "description": "Demo tự chạy của Tháp Tri Thức: PostgreSQL riêng, học viên mẫu, trình duyệt tự bấm",
+  "scripts": { "start": "node run.js" },
+  "dependencies": {
+    "embedded-postgres": "16.16.0-beta.19",
+    "puppeteer-core": "^25.15.0"
+  }
+}

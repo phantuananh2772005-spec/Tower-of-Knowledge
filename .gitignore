@@ -11,3 +11,7 @@ coverage/
 *.log
 audit_*.png
 /outputs/
+
+# Demo tự chạy
+demo/.data/
+demo/node_modules/

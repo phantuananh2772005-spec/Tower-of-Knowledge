@@ -71,6 +71,7 @@
       <div class="rounded-xl border border-[var(--border)] p-3 text-[11px] text-[var(--muted-foreground)] space-y-1">
         <p class="font-bold text-[var(--foreground)]">Cách đánh Boss</p>
         <p>Trả lời đúng câu hỏi của môn bạn đang học khi <b>leo tháp</b> hoặc làm <b>Thử thách hằng ngày</b>. Câu khó gây nhiều sát thương hơn: ${esc(bloom)}.</p>
+        <p>Đúng liên tiếp khi leo tháp thì đòn mạnh hơn: từ 3 câu ×1,25, từ 5 câu ×1,5, từ 8 câu ×2. Linh thú đồng hành có thể thêm sát thương.</p>
         <p>Mỗi ngày tối đa ${me?.daily_cap ?? 300} sát thương. Khi Boss gục, mọi người góp sức đều nhận Xu và EXP (top 3 thêm thưởng), rồi Boss mạnh hơn xuất hiện.</p>
         <button type="button" onclick="closeWorldBoss(); navTo('saga')" class="mt-1 text-red-600 font-semibold hover:underline cursor-pointer">Đi leo tháp →</button>
       </div>
@@ -135,6 +136,80 @@
     }
   }
 
+  // Boss bar above the question while climbing the tower: HP, the run of correct answers and how much
+  // harder it makes the next hit. Values come back with each saved answer.
+  const COMBO = [[8, 2], [5, 1.5], [3, 1.25]]; // same tiers as core/rules/study-power.rules.js
+  const comboOf = streak => COMBO.find(([from]) => streak >= from)?.[1] ?? 1;
+  const times = value => '×' + String(value).replace('.', ',');
+  const lessonBar = () => document.getElementById('lesson-boss');
+
+  function drawLesson(streak) {
+    const bar = lessonBar();
+    if (!lastState) return;
+    const { boss, me } = lastState;
+    const full = me && me.today_damage >= me.daily_cap;
+    if (!bar.firstElementChild) {
+      bar.innerHTML = `<span class="lesson-boss-art" aria-hidden="true"></span>
+        <div class="lesson-boss-main"><div class="lesson-boss-head"><span></span><span class="lesson-boss-hp"></span></div>
+        <div class="lesson-boss-track"><i></i></div></div>
+        <div class="lesson-boss-combo"></div><span class="lesson-boss-pop" role="status"></span>`;
+    }
+    bar.querySelector('.lesson-boss-art').textContent = boss.art;
+    bar.querySelector('.lesson-boss-head span').textContent = `Boss ${boss.name}` + (full ? ' · bạn đã đủ sát thương hôm nay' : '');
+    bar.querySelector('.lesson-boss-hp').textContent = `${boss.hp.toLocaleString('vi-VN')} / ${boss.max_hp.toLocaleString('vi-VN')}`;
+    bar.querySelector('.lesson-boss-track i').style.width = Math.max(0, boss.hp / boss.max_hp * 100) + '%';
+    const combo = bar.querySelector('.lesson-boss-combo');
+    combo.classList.toggle('is-hot', comboOf(streak) > 1);
+    combo.innerHTML = `Chuỗi ${streak}<small>đòn ${times(comboOf(streak))}</small>`;
+    bar.hidden = false;
+  }
+
+  function popLesson(text, kept = false) {
+    const pop = lessonBar().querySelector('.lesson-boss-pop');
+    if (!pop) return;
+    pop.textContent = text;
+    pop.className = 'lesson-boss-pop' + (kept ? ' is-kept' : '');
+    void pop.offsetWidth;
+    pop.classList.add('is-shown');
+  }
+
+  async function showLesson(session) {
+    if (session.bossShown) return;
+    session.bossShown = true;
+    session.bossDamage = 0;
+    lessonBar().hidden = true;
+    try {
+      await load();
+      if (session === currentQuizSession) drawLesson(session.streak ?? 0);
+    } catch { /* the lesson works without the bar */ }
+  }
+
+  function lessonAnswered(session, saved) {
+    const hit = saved.boss_hit;
+    if (saved.streak !== undefined) session.streak = saved.streak;
+    session.bossDamage = (session.bossDamage ?? 0) + (hit?.damage ?? 0);
+    const bar = lessonBar();
+    // On the last step of a chapter challenge the pixel boss has the stage: use the small chip there.
+    if (bar.hidden || !bar.offsetParent) return void (hit && notifyBossHit(hit));
+    const strength = typeof currentEquippedPet !== 'undefined' && allPets.find(pet => pet.id === currentEquippedPet?.id)?.strength;
+    if (hit && lastState) {
+      if (hit.hp_left != null) lastState.boss.hp = hit.hp_left;
+      if (lastState.me) lastState.me.today_damage = hit.today_damage;
+    }
+    drawLesson(session.streak ?? 0);
+    if (saved.streak_kept) popLesson(`${strength?.name || 'Linh thú'}: giữ chuỗi ${saved.streak}`, true);
+    if (!hit?.damage) return;
+    bar.classList.remove('is-hit');
+    void bar.offsetWidth;
+    bar.classList.add('is-hit');
+    popLesson(`-${hit.damage} máu` + (hit.combo > 1 ? ` · chuỗi ${times(hit.combo)}` : '')
+      + (hit.pet_bonus ? ` · ${strength?.name || 'linh thú'} +${hit.pet_bonus}` : ''));
+    if (hit.defeated) {
+      notifyBossHit(hit);
+      setTimeout(() => load().then(() => { if (session === currentQuizSession) drawLesson(session.streak ?? 0); }).catch(() => {}), 2500);
+    }
+  }
+
   function watchCard() {
     const card = document.getElementById('card-mode-boss');
     if (!card || typeof IntersectionObserver !== 'function') return;
@@ -152,4 +227,5 @@
   window.openWorldBoss = openWorldBoss;
   window.closeWorldBoss = closeWorldBoss;
   window.notifyBossHit = notifyBossHit;
+  window.LessonBoss = { show: showLesson, answered: lessonAnswered };
 })();

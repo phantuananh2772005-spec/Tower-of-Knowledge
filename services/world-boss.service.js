@@ -5,6 +5,7 @@
 const db = require('../database/db');
 const { awardRepeatXpInTransaction } = require('./economy.service');
 const { mutateCoinsInTransaction } = require('./wallet.service');
+const { DAMAGE_BY_BLOOM, strikeDamage } = require('../core/rules/study-power.rules');
 
 const BOSSES = [
   { name: 'Rồng Lãng Quên', art: '🐉' },
@@ -14,7 +15,6 @@ const BOSSES = [
   { name: 'Quỷ Xao Nhãng', art: '👹' },
   { name: 'Đại Bàng Trì Hoãn', art: '🦅' }
 ];
-const DAMAGE_BY_BLOOM = { REMEMBER: 6, UNDERSTAND: 9, APPLY: 12 };
 const DAILY_DAMAGE_CAP = 300;
 const BASE_HP = 1200;
 const HP_PER_ACTIVE_LEARNER = 300;
@@ -83,8 +83,9 @@ function totalDamage(connection, bossId) {
 /*
  * Called inside the transaction that saves a correct study answer. Runs in a savepoint: whatever goes
  * wrong here, the learner's answer is still saved. Returns null when nothing was dealt.
+ * `power` is the learner's run of correct answers in this step and their pet's strength (tower study only).
  */
-async function strikeBoss(tx, userId, questionId) {
+async function strikeBoss(tx, userId, questionId, power = {}) {
   await tx.execute('SAVEPOINT world_boss_strike');
   try {
     const question = await tx.queryOne(
@@ -96,16 +97,16 @@ async function strikeBoss(tx, userId, questionId) {
       return null;
     }
     const { boss, season } = await ensureBoss(tx);
-    const wanted = DAMAGE_BY_BLOOM[question.bloom_level] ?? 6;
+    const strike = strikeDamage(question.bloom_level, power);
     const today = await tx.queryOne(
       'INSERT INTO world_boss_daily_damage AS d (user_id, day, damage) VALUES ($1, $2::date, 0)'
         + ' ON CONFLICT (user_id, day) DO UPDATE SET damage = d.damage RETURNING damage',
       [userId, season.day]
     );
-    const damage = Math.min(wanted, DAILY_DAMAGE_CAP - today.damage);
+    const damage = Math.min(strike.damage, DAILY_DAMAGE_CAP - today.damage);
     if (damage <= 0) {
       await tx.execute('RELEASE SAVEPOINT world_boss_strike');
-      return { damage: 0, capped: true, boss_name: boss.name };
+      return { damage: 0, capped: true, boss_name: boss.name, today_damage: today.damage, daily_cap: DAILY_DAMAGE_CAP };
     }
     await tx.execute('UPDATE world_boss_daily_damage SET damage = damage + $3 WHERE user_id = $1 AND day = $2::date',
       [userId, season.day, damage]);
@@ -126,7 +127,9 @@ async function strikeBoss(tx, userId, questionId) {
     }
     await tx.execute('RELEASE SAVEPOINT world_boss_strike');
     return {
-      damage, capped: today.damage + damage >= DAILY_DAMAGE_CAP, defeated, boss_name: boss.name,
+      damage, capped: today.damage + damage >= DAILY_DAMAGE_CAP, defeated, boss_name: boss.name, art: boss.art,
+      combo: strike.combo, pet_bonus: strike.pet_bonus,
+      today_damage: today.damage + damage, daily_cap: DAILY_DAMAGE_CAP,
       hp_left: Math.max(0, boss.max_hp - dealt.damage), max_hp: boss.max_hp
     };
   } catch (error) {

@@ -6,6 +6,8 @@ const { applyMilestoneProgress, lockCourseUser, lockOpenMilestone } = require('.
 const { correctAnswer, getStepConfig, gradeQuestion, pairMatches, pickStudyQuestions, presentQuestion } = require('./study-questions');
 const { recordQuestionAnswer } = require('./question-stats');
 const { strikeBoss } = require('./world-boss.service');
+const { getEquippedStrength } = require('./pet.service');
+const { readStreak, rewardWithStrength } = require('../core/rules/study-power.rules');
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const validIndex = value => Number.isInteger(value) && value > 0 && value <= 2147483647;
@@ -251,9 +253,13 @@ async function answer(milestoneId, userId, sessionId, submission = {}) {
     );
     await recordQuestionAnswer(tx, userId, question.id, graded.is_correct);
     // A correct answer on the tower also hits the season's world boss (never blocks the answer).
-    const bossHit = graded.is_correct ? await strikeBoss(tx, userId, question.id) : null;
+    // Consecutive correct answers in this step hit harder; the equipped pet adds its own strength.
+    const strength = await getEquippedStrength(tx, userId);
+    const answers = await tx.query('SELECT is_correct FROM session_answers WHERE session_id = $1 ORDER BY attempt_no', [session.id]);
+    const run = readStreak(answers.map(row => row.is_correct), strength);
+    const bossHit = graded.is_correct ? await strikeBoss(tx, userId, question.id, { ...run, strength }) : null;
     const result = feedback(saved, question, await saveLookups(tx, session, attempt_no, lookups));
-    return bossHit?.damage ? { ...result, boss_hit: bossHit } : result;
+    return { ...result, streak: run.streak, streak_kept: run.kept, boss_hit: bossHit };
   });
 }
 
@@ -320,7 +326,7 @@ async function finish(milestoneId, userId, sessionId, { finish_kind } = {}) {
       finish_kind, finished_at: session.finished_at, score_percent: score,
       correct_count: Number(stats.scored_correct_count), question_count: Number(stats.scored_question_count),
       passed, completed: Boolean(milestone.progress.completed_at), current_step: milestone.progress.current_step,
-      coins_awarded: 0, xp_awarded: 0, next_milestone_id: null, already_finished: session.finished_at !== null
+      coins_awarded: 0, xp_awarded: 0, pet_bonus: null, weekly_rank: null, next_milestone_id: null, already_finished: session.finished_at !== null
     };
     if (result.already_finished) return result;
 
@@ -340,17 +346,23 @@ async function finish(milestoneId, userId, sessionId, { finish_kind } = {}) {
       const reward = (amount, minimum) => isStep && amount > 0
         ? Math.max(minimum, Math.round(amount / milestone.step_count))
         : amount;
+      const earned = rewardWithStrength(
+        { xp: reward(milestone.reward_xp, 10), coins: reward(milestone.reward_coins, 5) },
+        await getEquippedStrength(tx, userId), attempts.every(attempt => attempt.is_correct)
+      );
       const advanced = await applyMilestoneProgress(tx, milestone, userId, {
         completed,
         nextStep: completed ? null : session.step_no + 1,
-        xp: reward(milestone.reward_xp, 10),
-        coins: reward(milestone.reward_coins, 5),
+        xp: earned.xp,
+        coins: earned.coins,
         note: isStep ? 'Hoàn thành chặng ' + session.step_no + ' · ' + milestone.title : 'Hoàn thành mốc · ' + milestone.title,
         at: now
       });
       Object.assign(result, {
         coins_awarded: advanced.coins_awarded,
         xp_awarded: advanced.xp_awarded,
+        pet_bonus: earned.pet_bonus,
+        weekly_rank: advanced.weekly_rank,
         next_milestone_id: advanced.next_milestone_id,
         current_step: advanced.current_step,
         completed: Boolean(advanced.completed_at)

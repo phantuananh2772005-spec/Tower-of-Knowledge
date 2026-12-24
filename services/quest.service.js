@@ -1,6 +1,7 @@
 const db = require('../database/db');
 const { deriveRankTitle, deriveUserLevel } = require('../core/rules/economy.rules');
 const { mutateCoinsInTransaction } = require('./wallet.service');
+const { addXpInTransaction } = require('./xp.service');
 
 const dailyQuestCodes = new Set(['STUDY', 'BATTLE', 'PET_CARE']);
 const onboardingReward = { reward_coins: 20, reward_xp: 30 };
@@ -82,7 +83,8 @@ async function applyReward(tx, user, quest, { kind, note, at }) {
     coin_balance = wallet.coin_balance;
   }
   if (xp > 0) {
-    const updated = await tx.queryOne('UPDATE users SET xp = xp + $1 WHERE id = $2 RETURNING xp', [xp, user.id]);
+    // The starter gift is not earned by studying, so it does not count for the weekly rank.
+    const updated = await addXpInTransaction(tx, user.id, xp, { occurred_at: at, ranked: kind !== 'ONBOARDING_REWARD' });
     totalXp = updated.xp;
   }
   return rewardResult({ coin_balance, xp: totalXp }, code, coins, xp, false);

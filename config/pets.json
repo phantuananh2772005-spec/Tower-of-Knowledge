@@ -8,7 +8,13 @@
     "image": "/assets/sparky_idle.webp",
     "serverId": "pet_sparky",
     "requiredLevel": 1,
-    "damageMultiplier": 1.15
+    "damageMultiplier": 1.15,
+    "strength": {
+      "type": "BOSS_DAMAGE",
+      "value": 10,
+      "name": "Lửa nhỏ",
+      "text": "Mọi câu đúng gây thêm 10% sát thương Boss."
+    }
   },
   {
     "id": "fox",
@@ -19,7 +25,13 @@
     "image": "/assets/kitsune_idle.webp",
     "serverId": "pet_kitsune",
     "requiredLevel": 1,
-    "damageMultiplier": 1.2
+    "damageMultiplier": 1.2,
+    "strength": {
+      "type": "FIRST_STRIKE",
+      "value": 100,
+      "name": "Ra đòn trước",
+      "text": "Câu đúng đầu tiên của chặng gây gấp đôi sát thương Boss."
+    }
   },
   {
     "id": "pyra_phoenix",
@@ -30,7 +42,13 @@
     "image": "/assets/pets/pyra_phoenix/03_spritesheet/pyra_phoenix_idle.webp",
     "serverId": "pet_pyra_phoenix",
     "requiredLevel": 1,
-    "damageMultiplier": 1
+    "damageMultiplier": 1,
+    "strength": {
+      "type": "COMEBACK",
+      "value": 100,
+      "name": "Hồi sinh",
+      "text": "Trả lời đúng ngay sau một câu sai thì gây gấp đôi sát thương Boss."
+    }
   },
   {
     "id": "kim_quy_turtle",
@@ -41,7 +59,13 @@
     "image": "/assets/pets/kim_quy_turtle/03_spritesheet/kim_quy_turtle_idle.webp",
     "serverId": "pet_kim_quy_turtle",
     "requiredLevel": 1,
-    "damageMultiplier": 1
+    "damageMultiplier": 1,
+    "strength": {
+      "type": "STREAK_SHIELD",
+      "value": 1,
+      "name": "Mai rùa",
+      "text": "Giữ nguyên chuỗi đúng ở câu sai đầu tiên của mỗi chặng."
+    }
   },
   {
     "id": "stone_golem",
@@ -52,7 +76,13 @@
     "image": "/assets/pets/stone_golem/03_spritesheet/stone_golem_idle.webp",
     "serverId": "pet_golem",
     "requiredLevel": 2,
-    "damageMultiplier": 1.1
+    "damageMultiplier": 1.1,
+    "strength": {
+      "type": "SOFT_FALL",
+      "value": 50,
+      "name": "Đứng vững",
+      "text": "Trả lời sai chỉ mất một nửa chuỗi đúng, không về 0."
+    }
   },
   {
     "id": "maneki_neko",
@@ -63,7 +93,13 @@
     "image": "/assets/pets/maneki_neko/03_spritesheet/maneki_neko_idle.webp",
     "serverId": "pet_maneki_neko",
     "requiredLevel": 1,
-    "damageMultiplier": 1
+    "damageMultiplier": 1,
+    "strength": {
+      "type": "COIN_BONUS",
+      "value": 20,
+      "name": "Chiêu tài",
+      "text": "Thêm 20% Xu khi hoàn thành chặng mới."
+    }
   },
   {
     "id": "bambo_panda",
@@ -74,7 +110,13 @@
     "image": "/assets/pets/bambo_panda/03_spritesheet/bambo_panda_idle.webp",
     "serverId": "pet_bambo_panda",
     "requiredLevel": 1,
-    "damageMultiplier": 1
+    "damageMultiplier": 1,
+    "strength": {
+      "type": "HEAD_START",
+      "value": 2,
+      "name": "Khởi động sẵn",
+      "text": "Chuỗi đúng bắt đầu từ 2, nên tăng sát thương sớm hơn."
+    }
   },
   {
     "id": "byte_robot",
@@ -85,7 +127,13 @@
     "image": "/assets/pets/byte_robot/03_spritesheet/byte_robot_idle.webp",
     "serverId": "pet_byte_robot",
     "requiredLevel": 1,
-    "damageMultiplier": 1
+    "damageMultiplier": 1,
+    "strength": {
+      "type": "BLOOM_APPLY",
+      "value": 50,
+      "name": "Phân tích",
+      "text": "Câu Vận dụng gây thêm 50% sát thương Boss."
+    }
   },
   {
     "id": "astra_stag",
@@ -96,7 +144,13 @@
     "image": "/assets/pets/astra_stag/03_spritesheet/astra_stag_idle.webp",
     "serverId": "pet_astra_stag",
     "requiredLevel": 1,
-    "damageMultiplier": 1
+    "damageMultiplier": 1,
+    "strength": {
+      "type": "XP_BONUS",
+      "value": 20,
+      "name": "Soi đường",
+      "text": "Thêm 20% EXP khi hoàn thành chặng mới."
+    }
   },
   {
     "id": "kylin_qilin",
@@ -107,7 +161,13 @@
     "image": "/assets/pets/kylin_qilin/03_spritesheet/kylin_qilin_idle.webp",
     "serverId": "pet_kylin_qilin",
     "requiredLevel": 1,
-    "damageMultiplier": 1
+    "damageMultiplier": 1,
+    "strength": {
+      "type": "PERFECT",
+      "value": 5,
+      "name": "Điềm lành",
+      "text": "Đúng hết mọi câu của chặng mới thì thêm 5 EXP và 5 Xu."
+    }
   },
   {
     "id": "inky_octopus",
@@ -118,7 +178,13 @@
     "image": "/assets/pets/inky_octopus/03_spritesheet/inky_octopus_idle.webp",
     "serverId": "pet_inky_octopus",
     "requiredLevel": 1,
-    "damageMultiplier": 1
+    "damageMultiplier": 1,
+    "strength": {
+      "type": "BLOOM_UNDERSTAND",
+      "value": 50,
+      "name": "Hiểu sâu",
+      "text": "Câu Hiểu gây thêm 50% sát thương Boss."
+    }
   },
   {
     "id": "spike_hedgehog",
@@ -129,7 +195,13 @@
     "image": "/assets/pets/spike_hedgehog/03_spritesheet/spike_hedgehog_idle.webp",
     "serverId": "pet_spike_hedgehog",
     "requiredLevel": 1,
-    "damageMultiplier": 1
+    "damageMultiplier": 1,
+    "strength": {
+      "type": "BLOOM_REMEMBER",
+      "value": 50,
+      "name": "Nhớ nhanh",
+      "text": "Câu Nhớ gây thêm 50% sát thương Boss."
+    }
   },
   {
     "id": "admin_aurum",
@@ -141,7 +213,13 @@
     "image": "/assets/pets/admin_aurum/03_spritesheet/admin_aurum_idle.webp",
     "serverId": "pet_admin_aurum",
     "requiredLevel": 1,
-    "damageMultiplier": 1
+    "damageMultiplier": 1,
+    "strength": {
+      "type": "MAX_COMBO",
+      "value": 50,
+      "name": "Long uy",
+      "text": "Từ chuỗi 8 câu đúng, đòn đánh gây thêm 50% sát thương Boss."
+    }
   },
   {
     "id": "admin_nguyet",
@@ -153,6 +231,12 @@
     "image": "/assets/pets/admin_nguyet/03_spritesheet/admin_nguyet_idle.webp",
     "serverId": "pet_admin_nguyet",
     "requiredLevel": 1,
-    "damageMultiplier": 1
+    "damageMultiplier": 1,
+    "strength": {
+      "type": "BOSS_DAMAGE",
+      "value": 20,
+      "name": "Quyền trượng",
+      "text": "Mọi câu đúng gây thêm 20% sát thương Boss."
+    }
   }
 ]

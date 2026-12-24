@@ -1,4 +1,4 @@
-// One-off: bring the Render production database up to migrations 003-010 before deploying.
+// One-off: bring the Render production database up to migrations 003-011 before deploying.
 //   1. Reads the database OWNER url from RENDER_ADMIN_DATABASE_URL (Render dashboard > database >
 //      Connections > External Database URL). The app's own V1_DATABASE_URL cannot run DDL.
 //   2. Takes a full pg_dump backup first (Docker postgres image), outside the repository.
@@ -13,7 +13,7 @@ const { Client } = require('pg');
 const MIGRATIONS = [
   '003_pet_accessories.sql', '004_cosmetics_progression.sql', '005_ui_themes.sql',
   '006_question_bank_and_stats.sql', '007_daily_challenge.sql', '008_memory_cards.sql',
-  '009_world_boss.sql', '010_match_pet_skills.sql'
+  '009_world_boss.sql', '010_match_pet_skills.sql', '011_weekly_rank.sql'
 ];
 const CHECK_TABLES = [
   ['003', 'user_pet_accessories'], ['004', 'accessory_sets'], ['005', 'ui_themes'],
@@ -65,7 +65,7 @@ async function main() {
     const major = Number((await client.query('SHOW server_version_num')).rows[0].server_version_num.slice(0, -4));
     const backupDir = path.resolve(__dirname, '..', '..', 'render-backups');
     fs.mkdirSync(backupDir, { recursive: true });
-    const file = path.join(backupDir, `before-003-010-${new Date().toISOString().replace(/[:.]/g, '-')}.dump`);
+    const file = path.join(backupDir, `before-003-011-${new Date().toISOString().replace(/[:.]/g, '-')}.dump`);
     console.log(`\nĐang sao lưu vào ${file} ...`);
     const dump = execFileSync('docker', ['run', '--rm', '-e', 'PGURL', `postgres:${Math.max(major, 16)}`,
       'sh', '-c', 'pg_dump -Fc "$PGURL"'], { env: { ...process.env, PGURL: raw }, maxBuffer: 1 << 30 });
@@ -95,7 +95,7 @@ async function main() {
       }
     }
     console.log('\nSau khi chạy:\n' + await state(client));
-    console.log('\nXONG: database Render đã có đủ 003-010.');
+    console.log('\nXONG: database Render đã có đủ 003-011.');
   } finally {
     await client.end();
   }

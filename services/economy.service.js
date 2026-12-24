@@ -1,4 +1,5 @@
 const db = require('../database/db');
+const { addXpInTransaction } = require('./xp.service');
 
 async function getRepeatExperienceQuota(userId, connection = db, { occurred_at = null } = {}) {
   return connection.queryOne(`
@@ -34,7 +35,7 @@ async function awardRepeatXpInTransaction(tx, userId, requestedXp, { occurred_at
       DO UPDATE SET xp = weekly_xp_usage.xp + EXCLUDED.xp
     `, [userId, quota.week_start, xpAwarded]);
 
-    await tx.execute('UPDATE users SET xp = xp + $2 WHERE id = $1', [userId, xpAwarded]);
+    await addXpInTransaction(tx, userId, xpAwarded, { occurred_at });
   }
 
   return {
