@@ -212,6 +212,7 @@
   </style>
   <script src="/js/connection-notice.js"></script>
   <script src="/js/rich-content.js"></script>
+  <script src="/js/subject-picker.js"></script>
   <script src="/js/level-rules.js"></script>
 <script src="/js/arena-rules.js"></script>
 <script src="/js/arena-bot.js"></script>
@@ -3936,20 +3937,16 @@
     return rows;
   }
   function syncArenaSubjectSelects() {
-    const options = allSystemCourses.map(course => {
-      SUBJ[course.id] = course.name;
-      return new Option(course.name.split('&')[0].trim(), course.id);
-    });
+    allSystemCourses.forEach(course => { SUBJ[course.id] = course.name; });
     const lobby = document.getElementById('lobby-subject');
     const rank = document.getElementById('rank-subject');
     for (const select of [lobby, rank]) {
       if (!select) continue;
-      const selected = select.value;
-      const nodes = options.map(option => option.cloneNode(true));
+      const nodes = SubjectPicker.options(course => course.name.split('&')[0].trim());
       if (select === rank) nodes.unshift(new Option('Tất cả môn', 'all'));
-      select.replaceChildren(...nodes);
-      if ([...select.options].some(option => option.value === selected)) select.value = selected;
+      SubjectPicker.fill(select, nodes);
     }
+    if (lobby) renderLobby();
   }
   function renderLobby() {
     const sub = document.getElementById('lobby-subject').value;
@@ -4034,8 +4031,8 @@
         if(request !== catalogRequest || token !== localStorage.getItem('tok_token')) return;
         if (!respCatalog.ok || !resCatalog.success || !Array.isArray(resCatalog.data)) throw new Error('Không tải được kho môn.');
         allSystemCourses = resCatalog.data;
-        syncArenaSubjectSelects();
         myEnrolledCourses = resMy?.success && Array.isArray(resMy.data) ? resMy.data : [];
+        syncArenaSubjectSelects();
 
         // 3. Update sidebar badge
         const badgeEl = document.getElementById('sidebar-enrolled-count');
@@ -9834,8 +9831,9 @@
       const casualSub = document.getElementById('casual-subject');
       const lobbySub = document.getElementById('lobby-subject');
       if (casualSub && lobbySub) {
-        // Đang ở phòng với bạn thì giữ môn của phòng, không lấy lại môn của sảnh đấu hạng.
-        const subject = currentCasualParty.partner ? casualSub.value : lobbySub.value;
+        // Đang ở phòng với bạn, hoặc đã tự chọn môn ở đây, thì giữ nguyên, không lấy lại môn của sảnh đấu hạng.
+        const keep = currentCasualParty.partner || casualSub.dataset.picked === casualSub.value;
+        const subject = keep ? casualSub.value : lobbySub.value;
         casualSub.innerHTML = lobbySub.innerHTML;
         casualSub.value = subject;
       }
@@ -10221,13 +10219,11 @@
 
       const select = document.getElementById('extreme-subject-select');
       const start = document.getElementById('btn_start_extreme_play');
-      const previous = select.value;
       if (!allSystemCourses.length) {
         start.disabled = true;
         await loadAllCourses();
       }
-      select.replaceChildren(...allSystemCourses.map(course => new Option(course.name, course.id)));
-      if (allSystemCourses.some(course => course.id === previous)) select.value = previous;
+      SubjectPicker.fill(select, SubjectPicker.options());
       if (!select.options.length) select.add(new Option('Chưa có môn học', ''));
       start.disabled = !select.value || startingExtreme;
     }
