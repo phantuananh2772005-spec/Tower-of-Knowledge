@@ -84,6 +84,8 @@
 
 /* Circular theme reveal; initial saved-theme restoration remains immediate. */
 ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+/* Clicks during the reveal go to the page instead of being swallowed by the snapshot. */
+::view-transition{pointer-events:none}
 ::view-transition-old(root){z-index:1}::view-transition-new(root){z-index:2}
 @media(prefers-reduced-motion:reduce){::view-transition-group(root){animation:none}}
 

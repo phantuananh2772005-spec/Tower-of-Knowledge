@@ -444,7 +444,7 @@
   <div class="flex-1 flex flex-col h-screen overflow-hidden min-w-0">
 
     <!-- BANNER XEM TRƯỚC DÀNH CHO QUẢN TRỊ VIÊN -->
-    <div id="admin-preview-banner" class="hidden bg-amber-500/10 border-b border-amber-500/30 px-4 py-2 text-xs font-semibold text-amber-500 flex items-center justify-between z-30 shrink-0">
+    <div id="admin-preview-banner" class="hidden bg-amber-500/10 border-b border-amber-500/30 px-4 py-2 text-xs font-semibold text-amber-500 flex items-center justify-between z-30 shrink-0 md:pl-8">
       <div class="flex items-center gap-2">
         <span class="text-sm">🛡️</span>
         <span>Bạn đang xem ứng dụng dưới góc nhìn Học viên với tư cách <b>Quản trị viên</b>.</span>
@@ -2203,7 +2203,7 @@
                 🐾 Rồng Nhỏ Sparky
               </span>
               <span id="vs-my-rank" class="text-[10px] text-amber-400 font-semibold bg-amber-500/20 border border-amber-500/30 px-2 py-0.5 rounded-full inline-block">
-                TẬP SỰ
+                Tân thủ
               </span>
             </div>
           </div>
@@ -3707,7 +3707,7 @@
         if (isCur) {
           btnHtml = `<span class="shrink-0 text-[11px] font-bold text-emerald-600">Đang đồng hành</span>`;
         } else if (!isOwned && Number(p.requiredLevel || 1) > Number(currentUserAccount.level || 1)) {
-          btnHtml = `<span class="text-xs font-semibold text-[var(--muted-foreground)]">🔒 Cấp ${p.requiredLevel}</span>`;
+          btnHtml = `<span class="shrink-0 whitespace-nowrap text-xs font-semibold text-[var(--muted-foreground)]">🔒 Cấp ${p.requiredLevel}</span>`;
         } else if (isOwned) {
           btnHtml = `<span class="shrink-0 text-[11px] font-semibold text-[var(--muted-foreground)]">Đã sở hữu</span>`;
         } else {
@@ -4724,6 +4724,12 @@
     if (opUserName) opUserName.textContent = opponent.name || 'Chiến Binh Lữ Khách';
     const opPetName = document.getElementById('vs-op-pet-name');
     if (opPetName) opPetName.textContent = '🐾 ' + (opponent.petName || 'Linh vật đối thủ');
+    const myRank = document.getElementById('vs-my-rank');
+    if (myRank) {
+      const myself = matchData?.players?.find(player => player.user_id === currentUserAccount?.userId);
+      if (matchData?.mode === 'RANKED') myRank.innerHTML = arenaRankBadge(myself?.rating_points, 20);
+      else myRank.textContent = LevelRules.progress(currentUserAccount?.exp).label;
+    }
     const opTier = document.getElementById('vs-op-tier');
     if (opTier) {
       if (matchData?.mode === 'RANKED') {
@@ -6921,6 +6927,14 @@
         const sModal = document.getElementById("modal-settings");
         if (sModal && !sModal.classList.contains('hidden')) {
           closeSettingsModal();
+          return;
+        }
+        // Every other dialog that closes on a click outside also closes on Escape; the topmost one goes first.
+        const dialog = [...document.querySelectorAll('[id^="modal-"][onclick*="event.target===this"]')]
+          .filter(element => element.id !== 'modal-profile' && element.checkVisibility()).at(-1);
+        if (dialog && !document.querySelector('dialog[open]')) {
+          e.stopImmediatePropagation(); // keep a screen underneath (e.g. the review) open
+          dialog.click();
           return;
         }
         closeProfileModal();
@@ -9561,6 +9575,11 @@
         showToast('Phòng đã có bạn chơi.', 'info');
         return;
       }
+      const button = document.getElementById('btn_dauthuong_bot');
+      const label = button?.querySelector('span:last-child');
+      if (button?.disabled) return;
+      if (button) button.disabled = true;
+      if (label) label.textContent = 'Đang mời Bot…';
       try {
         const [bot] = await getPracticeBots();
         if (!bot) throw Error('Chưa có Bot luyện tập cho bản local.');
@@ -9568,6 +9587,9 @@
         if (audioSettings.battle) playAdvancedSound('click');
       } catch (error) {
         showToast(error.message, 'error');
+      } finally {
+        if (button) button.disabled = false;
+        if (label) label.textContent = 'Đấu tập cùng Bot AI';
       }
     }
 

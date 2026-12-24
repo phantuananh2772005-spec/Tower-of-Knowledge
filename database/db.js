@@ -9,6 +9,10 @@ const pool = new Pool({
   ssl,
   application_name: 'tower-of-knowledge-local-v1',
   connectionTimeoutMillis: 5000,
+  keepAlive: true,
+  // Opening a connection on the hosted site takes over a second, and the default pool drops idle ones after 10 s,
+  // so the first click after a short pause was slow. Keep a few open there; local scripts still exit on their own.
+  ...(process.env.NODE_ENV === 'production' ? { min: 3, idleTimeoutMillis: 5 * 60_000 } : {}),
   options: '-c search_path=app_v1,pg_catalog'
 });
 pool.on('error', error => {

@@ -699,7 +699,7 @@
                   <th class="py-2.5 px-2 text-center">Độ chính xác</th>
                   <th class="py-2.5 px-2 text-center">Thời gian</th>
                   <th class="py-2.5 px-2 text-center">Giải thích</th>
-                  <th class="py-2.5 px-3 text-right">Thời điểm thật</th>
+                  <th class="py-2.5 px-3 text-right">Thời điểm học</th>
                 </tr>
               </thead>
               <tbody id="table-recent-activities" class="divide-y divide-[var(--border)]">
@@ -2946,7 +2946,7 @@
             const accClass = a.accuracy_percent >= 80 ? 'text-emerald-400 bg-emerald-500/10 border-emerald-500/30' : a.accuracy_percent >= 50 ? 'text-amber-400 bg-amber-500/10 border-amber-500/30' : 'text-rose-400 bg-rose-500/10 border-rose-500/30';
             const sessionBadge = isExtreme ? '🔥 Cực Hạn' : a.finish_kind === 'ABANDONED' ? '⏸️ Làm dở' : '📘 Chặng học';
             const badgeClass = isExtreme ? 'bg-rose-500/15 text-rose-400 border-rose-500/40 font-bold' : 'bg-[var(--background)] text-[var(--foreground)] border-[var(--border)]';
-            const dateStr = a.started_at ? new Date(a.started_at).toLocaleString('vi-VN') : '--';
+            const dateStr = (a.started_at || a.finished_at) ? new Date(a.started_at || a.finished_at).toLocaleString('vi-VN') : '--';
             const mocSubtext = isExtreme
               ? `<span class="text-rose-400 font-bold">🔥 Sinh Tồn Vòng ${a.extreme_stats?.round ?? '–'}</span> • <span class="text-amber-400 font-mono whitespace-nowrap">${a.correct_count || 0}/${a.answer_count || 0} đúng</span>`
               : `🎯 ${escapeHtml(a.milestone_title)} (Chặng ${a.step_no ?? '–'})`;
@@ -3214,7 +3214,7 @@
           sessContainer.innerHTML = sessions.map((s, sIdx) => {
             const isExtreme = s.kind === 'EXTREME';
             const accClass = s.accuracy_percent >= 80 ? 'text-emerald-400 bg-emerald-500/10 border-emerald-500/30' : s.accuracy_percent >= 50 ? 'text-amber-400 bg-amber-500/10 border-amber-500/30' : 'text-rose-400 bg-rose-500/10 border-rose-500/30';
-            const sessionDate = s.started_at ? new Date(s.started_at).toLocaleString('vi-VN') : '--';
+            const sessionDate = (s.started_at || s.finished_at) ? new Date(s.started_at || s.finished_at).toLocaleString('vi-VN') : '--';
             const questions = s.attempts || [];
             const sessionTitle = isExtreme
               ? `🔥 Thi Đấu Cực Hạn • Vòng ${s.extreme_stats?.round ?? '–'}`

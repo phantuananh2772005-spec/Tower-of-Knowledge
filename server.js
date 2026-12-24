@@ -141,6 +141,8 @@ app.use((err, req, res, next) => {
 
 async function start() {
   await db.verifyRuntime();
+  // Open the pooled connections now, so the first visitors do not wait for them.
+  if (process.env.NODE_ENV === 'production') await Promise.all([1, 2, 3].map(() => db.query('SELECT 1')));
   app.set('ruleConstants', await db.loadRuleConstants());
   server.listen(port, host, () => {
     console.log('Tower of Knowledge listening on port ' + port);

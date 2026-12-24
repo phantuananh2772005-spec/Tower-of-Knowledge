@@ -56,3 +56,9 @@
   #modal-extreme-summary #extreme-summary-icon { width: 48px; height: 48px; font-size: 24px; animation: none; }
   #modal-extreme-summary .grid > div { padding: 6px; }
 }
+
+/* A dialog that scrolls keeps its rounded corners: the classic Windows scrollbar is drawn square over them. */
+:is([id^="modal-"], dialog) [class*="rounded-"][class*="overflow-y-auto"] { scrollbar-color: auto; }
+:is([id^="modal-"], dialog) [class*="rounded-"][class*="overflow-y-auto"]::-webkit-scrollbar { width: 12px; }
+:is([id^="modal-"], dialog) [class*="rounded-"][class*="overflow-y-auto"]::-webkit-scrollbar-track { margin-block: 22px; background: transparent; }
+:is([id^="modal-"], dialog) [class*="rounded-"][class*="overflow-y-auto"]::-webkit-scrollbar-thumb { border: 3px solid transparent; border-radius: 6px; background: color-mix(in srgb, var(--muted-foreground) 45%, transparent) content-box; }

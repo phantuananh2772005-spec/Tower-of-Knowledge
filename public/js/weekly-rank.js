@@ -154,6 +154,10 @@
     if (!line) return;
     line.hidden = false;
     line.classList.toggle('is-passed', Boolean(notice && me));
+    if (typeof currentUserAccount !== 'undefined' && currentUserAccount?.role === 'ADMIN') {
+      line.querySelector('.hd-weekly-text').innerHTML = '<b>Hạng tuần</b> · tài khoản quản trị không xếp hạng';
+      return;
+    }
     const gap = me && gapText(me.next, me.rank);
     line.querySelector('.hd-weekly-text').innerHTML = !me
       ? '<b>Hạng tuần</b> · học một chặng để vào bảng tuần này'

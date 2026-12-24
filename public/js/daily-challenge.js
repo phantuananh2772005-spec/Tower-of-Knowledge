@@ -193,7 +193,9 @@
   }
 
   async function finish() {
-    if (state.busy) return;
+    // An answer may still be on its way to the server; end the pack right after it instead of ignoring the tap.
+    while (state.busy) await new Promise(resolve => setTimeout(resolve, 100));
+    if (!state.run || state.run.finished_at) return;
     state.busy = true;
     try {
       const result = await api('/finish', {});
