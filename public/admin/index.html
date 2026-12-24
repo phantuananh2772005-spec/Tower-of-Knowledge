@@ -1536,7 +1536,9 @@
         currentAdminUser = await apiFetch('/api/auth/me');
         if (currentAdminUser.role !== 'ADMIN') {
           showToast('Tài khoản này không có quyền quản trị viên.', true);
-          handleAdminLogout();
+          // Học viên mở nhầm trang này: đưa về trang học, giữ nguyên phiên đăng nhập của họ.
+          localStorage.removeItem('tok_admin_token');
+          adminToken = '';
           setTimeout(() => { window.location.href = '/'; }, 1000);
           return;
         }

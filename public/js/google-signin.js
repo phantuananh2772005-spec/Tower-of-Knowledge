@@ -1,4 +1,5 @@
 let googleIdentityAvailable=false;
+let googleConfigPromise; // đang hỏi máy chủ xem có bật đăng nhập Google không
 let googleSdkPromise;
 let googleDialog;
 async function loadGoogleSdk(){
@@ -13,6 +14,7 @@ async function loadGoogleSdk(){
 }
 function closeGoogleDialog(){googleDialog?.remove();googleDialog=null;}
 async function openGoogleDialog(mode='login',recoveryLookupToken=null){
+  await googleConfigPromise; // bấm ngay khi trang vừa mở thì đợi, không báo nhầm là chưa cấu hình
   if(!googleIdentityAvailable){showToast('Google chưa được cấu hình. Hãy dùng tên đăng nhập và mật khẩu.','info');return;}
   closeGoogleDialog();
   const dialog=document.createElement('div');googleDialog=dialog;dialog.id='modal-google-identity';
@@ -78,6 +80,6 @@ async function initGoogleAvailability(){
   if(text)text.textContent=googleIdentityAvailable?'Tiếp tục bằng tài khoản Google':'Google chưa được cấu hình · Dùng tài khoản bên dưới';
   if(typeof currentUserAccount!=='undefined')renderGoogleAccountSettings();
 }
-window.addEventListener('DOMContentLoaded',initGoogleAvailability);
+window.addEventListener('DOMContentLoaded',()=>{googleConfigPromise=initGoogleAvailability();});
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&googleDialog)closeGoogleDialog();});
 
