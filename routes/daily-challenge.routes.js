@@ -17,7 +17,7 @@ function dailyOperation(errorCode, required, optional, operation) {
       }
       return res.apiSuccess(await operation(req.user.id, body));
     } catch (error) {
-      const message = error.severity ? 'Không thể xử lý thử thách hằng ngày.' : error.message;
+      const message = error.severity ? 'Không thể xử lý thử thách hằng ngày.' : error;
       return res.apiError(message, errorCode, error.status ?? 400);
     }
   };
@@ -29,7 +29,7 @@ router.get('/leaderboard', async (req, res) => {
   try {
     return res.apiSuccess(await daily.getLeaderboard(req.user.id, req.query.date ?? null));
   } catch (error) {
-    return res.apiError(error.severity ? 'Không thể tải bảng xếp hạng.' : error.message, 'DAILY_LEADERBOARD_FAILED', 400);
+    return res.apiError(error.severity ? 'Không thể tải bảng xếp hạng.' : error, 'DAILY_LEADERBOARD_FAILED', 400);
   }
 });
 

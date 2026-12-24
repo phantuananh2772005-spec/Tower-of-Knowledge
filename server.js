@@ -35,12 +35,22 @@ const io = new Server(server, {
   }
 });
 app.set('io', io);
+app.disable('x-powered-by');
+
+// Basic browser protections: no content-type guessing, no embedding in other sites, HTTPS only when live.
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  if (process.env.NODE_ENV === 'production') res.setHeader('Strict-Transport-Security', 'max-age=15552000');
+  next();
+});
 initArenaSocket(io);
 
 // Core Middlewares
 app.use(cors());
-app.use(express.json({ limit: '10mb' }));
-app.use(express.urlencoded({ extended: true, limit: '10mb' }));
+app.use(express.json({ limit: '2mb' }));
+app.use(express.urlencoded({ extended: true, limit: '2mb' }));
 app.use(responseFormatter);
 
 // Serve static assets & frontend applications
@@ -115,12 +125,15 @@ app.use((req, res) => {
 
 // Global Error Handler
 app.use((err, req, res, next) => {
-  console.error('[GLOBAL ERROR]', err);
-  res.status(err.status || 500).json({
+  if (res.headersSent) return next(err);
+  const status = err.status >= 400 && err.status < 500 ? err.status : 500;
+  if (status === 500) console.error('[GLOBAL ERROR]', err);
+  res.status(status).json({
     success: false,
     error: {
-      code: err.code || 'INTERNAL_SERVER_ERROR',
-      message: err.message || 'Đã xảy ra lỗi nội bộ trên máy chủ.'
+      code: status === 500 ? 'INTERNAL_SERVER_ERROR' : status === 413 ? 'PAYLOAD_TOO_LARGE' : 'BAD_REQUEST',
+      message: status === 500 ? 'Máy chủ đang gặp sự cố. Vui lòng thử lại sau.'
+        : status === 413 ? 'Dữ liệu gửi lên quá lớn.' : 'Yêu cầu không hợp lệ.'
     },
     timestamp: new Date().toISOString()
   });
@@ -131,6 +144,8 @@ async function start() {
   app.set('ruleConstants', await db.loadRuleConstants());
   server.listen(port, host, () => {
     console.log('Tower of Knowledge listening on port ' + port);
+    require('./services/arena.service').closeAbandonedMatches()
+      .catch(error => console.error('[ARENA] Could not close abandoned matches:', error.message));
   });
 }
 

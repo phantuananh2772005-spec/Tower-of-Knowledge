@@ -210,6 +210,7 @@
     .nd { cursor: pointer; transition: filter 0.15s ease; }
     .nd:hover { filter: brightness(1.15); }
   </style>
+  <script src="/js/connection-notice.js"></script>
   <script src="/js/level-rules.js"></script>
 <script src="/js/arena-rules.js"></script>
 <script src="/js/arena-bot.js"></script>
@@ -310,6 +311,7 @@
 <link rel="stylesheet" href="/css/boss-battle.css">
 <link rel="stylesheet" href="/css/weekly-rank.css">
 <link rel="stylesheet" href="/css/short-window.css">
+<link rel="stylesheet" href="/css/connection-notice.css">
 <script src="/js/ui-themes.js"></script>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen flex font-sans">
@@ -3326,7 +3328,13 @@
           const containerRect = scrollContainer.getBoundingClientRect();
           if (nodeRect.top >= containerRect.top + 24 && nodeRect.bottom <= containerRect.bottom - 72) return;
           const relativeTop = nodeRect.top - containerRect.top + scrollContainer.scrollTop;
-          const targetScroll = relativeTop - (scrollContainer.clientHeight / 2) + (nodeRect.height / 2);
+          let targetScroll = relativeTop - (scrollContainer.clientHeight / 2) + (nodeRect.height / 2);
+          // Chặng đầu chương: dừng ở đầu chương để thấy cả tên chương, không cắt ngang dòng tên.
+          const chapter = node.closest('.garden-chapter');
+          if (chapter && node === chapter.querySelector('.garden-stop')) {
+            const chapterTop = chapter.getBoundingClientRect().top - containerRect.top + scrollContainer.scrollTop;
+            targetScroll = Math.min(targetScroll, chapterTop - (parseFloat(getComputedStyle(chapter).scrollMarginTop) || 0));
+          }
           scrollContainer.scrollTo({
             top: Math.max(0, targetScroll),
             behavior: smooth ? 'smooth' : 'auto'
@@ -4020,6 +4028,8 @@
         const respCatalog = await fetch('/api/courses', { headers });
         const resCatalog = await respCatalog.json();
         const resMy = await myRequest;
+        // Không tải được môn đã đăng ký thì báo lỗi, đừng hiện như chưa học môn nào.
+        if (token && !resMy?.success) throw new Error('Không tải được môn đang học.');
         if(request !== catalogRequest || token !== localStorage.getItem('tok_token')) return;
         if (!respCatalog.ok || !resCatalog.success || !Array.isArray(resCatalog.data)) throw new Error('Không tải được kho môn.');
         allSystemCourses = resCatalog.data;
@@ -4507,8 +4517,7 @@
 
     const subjectId = document.getElementById('lobby-subject')?.value;
     if (!subjectId) {
-      cancelMatchmaking();
-      showToast('Chọn môn trước khi tìm trận.', 'info');
+      cancelMatchmaking('Chọn môn trước khi tìm trận.');
       return;
     }
     const token = localStorage.getItem('tok_token');
@@ -4521,15 +4530,15 @@
       if (pendingRankedMatchHandler) liveSocket.off('match_found', pendingRankedMatchHandler);
       liveSocket.off('queue_waiting');
 
-      const joinQueue = () => {
+      pendingQueueJoin = () => {
         liveSocket.emit('join_queue', { subject_id: subjectId, round_count: selectedRoundCount('lobby-rounds'), bot_variant: 'random' });
       };
 
       if (liveSocket.connected) {
-        joinQueue();
+        pendingQueueJoin();
       } else {
         liveSocket.connect();
-        liveSocket.once('connect', joinQueue);
+        liveSocket.once('connect', pendingQueueJoin);
       }
 
       pendingRankedMatchHandler = data => {
@@ -4559,23 +4568,29 @@
 
     matchmakingTimeout = setTimeout(() => {
       if (socketMatched) return;
-      cancelMatchmaking();
-      showToast('Chưa kết nối được trận đấu. Hãy thử tìm trận lại.', 'error');
+      cancelMatchmaking('Chưa kết nối được trận đấu. Hãy thử tìm trận lại.');
     }, 18000);
   }
 
-  function cancelMatchmaking() {
+  let pendingQueueJoin = null;
+
+  // reason: vì sao dừng, khi không phải người chơi tự bấm hủy.
+  function cancelMatchmaking(reason) {
     if (matchmakingInterval) clearInterval(matchmakingInterval);
     if (matchmakingTimeout) clearTimeout(matchmakingTimeout);
-    if (typeof liveSocket !== 'undefined' && liveSocket && liveSocket.connected) {
+    if (typeof liveSocket !== 'undefined' && liveSocket) {
+      // Hủy lúc đang mất kết nối thì bỏ luôn lượt chờ, kẻo có mạng lại bị kéo vào trận.
+      if (pendingQueueJoin) liveSocket.off('connect', pendingQueueJoin);
+      pendingQueueJoin = null;
       if (pendingRankedMatchHandler) liveSocket.off('match_found', pendingRankedMatchHandler);
       pendingRankedMatchHandler = null;
-      liveSocket.emit('leave_queue');
+      if (liveSocket.connected) liveSocket.emit('leave_queue');
     }
     const mmModal = document.getElementById('modal-matchmaking');
     if (mmModal) mmModal.classList.add('hidden');
     document.body.style.overflow = '';
-    showToast('Đã hủy tìm kiếm trận đấu.');
+    if (typeof reason === 'string') showToast(reason, 'warning');
+    else showToast('Đã hủy tìm kiếm trận đấu.', 'info');
   }
 
   function arenaOpponent(player) {
@@ -5882,6 +5897,8 @@
       }
       let bg = 'bg-emerald-600 text-white shadow-emerald-950/40';
       let icon = '✓';
+      // Câu đã tự mở đầu bằng biểu tượng (🔄, 🎁, ⚠️…) thì dùng luôn biểu tượng đó, không hiện hai cái cạnh nhau.
+      const [, ownIcon, text] = /^([\p{Extended_Pictographic}✓\uFE0F\u200D]+)\s+(.*)$/su.exec(String(message)) || [null, '', String(message)];
       if (type === 'error') {
         bg = 'bg-rose-600 text-white shadow-rose-950/40';
         icon = '⚠️';
@@ -5893,9 +5910,10 @@
         icon = '⚠️';
       }
       toast.innerHTML = `<div class="flex items-center gap-2.5 px-4 py-2.5 rounded-2xl shadow-xl font-medium text-xs ${bg}">
-        <span class="font-bold text-sm">${icon}</span>
-        <span>${escapeHtml(message)}</span>
+        <span class="font-bold text-sm" aria-hidden="true">${ownIcon || icon}</span>
+        <span>${escapeHtml(text)}</span>
       </div>`;
+      toast.setAttribute('role', type === 'error' ? 'alert' : 'status');
       void toast.offsetWidth;
       toast.classList.remove('translate-y-4', 'opacity-0');
       toast.classList.add('translate-y-0', 'opacity-100');
@@ -5903,7 +5921,7 @@
       showToast.hideTimer = setTimeout(() => {
         toast.classList.remove('translate-y-0', 'opacity-100');
         toast.classList.add('translate-y-4', 'opacity-0');
-      }, 1800);
+      }, Math.min(6000, Math.max(2200, text.length * 60)));   // câu dài hiện lâu hơn để kịp đọc
     }
 
     // ================= CÀI ĐẶT: 2 MỤC NGOÀI (AUTH & ÂM THANH HIỆU ỨNG CHI TIẾT) =================
@@ -9030,6 +9048,16 @@
       } catch (err) {}
     }
 
+    // Đổi mật khẩu ở máy khác, bị khóa tài khoản hoặc quá 7 ngày: đưa về màn hình đăng nhập thay vì báo lỗi ở từng nút.
+    addEventListener('tok:session-expired', event => {
+      if (localStorage.getItem('tok_token') !== event.detail.token) return;
+      localStorage.removeItem('tok_token');
+      if (currentAppView !== 'hub') navTo('hub');
+      clearUserDataAndUI();
+      openAuthModal('login');
+      showToast('Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại.', 'warning');
+    });
+
     async function initLiveBackend() {
       updateTopbarUI(currentAppView);
       // 1. Check user authentication
@@ -9064,7 +9092,8 @@
           }
         } catch (e) {
           clearUserDataAndUI();
-          openAuthModal('login');
+          if (e.isNetworkError) window.ConnectionNotice.waitForServer();   // mất mạng không phải là hết phiên
+          else openAuthModal('login');
         }
       } else {
         // No session -> open the auth modal in the mode the landing page asked for (?auth=register|login)
@@ -9091,6 +9120,9 @@
           });
           liveSocket.on('error_msg', (msg) => {
             console.warn('Socket error message:', msg);
+            const searching = !document.getElementById('modal-matchmaking')?.classList.contains('hidden');
+            if (searching) cancelMatchmaking(msg);
+            else showToast(msg, 'warning');
           });
           liveSocket.on('leaderboard_updated', () => {
             console.log('⚡ Nhận sự kiện bảng xếp hạng cập nhật thời gian thực');

@@ -16,7 +16,7 @@ function extremeOperation(errorCode, required, optional, operation) {
       }
       return res.apiSuccess(await operation(req.user?.id ?? null, body));
     } catch (error) {
-      const message = error.severity ? 'Không thể xử lý dữ liệu phiên Cực Hạn.' : error.message;
+      const message = error.severity ? 'Không thể xử lý dữ liệu phiên Cực Hạn.' : error;
       return res.apiError(message, errorCode, error.status ?? 400);
     }
   };

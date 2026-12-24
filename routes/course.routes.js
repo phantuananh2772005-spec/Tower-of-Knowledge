@@ -12,7 +12,7 @@ function apiOperation(operation, errorCode, errorStatus) {
     try {
       res.apiSuccess(await operation(req));
     } catch (error) {
-      res.apiError(error.message, errorCode, errorStatus);
+      res.apiError(error, errorCode, errorStatus);
     }
   };
 }

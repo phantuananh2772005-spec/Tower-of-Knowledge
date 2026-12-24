@@ -10,6 +10,8 @@
     // Sáng là mặc định; chỉ tối khi quản trị viên đã tự bật chế độ tối trước đó.
     if (localStorage.getItem('tok_admin_theme') === 'dark') document.documentElement.classList.add('dark');
   </script>
+  <link rel="stylesheet" href="/css/connection-notice.css">
+  <script src="/js/connection-notice.js"></script>
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
     :root {
@@ -1490,6 +1492,12 @@
       return json.data;
     }
 
+    addEventListener('tok:session-expired', event => {
+      if (event.detail.token !== adminToken) return;
+      handleAdminLogout();
+      showToast('Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại.', true);
+    });
+
     async function checkAdminAuth() {
       if (!adminToken) {
         document.getElementById('modal-admin-login').classList.remove('hidden');
@@ -1507,6 +1515,7 @@
         document.getElementById('admin-user-name').innerText = currentAdminUser.display_name;
         loadAnalytics();
       } catch (err) {
+        if (err.isNetworkError) return window.ConnectionNotice.waitForServer();   // mất mạng không phải là hết phiên
         localStorage.removeItem('tok_admin_token');
         adminToken = '';
         document.getElementById('modal-admin-login').classList.remove('hidden');

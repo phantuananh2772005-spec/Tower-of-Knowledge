@@ -5,6 +5,8 @@
  * Error:   { success: false, error: { code: ..., message: ... }, timestamp: ... }
  */
 
+const { publicMessage } = require('../core/public-message');
+
 function responseFormatter(req, res, next) {
   res.apiSuccess = function (data, statusCode = 200) {
     return res.status(statusCode).json({
@@ -19,7 +21,7 @@ function responseFormatter(req, res, next) {
       success: false,
       error: {
         code,
-        message: typeof message === 'string' ? message : (message.message || 'Lỗi hệ thống')
+        message: typeof message === 'string' ? message : publicMessage(message)
       },
       timestamp: new Date().toISOString()
     });

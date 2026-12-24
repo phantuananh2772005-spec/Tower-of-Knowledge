@@ -120,7 +120,7 @@ async function strikeBoss(tx, userId, questionId, power = {}) {
     const dealt = await totalDamage(tx, boss.id);
     let defeated = false;
     if (dealt.damage >= boss.max_hp) {
-      const locked = await tx.queryOne('SELECT defeated_at FROM world_bosses WHERE id = $1 FOR UPDATE', [boss.id]);
+      const locked = await tx.queryOne('SELECT defeated_at FROM world_bosses WHERE id = $1 FOR NO KEY UPDATE', [boss.id]);
       if (!locked.defeated_at) {
         await tx.execute('UPDATE world_bosses SET defeated_at = clock_timestamp() WHERE id = $1', [boss.id]);
         defeated = true;
@@ -141,6 +141,8 @@ async function strikeBoss(tx, userId, questionId, power = {}) {
   }
 }
 
+// NO KEY UPDATE on the boss row: a plain FOR UPDATE would clash with the foreign-key lock every new hit takes
+// on that row, and two learners finishing the boss together could deadlock.
 // Pay everyone who hit a fallen boss. Safe to call any time and from several requests at once.
 async function settleRewards() {
   const pending = await db.query(
@@ -149,7 +151,7 @@ async function settleRewards() {
   );
   for (const { id } of pending) {
     await db.transaction(async tx => {
-      await tx.queryOne('SELECT id FROM world_bosses WHERE id = $1 FOR UPDATE', [id]);
+      await tx.queryOne('SELECT id FROM world_bosses WHERE id = $1 FOR NO KEY UPDATE', [id]);
       const ranks = await tx.query(
         'SELECT user_id, damage, rank() OVER (ORDER BY damage DESC)::int AS rank FROM world_boss_hits WHERE boss_id = $1 AND damage > 0',
         [id]

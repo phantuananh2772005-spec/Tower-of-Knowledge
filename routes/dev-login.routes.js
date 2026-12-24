@@ -19,11 +19,11 @@ module.exports = file => {
     ? next() : res.apiError('Chỉ dùng trên máy local.', 'DEV_ONLY', 403));
   router.get('/quick-login', (req, res) => {
     try { return res.apiSuccess({ username: readAccount(file).username }); }
-    catch (error) { return res.apiError(error.message, 'DEV_ACCOUNT_MISSING', 404); }
+    catch (error) { return res.apiError(error, 'DEV_ACCOUNT_MISSING', 404); }
   });
   router.post('/quick-login', async (req, res) => {
     try { return res.apiSuccess(await auth.login(readAccount(file))); }
-    catch (error) { return res.apiError(error.message, 'DEV_LOGIN_FAILED', 400); }
+    catch (error) { return res.apiError(error, 'DEV_LOGIN_FAILED', 400); }
   });
   return router;
 };

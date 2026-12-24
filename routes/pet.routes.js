@@ -8,7 +8,7 @@ router.post('/pets/care', authenticate, async (req, res) => {
     const result = await petService.carePet(req.user.id, req.body?.action);
     return res.apiSuccess(result);
   } catch (err) {
-    return res.apiError(err.message, 'CARE_PET_FAILED', 400);
+    return res.apiError(err, 'CARE_PET_FAILED', 400);
   }
 });
 
@@ -16,7 +16,7 @@ router.get('/pets/energy', authenticate, async (req, res) => {
   try {
     return res.apiSuccess(await petService.getPetEnergy(req.user.id));
   } catch (err) {
-    return res.apiError(err.message, 'PET_ENERGY_FAILED', 500);
+    return res.apiError(err, 'PET_ENERGY_FAILED', 500);
   }
 });
 
@@ -26,7 +26,7 @@ router.get('/pets', optionalAuthenticate, async (req, res) => {
     const pets = await petService.listPets(userId);
     return res.apiSuccess(pets);
   } catch (err) {
-    return res.apiError(err.message, 'FETCH_PETS_FAILED', 500);
+    return res.apiError(err, 'FETCH_PETS_FAILED', 500);
   }
 });
 
@@ -35,7 +35,7 @@ router.post('/pets/:id/buy', authenticate, async (req, res) => {
     const result = await petService.buyPet(req.params.id, req.user.id);
     return res.apiSuccess(result);
   } catch (err) {
-    return res.apiError(err.message, 'BUY_PET_FAILED', 400);
+    return res.apiError(err, 'BUY_PET_FAILED', 400);
   }
 });
 
@@ -44,7 +44,7 @@ router.post('/pets/:id/equip', authenticate, async (req, res) => {
     const result = await petService.equipPet(req.params.id, req.user.id);
     return res.apiSuccess(result);
   } catch (err) {
-    return res.apiError(err.message, 'EQUIP_PET_FAILED', 400);
+    return res.apiError(err, 'EQUIP_PET_FAILED', 400);
   }
 });
 

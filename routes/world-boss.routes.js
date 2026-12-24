@@ -8,7 +8,7 @@ router.get('/', authenticate, async (req, res) => {
   try {
     return res.apiSuccess(await boss.getBossState(req.user.id));
   } catch (error) {
-    return res.apiError(error.severity ? 'Không thể tải thông tin Boss.' : error.message, 'WORLD_BOSS_FAILED', 400);
+    return res.apiError(error.severity ? 'Không thể tải thông tin Boss.' : error, 'WORLD_BOSS_FAILED', 400);
   }
 });
 

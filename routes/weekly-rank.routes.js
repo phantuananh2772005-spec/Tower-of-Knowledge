@@ -10,7 +10,7 @@ function operation(work, status) {
     try {
       return res.apiSuccess(await work(req));
     } catch (error) {
-      return res.apiError(error.severity ? 'Không thể tải hạng tuần.' : error.message, 'WEEKLY_RANK_FAILED', status);
+      return res.apiError(error.severity ? 'Không thể tải hạng tuần.' : error, 'WEEKLY_RANK_FAILED', status);
     }
   };
 }

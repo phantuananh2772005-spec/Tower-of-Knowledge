@@ -1,4 +1,5 @@
 const { authAttemptLimit } = require('../middlewares/auth-attempt-limit');
+const { clientIp } = require('../middlewares/client-ip');
 const express = require('express');
 const router = express.Router();
 const authService = require('../services/auth.service');
@@ -17,7 +18,7 @@ router.get('/config',(req,res)=>res.apiSuccess({googleClientId:googleIdentity.cl
 // Bound memory and per-source bursts. Per-account cooldown/attempts also persist in PostgreSQL.
 const recoveryRequests = new Map();
 function recoveryLimit(req,res,next) {
-  const now=Date.now(), key=req.ip;
+  const now=Date.now(), key=clientIp(req);
   for(const [ip,item] of recoveryRequests) if(item.until<=now) recoveryRequests.delete(ip);
   const item=recoveryRequests.get(key)||{count:0,until:now+600000};
   if(item.count>=20 || (!recoveryRequests.has(key)&&recoveryRequests.size>=10000)) {
@@ -30,7 +31,7 @@ for(const action of ['lookup','request','reset']) router.post('/password-recover
   res.setHeader('Cache-Control','no-store');
   try {assertSameOrigin(req);return res.apiSuccess(await require('../services/password-recovery.service')[action](req.body));}
   catch(error){
-    const message=error.message.startsWith('MAIL_')?'Chưa gửi được email. Vui lòng thử lại sau hoặc đăng nhập bằng Google.':error.message;
+    const message=error.message.startsWith('MAIL_')?'Chưa gửi được email. Vui lòng thử lại sau hoặc đăng nhập bằng Google.':error;
     return res.apiError(message,'RECOVERY_FAILED',400);
   }
 });
@@ -40,24 +41,24 @@ router.get('/google/challenge',optionalAuthenticate,(req,res)=>{
     const challenge=googleIdentity.challenge(mode,mode === 'link' ? (req.user?.id ?? null) : null);
     res.setHeader('Cache-Control','no-store');res.cookie(challengeCookie,challenge.cookie,cookieOptions);
     return res.apiSuccess({clientId:challenge.clientId,nonce:challenge.nonce,csrf:challenge.csrf});
-  }catch(error){return res.apiError(error.message,'GOOGLE_UNAVAILABLE',400);}
+  }catch(error){return res.apiError(error,'GOOGLE_UNAVAILABLE',400);}
 });
 router.post('/google',async(req,res)=>{
   try{assertSameOrigin(req);const result=await googleIdentity.signIn(req.body,readChallenge(req));res.clearCookie(challengeCookie,{...cookieOptions,maxAge:0});return res.apiSuccess(result);}
-  catch(error){return res.apiError(error.message,'GOOGLE_LOGIN_FAILED',401);}
+  catch(error){return res.apiError(error,'GOOGLE_LOGIN_FAILED',401);}
 });
 router.post('/google/recover',recoveryLimit,async(req,res)=>{
   res.setHeader('Cache-Control','no-store');
   try{assertSameOrigin(req);const result=await googleIdentity.recover(req.body,readChallenge(req));res.clearCookie(challengeCookie,{...cookieOptions,maxAge:0});return res.apiSuccess(result);}
-  catch(error){return res.apiError(error.message,'GOOGLE_RECOVERY_FAILED',400);}
+  catch(error){return res.apiError(error,'GOOGLE_RECOVERY_FAILED',400);}
 });
 router.post('/google/link',authenticate,async(req,res)=>{
   try{assertSameOrigin(req);const result=await googleIdentity.link(req.user.id,req.body,readChallenge(req));res.clearCookie(challengeCookie,{...cookieOptions,maxAge:0});return res.apiSuccess(result);}
-  catch(error){return res.apiError(error.message,'GOOGLE_LINK_FAILED',400);}
+  catch(error){return res.apiError(error,'GOOGLE_LINK_FAILED',400);}
 });
 router.delete('/google/link',authenticate,async(req,res)=>{
   try{return res.apiSuccess(await googleIdentity.unlink(req.user.id));}
-  catch(error){return res.apiError(error.message,'GOOGLE_UNLINK_FAILED',400);}
+  catch(error){return res.apiError(error,'GOOGLE_UNLINK_FAILED',400);}
 });
 
 router.post('/register', authAttemptLimit, async (req, res) => {
@@ -66,7 +67,7 @@ router.post('/register', authAttemptLimit, async (req, res) => {
     const result = await authService.register({ username, email, password, display_name, theme });
     return res.apiSuccess(result, 201);
   } catch (err) {
-    return res.apiError(err.message, 'REGISTRATION_FAILED', 400);
+    return res.apiError(err, 'REGISTRATION_FAILED', 400);
   }
 });
 
@@ -76,7 +77,7 @@ router.post('/login', authAttemptLimit, async (req, res) => {
     const result = await authService.login({ username, password });
     return res.apiSuccess(result);
   } catch (err) {
-    return res.apiError(err.message, 'LOGIN_FAILED', 401);
+    return res.apiError(err, 'LOGIN_FAILED', 401);
   }
 });
 
@@ -85,7 +86,7 @@ router.get('/me', authenticate, async (req, res) => {
     const user = await authService.getCurrentUser(req.user.id);
     return res.apiSuccess(user);
   } catch (err) {
-    return res.apiError(err.message, 'USER_NOT_FOUND', 404);
+    return res.apiError(err, 'USER_NOT_FOUND', 404);
   }
 });
 
@@ -97,7 +98,7 @@ router.put('/settings', authenticate, async (req, res) => {
     });
     return res.apiSuccess(updated);
   } catch (err) {
-    return res.apiError(err.message, 'UPDATE_FAILED', 400);
+    return res.apiError(err, 'UPDATE_FAILED', 400);
   }
 });
 
@@ -106,13 +107,13 @@ router.put('/account', authenticate, async(req,res)=>{
     const { display_name, username } = req.body || {};
     return res.apiSuccess(await authService.updateAccount(req.user.id, { display_name, username }));
   }
-  catch(err) { return res.apiError(err.message,'UPDATE_ACCOUNT_FAILED',400); }
+  catch(err) { return res.apiError(err,'UPDATE_ACCOUNT_FAILED',400); }
 });
 router.put('/password', authenticate, async(req,res)=>{
   try {
     const { current_password, new_password } = req.body || {};
     return res.apiSuccess(await authService.changePassword(req.user.id, { current_password, new_password }, req.user.iat, req.user.auth_method));
   }
-  catch(err) { return res.apiError(err.message,'CHANGE_PASSWORD_FAILED',400); }
+  catch(err) { return res.apiError(err,'CHANGE_PASSWORD_FAILED',400); }
 });
 module.exports = router;

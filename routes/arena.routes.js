@@ -107,7 +107,7 @@ router.get('/bots', async (req, res) => {
   try {
     return res.apiSuccess(await listPracticeBots());
   } catch (error) {
-    return res.apiError(error.message, 'FETCH_BOTS_FAILED', 500);
+    return res.apiError(error, 'FETCH_BOTS_FAILED', 500);
   }
 });
 
@@ -125,7 +125,7 @@ router.post('/create-match', authenticate, async (req, res) => {
       { botVariant: body.bot_variant ?? null });
     return res.apiSuccess(match, 201);
   } catch (error) {
-    return res.apiError(error.message, 'CREATE_MATCH_FAILED', 400);
+    return res.apiError(error, 'CREATE_MATCH_FAILED', 400);
   }
 });
 
@@ -133,7 +133,7 @@ router.get('/season', async (req, res) => {
   try {
     return res.apiSuccess(await getArenaSeason());
   } catch (error) {
-    return res.apiError(error.message, 'FETCH_SEASON_FAILED', 500);
+    return res.apiError(error, 'FETCH_SEASON_FAILED', 500);
   }
 });
 
@@ -203,7 +203,7 @@ router.get('/leaderboard', async (req, res) => {
   try {
     return res.apiSuccess(await readLeaderboard(await getArenaSeason()));
   } catch (error) {
-    return res.apiError(error.message, 'FETCH_LEADERBOARD_FAILED', 500);
+    return res.apiError(error, 'FETCH_LEADERBOARD_FAILED', 500);
   }
 });
 
@@ -215,7 +215,7 @@ router.get('/:matchId', authenticate, async (req, res) => {
     }
     return res.apiSuccess(match);
   } catch (error) {
-    return res.apiError(error.message, 'FETCH_MATCH_FAILED', 404);
+    return res.apiError(error, 'FETCH_MATCH_FAILED', 404);
   }
 });
 
@@ -232,7 +232,7 @@ router.post('/:matchId/pair', authenticate, async (req, res) => {
       { left: body.left, right: body.right }
     ));
   } catch (error) {
-    return res.apiError(error.message, 'CHECK_PAIR_FAILED', 400);
+    return res.apiError(error, 'CHECK_PAIR_FAILED', 400);
   }
 });
 
@@ -255,7 +255,7 @@ router.post('/:matchId/turn', authenticate, async (req, res) => {
       feedback: result.feedback ?? null
     });
   } catch (error) {
-    return res.apiError(error.message, 'SUBMIT_TURN_FAILED', 400);
+    return res.apiError(error, 'SUBMIT_TURN_FAILED', 400);
   }
 });
 
@@ -273,7 +273,7 @@ router.post('/:matchId/practice-result', authenticate, async (req, res) => {
     const match = await arena.settleLocalPractice(req.params.matchId, req.user.id, body);
     return res.apiSuccess(match);
   } catch (error) {
-    return res.apiError(error.message, 'PRACTICE_RESULT_FAILED', 400);
+    return res.apiError(error, 'PRACTICE_RESULT_FAILED', 400);
   }
 });
 
@@ -284,7 +284,7 @@ router.post('/:matchId/surrender', authenticate, async (req, res) => {
     broadcastMatchEnded(req.app.get('io'), match);
     return res.apiSuccess(match);
   } catch (error) {
-    return res.apiError(error.message, 'SURRENDER_FAILED', 400);
+    return res.apiError(error, 'SURRENDER_FAILED', 400);
   }
 });
 
@@ -302,7 +302,7 @@ router.post('/:matchId/conclude', authenticate, async (req, res) => {
     if (match.status === 'FINISHED') broadcastMatchEnded(io, match);
     return res.apiSuccess({ ...match, expired_turns: expiredTurns });
   } catch (error) {
-    return res.apiError(error.message, 'CONCLUDE_MATCH_FAILED', 400);
+    return res.apiError(error, 'CONCLUDE_MATCH_FAILED', 400);
   }
 });
 

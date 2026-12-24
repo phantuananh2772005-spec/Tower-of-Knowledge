@@ -16,7 +16,7 @@ function memoryOperation(errorCode, required, optional, operation) {
       }
       return res.apiSuccess(await operation(req.user.id, body));
     } catch (error) {
-      const message = error.severity ? 'Không thể xử lý ván Lật Thẻ.' : error.message;
+      const message = error.severity ? 'Không thể xử lý ván Lật Thẻ.' : error;
       return res.apiError(message, errorCode, error.status ?? 400);
     }
   };

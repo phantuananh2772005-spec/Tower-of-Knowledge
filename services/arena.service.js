@@ -727,7 +727,17 @@ function concludeIfResolved(matchId, userId) {
   });
 }
 
+// Matches left open when a tab was closed for good or the server restarted. Nobody can return to them after
+// this long, so they are closed without a winner or rewards. Runs once at start-up.
+function closeAbandonedMatches() {
+  return db.execute(
+    "UPDATE matches SET status = 'CANCELLED', finish_reason = 'CANCELLED', finished_at = clock_timestamp()"
+      + " WHERE status = 'ACTIVE' AND started_at < clock_timestamp() - interval '6 hours'"
+  );
+}
+
 module.exports = {
+  closeAbandonedMatches,
   ...createArenaService(),
   RANKED_ROUND_COUNTS,
   normalizeRoundCount,

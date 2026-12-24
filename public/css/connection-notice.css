@@ -1,0 +1,20 @@
+.connection-bar {
+  position: fixed; z-index: 10001; top: 10px; left: 50%; transform: translateX(-50%);
+  max-width: calc(100vw - 24px); padding: 8px 16px; border-radius: 12px;
+  background: #92400e; color: #fff; font-size: 13px; font-weight: 600; text-align: center;
+  box-shadow: 0 8px 24px rgb(0 0 0 / .25);
+}
+.connection-cover {
+  position: fixed; inset: 0; z-index: 10002; display: grid; place-items: center; padding: 16px;
+  background: rgb(15 23 42 / .6);
+}
+.connection-cover > div {
+  width: min(380px, 100%); padding: 24px; border-radius: 20px; text-align: center;
+  background: var(--card, #fff); color: var(--foreground, #0f172a); border: 1px solid var(--border, #cbd5e1);
+}
+.connection-cover h2 { margin: 0 0 8px; font-size: 18px; font-weight: 800; }
+.connection-cover p { margin: 0 0 16px; font-size: 14px; line-height: 1.5; }
+.connection-cover button {
+  padding: 10px 20px; border: 0; border-radius: 12px; background: #1d6fb8; color: #fff;
+  font-size: 14px; font-weight: 700; cursor: pointer;
+}

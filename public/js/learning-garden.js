@@ -126,7 +126,7 @@ function renderLearningGarden(courseData) {
     const info = chapterInfo[index];
     const unlocked = info.unlocked;
     const section=document.createElement('section');section.className='garden-chapter';section.dataset.chapter=ch.id;section.dataset.season=['spring','summer','autumn','winter'][index%4];section.id='garden-chapter-'+ch.id;
-    const offsets=[50,66,56,34,44,63,50],height=Math.max(220,items.length*170+150), points=items.map((e,i)=>({x:offsets[i%offsets.length]*6,y:136+i*170}));
+    const offsets=[50,66,56,34,44,63,50],height=Math.max(220,items.length*170+168), points=items.map((e,i)=>({x:offsets[i%offsets.length]*6,y:154+i*170}));
     let d='';points.forEach((p,i)=>{if(!i){d=`M ${p.x} ${p.y}`;return;}const last=points[i-1],mid=(last.y+p.y)/2;d+=` C ${last.x} ${mid}, ${p.x} ${mid}, ${p.x} ${p.y}`;});
     section.innerHTML=`<header class="garden-chapter-heading"><span class="garden-chapter-number">${String(ch.sort_order||index+1).padStart(2,'0')}</span><div><h3>${esc(ch.title||'Chương '+(index+1))}</h3><p>${unlocked?'Khám phá từng mốc trên đường đi':'Hoàn thành chương trước để mở khóa'}</p></div><span class="garden-chapter-state">${unlocked?'🌿':'🔒'}</span><span class="garden-chapter-steps">${info.done}/${info.total} chặng</span><span class="garden-chapter-score" aria-label="Sao của chương">★ ${info.stars}/${info.total*3}</span></header><div class="garden-landscape"><div class="garden-lane" style="height:${height}px"><svg class="garden-trail" aria-hidden="true" viewBox="0 0 600 ${height}" preserveAspectRatio="none"><path class="garden-trail-shadow" d="${d}"/><path class="garden-trail-line" d="${d}"/></svg></div></div>`;
     const lane=section.querySelector('.garden-lane');
@@ -137,7 +137,7 @@ function renderLearningGarden(courseData) {
       const locked = !entry.available || (!theory && !isDone && step !== m.current_step);
       const isActive = m === active.m && (m.kind === 'THEORY' ? theory : step === (done(m) ? m.step_count : m.current_step));
       const isBoss = m.kind === 'BOSS' && step === m.step_count;
-      const wrapper=document.createElement('div');wrapper.className='garden-stop '+(isDone?'is-done':locked?'is-locked':'is-open');wrapper.style.left=offsets[i%offsets.length]+'%';wrapper.style.top=(100+i*170)+'px';
+      const wrapper=document.createElement('div');wrapper.className='garden-stop '+(isDone?'is-done':locked?'is-locked':'is-open');wrapper.style.left=offsets[i%offsets.length]+'%';wrapper.style.top=(118+i*170)+'px';
       if(isActive)wrapper.id='active-learning-node';
       const stars = m.record?.steps?.[step]?.stars ?? 0;
       const buttonId = 'garden-stop-' + m.id + '-' + (step ?? 'theory');

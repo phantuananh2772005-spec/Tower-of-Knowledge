@@ -1,3 +1,5 @@
+const { clientIp } = require('./client-ip');
+
 const buckets = new Map();
 const WINDOW_MS = 10 * 60 * 1000;
 const MAX_KEYS = 10000;
@@ -13,7 +15,8 @@ function authAttemptLimit(req, res, next) {
   const identity = typeof req.body?.username === 'string'
     ? req.body.username.trim().toLowerCase().slice(0, 254) : '';
   const registration = req.path === '/register';
-  const limits = [[(registration ? 'register:' : 'login:') + req.ip, registration ? 8 : 40]];
+  // A whole class often shares one school network address, so the per-address limits leave room for that.
+  const limits = [[(registration ? 'register:' : 'login:') + clientIp(req), registration ? 60 : 120]];
   if (!registration && identity) limits.push(['account:' + identity, 10]);
 
   for (const [key, limit] of limits) {

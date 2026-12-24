@@ -15,7 +15,7 @@ function adminOperation(operation, errorCode, { successStatus = 200, failureStat
         console.error('[ADMIN] ' + errorCode, error);
         return res.apiError('Không thể xử lý yêu cầu quản trị.', errorCode, status);
       }
-      const message = error.severity ? 'Dữ liệu không đáp ứng ràng buộc.' : error.message;
+      const message = error.severity ? 'Dữ liệu không đáp ứng ràng buộc.' : error;
       return res.apiError(message, errorCode, status);
     }
   };

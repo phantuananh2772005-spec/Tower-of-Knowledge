@@ -4,6 +4,7 @@ const { verifySessionToken } = require('../middlewares/auth.middleware');
 const { assertCurrentSession } = require('../services/session-validity.service');
 const arenaService = require('../services/arena.service');
 const registerReactions = require('./match-reactions');
+const { publicMessage } = require('../core/public-message');
 const ArenaBot = require('../public/js/arena-bot');
 
 const arenaStates = new WeakMap();
@@ -204,7 +205,7 @@ function startBotJob(io, state, match) {
       } catch (error) {
         if (!isCurrent()) return;
         stopBotJob(state, match.id);
-        io.to(matchRoom(match.id)).emit('error_msg', 'Bot chưa thể xử lý lượt này: ' + error.message);
+        io.to(matchRoom(match.id)).emit('error_msg', 'Bot chưa thể xử lý lượt này: ' + publicMessage(error));
       }
     }, delay);
     job.timer.unref?.();
@@ -372,8 +373,9 @@ function initArenaSocket(io) {
           const data = await action(payload);
           if (typeof acknowledge === 'function') acknowledge({ ok: true, data });
         } catch (error) {
-          socket.emit(errorEvent, error.message);
-          if (typeof acknowledge === 'function') acknowledge({ ok: false, reason: 'arena_failed', message: error.message });
+          const message = publicMessage(error);
+          socket.emit(errorEvent, message);
+          if (typeof acknowledge === 'function') acknowledge({ ok: false, reason: 'arena_failed', message });
         }
       });
     }
@@ -396,7 +398,7 @@ function initArenaSocket(io) {
         try {
           await pairMatch(io, state, player, opponent, subjectId, 'RANKED', false, roundCount);
         } catch (error) {
-          opponent.socket.emit('error_msg', error.message);
+          opponent.socket.emit('error_msg', publicMessage(error));
           throw error;
         }
         return;
@@ -413,7 +415,7 @@ function initArenaSocket(io) {
         } catch (error) {
           if (state.queue.get(userId) === entry) removeQueuedPlayer(state, userId, socket.id);
           if (!state.queue.has(userId) && socket.connected && !busyInMatch(io, state, userId)) {
-            socket.emit('error_msg', error.message);
+            socket.emit('error_msg', publicMessage(error));
           }
         }
       }, queueTimeout);
@@ -480,6 +482,13 @@ function initArenaSocket(io) {
       const existing = state.rooms.get(code);
       if (existing && existing.host.userId !== userId) throw new Error('Mã phòng này đang được sử dụng.');
       if (existing?.starting) throw new Error('Phòng đang bắt đầu trận đấu.');
+      // One open room per host: a new code closes the old room, so a guest is not left waiting in it.
+      for (const old of [...state.rooms.values()]) {
+        if (old.roomCode !== code && old.host.userId === userId && !old.starting) {
+          await socket.leave(casualRoom(old.roomCode));
+          removeCasualRoom(io, state, old, 'Chủ phòng đã đổi mã phòng. Hãy nhập mã mới.');
+        }
+      }
 
       const room = {
         roomCode: code,
