@@ -286,7 +286,8 @@ async function loadRealItems(){
 async function purchaseAccessory(id){
   const item=accessoryCatalog.find(row=>row.id===id),token=localStorage.getItem('tok_token');
   if(!item||item.owned||item.status!=='ACTIVE'||!token||accessoryRequestPending)return;
-  if(!confirm(`Mua ${item.name} với ${item.price_coins} Xu?`))return;
+  const agreed=await askConfirm({icon:'🎁',title:`Mua ${item.name}?`,price:Number(item.price_coins),ok:'Mua'});
+  if(!agreed||item.owned||accessoryRequestPending||token!==localStorage.getItem('tok_token'))return;
   accessoryRequestPending=true;renderAccessories();
   try{
     const response=await fetch('/api/items/'+encodeURIComponent(id)+'/buy',{method:'POST',headers:{Authorization:'Bearer '+token}}),result=await response.json();

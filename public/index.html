@@ -213,6 +213,7 @@
   <script src="/js/connection-notice.js"></script>
   <script src="/js/rich-content.js"></script>
   <script src="/js/subject-picker.js"></script>
+  <script src="/js/confirm-dialog.js"></script>
   <script src="/js/level-rules.js"></script>
 <script src="/js/arena-rules.js"></script>
 <script src="/js/arena-bot.js"></script>
@@ -3554,7 +3555,10 @@
     async function careForPet(action) {
       const token=localStorage.getItem('tok_token');
       if (!token || petMutationPending) return;
-      if (action==='feed' && !confirm('Cho Pet ăn với 10 Xu để hồi +' + (petEnergy?.feed_gain ?? 40) + ' năng lượng?')) return;
+      if (action==='feed') {
+        const agreed = await askConfirm({ icon:'🍖', title:'Cho Pet ăn?', text:'Pet hồi +' + (petEnergy?.feed_gain ?? 40) + ' năng lượng.', price:10, ok:'Cho ăn' });
+        if (!agreed || petMutationPending || token!==localStorage.getItem('tok_token')) return;
+      }
       petMutationPending=true;
       try {
         const response=await fetch('/api/pets/care',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({action})});
@@ -9038,7 +9042,8 @@
       const token = localStorage.getItem('tok_token');
       if (!pet || !token || petMutationPending) return;
       if (ownedPets[petId]) return;
-      if (!confirm('Mở khóa ' + pet.name + ' với ' + pet.price + ' Xu?')) return;
+      const agreed = await askConfirm({ icon:'🐾', title:'Mở khóa ' + pet.name + '?', price:Number(pet.price), ok:'Mở khóa' });
+      if (!agreed || petMutationPending || ownedPets[petId] || token !== localStorage.getItem('tok_token')) return;
       petMutationPending = true;
       openShopPet(petId);
       try {

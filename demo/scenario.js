@@ -98,7 +98,8 @@ async function play({ page, frame, app, admin, cast, speed }) {
   await shot('07-shop');
   await player.click(`#shop-pets-grid [data-pet-id="${stag}"] button`, 1600);
   await shot('08-astra');
-  await player.click('#shop-pet-action', 1500);
+  await player.click('#shop-pet-action', 900);
+  await player.click('.ask-box [data-yes]', 1500); // the page asks before spending coins
   await player.click('#shop-pet-action', 1200);
   await player.click(`#owned-pets-list [data-pet-id="${stag}"]`, 2200);
   await shot('09-trang-linh-thu');

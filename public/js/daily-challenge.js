@@ -147,9 +147,13 @@
       answer: nativeAnswer => submit(q, nativeAnswer, area)
     };
     renderQuestionBoard(q, area, ctx);
-    body().querySelector('[data-daily-quit]').onclick = () => {
+    body().querySelector('[data-daily-quit]').onclick = async () => {
       const left = run.question_count - state.answers.size;
-      if (confirm(`Kết thúc ngay? ${left} câu chưa làm sẽ tính là sai và bạn không chơi lại được hôm nay.`)) finish();
+      const agreed = await askConfirm({
+        icon: '🏁', title: 'Kết thúc sớm?', danger: true, ok: 'Kết thúc', cancel: 'Làm tiếp',
+        text: `${left} câu chưa làm sẽ tính là sai và bạn không chơi lại được hôm nay.`
+      });
+      if (agreed && state.run === run) finish();
     };
   }
 

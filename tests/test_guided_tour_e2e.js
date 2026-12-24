@@ -23,8 +23,9 @@ async function main(){
       assert.strictEqual(await page.$$eval('#shop-pets-grid [data-pet-role="admin"]',els=>els.length),0,'Shop exposes Admin pets');
       if(width===(process.env.TEST_WIDTHS||'1280,375').split(',').map(Number)[0]){
         assert(await page.$eval('#btn_auth_google_login',el=>el.disabled),'Unconfigured Google must not sign in with a shared account');
-        await page.evaluate(()=>navTo('shop'));page.once('dialog',dialog=>dialog.accept());
+        await page.evaluate(()=>navTo('shop'));
         await page.click('#btn_item_graduation_cap');
+        await page.waitForSelector('.ask-box [data-yes]',{visible:true});await page.click('.ask-box [data-yes]');
         await page.waitForFunction(()=>currentUserAccount.accessory?.id==='graduation_cap');
         await page.evaluate(()=>navTo('pet'));
         await page.click('#owned-pets-list [data-pet-id="pyra_phoenix"]');

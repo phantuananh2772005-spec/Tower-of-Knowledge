@@ -115,6 +115,7 @@
       if (chosen) choose(chosen.dataset.id);
     });
     panel.addEventListener('keydown', event => {
+      event.stopPropagation(); // Esc chỉ đóng bảng này, không đóng cửa sổ bên dưới
       const items = [...list.querySelectorAll('.item')];
       if (event.key === 'Enter' && event.target === input && items.length) {
         event.preventDefault();

@@ -66,8 +66,9 @@ function renderGoogleAccountSettings(){
 }
 async function unlinkVerifiedGoogle(){
   if(!currentUserAccount.hasPassword){showToast('Hãy tạo mật khẩu trước khi hủy liên kết Google.','info');return;}
-  if(!confirm('Hủy liên kết Google? Bạn vẫn có thể đăng nhập bằng mật khẩu.'))return;
   const token=localStorage.getItem('tok_token');
+  const agreed=await askConfirm({icon:'🔗',title:'Hủy liên kết Google?',text:'Bạn vẫn có thể đăng nhập bằng mật khẩu.',danger:true,ok:'Hủy liên kết',cancel:'Giữ lại'});
+  if(!agreed||token!==localStorage.getItem('tok_token'))return;
   try{const response=await fetch('/api/auth/google/link',{method:'DELETE',headers:{Authorization:'Bearer '+token}}),result=await response.json();
     if(!result.success)throw Error(result.error?.message||'Không hủy được liên kết.');
     if(token!==localStorage.getItem('tok_token'))return;applyUserData(result.data);renderGoogleAccountSettings();showToast('Đã hủy liên kết Google.','success');

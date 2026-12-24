@@ -109,7 +109,6 @@ async function main() {
   const [page] = await browser.pages();
   await page.goto(`http://127.0.0.1:${FRAME_PORT}/`);
   const frame = await (await page.$('#app')).contentFrame();
-  page.on('dialog', dialog => dialog.accept()); // the page asks before spending coins
   const problems = [];
   page.on('pageerror', error => problems.push(error.message));
   if (process.env.DEMO_SHOTS) fs.mkdirSync(process.env.DEMO_SHOTS, { recursive: true });

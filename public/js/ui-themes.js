@@ -1165,8 +1165,12 @@
   async function buyTheme(id) {
     const theme = themeList.find(t => t.id === id);
     if (!theme || pending) return;
-    const price = `với ${theme.price_coins} Xu`;
-    if (!confirm(`Mua bộ giao diện «${theme.name}» ${price}? Giao diện sẽ được dùng ngay.`)) return;
+    const buyer = token();
+    const agreed = await askConfirm({
+      icon: '🎨', title: `Mua bộ giao diện «${theme.name}»?`, text: 'Giao diện sẽ được dùng ngay.',
+      price: Number(theme.price_coins), ok: 'Mua'
+    });
+    if (!agreed || pending || buyer !== token()) return;
     pending = true; renderAll();
     try {
       const data = await api('/' + encodeURIComponent(id) + '/buy', { method: 'POST' });

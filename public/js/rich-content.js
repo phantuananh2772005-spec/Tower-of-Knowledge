@@ -93,6 +93,7 @@
     holder.append(image, note);
     box.append(holder);
     box.addEventListener('click', () => box.close());
+    box.addEventListener('keydown', event => event.stopPropagation()); // Esc chỉ đóng hình, không đóng cửa sổ bên dưới
     box.addEventListener('close', () => box.remove());
     document.body.append(box);
     box.showModal();
