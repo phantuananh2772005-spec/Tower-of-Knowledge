@@ -222,3 +222,12 @@ test('a random bot style is one of the five, and is marked so the screen does no
     assert.equal(chosen.local_bot.hidden, false);
   });
 });
+
+test('questions with a diagram or a long stem get extra reading time', () => {
+  const short = 'Actor là gì?';
+  assert.equal(ArenaBot.roundSeconds('MULTIPLE_CHOICE', short), 10);
+  assert.equal(ArenaBot.roundSeconds('MULTIPLE_CHOICE', short + '\n![Hình](/assets/learn/uml/par.svg)'), 20);
+  assert.equal(ArenaBot.roundSeconds('MATCHING', 'a'.repeat(110)), 20);
+  assert.equal(ArenaBot.roundSeconds('MULTIPLE_CHOICE', 'a'.repeat(900)), 18);
+  assert.equal(ArenaBot.roundMs('MULTIPLE_CHOICE', 'blitz', short), 6000);
+});

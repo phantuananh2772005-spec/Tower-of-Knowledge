@@ -37,6 +37,8 @@ function pairsOf(question) {
   if (question.type === 'FILL_BLANK') {
     return [{ front: clean(question.payload.sentence_template).replace('{blank}', '_____'), back: clean(question.payload.blank_answer) }];
   }
+  // Đề có hình thì không ghép được thành thẻ chữ.
+  if (question.stem.includes('](/assets/')) return [];
   const correct = (question.options || []).find(option => option.is_correct);
   return [{ front: clean(question.stem), back: clean(correct?.text) }];
 }

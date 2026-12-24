@@ -134,7 +134,7 @@
         </div>
         <div class="h-1.5 rounded-full bg-[var(--muted)] overflow-hidden"><div class="h-full bg-amber-500 transition-all" style="width:${Math.round(100 * done / run.question_count)}%"></div></div>
       </div>
-      <h4 class="text-sm font-semibold leading-relaxed">${esc(q.type === 'ORDERING' ? (q.prompt || q.stem) : q.stem)}</h4>
+      <h4 class="text-sm font-semibold leading-relaxed">${window.RichContent.stemHtml(q.type === 'ORDERING' ? (q.prompt || q.stem) : q.stem)}</h4>
       <div data-daily-board-area class="grid grid-cols-1 gap-2"></div>
       <div data-daily-feedback class="hidden rounded-xl border p-2.5 text-xs space-y-1"></div>
       <div class="flex items-center justify-between gap-2">

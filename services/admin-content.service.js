@@ -76,10 +76,10 @@ function listCourses() {
 }
 
 function createCourse(data) {
-  const { slug, name, description = null, sort_order = 1, status = 'ACTIVE' } = readFields(data, subjectFields);
+  const { slug, name, description = null, sort_order = null, status = 'ACTIVE' } = readFields(data, subjectFields);
   return db.queryOne(`
     INSERT INTO subjects (slug, name, description, sort_order, status)
-    VALUES ($1, $2, $3, $4, $5) RETURNING *
+    VALUES ($1, $2, $3, COALESCE($4, (SELECT COALESCE(MAX(sort_order), 0) + 1 FROM subjects)), $5) RETURNING *
   `, [slug, name, description, sort_order, status]);
 }
 

@@ -33,13 +33,12 @@ const answerFields = new Set([
 ]);
 const MAX_ANSWER_MS = 60_000;
 const matchColumns = 'id, subject_id, mode, status, started_at, finished_at, finish_reason, season_no, round_count, initial_hp';
-// Seconds a player has to answer each round, by question type (the battle screen shows the same timer).
-const ROUND_SECONDS = { MULTIPLE_CHOICE: 10, FILL_BLANK: 12, ORDERING: 16, MATCHING: 18 };
 // Extra time for the intro animation on the client and network delay before a round counts as missed.
 const ROUND_GRACE_SECONDS = 5;
 
 const introSecondsFor = roundNo => (roundNo === 1 ? 2.2 : 0.6);
-const roundDeadlineSeconds = question => (ROUND_SECONDS[question.type] ?? 10) + ROUND_GRACE_SECONDS;
+// The battle screen shows the same timer (public/js/arena-bot.js).
+const roundDeadlineSeconds = question => ArenaBot.roundSeconds(question.type, question.stem) + ROUND_GRACE_SECONDS;
 const secondsBetween = (from, to) => (new Date(to).getTime() - new Date(from).getTime()) / 1000;
 
 // Pet skill: once per match, on a round the player has not answered. The help depends on the question
@@ -635,7 +634,7 @@ function settleLocalPractice(matchId, userId, input) {
         // An answer that is not even on this question's board (old page, edited request) simply misses.
         graded = { is_correct: false };
       }
-      const limitMs = ArenaBot.roundMs(question.type, variantId) + ROUND_GRACE_SECONDS * 1000;
+      const limitMs = ArenaBot.roundMs(question.type, variantId, question.stem) + ROUND_GRACE_SECONDS * 1000;
       const correct = graded.is_correct && answer_ms <= limitMs;
       const fast = answer_ms / 1000 <= timing.fast_seconds && helped?.round_no !== round_no;
       const humanDamage = correct ? timing.damage + (fast ? timing.bonus : 0) : 0;

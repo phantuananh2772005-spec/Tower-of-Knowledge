@@ -8,8 +8,20 @@
 })(globalThis, function () {
   'use strict';
 
-  // Seconds a player has to answer each round, by question type (same table as the server).
+  // Seconds a player has to answer each round, by question type (the server reads this table too).
   const ROUND_SECONDS = { MULTIPLE_CHOICE: 10, FILL_BLANK: 12, ORDERING: 16, MATCHING: 18 };
+
+  // Extra seconds for questions that take longer to read: a diagram in the stem, or a long stem.
+  function extraSeconds(stem) {
+    const text = String(stem || '');
+    const words = text.replace(/!\[[^\]\n]*\]\([^)\n]*\)/g, '').trim();
+    return (words.length < text.trim().length ? 10 : 0) + Math.min(8, Math.max(0, Math.ceil((words.length - 80) / 15)));
+  }
+
+  // Seconds to answer one round before any variant shortens it (the server uses the same number).
+  function roundSeconds(type, stem) {
+    return (ROUND_SECONDS[type] ?? 10) + extraSeconds(stem);
+  }
 
   // Ways to fight the bot. `hp` replaces the match HP (null keeps rounds x 10),
   // `timeScale` shortens each round's timer, `style` picks how the bot plays.
@@ -46,8 +58,8 @@
     };
   }
 
-  function roundMs(type, variantId) {
-    return Math.round((ROUND_SECONDS[type] ?? 10) * variant(variantId).timeScale * 1000);
+  function roundMs(type, variantId, stem) {
+    return Math.round(roundSeconds(type, stem) * variant(variantId).timeScale * 1000);
   }
 
   // One bot move. Always draws exactly two numbers so the sequence stays in step on both sides.
@@ -85,11 +97,11 @@
         think = 1.8 + timeRoll * 2.2;
       }
     }
-    const limit = roundMs(type, variantId);
+    const limit = roundMs(type, variantId, stem);
     const wanted = (v.style === 'blitz' ? reading * 0.5 : reading) + think;
     const ms = Math.round(Math.min(limit - 400, Math.max(v.style === 'blitz' ? 900 : 2000, wanted * 1000)));
     return { correct: accuracyRoll < accuracy, ms, aggressive };
   }
 
-  return { VARIANTS, DEFAULT_VARIANT, RANDOM, ROUND_SECONDS, variant, pick, rng, roundMs, turn };
+  return { VARIANTS, DEFAULT_VARIANT, RANDOM, ROUND_SECONDS, roundSeconds, variant, pick, rng, roundMs, turn };
 });

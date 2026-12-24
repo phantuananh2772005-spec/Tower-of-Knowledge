@@ -7,6 +7,7 @@
   function courseCode(course) {
     if (!course) return '';
     if (course.slug === 'co-so-du-lieu') return 'CSDL';
+    if (course.slug === 'ngon-ngu-mo-hinh-hoa-uml') return 'UML';
     if (course.slug === 'chuyen-doi-so') return 'CĐS';
     return course.name || 'Môn học';
   }

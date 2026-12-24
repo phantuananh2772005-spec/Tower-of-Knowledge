@@ -211,6 +211,7 @@
     .nd:hover { filter: brightness(1.15); }
   </style>
   <script src="/js/connection-notice.js"></script>
+  <script src="/js/rich-content.js"></script>
   <script src="/js/level-rules.js"></script>
 <script src="/js/arena-rules.js"></script>
 <script src="/js/arena-bot.js"></script>
@@ -5127,7 +5128,7 @@
         });
       }
     } else if (q.type === 'MATCHING') {
-      if (promptEl) promptEl.textContent = q.stem || 'Nối từng mục bên Trái với mục tương ứng bên Phải:';
+      RichContent.setStem(promptEl, q.stem || 'Nối từng mục bên Trái với mục tương ứng bên Phải:');
       if (box) {
         const leftItems = q.left_items.map((text, id) => ({ id, text }));
         const rightItems = q.right_items.map((text, id) => ({ id, text }));
@@ -5228,7 +5229,7 @@
       const allChips = q.tokens;
 
       let placedWords = [];
-      if (promptEl) promptEl.textContent = promptText;
+      RichContent.setStem(promptEl, promptText);
       if (box) {
         box.innerHTML = `
           <div class="space-y-3">
@@ -5313,7 +5314,7 @@
       }
     } else {
       // Dạng mặc định: TRAC_NGHIEM_4
-      if (promptEl) promptEl.textContent = q.stem;
+      RichContent.setStem(promptEl, q.stem);
       if (box) {
         box.innerHTML = '';
         (q.options || []).forEach((option, i) => {
@@ -5332,8 +5333,7 @@
     }
 
     // Thời gian hiệp đấu linh hoạt theo độ phức tạp dạng câu hỏi
-    const roundDurationMs = B.local ? ArenaBot.roundMs(q.type, B.local.variant)
-      : q.type === 'MATCHING' ? 18000 : (q.type === 'ORDERING' ? 16000 : (q.type === 'FILL_BLANK' ? 12000 : 10000));
+    const roundDurationMs = ArenaBot.roundMs(q.type, B.local?.variant, q.stem);
     B.t0 = B.resumedRound?.round === q.round_no ? Math.min(Date.now(), B.resumedRound.startedAt) : Date.now();
     B.resumedRound = null;
     updateRememberedBattle({ round: q.round_no, startedAt: B.t0 });
@@ -8092,7 +8092,7 @@
         ? `${session.topicNumber ? 'Mục ' + session.topicNumber + ' · ' : ''}Chặng ${session.step} · Câu ${number}/${total}` : `Ôn tập · Còn ${remaining} câu`;
       const tag = document.getElementById('q-bloom-tag');
       if (tag) tag.textContent = ({ REMEMBER: 'Nhớ', UNDERSTAND: 'Hiểu', APPLY: 'Vận dụng' })[q.bloom_level] || '';
-      document.getElementById('q-prompt').textContent = q.stem;
+      RichContent.setStem(document.getElementById('q-prompt'), q.stem);
       const options = document.getElementById('q-options-container');
       document.getElementById('practice-scroll-region')?.scrollTo(0, 0);
       options.replaceChildren();
@@ -8477,7 +8477,7 @@
       const wrapper = document.createElement('div');
       wrapper.className = "space-y-4";
 
-      if (q.prompt) {
+      if (q.prompt && q.prompt !== q.stem) {
         const pTag = document.createElement('p');
         pTag.className = "text-xs font-semibold text-emerald-600";
         pTag.textContent = q.prompt;
@@ -8639,7 +8639,7 @@
         const prompt = document.createElement('strong');
         const explanation = document.createElement('p');
         const question = questions.get(attempt.position);
-        prompt.textContent = question?.stem || '';
+        RichContent.setStem(prompt, question?.stem);
         prompt.className = 'mr-stem';
         explanation.textContent = attempt.explanation || 'Xem lại lý thuyết của mục này.';
         explanation.className = 'review-explanation';
@@ -8849,6 +8849,7 @@
         currentTheoryMoc = milestone;
         currentTheoryLookupOpenedAt = lookup ? Date.now() : null;
         document.getElementById('theory-title').textContent = gardenLessonTitle(milestone);
+        document.getElementById('theory-reward-badge').textContent = `Thưởng cả mốc: +${milestone.reward_coins} Xu · +${milestone.reward_xp} EXP`;
         document.getElementById('theory-content').innerHTML = formatTheoryContent(
           milestone.theory_markdown || 'Chưa có nội dung lý thuyết cho mốc này.'
         );
@@ -8894,31 +8895,51 @@
       return escapeHtml(text)
         .replace(/\$\\rightarrow\$/g, '→')
         .replace(/\*\*(.+?)\*\*/g, '<strong class="font-bold">$1</strong>')
-        .replace(/`([^`]+)`/g, '<code class="px-1 rounded bg-[var(--background)] border border-[var(--border)] font-mono text-[11px]">$1</code>');
+        .replace(/`([^`]+)`/g, '<code class="px-1 rounded bg-[var(--background)] border border-[var(--border)] font-mono text-[0.92em]">$1</code>');
     }
 
     function formatTheoryContent(text) {
       const headings = {
         1: ['h2', 'font-extrabold text-[var(--foreground)] text-lg mb-2'],
         2: ['h3', 'font-bold text-[var(--foreground)] text-base mt-4 mb-2 pb-1 border-b border-[var(--border)]'],
-        3: ['h4', 'font-bold text-emerald-600 text-sm mt-3 mb-1']
+        3: ['h4', 'font-bold text-emerald-600 text-sm mt-4 mb-1']
       };
       const html = [];
       let paragraph = [];
       let items = [];
+      let rows = [];
       const flush = () => {
-        if (paragraph.length) html.push(`<p class="leading-relaxed text-xs text-[var(--foreground)]/90 bg-[var(--card)] p-3 rounded-xl border border-[var(--border)]">${paragraph.map(formatTheoryInline).join('<br>')}</p>`);
-        if (items.length) html.push(`<ul class="space-y-1.5 text-xs text-[var(--foreground)]/90">${items.join('')}</ul>`);
+        if (rows.length) html.push(RichContent.table(rows, formatTheoryInline));
+        rows = [];
+        if (paragraph.length) html.push(`<p class="leading-relaxed text-sm text-[var(--foreground)]/90">${paragraph.map(formatTheoryInline).join('<br>')}</p>`);
+        if (items.length) html.push(`<ul class="space-y-1.5 text-sm text-[var(--foreground)]/90">${items.join('')}</ul>`);
         paragraph = [];
         items = [];
       };
+      let code = null; // các dòng nằm giữa hai dòng ```
       for (const raw of String(text).split(/\r?\n/)) {
         const line = raw.trim();
+        if (line === '```') {
+          if (code) html.push(`<pre class="overflow-x-auto p-3 rounded-xl border border-[var(--border)] bg-[var(--background)] font-mono text-xs leading-relaxed">${escapeHtml(code.join('\n'))}</pre>`);
+          else flush();
+          code = code ? null : [];
+          continue;
+        }
+        if (code) { code.push(raw); continue; }
         const heading = line.match(/^(#{1,3})\s+(.+)$/);
         const bullet = line.match(/^[-*]\s+(.+)$/);
         const numbered = line.match(/^(\d+)\.\s+(.+)$/);
+        const image = RichContent.imageLine(line);
+        const isRow = RichContent.isRow(line);
+        if (rows.length && !isRow) flush();
         if (!line) flush();
-        else if (heading) {
+        else if (image) {
+          flush();
+          html.push(image);
+        } else if (isRow) {
+          if (!rows.length) flush();
+          rows.push(line);
+        } else if (heading) {
           flush();
           const [tag, className] = headings[heading[1].length];
           html.push(`<${tag} class="${className}">${formatTheoryInline(heading[2])}</${tag}>`);
@@ -10225,8 +10246,9 @@
       // Nối cặp và sắp xếp được chơi đúng dạng gốc nên cần thêm thời gian thao tác.
       if (q.type === 'MATCHING') return Math.min(60, 15 + 6 * (q.left_items?.length || 4));
       if (q.type === 'ORDERING') return Math.min(60, 14 + 4 * (q.token_count || 4));
-      const stem = q.stem || '';
-      const extra = q.type === 'FILL_BLANK' ? 5 : 0;
+      const { text: stem, images } = RichContent.split(q.stem);
+      // Câu có hình cần thêm thời gian để đọc sơ đồ.
+      const extra = (q.type === 'FILL_BLANK' ? 5 : 0) + (images.length ? 15 : 0);
       if (stem.length > 140) return 35 + extra;
       if (q.bloom_level === 'APPLY' || stem.length > 80) return 30 + extra;
       if (q.bloom_level === 'UNDERSTAND') return 25 + extra;
@@ -10457,7 +10479,7 @@
 
       const bloomLabels = { REMEMBER: 'NHỚ', UNDERSTAND: 'HIỂU', APPLY: 'VẬN DỤNG' };
       document.getElementById('extreme-q-bloom').textContent = `${bloomLabels[q.bloom_level]} · ${qTime}s`;
-      document.getElementById('extreme-q-prompt').textContent = q.type === 'ORDERING' ? (q.prompt || q.stem) : q.stem;
+      RichContent.setStem(document.getElementById('extreme-q-prompt'), q.type === 'ORDERING' ? (q.prompt || q.stem) : q.stem);
       document.getElementById('extreme-feedback-box').classList.add('hidden');
       document.getElementById('extreme-heart-heal-notice').classList.add('hidden');
 

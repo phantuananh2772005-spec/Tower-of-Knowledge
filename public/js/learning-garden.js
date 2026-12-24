@@ -16,7 +16,7 @@ function gardenTopicForLesson(course, milestoneId) {
 
 function gardenCourseCode(slug) {
   // Nhận cả slug cũ (co-so-du-lieu) lẫn slug ngắn của cấu trúc dữ liệu mới (csdl).
-  return {'chuyen-doi-so':'CĐS',cds:'CĐS','co-so-du-lieu':'CSDL',csdl:'CSDL'}[slug] || String(slug||'Môn').split('-').map(w=>w[0]||'').join('').toUpperCase().slice(0,4) || 'Môn';
+  return {'chuyen-doi-so':'CĐS','ngon-ngu-mo-hinh-hoa-uml':'UML',cds:'CĐS','co-so-du-lieu':'CSDL',csdl:'CSDL'}[slug] || String(slug||'Môn').split('-').map(w=>w[0]||'').join('').toUpperCase().slice(0,4) || 'Môn';
 }
 
 function renderLearningGarden(courseData) {
