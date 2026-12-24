@@ -15,14 +15,45 @@
     return /^Bearer (\S+)$/i.exec(header)?.[1] ?? null;
   };
 
+  // ---- Thao tác chờ quá lâu: báo web vẫn đang xử lý, để người dùng không bấm lại hay tưởng web treo ----
+  const SLOW_AFTER_MS = 2500;
+  let slowActions = 0;
+  let slowBar = null;
+  function watchSlowAction(input, init) {
+    const path = new URL(typeof input === 'string' ? input : input.url ?? String(input), location.href).pathname;
+    const method = String(init?.method || input?.method || 'GET').toUpperCase();
+    // Khi leo tháp, câu trả lời được chấm ngay trên máy rồi gửi ngầm, người dùng không phải chờ.
+    if (method === 'GET' || init?.keepalive || /\/sessions\/[^/]+\/(?!finish$)/.test(path)) return () => {};
+    let shown = false;
+    const timer = setTimeout(() => {
+      shown = true;
+      slowActions++;
+      if (slowBar || bar) return;
+      slowBar = document.createElement('div');
+      slowBar.className = 'connection-bar connection-bar-slow';
+      slowBar.setAttribute('role', 'status');
+      slowBar.textContent = 'Máy chủ đang phản hồi chậm, bạn đợi thêm một chút nhé…';
+      document.body.append(slowBar);
+    }, SLOW_AFTER_MS);
+    return () => {
+      clearTimeout(timer);
+      if (!shown || --slowActions) return;
+      slowBar?.remove();
+      slowBar = null;
+    };
+  }
+
   window.fetch = async (input, init) => {
     if (!isApi(input)) return rawFetch(input, init);
     let response;
+    const stopWaiting = watchSlowAction(input, init);
     try {
       response = await rawFetch(input, init);
     } catch (error) {
       if (error.name === 'AbortError' || error.name === 'TimeoutError') throw error;
       throw Object.assign(new Error(OFFLINE), { isNetworkError: true });
+    } finally {
+      stopWaiting();
     }
     // Lúc máy chủ đang khởi động, bên trung gian trả về một trang HTML thay cho JSON.
     if (response.status >= 500 && !/json/.test(response.headers.get('content-type') || '')) {

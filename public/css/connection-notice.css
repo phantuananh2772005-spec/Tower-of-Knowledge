@@ -4,6 +4,7 @@
   background: #92400e; color: #fff; font-size: 13px; font-weight: 600; text-align: center;
   box-shadow: 0 8px 24px rgb(0 0 0 / .25);
 }
+.connection-bar-slow { background: #1e3a5f; }
 .connection-cover {
   position: fixed; inset: 0; z-index: 10002; display: grid; place-items: center; padding: 16px;
   background: rgb(15 23 42 / .6);

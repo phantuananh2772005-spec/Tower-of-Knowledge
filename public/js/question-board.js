@@ -281,7 +281,7 @@
     AnswerFx.box(key, result.is_correct);
     if (q.type === 'MATCHING' && Array.isArray(result.correct_pairs)) {
       const mine = new Map((answer?.response?.pairs || []).map(pair => [pair.left.trim(), pair.right.trim()]));
-      key.innerHTML = '<p class="font-bold">Cặp đúng</p>' + result.correct_pairs.map(pair => {
+      key.innerHTML = '<p class="font-bold">Đáp án đúng (✕ là cặp bạn nối sai)</p>' + result.correct_pairs.map(pair => {
         const ok = mine.get(pair.left.trim()) === pair.right.trim();
         return `<p class="ans-mark ans-still ${ok ? 'ans-ok' : 'ans-bad'} rounded-lg px-2 py-1">${ok ? '✓' : '✕'} ${esc(pair.left)} → ${esc(pair.right)}</p>`;
       }).join('');

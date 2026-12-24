@@ -12,7 +12,7 @@ body:has(#view-play:not(.hidden)) #btn_floating_help_tour{display:none!important
 #view-play #play-practice-container{min-height:0;flex:1;display:grid;grid-template-rows:minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);justify-content:stretch;padding:0;gap:12px;margin:0}
 #view-play #play-practice-container.hidden,#view-play #play-theory-container.hidden{display:none}
 #play-practice-container>*{margin-block:0}
-#practice-scroll-region{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding:8px 8px 8px 0;outline-offset:-2px}
+#practice-scroll-region{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:8px 0;outline-offset:-2px}
 #practice-scroll-region>#q-options-container{flex:none;justify-content:flex-start;min-height:0;padding:12px 0;margin:0}
 #view-play #q-feedback-box{padding:14px;margin-top:8px}
 #view-play #lesson-actions{margin:0;padding:12px 0 max(0px,env(safe-area-inset-bottom));background:var(--background);flex-shrink:0}
@@ -31,7 +31,7 @@ body:has(#view-play:not(.hidden)) #btn_floating_help_tour{display:none!important
 /* Tighter spacing so question, four answers, the explanation and the button fit one screen without scrolling. */
 #app-main-scroll #view-play{padding-block:12px;gap:10px}
 #view-play #play-practice-container{gap:10px}
-#practice-scroll-region{padding:4px 8px 4px 0}
+#practice-scroll-region{padding:4px 0}
 #practice-scroll-region>#q-options-container{padding:8px 0}
 #q-options-container>.grid{gap:8px}
 #q-options-container>.grid>button{padding-block:10px}

@@ -2774,7 +2774,7 @@
         <div class="space-y-1.5">
           <h3 class="font-bold text-base text-[var(--foreground)]">Dừng Trận Thi Đấu Cực Hạn?</h3>
           <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
-            Bạn đã giải được <span id="extreme-quit-count" class="font-bold text-amber-500">0</span> câu hỏi. Nếu dừng bây giờ, kết quả của bạn vẫn được ghi nhận và bạn sẽ nhận Xu & EXP tương ứng!
+            Bạn đã giải được <span id="extreme-quit-count" class="font-bold text-amber-500">0</span> câu hỏi. <span id="extreme-quit-note">Nếu dừng bây giờ, kết quả của bạn vẫn được ghi nhận và bạn sẽ nhận Xu & EXP tương ứng!</span>
           </p>
         </div>
         <div class="space-y-2 pt-2">
@@ -3412,7 +3412,7 @@
           session.submitting = true;
           await flushCourseLookups(session);
           await sessionRequest(session, '/finish', { finish_kind: 'ABANDONED' });
-          showToast('Đã lưu các lượt làm vào hồ sơ học tập.', 'success');
+          showToast('Đã lưu các câu vừa làm vào hồ sơ. Lần sau chặng này bắt đầu lại từ câu 1.', 'success');
         }
       } catch (error) {
         showToast(error.message, 'error');
@@ -5729,8 +5729,6 @@
       const coinsReward=Number(savedPlayer?.coins_awarded||0),expReward=Number(savedPlayer?.xp_awarded||0);
       const curExp = (currentUserAccount && typeof currentUserAccount.exp === 'number') ? currentUserAccount.exp : 0;
       const expLevel = LevelRules.progress(curExp);
-      const expInTier = expLevel.earned;
-      const expNext = expLevel.needed;
       const expPct = expLevel.percent;
       const expLevelName = expLevel.icon+' '+expLevel.label;
 
@@ -5808,7 +5806,7 @@
       const elExpLevel = document.getElementById('res-exp-level-txt');
       if (elExpLevel) elExpLevel.textContent = expLevelName;
       const elExpProgress = document.getElementById('res-exp-progress-txt');
-      if (elExpProgress) elExpProgress.textContent = expLevel.nextExp ? `EXP ${expInTier}/${expNext}` : `Cấp tối đa · ${curExp} EXP`;
+      if (elExpProgress) elExpProgress.textContent = expLevel.nextExp ? `EXP ${curExp}/${expLevel.nextExp}` : `Cấp tối đa · ${curExp} EXP`;
 
       // Tính điểm rank: CHỈ CỘNG/TRỪ ĐIỂM TRONG ĐẤU HẠNG (RANKED), ĐẤU THƯỜNG/BOT LUÔN LÀ 0!
       const sub = B.subject;
@@ -7309,7 +7307,10 @@
         : moc.status === 'COMPLETED' ? 'Ôn tập · ' + moc.step_count + ' chặng'
         : 'Chặng ' + (moc.current_step || 1) + '/' + moc.step_count;
       if (rewardEl) {
-        rewardEl.textContent = `+${moc.reward_xp ?? 0} EXP • +${moc.reward_coins ?? 0} Xu`;
+        // Mốc nhiều chặng trả thưởng theo từng chặng, cùng cách chia với máy chủ (course-sessions.service.js).
+        const byStep = moc.kind !== 'THEORY' && moc.status !== 'COMPLETED' && moc.step_count > 1;
+        const perStep = (amount, minimum) => byStep && amount > 0 ? Math.max(minimum, Math.round(amount / moc.step_count)) : amount ?? 0;
+        rewardEl.textContent = moc.status === 'COMPLETED' ? 'Đã nhận đủ' : `+${perStep(moc.reward_xp, 10)} EXP • +${perStep(moc.reward_coins, 5)} Xu`;
       }
       if (btn) {
         const isDone = (moc.status === 'COMPLETED');
@@ -7815,6 +7816,7 @@
       });
       if (audioSettings.quiz) playAdvancedSound(valid ? 'quiz-correct' : 'quiz-wrong');
 
+      currentQuizSession.feedbackShownAt = Date.now();
       button.textContent = !valid && currentQuizSession.kind === 'MILESTONE'
         ? 'Luyện lại ở cuối ↺' : 'Tiếp tục →';
       button.classList.remove('opacity-0', 'pointer-events-none');
@@ -7859,9 +7861,15 @@
         } else if (question.type === 'ORDERING' && session.arrangedTokens.length) {
           const tokens = session.arrangedTokens.map(token => token.word);
           await submitCourseAnswer(session, question, { response: { kind: 'ORDERING', tokens } });
+        } else {
+          showToast(question.type === 'ORDERING'
+            ? 'Hãy chạm các thẻ từ để xếp thành câu rồi bấm Kiểm tra.'
+            : 'Hãy chọn một từ để điền vào chỗ trống rồi bấm Kiểm tra.', 'info');
         }
         return;
       }
+      // Bấm đúp vào Kiểm tra không được lướt qua lời giải vừa hiện.
+      if (Date.now() - (session.feedbackShownAt || 0) < 500) return;
 
       try {
         await flushCourseLookups(session);
@@ -10180,7 +10188,9 @@
       startingExtreme = true;
       const owner = currentUserAccount.userId;
       const start = document.getElementById('btn_start_extreme_play');
+      const startLabel = start.innerHTML;
       start.disabled = true;
+      start.textContent = 'Đang mở trận…';
       try {
         const res = await fetchExtremeApi('/api/extreme/start', { subject_id: subjectId }, 0);
         if (!res.ok) throw new Error(res.error || 'Không thể mở phiên Cực Hạn.');
@@ -10222,6 +10232,7 @@
       } finally {
         startingExtreme = false;
         start.disabled = false;
+        start.innerHTML = startLabel;
       }
     }
 
@@ -10535,6 +10546,12 @@
       const countEl = document.getElementById('extreme-quit-count');
       if (countEl && extremeSession) {
         countEl.textContent = `${(extremeSession.soCauDung || 0) + (extremeSession.soCauSai || 0)}`;
+        // Chưa đúng câu nào thì trận không có thưởng, không hứa Xu và EXP.
+        const rewarded = extremeSession.soCauDung > 0;
+        document.getElementById('extreme-quit-note').textContent = rewarded
+          ? 'Nếu dừng bây giờ, kết quả của bạn vẫn được ghi nhận và bạn sẽ nhận Xu & EXP tương ứng!'
+          : 'Bạn chưa đúng câu nào nên dừng bây giờ sẽ không có thưởng.';
+        document.getElementById('btn_confirm_extreme_quit').textContent = rewarded ? '✕ Dừng trận & Nhận thưởng' : '✕ Dừng trận';
       }
       if (modal) modal.classList.remove('hidden');
     }
