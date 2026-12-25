@@ -5,6 +5,10 @@ const { requireAdmin } = require('../middlewares/auth.middleware');
 const router = express.Router();
 router.use(requireAdmin);
 
+const duplicateMessages = {
+  subjects_slug_key: 'Đường dẫn môn học này đã được dùng. Hãy chọn đường dẫn khác.'
+};
+
 function adminOperation(operation, errorCode, { successStatus = 200, failureStatus = 500 } = {}) {
   return async (req, res) => {
     try {
@@ -15,7 +19,9 @@ function adminOperation(operation, errorCode, { successStatus = 200, failureStat
         console.error('[ADMIN] ' + errorCode, error);
         return res.apiError('Không thể xử lý yêu cầu quản trị.', errorCode, status);
       }
-      const message = error.severity ? 'Dữ liệu không đáp ứng ràng buộc.' : error;
+      const message = error.severity
+        ? duplicateMessages[error.constraint] ?? 'Dữ liệu không đáp ứng ràng buộc.'
+        : error;
       return res.apiError(message, errorCode, status);
     }
   };

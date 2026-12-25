@@ -21,7 +21,7 @@
 - `currentAppView`, `liveCourseData`, `currentFocusMoc`, `currentQuizSession` là state trong trang. Đổi view có nhánh chặn/ghi phiên khi đang chơi. Khi thêm đường điều hướng phải đi qua luồng hiện có.
 - `B` giữ HP, câu, combo, timer, mode và người chơi. `currentLiveMatch` giữ trạng thái máy chủ. Giải phóng timer/listener và chặn callback cũ khi mở trận mới.
 - `RANKS` và `RANK_DATA` là dữ liệu dựng sảnh/BXH. Local nạp điểm từ DTO `diem_dau_hang`, không khôi phục phép gán EXP sang điểm hạng.
-- `lesson-state.js` giữ phiên luyện có thể tiếp tục. `account-state.js` chống phản hồi preference áp dụng sang tài khoản khác. `tok_token` là phiên học viên, admin dùng khóa riêng. Không ghi token hoặc email vào log khi debug.
+- `account-state.js` chống phản hồi preference áp dụng sang tài khoản khác. `tok_token` là phiên học viên, admin dùng khóa riêng. Không ghi token hoặc email vào log khi debug.
 - ID DOM là hợp đồng thực tế giữa JS, tour và Puppeteer. Trước khi đổi ID, tìm toàn repo. Mọi chuỗi từ tên tài khoản/câu hỏi đi qua xử lý an toàn khi chèn HTML.
 
 ## Theme và tài nguyên

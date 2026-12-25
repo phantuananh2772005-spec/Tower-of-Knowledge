@@ -93,9 +93,9 @@ test('motion on the real app preserves navigation, geometry, data and reduced-mo
     assert(await page.$eval('#modal-auth',el=>el.classList.contains('hidden')));
     await page.evaluate(()=>navTo('minigame'));await delay(500);
     const arenaBefore=await page.evaluate(()=>motionEntries.length);
-    await page.evaluate(()=>selectArenaMode('arcade'));await delay(500);
+    await page.evaluate(()=>selectArenaMode('casual'));await delay(500);
     assert.equal(await page.evaluate(()=>motionEntries.length),arenaBefore+1);
-    await page.evaluate(()=>selectArenaMode('arcade'));await delay(450);
+    await page.evaluate(()=>selectArenaMode('casual'));await delay(450);
     assert.equal(await page.evaluate(()=>motionEntries.length),arenaBefore+1,'same arena tab flashed');
     await page.evaluate(()=>selectArenaMode(null));await delay(500);
     assert.equal(await page.evaluate(()=>motionEntries.length),arenaBefore+2);

@@ -88,3 +88,22 @@
 .kind-achievement .collection-kind, .kind-level .collection-kind { background: rgb(16 185 129 / .14); color: #047857; }
 .kind-season .collection-kind { background: rgb(234 179 8 / .18); color: #a16207; }
 .collection-icon .pet-aura--float::before, .collection-icon .pet-aura--float::after { font-size: 10px; }
+
+/* Lịch sử Xu (js/coin-history.js) dùng chung khung với Thư viện. */
+.coin-history[open] { display: flex; flex-direction: column; width: min(520px, calc(100% - 24px)); overflow: hidden; }
+.coin-history-list { flex: 1; min-height: 160px; overflow-y: auto; overscroll-behavior: contain; }
+.coin-history-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 4px; border-top: 1px solid var(--border); }
+.coin-history-row:first-child { border-top: 0; }
+.coin-history-info { min-width: 0; overflow-wrap: anywhere; }
+.coin-history-row strong { display: block; font-size: 13.5px; }
+.coin-history-row span { font-size: 12px; color: var(--muted-foreground); }
+.coin-history-amount { flex-shrink: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.coin-history-amount.is-in strong { color: #059669; }
+.coin-history-amount.is-out strong { color: #e11d48; }
+.dark .coin-history-amount.is-in strong { color: #34d399; }
+.dark .coin-history-amount.is-out strong { color: #fb7185; }
+.coin-history-empty, .coin-history-more { padding: 32px 8px; text-align: center; font-size: 13px; color: var(--muted-foreground); }
+.coin-history-more { padding: 12px 8px; }
+.coin-history-empty button { display: block; margin: 12px auto 0; padding: 8px 18px; border: 1px solid var(--border); border-radius: 12px; font-weight: 650; color: var(--foreground); cursor: pointer; }
+button.sidebar-coins { font: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+button.sidebar-coins:hover { text-decoration: underline; }

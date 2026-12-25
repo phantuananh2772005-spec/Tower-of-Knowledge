@@ -437,9 +437,9 @@
       <div class="sidebar-stats flex items-center gap-1.5 font-mono font-bold text-[11px] shrink-0 whitespace-nowrap bg-[var(--background)] border border-[var(--border)] px-2 py-1 rounded-lg">
         <span id="sidebar-streak-val" title="Chuỗi học tập" class="text-amber-500">🔥 0</span>
         <span class="text-[var(--border)]">|</span>
-        <span title="Xu Tri Thức" class="text-amber-600 flex items-center gap-0.5">
+        <button type="button" onclick="openCoinHistory()" title="Xu Tri Thức · bấm để xem lịch sử" class="sidebar-coins text-amber-600 flex items-center gap-0.5">
           <span class="user-coins-val" id="sidebar-coins-val" data-tour="coins">0</span>🪙
-        </span>
+        </button>
       </div>
     </div>
   </aside>
@@ -548,9 +548,12 @@
 
         <!-- Action Footer Phase 1: Full-width button ghim đáy, link bỏ qua mờ ở dưới -->
         <div class="pt-3 space-y-2 text-center">
-          <button id="btn-next-card" onclick="nextTheoryCard()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-sm shadow-md hover:shadow-lg transition cursor-pointer flex items-center justify-center gap-2 active:scale-[0.99]">
+          <div class="flex gap-2">
+          <button type="button" id="btn-prev-card" onclick="previousTheoryCard()" class="px-4 py-3.5 rounded-2xl border border-[var(--border)] text-sm font-bold text-[var(--muted-foreground)] hover:text-[var(--foreground)] disabled:opacity-40 disabled:cursor-default transition cursor-pointer">← Thẻ trước</button>
+          <button id="btn-next-card" onclick="nextTheoryCard()" class="flex-1 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-sm shadow-md hover:shadow-lg transition cursor-pointer flex items-center justify-center gap-2 active:scale-[0.99]">
             <span>Tiếp tục</span> <span>→</span>
           </button>
+          </div>
           <div>
             <button id="btn-skip-theory" onclick="startPracticePhase()" class="text-xs text-[var(--muted-foreground)] hover:text-emerald-600 transition cursor-pointer py-1">
               Bỏ qua bài giảng, vào làm bài ngay ⚡
@@ -1106,70 +1109,6 @@
         </div>
       </div>
 
-      <!-- Tab Sảnh Mini Game Giải Trí (Arcade Panel) -->
-      <div id="arena-arcade" class="hidden space-y-4">
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-3xl p-6 sm:p-8 space-y-6 shadow-xs">
-          
-          <!-- Thanh Tiêu Đề & Quay Lại Sảnh Chế Độ -->
-          <div class="flex items-center justify-between pb-3 border-b border-[var(--border)]">
-            <div class="flex items-center gap-2">
-              <span class="text-xl">🎪</span>
-              <div class="text-left">
-                <h3 class="text-sm font-bold text-[var(--foreground)]">Sảnh Mini Game Trí Tuệ</h3>
-                <p class="text-[11px] text-[var(--muted-foreground)]">Các tựa game giải trí xả stress và rèn phản xạ</p>
-              </div>
-            </div>
-            <button id="btn_back_modes_arcade" onclick="selectArenaMode(null)" class="px-3 py-1.5 rounded-xl border border-[var(--border)] hover:bg-[var(--background)] text-xs font-semibold text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition cursor-pointer flex items-center gap-1 shadow-2xs">
-              <span>←</span>
-              <span>Đổi chế độ</span>
-            </button>
-          </div>
-
-          <div class="text-center max-w-md mx-auto space-y-1.5">
-            <div class="w-16 h-16 rounded-2xl bg-purple-500/10 text-purple-400 text-3xl flex items-center justify-center mx-auto border border-purple-500/20">
-              🎪
-            </div>
-            <h3 class="text-base font-bold text-[var(--foreground)]">Sảnh Mini Game Trí Tuệ & Giải Trí</h3>
-            <p class="text-xs text-[var(--muted-foreground)]">
-              Các chế độ chơi tương tác nhanh giúp ôn bài thú vị và xả stress sau những giờ học tập căng thẳng.
-            </p>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div class="p-4 rounded-2xl border border-rose-500/30 bg-rose-500/5 space-y-2 text-center flex flex-col justify-between">
-              <div class="space-y-1.5">
-                <span class="text-3xl block"><img class="function-art" data-seasonal-source="/assets/functions/extreme.webp" data-seasonal-icon="extreme" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt="" width="42" height="42" style="--art-size:42px" decoding="async"></span>
-                <h4 class="text-xs font-bold text-[var(--foreground)]">Thi Đấu Cực Hạn</h4>
-                <p class="text-[10px] text-[var(--muted-foreground)]">5 sinh mạng, dòng câu hỏi ngẫu nhiên vô tận, chuỗi 10 hồi 1 ❤️, thưởng Xu & EXP</p>
-                <span class="inline-block text-[9px] font-bold px-2 py-0.5 rounded-full bg-rose-500 text-white animate-pulse">ĐANG MỞ</span>
-              </div>
-              <button id="btn_arcade_start_extreme" onclick="openExtremeSetupModal()" class="w-full mt-2 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-[11px] transition cursor-pointer shadow-xs">
-                Chơi ngay →
-              </button>
-            </div>
-            <div class="p-4 rounded-2xl border border-[var(--border)] bg-[var(--background)]/60 space-y-2 text-center">
-              <span class="text-3xl block">🐉</span>
-              <h4 class="text-xs font-bold text-[var(--foreground)]">Săn Boss Tri Thức</h4>
-              <p class="text-[10px] text-[var(--muted-foreground)]">Cùng đồng đội giải những câu hỏi hóc búa để bào mòn thanh máu Boss</p>
-              <span class="inline-block text-[9px] font-bold px-2 py-0.5 rounded-full bg-rose-500/10 text-rose-500">Sắp ra mắt</span>
-            </div>
-            <div class="p-4 rounded-2xl border border-[var(--border)] bg-[var(--background)]/60 space-y-2 text-center">
-              <span class="text-3xl block">🃏</span>
-              <h4 class="text-xs font-bold text-[var(--foreground)]">Lật Thẻ Trí Nhớ</h4>
-              <p class="text-[10px] text-[var(--muted-foreground)]">Trúc xanh lật thẻ ghép đôi định nghĩa và thuật ngữ chuyên ngành IT</p>
-              <button onclick="openMemoryCards()" class="w-full mt-2 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-[11px] transition cursor-pointer shadow-xs">Chơi ngay →</button>
-            </div>
-          </div>
-
-          <div class="text-center pt-2">
-            <button id="btn_arcade_kham_pha" onclick="previewArcadeModes()" class="px-6 py-2.5 rounded-xl border border-purple-500/30 bg-purple-500/10 hover:bg-purple-500/20 text-purple-400 font-bold text-xs transition cursor-pointer flex items-center justify-center gap-1.5 mx-auto">
-              <span>🔔</span>
-              <span>Đăng ký nhận thông báo khi mở</span>
-            </button>
-          </div>
-        </div>
-      </div>
-
       <!-- Tab BXH -->
       <div id="arena-rank" class="hidden space-y-4">
         <div class="sticky top-0 z-20 bg-[var(--background)]/95 backdrop-blur-md pt-1 pb-3 border-b border-[var(--border)] flex items-center justify-between gap-3">
@@ -1669,6 +1608,21 @@
                 </div>
               </div>
               <div class="flex items-center gap-1 shrink-0 whitespace-nowrap pl-2 text-[var(--muted-foreground)] group-hover:text-violet-600 text-xs font-semibold transition">
+                <span>Xem</span>
+                <span>→</span>
+              </div>
+            </div>
+
+            <!-- Mục 5: Lịch sử Xu -->
+            <div id="settings-open-coins" role="button" tabindex="0" onclick="openCoinHistory()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openCoinHistory()}" class="p-3.5 rounded-2xl bg-[var(--background)] border border-[var(--border)] hover:border-amber-500/50 hover:bg-[var(--card)] transition cursor-pointer flex items-center justify-between group shadow-2xs">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-9 h-9 rounded-xl bg-amber-500/10 text-amber-600 flex items-center justify-center text-base shrink-0 group-hover:scale-105 transition">🪙</div>
+                <div class="min-w-0 [overflow-wrap:anywhere]">
+                  <span class="text-xs font-bold text-[var(--foreground)] group-hover:text-amber-600 transition block">Lịch sử Xu</span>
+                  <span class="text-[11px] text-[var(--muted-foreground)]">Các khoản đã nhận và đã tiêu</span>
+                </div>
+              </div>
+              <div class="flex items-center gap-1 shrink-0 whitespace-nowrap pl-2 text-[var(--muted-foreground)] group-hover:text-amber-600 text-xs font-semibold transition">
                 <span>Xem</span>
                 <span>→</span>
               </div>
@@ -2319,34 +2273,6 @@
       </div>
     </div>
 
-    <!-- ================= MODAL XÁC NHẬN TẠM DỪNG HỌC & LƯU LỊCH SỬ DỞ ================= -->
-    <div id="modal-confirm-quit-quiz" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm" onclick="if(event.target===this)closeQuitQuizModal()">
-      <div class="bg-[var(--card)] border border-amber-500/40 rounded-3xl max-w-sm w-full p-6 text-center space-y-4 shadow-2xl animate-in zoom-in-95 duration-200">
-        <div class="w-16 h-16 mx-auto rounded-full bg-amber-500/15 border-2 border-amber-500/40 text-amber-500 flex items-center justify-center text-3xl shadow-inner">
-          ⏸️
-        </div>
-        <div class="space-y-1.5">
-          <h3 class="font-bold text-base text-[var(--foreground)]">Tạm Dừng Bài Học?</h3>
-          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
-            Bạn đã giải <span id="quit-quiz-count" class="font-bold text-amber-500">0</span> câu hỏi. Hệ thống sẽ lưu lại toàn bộ các câu này vào <span class="font-bold text-[var(--foreground)]">Hồ sơ dữ liệu học tập</span> để không bị mất dữ liệu và giúp thuật toán AI phân tích điểm yếu cho bạn.
-          </p>
-        </div>
-        <div class="space-y-2 pt-2">
-          <button id="btn_confirm_quit_save" onclick="confirmQuitQuizAndSave()" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white font-bold text-xs hover:bg-indigo-700 transition cursor-pointer shadow-md flex items-center justify-center gap-1.5">
-            <span>💾</span> Lưu kết quả & Về bản đồ
-          </button>
-          <div class="grid grid-cols-2 gap-2">
-            <button id="btn_cancel_quit_quiz" onclick="closeQuitQuizModal()" class="py-2.5 rounded-xl border border-[var(--border)] text-xs font-semibold hover:bg-[var(--background)] transition cursor-pointer">
-              Tiếp tục học
-            </button>
-            <button id="btn_quit_without_saving" onclick="quitQuizWithoutSaving()" class="py-2.5 rounded-xl border border-rose-500/30 text-rose-400 hover:bg-rose-500/10 text-xs font-semibold transition cursor-pointer">
-              Thoát không lưu
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-
     <!-- ================= CARD RỜI CHỌN AVATAR (TÁCH RIÊNG KHỎI LAYOUT) ================= -->
     <div id="avatar-popover" class="hidden fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs" style="z-index: 9999;" onclick="if(event.target===this)closeAvatarPopover()">
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 shadow-2xl max-w-[280px] w-full space-y-3 animate-in zoom-in-95 duration-150">
@@ -2376,6 +2302,7 @@
 
         <div class="space-y-1.5">
           <button type="button" id="btn-cp-primary-action" class="w-full min-h-11 py-2.5 rounded-2xl bg-emerald-600 text-white font-bold text-sm hover:bg-emerald-700 transition shadow-sm cursor-pointer"></button>
+          <button type="button" id="btn-cp-review-all" class="w-full min-h-10 py-2 rounded-2xl border border-emerald-500/40 text-emerald-600 font-bold text-xs hover:bg-emerald-500/10 transition cursor-pointer" hidden>Ôn cả mục</button>
           <button type="button" id="btn_cp_open_theory_full" onclick="openTheoryFromCheckpoint()" class="w-full min-h-10 py-1.5 text-xs font-semibold text-emerald-600 hover:underline cursor-pointer" hidden>Xem lý thuyết</button>
         </div>
       </div>
@@ -2404,62 +2331,6 @@
         </section>
       </div>
     </dialog>
-
-    <!-- ================= MODAL CHÚC MỪNG HOÀN THÀNH MỐC HỌC (VICTORY MODAL) ================= -->
-    <div id="modal-moc-congrats" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm transition-opacity duration-200">
-      <div class="bg-[var(--card)] border border-emerald-500/50 rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl space-y-5 text-center relative animate-in fade-in zoom-in-95 duration-200">
-        <div class="w-20 h-20 mx-auto rounded-full bg-emerald-500/15 border-2 border-emerald-500 flex items-center justify-center text-4xl shadow-inner animate-bounce">
-          🏆
-        </div>
-        <div class="space-y-1.5">
-          <span class="text-[10px] uppercase font-bold tracking-widest text-emerald-600 font-mono">HOÀN THÀNH MỐC HỌC</span>
-          <h3 id="congrats-moc-title" class="font-bold text-lg sm:text-xl text-[var(--foreground)]">Mốc 1.1: Khái niệm CSDL</h3>
-          <p class="text-xs text-[var(--muted-foreground)]">Xuất sắc! Bạn đã làm chủ toàn bộ bài giảng và bài tập của mốc này.</p>
-        </div>
-
-        <!-- Stats Grid -->
-        <div class="grid grid-cols-3 gap-2.5 text-center">
-          <div class="bg-[var(--background)] p-3 rounded-2xl border border-[var(--border)]">
-            <span class="text-base block mb-0.5">🎯</span>
-            <span id="congrats-accuracy" class="font-mono font-bold text-sm text-emerald-600">100%</span>
-            <span class="text-[10px] text-[var(--muted-foreground)] block">Độ chính xác</span>
-          </div>
-          <div class="bg-[var(--background)] p-3 rounded-2xl border border-[var(--border)]">
-            <span class="text-base block mb-0.5">⭐</span>
-            <span id="congrats-exp" class="font-mono font-bold text-sm text-amber-500">+25</span>
-            <span class="text-[10px] text-[var(--muted-foreground)] block">Kinh nghiệm</span>
-          </div>
-          <div class="bg-[var(--background)] p-3 rounded-2xl border border-[var(--border)]">
-            <span class="text-base block mb-0.5">🪙</span>
-            <span id="congrats-coins" class="font-mono font-bold text-sm text-blue-500">+15</span>
-            <span class="text-[10px] text-[var(--muted-foreground)] block">Xu thưởng</span>
-          </div>
-        </div>
-
-        <!-- Telemetry Summary (Session Time, Speed & Theory Lookups) -->
-        <div class="bg-[var(--background)] p-3 rounded-2xl border border-[var(--border)] grid grid-cols-2 gap-2 text-xs">
-          <div class="flex items-center gap-2 text-left">
-            <span class="text-base shrink-0">⏱️</span>
-            <div>
-              <p class="text-[10px] text-[var(--muted-foreground)]">Thời gian & Tốc độ</p>
-              <p class="font-bold text-[var(--foreground)] font-mono"><span id="congrats-time">0s</span> (<span id="congrats-speed">0s/câu</span>)</p>
-            </div>
-          </div>
-          <div class="flex items-center gap-2 text-left">
-            <span class="text-base shrink-0">📖</span>
-            <div>
-              <p class="text-[10px] text-[var(--muted-foreground)]">Xem lại lý thuyết</p>
-              <p class="font-bold text-[var(--foreground)] font-mono"><span id="congrats-lookups">0 lần</span></p>
-            </div>
-          </div>
-        </div>
-
-        <button id="btn_congrats_continue" onclick="finishMocAndReturnToMap()" class="w-full py-3 rounded-2xl bg-emerald-600 text-white font-bold text-sm hover:bg-emerald-700 transition shadow-lg cursor-pointer flex items-center justify-center gap-2">
-          <span>🚀 Tiếp tục hành trình leo tháp</span>
-          <span>→</span>
-        </button>
-      </div>
-    </div>
 
     <!-- ================= MODAL ĐỌC BÀI LÝ THUYẾT (THEORY LESSON MODAL) ================= -->
     <div id="modal-theory" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs transition-opacity duration-200" onclick="if(event.target===this)closeTheoryModal()">
@@ -2491,6 +2362,7 @@
           <button id="btn_theory_modal_close_btn" onclick="closeTheoryModal()" class="px-4 py-2 rounded-xl border border-[var(--border)] text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition cursor-pointer">
             Đóng
           </button>
+          <button type="button" id="btn-theory-cards" onclick="openTheoryCards()" class="px-4 py-2 rounded-xl border border-emerald-500/40 text-xs font-bold text-emerald-600 hover:bg-emerald-500/10 transition cursor-pointer">🃏 Học bằng thẻ</button>
           <button id="btn-complete-theory" onclick="confirmCompleteTheory()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition cursor-pointer shadow-md flex items-center gap-2">
             <span>✓ Đã hiểu bài & Nhận thưởng</span>
             <span class="bg-emerald-700/60 px-2 py-0.5 rounded text-[10px] font-mono">+10 🪙</span>
@@ -3395,8 +3267,6 @@
     }
 
     // ================= XỬ LÝ TỰ ĐỘNG LƯU BÀI HỌC KHI RỜI ĐI (DEFAULT AUTO-SAVE ON EXIT) =================
-    let pendingQuizNavView = null;
-
     /**
      * Hàm kiểm tra điều kiện lưu phiên học:
      * Người dùng ít nhất phải giải được / hoàn thành ít nhất 1 câu hỏi.
@@ -3410,13 +3280,17 @@
     async function autoSaveQuizAndNavigate(targetView = 'saga') {
       const session = currentQuizSession;
       if (session?.submitting || session?.savingAnswer || session?.matchingState?.isEvaluating) return;
-      const target = targetView || pendingQuizNavView || 'saga';
+      const target = targetView || 'saga';
       try {
         if (session?.courseSessionId && session.submissions.length && session.kind === 'STEP') {
           session.submitting = true;
           await flushCourseLookups(session);
           await sessionRequest(session, '/finish', { finish_kind: 'ABANDONED' });
           showToast('Đã lưu các câu vừa làm vào hồ sơ. Lần sau chặng này bắt đầu lại từ câu 1.', 'success');
+        } else if (session?.courseSessionId && session.submissions.length) {
+          session.submitting = true;
+          await flushCourseLookups(session);
+          showToast('Đã lưu lượt ôn. Lần sau bạn ôn tiếp các câu còn lại.', 'success');
         }
       } catch (error) {
         showToast(error.message, 'error');
@@ -3424,34 +3298,8 @@
       } finally {
         if (session) session.submitting = false;
       }
-      closeQuitQuizModal();
       currentQuizSession = null;
       currentMocSession = null;
-      pendingQuizNavView = null;
-      navTo(target);
-    }
-
-    window.openQuitQuizModal = openQuitQuizModal;
-    function openQuitQuizModal() {
-      autoSaveQuizAndNavigate(pendingQuizNavView || 'saga');
-    }
-
-    function closeQuitQuizModal() {
-      const modal = document.getElementById('modal-confirm-quit-quiz');
-      if (modal) modal.classList.add('hidden');
-      pendingQuizNavView = null;
-    }
-
-    async function confirmQuitQuizAndSave() {
-      return autoSaveQuizAndNavigate(pendingQuizNavView || 'saga');
-    }
-
-    function quitQuizWithoutSaving() {
-      closeQuitQuizModal();
-      currentQuizSession = null;
-      currentMocSession = null;
-      const target = pendingQuizNavView || 'saga';
-      pendingQuizNavView = null;
       navTo(target);
     }
 
@@ -3487,15 +3335,9 @@
 
     function updateCoinsUI() {
       document.querySelectorAll('.user-coins-val').forEach(el => el.textContent = userCoins);
+      window.GameSounds?.wallet();
     }
 
-    function addCoins(amount, reason = '') {
-      userCoins += amount;
-      updateCoinsUI();
-      if (reason) {
-        // Có thể hiện toast nhỏ
-      }
-    }
     // Năng lượng của Pet đang đồng hành, do server tính (xem core/rules/pet-energy.rules.js).
     let petEnergy = null;
     function renderPetEnergy(energy) {
@@ -3837,7 +3679,6 @@
       if (b) b.hidden = wardrobe;
     }
 
-    function buyItem(itemId) { return purchaseAccessory(itemId); }
 
     // Replaced by dynamic renderQuizQuestion() & nextQuestion()
 
@@ -3872,7 +3713,6 @@
 
   function arenaTab(t) {
     const casualPanel = document.getElementById('arena-casual');
-    const arcadePanel = document.getElementById('arena-arcade');
     const fightPanel = document.getElementById('arena-fight');
     const rankPanel = document.getElementById('arena-rank');
     const modesBar = document.getElementById('arena-modes-bar');
@@ -3888,7 +3728,6 @@
       if (modesBar) modesBar.classList.add('hidden');
       if (headerBanner) headerBanner.classList.add('hidden');
       if (casualPanel) casualPanel.classList.add('hidden');
-      if (arcadePanel) arcadePanel.classList.add('hidden');
       if (fightPanel) fightPanel.classList.add('hidden');
       if (rankPanel) rankPanel.classList.remove('hidden');
 
@@ -4508,6 +4347,7 @@
 
     matchmakingInterval = setInterval(() => {
       matchmakingSeconds++;
+      window.GameSounds?.searching(matchmakingSeconds);
       const s = matchmakingSeconds < 10 ? '0' + matchmakingSeconds : matchmakingSeconds;
       if (timerEl) timerEl.textContent = '00:' + s;
       const leftSec = Math.max(0, 15 - matchmakingSeconds);
@@ -4712,6 +4552,7 @@
     if (!vsModal) return;
     vsModal.classList.remove('hidden');
     document.body.style.overflow = 'hidden';
+    if (audioSettings.battle) playAdvancedSound('sfx-vs-clash');
 
     // Đồng bộ Pet Bạn
     syncAllPetDisplays();
@@ -4859,7 +4700,7 @@
         anim(isMine ? 'my-pet' : 'op-pet', isMine ? 'do-lunge' : 'do-lungeL');
         anim(isMine ? 'op-pet' : 'my-pet', 'do-shake');
         popFloat(isMine ? 'op-float' : 'my-float', '-' + event.damage);
-        if (audioSettings.battle) playAdvancedSound('sfx-slash');
+        window.GameSounds?.hit(isMine, B.combo);
       }
       const status = document.getElementById('b-bot-status');
       if (status && isCurrentRound) {
@@ -4887,7 +4728,7 @@
         anim('op-pet', 'do-lungeL');
         anim('my-pet', 'do-shake');
         popFloat('my-float', '-' + preview.damage);
-        if (audioSettings.battle) playAdvancedSound('sfx-slash');
+        window.GameSounds?.hit(false);
       }
       const status = document.getElementById('b-bot-status');
       if (status) status.textContent = preview.is_correct ? 'Bị đánh trúng (-' + preview.damage + ' HP)' : 'Đối thủ chọn chưa đúng';
@@ -5055,6 +4896,7 @@
     const myTxt = document.getElementById('my-hp-txt');
     const opTxt = document.getElementById('op-hp-txt');
     if (myTxt) myTxt.textContent = B.my;
+    window.GameSounds?.health(B.my, B.myMax || B.my || 1);
     if (opTxt) opTxt.textContent = B.op;
     const comboEl = document.getElementById('b-combo');
     if (comboEl) {
@@ -5466,7 +5308,7 @@
     anim('my-pet', 'do-lunge');
     anim('op-pet', 'do-shake');
     popFloat('op-float', '-' + damage);
-    if (audioSettings.battle) playAdvancedSound('sfx-slash');
+    window.GameSounds?.hit(true, B.combo);
   }
 
   function playerAnswer(answer) {
@@ -5586,7 +5428,7 @@
         anim('op-pet', 'do-lungeL');
         anim('my-pet', 'do-shake');
         popFloat('my-float', '-' + damage);
-        if (audioSettings.battle) playAdvancedSound('sfx-slash');
+        window.GameSounds?.hit(false);
       }
       if (status) status.textContent = move.correct ? 'Bị đánh trúng (-' + damage + ' HP)' : 'Đối thủ chọn chưa đúng';
       // Knocked out before answering: this round is over for the player (the server replays it the same way).
@@ -6030,9 +5872,6 @@
     // ADVANCED WEB AUDIO SYNTHESIZER & SOUND FX ENGINE
     // =========================================================================
     let audioCtx = null;
-    let currentBgmNode = null;
-    let isBgmPlaying = false;
-    let selectedSoundTheme = 'epic'; // 'epic', 'arcade', 'cyber', 'cute'
 
     function getAudioContext() {
       if (!audioCtx) {
@@ -6056,11 +5895,10 @@
     }
 
     // Master Sound Player
-    function playAdvancedSound(id, customTheme) {
+    function playAdvancedSound(id) {
       try {
         const ctx = getAudioContext();
         const now = ctx.currentTime;
-        const theme = customTheme || selectedSoundTheme;
 
         switch (id) {
           // ==================== 1. CHIẾN THẮNG ====================
@@ -6583,10 +6421,10 @@
     }
 
     // Mini Lo-Fi BGM Chord Arpeggio Loop
-    function playLofiChords() {
+    function playLofiChords(output, startAt) {
       try {
         const ctx = getAudioContext();
-        const now = ctx.currentTime;
+        const now = startAt ?? ctx.currentTime;
         const chords = [
           [261.63, 329.63, 392.00, 493.88], // Cmaj7
           [220.00, 261.63, 329.63, 392.00], // Am7
@@ -6604,7 +6442,7 @@
             gain.gain.linearRampToValueAtTime(0.06, startTime + 0.05);
             gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.75);
             osc.connect(gain);
-            gain.connect(ctx.destination);
+            gain.connect(output ?? ctx.destination);
             osc.start(startTime);
             osc.stop(startTime + 0.8);
           });
@@ -6612,7 +6450,6 @@
       } catch (e) {}
     }
 
-    // Set Sound Theme
     function playTestSound(type) {
       if (!audioSettings[type === 'coin' ? 'reward' : type]) {
         showToast('Hiệu ứng này đang được tắt!', 'error');
@@ -6638,7 +6475,7 @@
           playAdvancedSound('win-fanfare');
           showToast('🎺 Khải hoàn chiến thắng');
         } else if (type === 'bgm') {
-          playAdvancedSound('bgm-lofi');
+          if (!window.GameSounds?.musicOn()) playAdvancedSound('bgm-lofi');
           showToast('🎵 Thử nhạc nền Lo-Fi');
         }
       } catch (e) {
@@ -6648,6 +6485,7 @@
 
     function updateAudioSetting(key, enabled) {
       audioSettings[key] = enabled;
+      window.GameSounds?.tickMusic();
       syncAudioSummary();
       queuePreferenceSave({sound_config: {...audioSettings}, sound_enabled: Object.values(audioSettings).some(Boolean)});
       showToast((enabled ? 'Đã bật: ' : 'Đã tắt: ') + getAudioName(key));
@@ -6789,10 +6627,7 @@
     }
 
     function renderAuthGoogleSlot(){renderGoogleAccountSettings();}
-    function linkGoogleAccount(){return openGoogleDialog('link');}
-    function updateLinkedEmail(){return openGoogleDialog('link');}
     function saveEditGoogle(){return openGoogleDialog('link');}
-    function unlinkGoogleAccount(){return unlinkVerifiedGoogle();}
 
     function clearUserDataAndUI() {
       parkExtremeSession();
@@ -7266,9 +7101,7 @@
       document.querySelectorAll('.user-display-name').forEach(el => {
         el.textContent = currentUserAccount.displayName;
       });
-      document.querySelectorAll('.user-coins-val').forEach(el => {
-        el.textContent = userCoins;
-      });
+      updateCoinsUI();
       const streakEl = document.querySelector('[title="Chuỗi học tập"]');
       if (streakEl) streakEl.textContent = '🔥 ' + (typeof userStreak !== 'undefined' ? userStreak : 0);
       const hubStreak = document.getElementById('hub-streak-badge');
@@ -7447,11 +7280,6 @@
       }
     }
 
-    function getStarCountForMoc(moc) {
-      if (moc?.status !== 'COMPLETED') return 0;
-      return moc.record?.stars ?? 1;
-    }
-
     function onSagaLockedClick(button, withinLesson) {
       button.classList.remove('shake');
       void button.getBoundingClientRect();
@@ -7488,62 +7316,19 @@
     // =========================================================================
     let currentMocSession = null;
 
+    // Mỗi đề mục trong bài lý thuyết thành một thẻ; đề mục không có nội dung riêng thì bỏ qua.
     function parseTheoryToCards(markdownText, defaultTitle) {
-      if (!markdownText) {
-        return [{
-          title: defaultTitle || 'Khái niệm cốt lõi',
-          body: '<p>Nội dung bài học đang được cập nhật.</p>'
-        }];
+      const sections = [{ title: defaultTitle, lines: [] }];
+      let inCode = false;
+      for (const line of String(markdownText || '').split(/\r?\n/)) {
+        if (line.trim() === '```') inCode = !inCode;
+        const heading = inCode ? null : line.trim().match(/^#{1,3}\s+(.+)$/);
+        if (heading) sections.push({ title: heading[1].replace(/\*\*|`/g, ''), lines: [] });
+        else sections.at(-1).lines.push(line);
       }
-
-      // Tách theo các tiêu đề cấp 3 (### )
-      const rawSections = markdownText.split(/(?=###\s+)/g);
-      const cards = [];
-
-      rawSections.forEach((sec, idx) => {
-        const trimmed = sec.trim();
-        if (!trimmed) return;
-        const lines = trimmed.split('\n');
-        let title = lines[0].replace(/^###\s+/, '').trim();
-        if (!title) title = `Nội dung ${idx + 1}`;
-        const bodyLines = lines.slice(1).join('\n').trim();
-        const htmlBody = formatMarkdownToCardHtml(bodyLines || lines[0]);
-        cards.push({
-          title,
-          body: htmlBody
-        });
-      });
-
-      if (cards.length === 0) {
-        cards.push({
-          title: defaultTitle || 'Khái niệm cốt lõi',
-          body: formatMarkdownToCardHtml(markdownText)
-        });
-      }
-
-      return cards;
-    }
-
-    function formatMarkdownToCardHtml(text) {
-      if (!text) return '';
-      let out = escapeHtml(text);
-      // In đậm **text**
-      out = out.replace(/\*\*(.*?)\*\*/g, '<strong class="text-emerald-600 font-bold">$1</strong>');
-      // Danh sách gạch đầu dòng
-      const lines = out.split('\n');
-      const formattedLines = lines.map(line => {
-        const l = line.trim();
-        if (l.startsWith('- ') || l.startsWith('* ')) {
-          return `<div class="flex items-start gap-2 my-2"><span class="text-emerald-500 font-bold text-sm leading-tight">•</span><div class="flex-1">${l.substring(2)}</div></div>`;
-        }
-        if (l.match(/^\d+\.\s+/)) {
-          const num = l.match(/^(\d+)\.\s+/)[1];
-          const rest = l.replace(/^\d+\.\s+/, '');
-          return `<div class="flex items-start gap-2 my-2"><span class="w-5 h-5 rounded-full bg-emerald-500/15 text-emerald-600 text-xs font-bold flex items-center justify-center shrink-0 leading-none">${num}</span><div class="flex-1">${rest}</div></div>`;
-        }
-        return l ? `<p class="my-1.5">${l}</p>` : '';
-      });
-      return formattedLines.join('');
+      return sections
+        .map(section => ({ title: section.title, body: formatTheoryContent(section.lines.join('\n').trim()) }))
+        .filter(card => card.body);
     }
 
     // Chi tiết mốc vừa tải cho hộp Chặng được dùng lại khi bấm "Làm bài"/"Xem lý thuyết" ngay sau đó
@@ -7594,29 +7379,41 @@
       };
     }
 
-    async function startMocLearning(mocId, resumeSnapshot) {
+    // Học bằng thẻ: lật từng thẻ lý thuyết rồi vào luyện tập (xem startPracticePhase).
+    async function startMocLearning(mocId) {
       closeCheckpointModal();
       try {
         const milestone = await courseRequest(mocId);
-        if (milestone.kind === 'THEORY') {
-          await openTheoryModal(mocId);
-          return;
-        }
-        const previous = resumeSnapshot?.id
-          ? await courseRequest(mocId, '/sessions/' + encodeURIComponent(resumeSnapshot.id))
-          : null;
-        currentMocSession = createCourseSessionState(milestone, 'MILESTONE', previous);
-        Object.assign(currentMocSession, {
-          cards: parseTheoryToCards(milestone.theory_markdown, milestone.title),
-          cardIndex: 0,
-          phase: 'THEORY_CARDS'
-        });
-        currentQuizSession = currentMocSession;
+        const session = createMocSession(milestone);
+        const cards = parseTheoryToCards(milestone.theory_markdown, session.title);
+        if (!cards.length) throw Error('Mục này chưa có nội dung lý thuyết.');
+        currentMocSession = currentQuizSession = Object.assign(session, { cards, cardIndex: 0, phase: 'THEORY_CARDS' });
         navTo('play');
         renderMocLearningScreen();
       } catch (error) {
         showToast(error.message, 'error');
       }
+    }
+
+    // Ôn cả mục đã hoàn thành: câu sai được hỏi lại đến khi đúng, không cộng thêm thưởng của mục.
+    async function startMocReview(mocId) {
+      closeCheckpointModal();
+      try {
+        currentMocSession = currentQuizSession = createMocSession(await courseRequest(mocId));
+        navTo('play');
+        await startPracticePhase();
+      } catch (error) {
+        showToast(error.message, 'error');
+      }
+    }
+
+    function createMocSession(milestone) {
+      return Object.assign(createCourseSessionState(milestone, 'MILESTONE'), {
+        title: gardenLessonTitle(milestone),
+        topicNumber: gardenTopicForLesson(liveCourseData, milestone.id),
+        completed: milestone.status === 'COMPLETED',
+        nextStep: milestone.current_step ?? 1
+      });
     }
 
     function renderMocLearningScreen() {
@@ -7651,10 +7448,15 @@
         if (cardTitle) cardTitle.textContent = card.title;
         if (cardContent) cardContent.innerHTML = card.body;
 
+        if (cardContent) cardContent.scrollTop = 0;
+        document.getElementById('btn-prev-card').disabled = s.cardIndex === 0;
+        document.getElementById('btn-skip-theory').hidden = s.milestoneKind === 'THEORY';
+        document.getElementById('lesson-boss').hidden = true;
+
         const nextBtn = document.getElementById('btn-next-card');
         if (nextBtn) {
           if (s.cardIndex >= s.cards.length - 1) {
-            nextBtn.innerHTML = '<span>🚀 Bắt đầu Luyện tập ngay!</span>';
+            nextBtn.innerHTML = `<span>${s.milestoneKind === 'THEORY' ? 'Xem bài và nhận thưởng' : '🚀 Bắt đầu luyện tập'}</span>`;
             nextBtn.onclick = startPracticePhase;
           } else {
             nextBtn.innerHTML = '<span>Tiếp tục</span> <span>→</span>';
@@ -7674,6 +7476,13 @@
       }
     }
 
+    function previousTheoryCard() {
+      if (!currentMocSession?.cardIndex) return;
+      currentMocSession.cardIndex--;
+      renderMocLearningScreen();
+      if (audioSettings.quiz) playAdvancedSound('click');
+    }
+
     function nextTheoryCard() {
       if (!currentMocSession) return;
       currentMocSession.cardIndex++;
@@ -7688,6 +7497,13 @@
     async function startPracticePhase() {
       const session = currentMocSession;
       if (!session || session.opening) return;
+      // Mục chỉ có lý thuyết thì mở bài đọc để xác nhận đã hiểu; mục chưa xong thì làm tiếp đúng chặng đang mở.
+      if (session.milestoneKind === 'THEORY' || !session.completed) {
+        currentQuizSession = currentMocSession = null;
+        if (session.milestoneKind !== 'THEORY') return startStepPlay(session.mocId, session.nextStep);
+        closePlay();
+        return openTheoryModal(session.mocId);
+      }
       session.opening = true;
       try {
         if (!session.courseSessionId) {
@@ -7704,6 +7520,7 @@
         else renderMocLearningScreen();
       } catch (error) {
         showToast(error.message, 'error');
+        if (session === currentMocSession && !session.courseSessionId && !session.cards) closePlay();
       } finally {
         session.opening = false;
       }
@@ -7856,7 +7673,10 @@
         const over = region ? box.getBoundingClientRect().bottom - region.getBoundingClientRect().bottom : 0;
         if (over > 0) region.scrollBy({ top: over + 8, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
       });
-      if (audioSettings.quiz) playAdvancedSound(valid ? 'quiz-correct' : 'quiz-wrong');
+      // Từ 3 câu đúng liên tiếp, tiếng đúng đổi thành tiếng combo.
+      const answers = currentQuizSession.submissions;
+      const inCombo = valid && answers.length >= 3 && answers.slice(-3).every(attempt => attempt.is_correct);
+      if (audioSettings.quiz) playAdvancedSound(!valid ? 'quiz-wrong' : inCombo ? 'quiz-combo' : 'quiz-correct');
 
       currentQuizSession.feedbackShownAt = Date.now();
       button.textContent = !valid && currentQuizSession.kind === 'MILESTONE'
@@ -7932,45 +7752,6 @@
       }
     }
 
-    async function finishMocAndReturnToMap() {
-      const congratsModal = document.getElementById('modal-moc-congrats');
-      if (congratsModal) congratsModal.classList.add('hidden');
-      document.body.style.overflow = '';
-
-      const lastFinishedMoc = currentMocSession;
-      currentMocSession = null;
-      currentQuizSession = null;
-
-      navTo('saga');
-
-      await Promise.all([
-        refreshUserData(),
-        loadCourseRoadmap()
-      ]);
-
-      if (lastFinishedMoc && (lastFinishedMoc.loaiMoc === 'THU_THACH_BOSS' || String(lastFinishedMoc.mocId).endsWith('_05'))) {
-        if (liveCourseData && liveCourseData.chapters) {
-          const chIdx = liveCourseData.chapters.findIndex(c => (c.milestones || []).some(m => m.id === lastFinishedMoc.mocId));
-          if (chIdx >= 0 && chIdx + 1 < liveCourseData.chapters.length) {
-            const nextCh = liveCourseData.chapters[chIdx + 1];
-            currentSagaChapterId = nextCh.id;
-            userManuallyNavigatedChapter = false;
-            renderRealSagaRoadmap(liveCourseData);
-            showToast(`🚀 Tiến bước vào ${nextCh.title || `Chương ${chIdx + 2}`}! Chúc bạn chinh phục thành công!`, 'success');
-          }
-        }
-      }
-
-      setTimeout(() => {
-        scrollToActiveNode(true);
-        const petEl = document.getElementById('roadmap-pet-avatar');
-        if (petEl) {
-          petEl.classList.add('animate-bounce');
-          setTimeout(() => petEl.classList.remove('animate-bounce'), 1800);
-        }
-      }, 150);
-    }
-
     // --- 2. Duolingo Stepping Checkpoint Controller ---
     let currentCheckpointMoc = null;
 
@@ -8032,6 +7813,9 @@
         summary.textContent = theoryOnly ? theory.replace(/#{1,6}\s+|[-*]\s+/g, '').trim() : '';
         const theoryButton = document.getElementById('btn_cp_open_theory_full');
         theoryButton.hidden = theoryOnly || !theory;
+        const reviewAll = document.getElementById('btn-cp-review-all');
+        reviewAll.hidden = theoryOnly || milestone.status !== 'COMPLETED';
+        reviewAll.onclick = () => startMocReview(mocId);
         const primary = document.getElementById('btn-cp-primary-action');
         primary.textContent = theoryOnly ? 'Xem lý thuyết' : completed ? 'Ôn tập' : 'Làm bài';
         primary.onclick = theoryOnly ? openTheoryFromCheckpoint : () => startStepPlay(mocId, stepNo);
@@ -8592,12 +8376,18 @@
         else mistakes.delete(attempt.position);
       });
       const dialog = document.getElementById('step-review-dialog');
-      const label = session.kind === 'STEP' ? 'Chặng ' + session.step : 'Ôn tập mốc';
+      const isReview = session.kind === 'MILESTONE';
+      const label = isReview ? 'Ôn cả mục' : 'Chặng ' + session.step;
       const next = session.kind === 'STEP' && result.passed && !result.completed && result.current_step === session.step + 1;
       const required = Math.ceil(result.question_count * 0.695);
       document.getElementById('step-review-label').textContent = [session.topicNumber && 'Mục ' + session.topicNumber, label].filter(Boolean).join(' · ');
-      const stars = result.passed ? 1 + Number(result.score_percent >= 80) + Number(result.score_percent >= 95) : 0;
-      const title = ['Chưa qua màn', 'Hoàn thành', 'Làm rất tốt', 'Xuất sắc'][stars];
+      // Ôn cả mục hỏi lại câu sai đến khi đúng, nên sao và điểm tính theo lần trả lời đầu tiên của mỗi câu.
+      const firstTries = new Map();
+      session.submissions.forEach(attempt => firstTries.has(attempt.position) || firstTries.set(attempt.position, attempt.is_correct));
+      const correct = isReview ? [...firstTries.values()].filter(Boolean).length : result.correct_count;
+      const percent = isReview ? correct / result.question_count * 100 : result.score_percent;
+      const stars = (isReview ? percent >= 70 : result.passed) ? 1 + Number(percent >= 80) + Number(percent >= 95) : 0;
+      const title = isReview ? 'Đã ôn xong' : ['Chưa qua màn', 'Hoàn thành', 'Làm rất tốt', 'Xuất sắc'][stars];
       dialog.style.setProperty('--book-art', 'url("/assets/result-book/book-sky.webp")');
       dialog.dataset.stars = stars;
       const pet = typeof currentEquippedPet === 'undefined' ? null : currentEquippedPet;
@@ -8617,10 +8407,12 @@
         return star;
       }));
       starRow.setAttribute('aria-label', stars + ' trên 3 sao');
-      document.getElementById('step-review-score').textContent = `${result.correct_count}/${result.question_count} câu đúng`;
-      const meterPercent = result.question_count ? Math.round(result.correct_count / result.question_count * 100) : 0;
+      document.getElementById('step-review-score').textContent = `${correct}/${result.question_count} câu đúng` + (isReview ? ' ngay lần đầu' : '');
+      const meterPercent = result.question_count ? Math.round(correct / result.question_count * 100) : 0;
       document.getElementById('result-book-meter').style.setProperty('--score', Math.min(100, Math.max(0, meterPercent)) + '%');
-      document.getElementById('step-review-detail').textContent = result.passed
+      document.getElementById('step-review-detail').textContent = isReview
+        ? 'Câu sai đã được làm lại đến khi đúng.'
+        : result.passed
         ? (next ? 'Có thể vào chặng ' + result.current_step + '.' : result.completed ? 'Mục này đã hoàn thành.' : 'Đã ghi nhận kết quả.')
         : `Cần đúng ${required}/${result.question_count} câu trong một lượt (70%). Còn thiếu ${required - result.correct_count} câu.`;
       const previous = session.previousRecord;
@@ -8633,7 +8425,7 @@
         : previous?.accuracy_percent != null ? 'Kỷ lục của bạn · ' + previous.accuracy_percent + '%' : '';
       const targetText = target !== null ? 'Mục tiêu ' + (stars + 1) + ' sao · ' + target + '%' : '';
       recordNote.textContent = [recordText, targetText].filter(Boolean).join(' · ');
-      recordNote.hidden = !recordNote.textContent;
+      recordNote.hidden = isReview || !recordNote.textContent;
       const action = document.getElementById('step-review-action');
       action.hidden = session.kind !== 'STEP';
       action.dataset.next = String(next);
@@ -8891,6 +8683,8 @@
           contents.append(navigation);
           content.prepend(contents);
         }
+        // Đang làm bài mà mở lý thuyết thì chỉ để tra cứu, không chuyển sang học bằng thẻ.
+        document.getElementById('btn-theory-cards').hidden = lookup || !(milestone.theory_markdown || '').trim();
         const button = document.getElementById('btn-complete-theory');
         const canClaim = milestone.kind === 'THEORY' && milestone.status !== 'COMPLETED';
         button.hidden = false;
@@ -8966,6 +8760,13 @@
       }
       flush();
       return html.join('');
+    }
+
+    function openTheoryCards() {
+      const mocId = currentTheoryMoc?.id;
+      if (!mocId) return;
+      closeTheoryModal();
+      startMocLearning(mocId);
     }
 
     function closeTheoryModal() {
@@ -9879,16 +9680,13 @@
       currentArenaMode = mode;
       const rankedCard = document.getElementById('card-mode-ranked');
       const casualCard = document.getElementById('card-mode-casual');
-      const arcadeCard = document.getElementById('card-mode-arcade');
       const fightPanel = document.getElementById('arena-fight');
       const casualPanel = document.getElementById('arena-casual');
-      const arcadePanel = document.getElementById('arena-arcade');
       const modesBar = document.getElementById('arena-modes-bar');
       const headerBanner = document.getElementById('arena-header-banner');
 
       const rankedStatus = document.getElementById('card-status-ranked');
       const casualStatus = document.getElementById('card-status-casual');
-      const arcadeStatus = document.getElementById('card-status-arcade');
 
       if (!mode) {
         // Giao diện chọn chế độ: Hiện 3 thẻ chế độ và thanh tiêu đề sảnh, ẩn toàn bộ sảnh chi tiết
@@ -9896,7 +9694,6 @@
         if (modesBar) modesBar.classList.remove('hidden');
         if (fightPanel) fightPanel.classList.add('hidden');
         if (casualPanel) casualPanel.classList.add('hidden');
-        if (arcadePanel) arcadePanel.classList.add('hidden');
 
         if (rankedCard) {
           rankedCard.className = 'cursor-pointer rounded-2xl border border-[var(--border)] bg-[var(--card)] hover:border-emerald-500/50 p-4 space-y-2.5 transition relative overflow-hidden group shadow-xs';
@@ -9912,13 +9709,6 @@
           casualStatus.innerHTML = '<span class="text-cyan-600">Bấm để vào phòng giao hữu →</span>';
         }
 
-        if (arcadeCard) {
-          arcadeCard.className = 'cursor-pointer rounded-2xl border border-[var(--border)] bg-[var(--card)] hover:border-purple-500/50 p-4 space-y-2.5 transition relative overflow-hidden group shadow-xs';
-        }
-        if (arcadeStatus) {
-          arcadeStatus.innerHTML = '<span class="text-purple-400">Bấm để khám phá sảnh →</span>';
-        }
-
         const scrollContainer = document.getElementById('app-main-scroll');
         if (scrollContainer) scrollContainer.scrollTop = 0;
         window.AppMotion?.enterTab('arena','modes',modesBar);
@@ -9931,7 +9721,6 @@
 
       if (fightPanel) fightPanel.classList.toggle('hidden', mode !== 'ranked');
       if (casualPanel) casualPanel.classList.toggle('hidden', mode !== 'casual');
-      if (arcadePanel) arcadePanel.classList.toggle('hidden', mode !== 'arcade');
 
       const scrollContainer = document.getElementById('app-main-scroll');
       if (scrollContainer) scrollContainer.scrollTop = 0;
@@ -9943,7 +9732,7 @@
       } else if (mode === 'casual') {
         renderCasualLobby();
       }
-      window.AppMotion?.enterTab('arena',mode,mode==='ranked'?fightPanel:mode==='casual'?casualPanel:arcadePanel);
+      window.AppMotion?.enterTab('arena',mode,mode==='ranked'?fightPanel:casualPanel);
     }
 
     async function startBotPractice() {
@@ -9954,10 +9743,6 @@
       } catch (error) {
         showToast(error.message, 'error');
       }
-    }
-
-    function previewArcadeModes() {
-      showToast('🎪 Các tựa Mini Game đang được phát triển tích cực! Bạn sẽ nhận được thông báo sớm nhất.', 'info');
     }
 
     // =========================================================================
@@ -10770,7 +10555,6 @@
   <script src="/js/pixel-map.js"></script>
   <script src="/js/learning-garden.js"></script>
   <script src="/js/hub-tower.js"></script>
-  <script src="/js/lesson-state.js"></script>
   <script src="/js/password-recovery.js"></script>
   <script src="/js/tour-steps.js"></script>
   <script src="/js/guided-tour.js"></script>
@@ -10779,6 +10563,8 @@
   <script src="/js/weekly-rank.js"></script>
   <script src="/js/pet-skill.js"></script>
   <script src="/js/battle-reactions.js"></script><script src="/js/personal-journey.js"></script>
+  <script src="/js/game-sounds.js"></script>
+  <script src="/js/coin-history.js"></script>
 <script src="/js/season-switch.js"></script>
 
 </body>

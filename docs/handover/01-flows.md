@@ -27,7 +27,7 @@
 | Lý thuyết | Lấy `GET /checkpoints/:id` → hiển thị thẻ nội dung. Mốc lý thuyết hoàn tất qua `POST complete-theory` → tiến độ mốc, mở mốc kế, tiến độ môn, Xu và EXP. | Local khóa user trong TX, mốc đã hoàn thành trả 0 thưởng. Bản cũ chưa có chốt này. |
 | Luyện theo chặng | `getCheckpointContent` chọn bộ câu hỏi theo số câu, Bloom và dữ liệu nhớ. FE dựng câu trắc nghiệm, điền từ, nối cặp, sắp xếp. `check-answer` kiểm từng câu. | Mốc bị khóa, chặng sai, câu không thuộc bộ hợp lệ. Kiểm lại mốc Boss vì có đường chọn câu riêng. |
 | Nộp chặng | `submit-step` → chấm, cập nhật bộ nhớ và `lich_su_phien_hoc` → cập nhật chặng → khi đủ điều kiện hoàn thành mốc thì mở mốc kế và cộng thưởng. | Ôn lại, đúng/sai sau lần thử, thời gian và tra cứu. Đọc chính sách trả thưởng tại nhánh cụ thể trong service. |
-| Rời / khôi phục chặng | `abandon-step` lưu telemetry một phần và bộ nhớ; `lesson-state.js` quản lý snapshot để tiếp tục, có phạm vi tài khoản. | Partial không tương đương hoàn thành chặng. Kiểm tra đổi tài khoản, dữ liệu cũ và lần rời có câu trả lời. |
+| Rời / khôi phục chặng | `abandon-step` lưu telemetry một phần và bộ nhớ; phiên ôn cả mục do máy chủ giữ để làm tiếp. | Partial không tương đương hoàn thành chặng. Kiểm tra đổi tài khoản, dữ liệu cũ và lần rời có câu trả lời. |
 | Nộp cả mốc | `POST /checkpoints/:id/submit` → `submitQuizCheckpoint` là đường nộp toàn mốc riêng. | Khi sửa thưởng/mở khóa cần kiểm cả đường `submit` và `submit-step`. |
 
 ## Thi đấu và phần thưởng

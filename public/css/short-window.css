@@ -46,8 +46,8 @@
 
 /* Hộp thoại cao hơn cửa sổ thì tự cuộn bên trong, không bị cắt mất tiêu đề hay nút. */
 @media (max-height: 700px) {
-  :is(#modal-extreme-summary, #modal-moc-congrats, #modal-unboxing-pet, #modal-room-qr, #modal-daily-quests,
-      #modal-surrender, #modal-leave-battle-warning, #modal-confirm-quit-quiz, #modal-extreme-quit-confirm) > div {
+  :is(#modal-extreme-summary, #modal-unboxing-pet, #modal-room-qr, #modal-daily-quests,
+      #modal-surrender, #modal-leave-battle-warning, #modal-extreme-quit-confirm) > div {
     max-height: calc(100dvh - 24px); overflow-y: auto; overscroll-behavior: contain;
   }
   /* Tổng kết Cực Hạn: gọn lại để thấy đủ thành tích, phần thưởng và hai nút. */
