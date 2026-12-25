@@ -303,7 +303,6 @@
 <link rel="stylesheet" href="/css/sidebar-navigation.css">
 <link rel="stylesheet" href="/css/sidebar-shape.css">
 <link rel="stylesheet" href="/css/auth-redesign.css">
-<link rel="stylesheet" href="/css/sidebar-grabber.css">
 <link rel="stylesheet" href="/css/ui-polish.css">
 <link rel="stylesheet" href="/css/pet-accessories.css">
 <link rel="stylesheet" href="/css/collection.css">
@@ -463,6 +462,10 @@
     <header id="app-topbar" class="shrink-0 z-20 bg-[var(--background)]/95 backdrop-blur-md border-b border-[var(--border)] px-3 sm:px-8 h-14 sm:h-16 flex items-center justify-between">
       <div class="min-w-0 flex-1 pr-2 sm:pr-4 flex items-center gap-2.5">
         <a href="/landing.html" title="Về trang giới thiệu Tháp Tri Thức" class="shrink-0 md:hidden"><img src="/assets/logo_transparent.webp" alt="Tháp Tri Thức" class="w-8 h-8 object-contain drop-shadow-sm select-none" /></a>
+        <!-- Nút ẩn/mở menu trái (trên điện thoại dùng thanh dưới cùng) -->
+        <button type="button" onclick="toggleSidebar()" id="sidebar-toggle-btn" aria-controls="app-sidebar" aria-expanded="true" aria-label="Thu gọn menu" title="Thu gọn menu" class="hidden md:flex w-9 h-9 -ml-2 rounded-lg hover:bg-[var(--border)]/50 text-[var(--foreground)] items-center justify-center cursor-pointer shrink-0 focus-visible:outline-2 focus-visible:outline-emerald-500">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
         <div class="min-w-0 flex-1">
           <!-- Contextual page actions -->
           <nav id="topbar-breadcrumb" aria-label="Thao tác trang"></nav>
@@ -2971,8 +2974,10 @@
       // Collapsed is an icon rail (css/sidebar-shape.css): it stays usable, so no inert/aria-hidden.
       sidebar.inert=false;
       sidebar.removeAttribute('aria-hidden');
-      // The topbar collapse button is gone: Sparky's paw on the sidebar edge (js/sidebar-grabber.js)
-      // is the toggle and keeps its own aria-expanded/label in sync.
+      const button=document.getElementById('sidebar-toggle-btn');
+      button.setAttribute('aria-expanded',String(!collapsed));
+      button.title=collapsed?'Mở rộng menu':'Thu gọn menu';
+      button.setAttribute('aria-label',button.title);
       window.AppMotion?.sidebar();
     }
     const TOPBAR_CONFIG = {
@@ -10573,7 +10578,6 @@
 </script>
   <script src="/js/app-motion.js"></script>
   <script src="/js/sidebar-navigation.js"></script>
-  <script src="/js/sidebar-grabber.js" defer></script>
   <script src="/js/pixel-pedestal.js"></script>
   <script src="/js/pixel-map.js"></script>
   <script src="/js/learning-garden.js"></script>
