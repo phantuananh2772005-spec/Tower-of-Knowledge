@@ -7576,7 +7576,7 @@
       return session.flushing;
     }
 
-    // Màn hình chờ khi mở bài hoặc chấm bài. Chờ quá 4 giây thì báo mạng chậm. Trả về hàm để đóng.
+    // Màn hình chờ khi mở bài hoặc chấm bài. Chờ quá 1,5 giây thì báo mạng chậm. Trả về hàm để đóng.
     function showLessonWait(text) {
       const screen = document.getElementById('lesson-wait');
       const note = document.getElementById('lesson-wait-note');
@@ -7584,7 +7584,7 @@
       document.getElementById('lesson-wait-pet').src = currentEquippedPet?.image || SPARKY_ANIM_GIF;
       note.textContent = '';
       screen.hidden = false;
-      const slow = setTimeout(() => { note.textContent = 'Mạng đang chậm, bài làm của bạn vẫn được giữ. Đợi thêm chút nhé.'; }, 4000);
+      const slow = setTimeout(() => { note.textContent = 'Mạng đang chậm, bài làm của bạn vẫn được giữ. Đợi thêm chút nhé.'; }, 1500);
       return () => {
         clearTimeout(slow);
         screen.hidden = true;

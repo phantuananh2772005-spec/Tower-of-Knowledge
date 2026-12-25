@@ -15,38 +15,135 @@
     return /^Bearer (\S+)$/i.exec(header)?.[1] ?? null;
   };
 
-  // ---- Thao tác chờ quá lâu: báo web vẫn đang xử lý, để người dùng không bấm lại hay tưởng web treo ----
-  const SLOW_AFTER_MS = 2500;
-  let slowActions = 0;
+  // ---- Chờ mạng quá 1,5 giây: báo web vẫn đang chạy, để người dùng không bấm lại hay tưởng web lỗi ----
+  // Có hai cách báo, tùy yêu cầu gửi đi:
+  // - 'cover': người dùng vừa bấm và phải đợi mới đi tiếp được, hiện màn chờ kết nối giữa trang.
+  // - 'bar':   đang trong trận, đang trả lời hoặc trang vừa mở, chỉ hiện dải nhỏ phía trên để không che nội dung.
+  // - null:    việc chạy ngầm hoặc đã có màn chờ riêng.
+  const SLOW_AFTER_MS = 1500;
+  const VERY_SLOW_AFTER_MS = 6000;
+  const MIN_VISIBLE_MS = 500;
+  const CHAIN_GAP_MS = 200;
+  const PAGE_OPENING_MS = 3000;
+
+  function waitKind(path, method, { afterClick = false, opening = false, keepalive = false } = {}) {
+    // Leo tháp chấm ngay trên máy rồi gửi ngầm; lúc nộp bài đã có cảnh Boss và màn chờ riêng.
+    if (keepalive || /\/sessions\/[^/]+\/|\/seen$/.test(path)) return null;
+    const isRead = method === 'GET';
+    if (/^\/api\/arena\/[^/]*\d[^/]*(\/|$)|\/(check-answer|answer|flip|energy)$|\/auth\/settings$/.test(path)) return isRead ? null : 'bar';
+    if (afterClick) return 'cover';
+    return isRead && !opening ? null : 'bar';
+  }
+
+  const waits = new Set();
+  let lastClick = -Infinity;
+  let coverChain = { start: 0, end: -Infinity, continues: false };
+  let ticker = null;
   let slowBar = null;
-  function watchSlowAction(input, init) {
+  let slowCover = null;
+  let coverShownAt = 0;
+  let coverDismissed = false;
+  for (const type of ['click', 'submit', 'change']) {
+    addEventListener(type, () => { lastClick = performance.now(); }, true);
+  }
+
+  function startWait(input, init) {
     const path = new URL(typeof input === 'string' ? input : input.url ?? String(input), location.href).pathname;
     const method = String(init?.method || input?.method || 'GET').toUpperCase();
-    // Khi leo tháp, câu trả lời được chấm ngay trên máy rồi gửi ngầm, người dùng không phải chờ.
-    if (method === 'GET' || init?.keepalive || /\/sessions\/[^/]+\/(?!finish$)/.test(path)) return () => {};
-    let shown = false;
-    const timer = setTimeout(() => {
-      shown = true;
-      slowActions++;
-      if (slowBar || bar) return;
+    const now = performance.now();
+    const inCoverChain = [...waits].some(wait => wait.kind === 'cover') || now - coverChain.end < CHAIN_GAP_MS;
+    const kind = waitKind(path, method, {
+      // Một lần bấm có thể mở vài yêu cầu nối nhau; tính chung thành một lần chờ.
+      afterClick: now - lastClick < 500 || (inCoverChain && coverChain.continues),
+      opening: now < PAGE_OPENING_MS,
+      keepalive: Boolean(init?.keepalive)
+    });
+    if (!kind) return () => {};
+    if (kind === 'cover') {
+      if (!inCoverChain) {
+        coverChain.start = now;
+        coverDismissed = false;
+      }
+      // Sau khi lưu xong, các lượt tải lại số liệu chạy ngầm nên không giữ màn chờ. Đăng nhập thì phải tải tiếp.
+      coverChain.continues = method === 'GET' || path.startsWith('/api/auth/');
+    }
+    const wait = { kind, start: now };
+    waits.add(wait);
+    ticker ??= setInterval(updateSlowNotice, 100);
+    return () => {
+      waits.delete(wait);
+      if (kind === 'cover') coverChain.end = performance.now();
+    };
+  }
+
+  function updateSlowNotice() {
+    const now = performance.now();
+    const waitingForCover = [...waits].some(wait => wait.kind === 'cover') || (slowCover && now - coverChain.end < CHAIN_GAP_MS);
+    const hasOwnScreen = Boolean(document.querySelector('#lesson-wait:not([hidden]), .connection-cover'));
+    const waited = now - coverChain.start;
+    const needCover = waitingForCover && waited >= SLOW_AFTER_MS && !coverDismissed && !hasOwnScreen;
+    if (needCover) showSlowCover(waited >= VERY_SLOW_AFTER_MS);
+    else if (slowCover && (coverDismissed || hasOwnScreen || now - coverShownAt >= MIN_VISIBLE_MS)) {
+      slowCover.remove();
+      slowCover = null;
+    }
+    const needBar = !bar && !slowCover && !hasOwnScreen
+      && [...waits].some(wait => now - wait.start >= SLOW_AFTER_MS && (wait.kind === 'bar' || coverDismissed));
+    if (needBar && !slowBar) {
       slowBar = document.createElement('div');
       slowBar.className = 'connection-bar connection-bar-slow';
       slowBar.setAttribute('role', 'status');
-      slowBar.textContent = 'Máy chủ đang phản hồi chậm, bạn đợi thêm một chút nhé…';
+      slowBar.textContent = 'Đang kết nối, bạn đợi một chút nhé…';
       document.body.append(slowBar);
-    }, SLOW_AFTER_MS);
-    return () => {
-      clearTimeout(timer);
-      if (!shown || --slowActions) return;
-      slowBar?.remove();
+    } else if (!needBar && slowBar) {
+      slowBar.remove();
       slowBar = null;
-    };
+    }
+    if (!waits.size && !slowCover && !slowBar) {
+      clearInterval(ticker);
+      ticker = null;
+    }
   }
+
+  function showSlowCover(verySlow) {
+    if (!slowCover) {
+      slowCover = document.createElement('div');
+      slowCover.className = 'connection-wait';
+      slowCover.tabIndex = -1;
+      slowCover.innerHTML = '<div><div class="connection-wait-link" aria-hidden="true"><span>💻</span><i></i><i></i><i></i><i></i><span>🏰</span></div>'
+        + '<div role="status"><h2>Đang kết nối…</h2><p></p></div>'
+        + '<button type="button" hidden>Ẩn và đợi tiếp</button></div>';
+      slowCover.querySelector('button').onclick = () => {
+        coverDismissed = true;
+        updateSlowNotice();
+      };
+      // Hộp thoại đang mở nằm trên mọi lớp khác, nên màn chờ phải nằm trong hộp thoại đó mới bấm được.
+      ([...document.querySelectorAll('dialog:modal')].at(-1) ?? document.body).append(slowCover);
+      if (slowCover.showPopover) {
+        slowCover.popover = 'manual';
+        slowCover.showPopover();
+      }
+      coverShownAt = performance.now();
+    }
+    const text = !navigator.onLine ? 'Máy của bạn đang mất mạng. Hãy kiểm tra Wi‑Fi hoặc 4G.'
+      : verySlow ? 'Mạng đang rất chậm. Web vẫn đang đợi, bạn không cần bấm lại.'
+        : 'Mạng hơi chậm, bạn đợi một chút nhé.';
+    const note = slowCover.querySelector('p');
+    if (note.textContent !== text) note.textContent = text;
+    slowCover.querySelector('button').hidden = !verySlow;
+  }
+  // Màn chờ đang hiện thì phím Enter hoặc phím cách không được bấm lại nút phía sau.
+  addEventListener('keydown', event => {
+    if (slowCover && (event.key === 'Enter' || event.key === ' ') && !slowCover.contains(event.target)) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }
+  }, true);
 
   window.fetch = async (input, init) => {
     if (!isApi(input)) return rawFetch(input, init);
     let response;
-    const stopWaiting = watchSlowAction(input, init);
+    const stopWaiting = startWait(input, init);
     try {
       response = await rawFetch(input, init);
     } catch (error) {
@@ -108,5 +205,5 @@
     }, 5000);
   }
 
-  window.ConnectionNotice = { waitForServer };
+  window.ConnectionNotice = { waitForServer, waitKind };
 })();

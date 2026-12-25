@@ -19,3 +19,32 @@
   padding: 10px 20px; border: 0; border-radius: 12px; background: #1d6fb8; color: #fff;
   font-size: 14px; font-weight: 700; cursor: pointer;
 }
+
+/* Màn chờ kết nối: hiện khi một thao tác phải đợi mạng quá 1,5 giây. */
+.connection-wait {
+  position: fixed; inset: 0; z-index: 10000; width: auto; height: auto; max-width: none; max-height: none;
+  margin: 0; padding: 16px; border: 0; display: grid; place-items: center;
+  background: rgb(15 23 42 / .5); animation: connection-wait-in .15s ease-out;
+}
+.connection-wait > div {
+  width: min(340px, 100%); padding: 24px; border-radius: 20px; text-align: center;
+  background: var(--card, #fff); color: var(--foreground, #0f172a); border: 1px solid var(--border, #cbd5e1);
+}
+.connection-wait-link { display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 16px; }
+.connection-wait-link span { font-size: 36px; line-height: 1; }
+.connection-wait-link i { width: 9px; height: 9px; border-radius: 2px; background: #059669; animation: connection-wait-dot 1.2s infinite; }
+.connection-wait-link i:nth-of-type(2) { animation-delay: .15s; }
+.connection-wait-link i:nth-of-type(3) { animation-delay: .3s; }
+.connection-wait-link i:nth-of-type(4) { animation-delay: .45s; }
+.connection-wait h2 { margin: 0 0 6px; font-size: 18px; font-weight: 800; }
+.connection-wait p { margin: 0; min-height: 42px; font-size: 14px; line-height: 1.5; }
+.connection-wait button {
+  min-height: 44px; margin-top: 12px; padding: 0 20px; border: 1px solid var(--border, #cbd5e1); border-radius: 12px;
+  background: transparent; color: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
+}
+.connection-wait button[hidden] { display: none; }
+@keyframes connection-wait-in { from { opacity: 0; } }
+@keyframes connection-wait-dot { 0%, 60%, 100% { opacity: .2; } 30% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .connection-wait, .connection-wait-link i { animation: none; }
+}
