@@ -6,7 +6,8 @@ const vm = require('node:vm');
 
 const window = { fetch() {} };
 vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../public/js/connection-notice.js'), 'utf8'), {
-  window, addEventListener() {}, navigator: { onLine: true }, performance, URL, Headers
+  window, addEventListener() {}, navigator: { onLine: true }, performance, URL, Headers, localStorage: { getItem: () => null },
+  document: { documentElement: { classList: { contains: () => false } } }
 });
 const { waitKind } = window.ConnectionNotice;
 const click = { afterClick: true };
