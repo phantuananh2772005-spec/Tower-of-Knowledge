@@ -201,6 +201,8 @@
     while (state.busy) await new Promise(resolve => setTimeout(resolve, 100));
     if (!state.run || state.run.finished_at) return;
     state.busy = true;
+    const button = body().querySelector('[data-daily-next]');
+    if (button) { button.disabled = true; button.textContent = 'Đang chấm bài…'; }
     try {
       const result = await api('/finish', {});
       if (typeof refreshUserData === 'function') void refreshUserData();
@@ -211,6 +213,7 @@
       renderResult(result);
     } catch (error) {
       toast(error.message, 'error');
+      if (button) { button.disabled = false; button.textContent = 'Xem kết quả 🏁'; }
     } finally {
       state.busy = false;
     }

@@ -43,3 +43,13 @@ body:has(#view-play:not(.hidden)) #btn_floating_help_tour{display:none!important
 /* The button sits right under the answers instead of at the bottom of the window; the question area still
    shrinks and scrolls when the screen is too short. */
 #view-play #play-practice-container{grid-template-rows:minmax(0,max-content) auto;align-content:start}
+/* Màn hình chờ khi mở chặng hoặc chấm bài (showLessonWait trong index.html). */
+.lesson-wait{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;background:var(--background);color:var(--foreground)}
+.lesson-wait[hidden]{display:none}
+.lesson-wait img{width:112px;height:112px;object-fit:contain;image-rendering:pixelated}
+#lesson-wait-text{font-size:16px;font-weight:700}
+#lesson-wait-note{min-height:20px;font-size:13px;color:var(--muted-foreground)}
+.lesson-wait-bar{width:min(240px,70vw);height:6px;border-radius:99px;background:var(--border);overflow:hidden}
+.lesson-wait-bar i{display:block;width:40%;height:100%;border-radius:99px;background:#059669;animation:lesson-wait 1.1s ease-in-out infinite}
+@keyframes lesson-wait{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+@media(prefers-reduced-motion:reduce){.lesson-wait-bar i{width:100%;animation:none;opacity:.6}}

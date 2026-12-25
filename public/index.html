@@ -2284,6 +2284,13 @@
       </div>
     </div>
 
+    <div id="lesson-wait" class="lesson-wait" role="status" hidden>
+      <img id="lesson-wait-pet" alt="" width="112" height="112">
+      <p id="lesson-wait-text"></p>
+      <div class="lesson-wait-bar" aria-hidden="true"><i></i></div>
+      <p id="lesson-wait-note"></p>
+    </div>
+
     <div id="modal-checkpoint" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs" role="dialog" aria-modal="true" aria-labelledby="cp-modal-title" onclick="if(event.target===this)closeCheckpointModal()" onkeydown="if(event.key==='Escape')closeCheckpointModal()">
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-3xl w-full max-w-md p-5 sm:p-6 space-y-4 shadow-2xl max-h-[calc(100dvh-2rem)] overflow-y-auto relative">
         <button type="button" id="btn_close_cp_modal" aria-label="Đóng" onclick="closeCheckpointModal()" class="absolute top-3 right-3 w-10 h-10 rounded-xl hover:bg-[var(--background)] text-[var(--muted-foreground)] cursor-pointer">✕</button>
@@ -7382,6 +7389,7 @@
     // Học bằng thẻ: lật từng thẻ lý thuyết rồi vào luyện tập (xem startPracticePhase).
     async function startMocLearning(mocId) {
       closeCheckpointModal();
+      const hideWait = showLessonWait('Đang mở lý thuyết…');
       try {
         const milestone = await courseRequest(mocId);
         const session = createMocSession(milestone);
@@ -7392,18 +7400,23 @@
         renderMocLearningScreen();
       } catch (error) {
         showToast(error.message, 'error');
+      } finally {
+        hideWait();
       }
     }
 
     // Ôn cả mục đã hoàn thành: câu sai được hỏi lại đến khi đúng, không cộng thêm thưởng của mục.
     async function startMocReview(mocId) {
       closeCheckpointModal();
+      const hideWait = showLessonWait('Đang mở bài ôn…');
       try {
         currentMocSession = currentQuizSession = createMocSession(await courseRequest(mocId));
         navTo('play');
         await startPracticePhase();
       } catch (error) {
         showToast(error.message, 'error');
+      } finally {
+        hideWait();
       }
     }
 
@@ -7545,13 +7558,37 @@
       else session.pendingLookups.push({ attempt_no: session.currentAnswer.attempt_no, lookup });
     }
 
-    async function flushCourseLookups(session) {
-      await syncCourseAnswers(session);
-      while (session.pendingLookups.length) {
-        const entry = session.pendingLookups[0];
-        await sessionRequest(session, '/lookups', { attempt_no: entry.attempt_no, lookups: [entry.lookup] });
-        session.pendingLookups.shift();
-      }
+    // Gửi hết câu trả lời rồi đến các lần tra lý thuyết. Gọi lại khi lượt trước chưa xong thì dùng chung lượt đó.
+    function flushCourseLookups(session) {
+      session.flushing ??= (async () => {
+        try {
+          for (;;) {
+            await syncCourseAnswers(session);
+            const entry = session.pendingLookups[0];
+            if (!entry) return;
+            await sessionRequest(session, '/lookups', { attempt_no: entry.attempt_no, lookups: [entry.lookup] });
+            session.pendingLookups.shift();
+          }
+        } finally {
+          session.flushing = null;
+        }
+      })();
+      return session.flushing;
+    }
+
+    // Màn hình chờ khi mở bài hoặc chấm bài. Chờ quá 4 giây thì báo mạng chậm. Trả về hàm để đóng.
+    function showLessonWait(text) {
+      const screen = document.getElementById('lesson-wait');
+      const note = document.getElementById('lesson-wait-note');
+      document.getElementById('lesson-wait-text').textContent = text;
+      document.getElementById('lesson-wait-pet').src = currentEquippedPet?.image || SPARKY_ANIM_GIF;
+      note.textContent = '';
+      screen.hidden = false;
+      const slow = setTimeout(() => { note.textContent = 'Mạng đang chậm, bài làm của bạn vẫn được giữ. Đợi thêm chút nhé.'; }, 4000);
+      return () => {
+        clearTimeout(slow);
+        screen.hidden = true;
+      };
     }
 
     // Answers graded in the browser are saved to the server in order, in the background. A failed save
@@ -7733,13 +7770,8 @@
       // Bấm đúp vào Kiểm tra không được lướt qua lời giải vừa hiện.
       if (Date.now() - (session.feedbackShownAt || 0) < 500) return;
 
-      try {
-        await flushCourseLookups(session);
-      } catch (error) {
-        showToast(error.message, 'error');
-        return;
-      }
-      if (session !== currentQuizSession) return;
+      // Lưu câu vừa làm ở phía sau để sang câu mới ngay; câu chưa lưu được sẽ gửi lại lúc nộp bài.
+      flushCourseLookups(session).catch(() => {});
       if (session.kind === 'MILESTONE') {
         const previous = session.questionsQueue.shift();
         if (!session.currentAnswer.is_correct) session.questionsQueue.push(previous);
@@ -7849,9 +7881,12 @@
 
     async function startStepPlay(mocId, stepNumber = 1) {
       closeCheckpointModal();
+      const hideWait = showLessonWait('Đang mở chặng ' + stepNumber + '…');
       try {
-        const milestone = await courseRequest(mocId);
-        const session = await courseRequest(mocId, '/sessions', { kind: 'STEP', step_no: stepNumber });
+        const [milestone, session] = await Promise.all([
+          courseRequest(mocId),
+          courseRequest(mocId, '/sessions', { kind: 'STEP', step_no: stepNumber })
+        ]);
         currentMocSession = null;
         currentQuizSession = createCourseSessionState(milestone, 'STEP', session);
         currentQuizSession.title = gardenLessonTitle(milestone);
@@ -7863,6 +7898,8 @@
         renderQuizQuestion();
       } catch (error) {
         showToast(error.message, 'error');
+      } finally {
+        hideWait();
       }
     }
 
@@ -8615,12 +8652,25 @@
       const session = currentQuizSession;
       if (!session?.courseSessionId || session.submitting) return;
       session.submitting = true;
+      const submitButton = document.getElementById('btn-next-step');
+      submitButton.disabled = true;
+      submitButton.textContent = 'Đang chấm bài…';
+      // Đáp án đã chấm ngay trên máy nên cảnh kết thúc của Boss chạy luôn trong lúc chờ máy chủ ghi kết quả.
+      const correctCount = new Set(session.submissions.filter(attempt => attempt.is_correct).map(attempt => attempt.position)).size;
+      const passed = correctCount >= Math.ceil(session.questions.length * 0.695);
+      session.endScene ??= Promise.resolve(window.BossBattle?.finish(session, passed));
+      let settled = false;
+      let hideWait = null;
+      session.endScene.then(() => { if (!settled) hideWait = showLessonWait('Đang chấm bài…'); });
       try {
         await flushCourseLookups(session);
         const result = await sessionRequest(session, '/finish', { finish_kind: 'SUBMITTED' });
+        await session.endScene;
+        settled = true;
+        hideWait?.();
+        hideWait = null;
         if (session !== currentQuizSession) return;
         if (audioSettings.quiz) playAdvancedSound(result.passed ? 'quiz-correct' : 'quiz-wrong');
-        await window.BossBattle?.finish(session, result.passed); // let the boss melt or gloat first
         currentQuizSession = null;
         currentMocSession = null;
         closePlay();
@@ -8635,6 +8685,8 @@
         button.textContent = 'Thử nộp lại';
         button.onclick = finishAndSubmitStep;
       } finally {
+        settled = true;
+        hideWait?.();
         session.submitting = false;
       }
     }
@@ -10467,7 +10519,8 @@
       saveExtremeSessionToStorage();
 
       try {
-        const res = await fetchExtremeApi('/api/extreme/finish', { session_id: session.sessionId });
+        const hideWait = showLessonWait('Đang tổng kết lượt chơi…');
+        const res = await fetchExtremeApi('/api/extreme/finish', { session_id: session.sessionId }).finally(hideWait);
         if (!res.ok) throw new Error(res.error || 'Chưa xác nhận được kết quả.');
         if (extremeSession !== session) return;
         clearExtremeSessionStorage();
