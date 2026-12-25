@@ -2,6 +2,7 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
+  <script src="/js/keep-login.js"></script>
   <script>
     // Guests with no session and no link parameters (room invite, auth mode) see the landing page first.
     // Automated browsers (navigator.webdriver) stay on the app so the existing UI test suites keep opening it directly.
@@ -7016,7 +7017,8 @@
       grid.innerHTML = googleSlot + presetSlots;
     }
 
-    function setAvatar(avatarId) {
+    // Ảnh đại diện được nhớ trên trình duyệt này, riêng cho từng tài khoản.
+    function useAvatar(avatarId) {
       if (avatarId === 'google') {
         currentAvatar = {
           type: 'google',
@@ -7035,6 +7037,11 @@
         };
       }
       applyAvatarUI();
+    }
+
+    function setAvatar(avatarId) {
+      useAvatar(avatarId);
+      localStorage.setItem('tok_avatar_' + currentUserAccount.userId, currentAvatar.id);
       renderPresetAvatarsGrid();
       closeAvatarPopover();
     }
@@ -7132,6 +7139,7 @@
           });
           const res = await resp.json();
           if (res.success && res.data) {
+            keepLogin(true);
             localStorage.setItem('tok_token', res.data.token);
             applyUserData(res.data.user);
             if (typeof dailyQuestsState !== 'undefined') {
@@ -7167,6 +7175,7 @@
           const res = await resp.json();
           if (res.success && res.data) {
             const userObj = res.data.user;
+            keepLogin(document.getElementById('auth-remember-me').checked);
             localStorage.setItem('tok_token', res.data.token);
             if (userObj.role === 'ADMIN') {
               localStorage.setItem('tok_admin_token', res.data.token);
@@ -7197,6 +7206,7 @@
       if (currentUserAccount.userId !== user.id) {
         parkExtremeSession();
         Object.keys(ownedPets).forEach(id => delete ownedPets[id]);
+        useAvatar(localStorage.getItem('tok_avatar_' + user.id));
       }
       currentUserAccount.displayName = user.display_name || user.username;
       currentUserAccount.username = user.username;
