@@ -11,6 +11,8 @@
     PET_FEED: 'Cho linh vật ăn', PET_STROKE: 'Vuốt ve linh vật', ADMIN_ADJUSTMENT: 'Quản trị viên điều chỉnh'
   };
   const QUESTS = { STUDY: 'Học 1 chặng', BATTLE: 'Đấu 1 trận', PET_CARE: 'Chăm sóc Pet' };
+  const MODES = { RANKED: 'Đấu hạng', CASUAL: 'Đấu giao hữu', PRACTICE: 'Đấu với máy' };
+  const RESULTS = { WIN: 'Thắng', LOSE: 'Thua', DRAW: 'Hòa' };
   const FILTERS = [['all', 'Tất cả'], ['in', 'Nhận'], ['out', 'Tiêu']];
   const EMPTY = { all: 'Chưa có khoản Xu nào.', in: 'Chưa nhận khoản Xu nào.', out: 'Chưa tiêu khoản Xu nào.' };
   let rows = [];
@@ -65,9 +67,10 @@
     list.replaceChildren(box);
   }
 
-  // Ghi chú trong sổ dùng mã nhiệm vụ, hiện ra bằng tên nhiệm vụ ở trang chủ.
+  // Ghi chú trong sổ dùng mã nhiệm vụ và mã trận đấu, hiện ra bằng tiếng Việt.
   function noteOf(entry) {
-    return (entry.note || '').replace(/^Thưởng nhiệm vụ (\w+)$/, (text, code) => QUESTS[code] || text);
+    return (entry.note || '').replace(/^Thưởng nhiệm vụ (\w+)$/, (text, code) => QUESTS[code] || text)
+      .replace(/^(\w+) · (\w+)$/, (text, mode, result) => MODES[mode] && RESULTS[result] ? `${MODES[mode]} · ${RESULTS[result]}` : text);
   }
 
   function row(entry) {

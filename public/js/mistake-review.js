@@ -83,7 +83,7 @@
     if (primary) {
       const go = el('button', 'mr-btn', primary.label);
       go.type = 'button';
-      go.onclick = () => { close(false); primary.run(); };
+      go.onclick = () => primary.run();   // trang ôn đứng yên đến khi bài mới mở xong (closeLessonDialogs)
       actions.append(go);
     }
     if (!all) {

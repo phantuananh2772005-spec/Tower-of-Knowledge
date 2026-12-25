@@ -155,6 +155,8 @@ test('studying moves the weekly rank, and a finished week pays once', async () =
     await give('binh', 5);
     await give('an', 12); // passes dung
     await weekly.markSeen(people.an);
+    // The two times are compared in milliseconds: the next points must fall in a later one.
+    await new Promise(resolve => setTimeout(resolve, 5));
     await give('binh', 5);
     await give('dung', 200);
     assert.deepEqual((await weekly.getHome(people.an)).passed, { by: null, count: 1, previous_rank: 3 });

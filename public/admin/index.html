@@ -1635,6 +1635,10 @@
     };
     const RANK_LABELS = { TAN_THU: 'Tân thủ', TAP_SU: 'Tập sự', THONG_THAI_1: 'Thông thái I', THONG_THAI_2: 'Thông thái II', THONG_THAI_3: 'Thông thái III', DAI_SU: 'Đại sư' };
     const MATCH_MODE_LABELS = { RANKED: 'Xếp hạng', CASUAL: 'Giao hữu', PRACTICE: 'Đấu với máy' };
+    const COIN_NOTE_LABELS = { ...MATCH_MODE_LABELS, WIN: 'Thắng', LOSE: 'Thua', DRAW: 'Hòa', STUDY: 'Học 1 chặng', BATTLE: 'Đấu 1 trận', PET_CARE: 'Chăm sóc Pet' };
+    // Sổ Xu ghi mã trận đấu và mã nhiệm vụ; bảng hiện bằng tiếng Việt.
+    const coinNote = note => (note || '–').replace(/^(\w+) · (\w+)$/, (text, mode, result) => COIN_NOTE_LABELS[mode] && COIN_NOTE_LABELS[result] ? `${COIN_NOTE_LABELS[mode]} · ${COIN_NOTE_LABELS[result]}` : text)
+      .replace(/^Thưởng nhiệm vụ (\w+)$/, (text, code) => COIN_NOTE_LABELS[code] ? `Thưởng nhiệm vụ ${COIN_NOTE_LABELS[code]}` : text);
     const MATCH_STATUS_LABELS = { FINISHED: 'Đã xong', ACTIVE: 'Đang đấu', WAITING: 'Đang chờ', CANCELLED: 'Đã hủy' };
     const FINISH_REASON_LABELS = { KNOCKOUT: 'Hạ gục', FORFEIT: 'Bỏ cuộc', TIMEOUT: 'Hết giờ', DRAW: 'Hòa', CANCELLED: 'Hủy' };
     const vnNumber = n => Number(n ?? 0).toLocaleString('vi-VN');
@@ -3581,7 +3585,7 @@
               <td class="py-2.5 px-3 whitespace-nowrap font-bold ${isPlus ? 'text-emerald-400' : 'text-rose-400'}">${isPlus ? '+' : ''}${t.delta} 🪙</td>
               <td class="py-2.5 px-3 whitespace-nowrap font-bold text-amber-400">${t.balance_after} 🪙</td>
               <td class="py-2.5 px-3"><span class="px-1.5 py-0.5 rounded text-[10px] bg-amber-500/10 text-amber-400">${COIN_KIND_LABELS[t.kind] || escapeHtml(t.kind)}</span></td>
-              <td class="py-2.5 px-3 text-[11px] text-[var(--muted)]">${escapeHtml(t.note || '–')}</td>
+              <td class="py-2.5 px-3 text-[11px] text-[var(--muted)]">${escapeHtml(coinNote(t.note))}</td>
               <td class="py-2.5 px-3 text-[10px] text-[var(--muted)]">${new Date(t.occurred_at).toLocaleString('vi-VN')}</td>
             </tr>
           `;

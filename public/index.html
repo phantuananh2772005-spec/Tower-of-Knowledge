@@ -3073,7 +3073,10 @@
     function navTo(viewName) {
       // While the account is still loading, the map shows its skeleton instead of bouncing to the catalog.
       const coursesKnown = window.PageReady?.hasContent !== false;
-      if (viewName === 'saga' && myEnrolledCourses.length === 0 && coursesKnown) viewName = 'catalog';
+      if (viewName === 'saga' && myEnrolledCourses.length === 0 && coursesKnown) {
+        showToast('Bạn chưa đăng ký môn học nào. Hãy chọn môn trong Kho môn học trước!', 'info');
+        viewName = 'catalog';
+      }
       currentAppView = viewName;
       if (typeof currentLiveMatch !== 'undefined' && currentLiveMatch && typeof B !== 'undefined' && B && !B.over && viewName !== 'battle') {
         pendingBattleNavView = viewName;
@@ -3129,13 +3132,6 @@
       });
 
       const targetView = document.getElementById(`view-${viewName}`);
-      if (viewName === 'saga') {
-        if ((!myEnrolledCourses || myEnrolledCourses.length === 0) && coursesKnown) {
-          showToast('Bạn chưa đăng ký môn học nào. Hãy chọn môn trong Kho môn học trước!', 'info');
-          navTo('catalog');
-          return;
-        }
-      }
       if (targetView) targetView.classList.remove('hidden');
       if (viewName === 'hub') {
         window.WeeklyRank?.home();
@@ -7395,6 +7391,7 @@
     function closeLessonDialogs() {
       closeCheckpointModal();
       if (currentTheoryMoc) closeTheoryModal();
+      window.MistakeReview?.close();
       document.getElementById('step-review-dialog').close();
     }
 
@@ -8550,7 +8547,7 @@
             }
           } else {
             const label = document.createElement('label');
-            label.textContent = question.type === 'ORDERING' ? 'Nhập các phần theo đúng thứ tự, mỗi phần một dòng' : (question.sentence_template || 'Điền đáp án');
+            label.textContent = question.type === 'ORDERING' ? 'Nhập các phần theo đúng thứ tự, mỗi phần một dòng' : (question.sentence_template?.replace('{blank}', '______') || 'Điền đáp án');
             const input = document.createElement('select');
             const placeholder = document.createElement('option');
             placeholder.value = '';
