@@ -72,8 +72,7 @@ async function play({ page, frame, app, admin, cast, speed }) {
 
   await player.click('#btn_hub_start_focus_moc', 1200);
   await player.click('#btn-cp-primary-action', 900);
-  await player.box('#lesson-boss');
-  await player.say('Học bài và đánh Boss cùng lúc', 'Thanh máu Boss nằm trên câu hỏi. Đúng 3, 5, 8 câu liên tiếp thì đòn mạnh gấp 1,25, 1,5 rồi 2 lần. Sai thì chuỗi về 0.', 3600);
+  await player.say('Học bài và đánh Boss cùng lúc', 'Trả lời đúng thì Boss ló ra ở góc phải và ăn đòn. Đúng 3, 5, 8 câu liên tiếp thì đòn mạnh gấp 1,25, 1,5 rồi 2 lần. Sai thì chuỗi về 0.', 3600);
   await player.playStep({ wrongAt: [5], onAnswer: async index => { if (index === 4) await shot('02-boss-chuoi'); } });
   await player.say('Có EXP nhưng chưa lên hạng', 'Màn hình kết quả báo EXP, Xu, sát thương Boss và số EXP còn thiếu để vượt người phía trên.', 4200);
   await shot('03-ket-qua');

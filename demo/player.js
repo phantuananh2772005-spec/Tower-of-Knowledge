@@ -92,7 +92,7 @@ class Player {
     const { total, start } = await this.frame.evaluate(() => window.eval('({ total: currentQuizSession.questions.length, start: currentQuizSession.qIndex })'));
     for (let index = start; index < total; index++) {
       await this.answer(!wrongAt.includes(index), pace);
-      await this.pause(look);
+      await this.pause(Math.max(look, 600 * this.speed)); // the page ignores a "next" click right after grading
       await onAnswer?.(index);
       await this.click('#btn-next-step', 150);
     }

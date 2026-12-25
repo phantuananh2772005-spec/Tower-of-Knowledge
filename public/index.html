@@ -314,6 +314,7 @@
 <link rel="stylesheet" href="/css/answer-feedback.css">
 <link rel="stylesheet" href="/css/boss-battle.css">
 <link rel="stylesheet" href="/css/weekly-rank.css">
+<link rel="stylesheet" href="/css/season-boss.css">
 <link rel="stylesheet" href="/css/short-window.css">
 <link rel="stylesheet" href="/css/connection-notice.css">
 <script src="/js/ui-themes.js"></script>
@@ -520,8 +521,6 @@
 
 
         </div>
-        <!-- Boss mùa trong lúc làm bài (js/world-boss.js) -->
-        <div id="lesson-boss" class="lesson-boss" hidden></div>
       </div>
 
       <!-- MAIN CONTAINER: PHASE 1 (THẺ GHI NHỚ LÝ THUYẾT) -->
@@ -7465,7 +7464,6 @@
         if (cardContent) cardContent.scrollTop = 0;
         document.getElementById('btn-prev-card').disabled = s.cardIndex === 0;
         document.getElementById('btn-skip-theory').hidden = s.milestoneKind === 'THEORY';
-        document.getElementById('lesson-boss').hidden = true;
 
         const nextBtn = document.getElementById('btn-next-card');
         if (nextBtn) {
@@ -7898,7 +7896,6 @@
       document.getElementById('play-theory-container').classList.add('hidden');
       document.getElementById('play-practice-container').classList.remove('hidden');
       window.BossBattle?.sync(session); // pixel boss fight on the last step of a chapter challenge
-      window.LessonBoss?.show(session); // thanh máu Boss mùa và chuỗi đúng
       window.TowerBuddy?.question(session); // pet đồng hành nói chuyện theo câu hỏi
       document.getElementById('play-title').textContent = session.title;
       document.getElementById('play-progress').style.width = Math.round((number - 1) / total * 100) + '%';
@@ -10585,6 +10582,7 @@
   <script src="/js/tour-steps.js"></script>
   <script src="/js/guided-tour.js"></script>
 <script src="/js/mistake-review.js"></script><script src="/js/question-board.js"></script><script src="/js/local-grade.js"></script><script src="/js/boss-battle.js"></script><script src="/js/tower-buddy-lines.js"></script><script src="/js/tower-buddy.js"></script><script src="/js/boss-roster.js"></script><script src="/js/daily-challenge.js"></script><script src="/js/memory-cards.js"></script>
+  <script src="/js/season-boss.js"></script>
   <script src="/js/world-boss.js"></script>
   <script src="/js/weekly-rank.js"></script>
   <script src="/js/pet-skill.js"></script>

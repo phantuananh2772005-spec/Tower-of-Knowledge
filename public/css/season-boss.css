@@ -1,0 +1,24 @@
+/* Season boss (js/season-boss.js): full-body picture, and the punch in the top right corner after a correct answer. */
+.season-boss-art { display:inline-grid; place-items:center; flex:none; line-height:1; }
+.season-boss-art svg { display:block; width:100%; height:auto; }
+
+#boss-punch { --bp:clamp(108px,13vw,184px); position:fixed; z-index:70; top:6px; right:0; width:var(--bp); height:calc(var(--bp) * .8); pointer-events:none; visibility:hidden; }
+#boss-punch.is-shown { visibility:visible; }
+#boss-punch .bp-body { position:absolute; inset:0; transform-origin:60% 90%; }
+#boss-punch .bp-face { position:absolute; right:-6%; bottom:0; width:100%; rotate:-6deg; font-size:calc(var(--bp) * .7); line-height:1; text-align:center; }
+#boss-punch .bp-face svg, #boss-punch .bp-burst svg, #boss-punch .bp-stars svg { display:block; width:100%; height:auto; }
+#boss-punch .bp-burst, #boss-punch .bp-damage, #boss-punch .bp-bits { visibility:hidden; }
+#boss-punch.is-hit :is(.bp-burst, .bp-damage, .bp-bits) { visibility:visible; }
+#boss-punch .bp-burst { position:absolute; left:4%; top:-8%; width:100%; opacity:0; }
+#boss-punch .bp-bits { position:absolute; left:52%; top:52%; }
+#boss-punch .bp-bits i { position:absolute; width:8px; height:8px; margin:-4px; opacity:0; background:#ffd23f; box-shadow:0 0 0 2px #1d2b4d; }
+#boss-punch .bp-bits i:nth-child(3n) { background:#ff5468; }
+#boss-punch .bp-bits i:nth-child(3n + 1) { background:#fff; }
+#boss-punch .bp-stars { position:absolute; left:46%; top:13%; width:15%; visibility:hidden; }
+#boss-punch.is-dizzy .bp-stars { visibility:visible; }
+#boss-punch .bp-stars i { position:absolute; inset:0 auto auto 0; width:100%; }
+#boss-punch .bp-damage { position:absolute; left:4%; right:0; top:50%; transform:rotate(-6deg); text-align:center; font-size:calc(var(--bp) * .29); font-weight:900; line-height:1; white-space:nowrap; font-variant-numeric:tabular-nums; color:#ff3b55;
+  -webkit-text-stroke:calc(var(--bp) * .055) #fff; paint-order:stroke fill; filter:drop-shadow(2px 0 #1d2b4d) drop-shadow(-2px 0 #1d2b4d) drop-shadow(0 2px #1d2b4d) drop-shadow(0 -2px #1d2b4d); }
+#boss-punch .bp-damage small { display:block; margin-top:.12em; font-size:.5em; color:#c2410c; }
+/* Phones: stay beside the close button and the progress bar, above the question. */
+@media (max-width:560px) { #boss-punch { --bp:98px; top:0; } }

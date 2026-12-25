@@ -33,7 +33,7 @@ function findChrome() {
 }
 
 async function startServer() {
-  const child = spawn(process.execPath, ['server.js'], {
+  const child = spawn(process.execPath, ['-r', path.join(__dirname, 'allow-frame.js'), 'server.js'], {
     cwd: path.join(__dirname, '..'), env: { ...process.env, NODE_ENV: 'development', TTT_ENV_FILE: ENV_FILE }, stdio: ['ignore', 'ignore', 'inherit']
   });
   cleanups.push(() => child.kill());

@@ -1,4 +1,4 @@
-/* Weekly rank (js/weekly-rank.js) and the Boss bar shown during a lesson (js/world-boss.js). */
+/* Weekly rank (js/weekly-rank.js). */
 
 /* ---- Rewards on the step result ---- */
 #step-review-gains { margin-top:14px; }
@@ -52,29 +52,7 @@ html.dark .wr-prize { color:#fcd34d; background:#4a3510; }
 #view-hub .hd-weekly-go { white-space:nowrap; font-weight:700; color:var(--hd-accent); }
 @media (min-width:1024px) and (max-height:700px) { #view-hub #hub-weekly-rank { min-height:28px; padding-block:2px; } }
 
-/* ---- Boss bar during a lesson ---- */
-.lesson-boss { position:relative; display:flex; align-items:center; gap:10px; margin-top:4px; padding:5px 12px; border:1px solid var(--border); border-radius:14px; background:var(--card); font-size:12px; }
-.lesson-boss[hidden], #view-play.has-boss-battle .lesson-boss { display:none; }
-.lesson-boss-art { font-size:24px; line-height:1; }
-.lesson-boss-main { flex:1; min-width:0; }
-.lesson-boss-head { display:flex; justify-content:space-between; gap:10px; font-weight:700; }
-.lesson-boss-head span:first-child { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.lesson-boss-hp { font-variant-numeric:tabular-nums; white-space:nowrap; color:#dc2626; }
-html.dark .lesson-boss-hp { color:#f87171; }
-.lesson-boss-track { height:8px; margin-top:3px; border-radius:4px; background:var(--border); overflow:hidden; }
-.lesson-boss-track i { display:block; height:100%; border-radius:inherit; background:#dc2626; transition:width .45s ease-out; }
-.lesson-boss-combo { min-width:74px; padding:4px 8px; border-radius:10px; text-align:center; font-weight:800; line-height:1.25; color:var(--muted-foreground); background:var(--background); }
-.lesson-boss-combo small { display:block; font-size:10px; font-weight:700; }
-.lesson-boss-combo.is-hot { color:#fff; background:#c2410c; }
-.lesson-boss-pop { position:absolute; left:50%; top:3px; z-index:5; padding:2px 10px; translate:-50% 0; border-radius:9px; font-weight:800; color:#fff; background:#b91c1c; opacity:0; pointer-events:none; white-space:nowrap; }
-.lesson-boss-pop.is-kept { background:#1d4ed8; }
-.lesson-boss-pop.is-shown { animation:lesson-boss-pop 1.9s ease-out; }
-.lesson-boss.is-hit .lesson-boss-art { animation:lesson-boss-hit .4s; }
-@keyframes lesson-boss-pop { 0% { opacity:0; transform:translateY(8px); } 12%,75% { opacity:1; transform:none; } 100% { opacity:0; transform:translateY(-6px); } }
-@keyframes lesson-boss-hit { 25% { transform:translateX(-4px) rotate(-8deg); } 60% { transform:translateX(4px) rotate(8deg); } }
-@media (prefers-reduced-motion:reduce) { .lesson-boss-track i { transition:none; } .lesson-boss.is-hit .lesson-boss-art { animation:none; } }
-
-/* The "Boss đã gục" chip must not cover the bar. */
+/* The boss takes its punch in the top right corner, so its text chip sits at the bottom during a lesson. */
 body:has(#view-play:not(.hidden)) .boss-hit-chip { top:auto; bottom:16px; }
 
 /* ---- Pet strength ---- */
