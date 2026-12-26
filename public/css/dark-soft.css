@@ -1,0 +1,35 @@
+/* Chế độ tối dịu mắt: giảm độ chói của các nút và nhãn màu mạnh. Không ảnh hưởng chế độ sáng.
+   Nút trong các bộ giao diện mua ở Cửa hàng đã dùng màu riêng nên không đụng tới. */
+html.dark :is(button, a, span, div):is(
+  [class*="from-rose-"], [class*="from-red-"], [class*="from-orange-"], [class*="from-amber-"], [class*="from-cyan-"], [class*="from-indigo-"], [class*="from-violet-"], [class*="from-fuchsia-"],
+  [class*="bg-rose-5"], [class*="bg-rose-6"], [class*="bg-red-5"], [class*="bg-red-6"], [class*="bg-orange-5"], [class*="bg-orange-6"],
+  [class*="bg-amber-5"]:not([class*="bg-amber-500/"]), [class*="bg-cyan-6"], [class*="bg-indigo-6"], [class*="bg-violet-6"]) {
+  filter: saturate(.7) brightness(.93);
+}
+html.dark:not(.ui-themed) :is(button, a, span, div):is([class*="bg-emerald-5"]:not([class*="bg-emerald-500/"]), [class*="bg-emerald-6"], [class*="bg-emerald-7"], [class*="bg-teal-6"], [class*="from-emerald-"]) {
+  filter: saturate(.72) brightness(.94);
+}
+/* Chữ màu sáng trên nền tối: bớt rực một chút. */
+html.dark:not(.ui-themed) :is(.text-emerald-400, .text-emerald-500, .text-emerald-600, .text-cyan-500, .text-cyan-600) { filter: saturate(.8); }
+html.dark :is(.text-amber-500, .text-amber-600, .text-rose-500, .text-orange-500) { filter: saturate(.8) brightness(.97); }
+
+/* Màu chữ -600/-700 của Tailwind dành cho nền sáng; chế độ tối dùng bậc nhạt hơn. */
+html.dark:not(.ui-themed) :is(.text-emerald-600, .text-emerald-700, .text-teal-600):not(.text-white, .acc-action[data-state="buy"]) { color: #34d399; }
+html.dark :is(.text-cyan-600, .text-cyan-700) { color: #22d3ee; }
+html.dark :is(.text-sky-600, .text-sky-700, .text-blue-600) { color: #38bdf8; }
+html.dark :is(.text-violet-600, .text-violet-700, .text-purple-600, .text-indigo-600) { color: #c4b5fd; }
+html.dark :is(.text-red-600, .text-red-700, .text-rose-600, .text-rose-700) { color: #fb7185; }
+html.dark :is(.text-amber-600, .text-amber-700, .text-orange-600) { color: #fbbf24; }
+html.dark .collection-kind { color: #c4b5fd; }
+html.dark .kind-event .collection-kind { color: #fda4af; }
+html.dark :is(.kind-special, .kind-season) .collection-kind { color: #fcd34d; }
+html.dark :is(.kind-achievement, .kind-level) .collection-kind { color: #6ee7b7; }
+/* Các nhãn ở tủ đồ, cửa hàng và linh thú vốn ghi cứng màu của chế độ sáng. */
+html.dark :is(.acc-scope.is-pet, .wardrobe-tile.is-earn small, .shop-earn-more,
+  .collection-tags .collection-state:not(.is-open):not(.is-locked)) { color: #c4b5fd; }
+html.dark .wardrobe-tile.is-buy small { color: #fdba74; }
+html.dark:not(.ui-themed) :is(#wardrobe-count, .pet-side-tabs [role="tab"] span, .wardrobe-tile.is-worn small,
+  .wardrobe-tile.is-worn::after, .owned-pet-tile.is-current .owned-pet-name, .tour-chapter, #tour-resume-banner button,
+  .tower-buddy-name, .tb-feedback-line b) { color: #34d399; }
+html.dark:not(.ui-themed) .ut-chip[aria-pressed="true"]:not([style*="--sw-accent"]) { color: #34d399; }
+html.dark :is(#view-extreme, #modal-extreme-summary, #modal-extreme-quit-confirm) .text-rose-500 { color: #fb7185; }

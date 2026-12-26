@@ -1,0 +1,442 @@
+/* Hộp đăng nhập/đăng ký: hai phần, bên trái là tranh khu vườn, bên phải là biểu mẫu. */
+
+#modal-auth {
+  --auth-surface: #ffffff;
+  --auth-field: #f2f9fe;
+  --auth-line: #d0e3f2;
+  --auth-ink: #172a44;
+  --auth-mute: #4f647b;
+  --auth-accent: #2173b8;
+  --auth-accent-strong: #1a5f9c;
+  --auth-accent-soft: #e3f1fc;
+  --auth-warm: #f0a830;
+  --auth-ring: rgba(59, 151, 220, .28);
+  --sc-sky-top:#b9defa; --sc-sky-bot:#eef8ff; --sc-sun:#f7c35a; --sc-cloud:#ffffff;
+  --sc-far:#c5e2ee; --sc-mid:#a3d3c4; --sc-front:#79bd9a; --sc-tree:#4a9a78; --sc-tree-hi:#86cba6; --sc-trunk:#8a6a48;
+  --sc-path:#fff6e2; --sc-path-line:#e9b75a; --sc-wall:#fffdf8; --sc-wall-line:#cfdbe6; --sc-roof:#2a6aa5;
+  --sc-window:#f7c35a; --sc-gold:#f0a830; --sc-node-ring:#ffffff; --sc-node-next:#e3f1fc; --sc-shadow:rgba(20,60,100,.18);
+  --sc-flower:#ffffff; --sc-flower-2:#f7c35a;
+  background: rgba(16, 32, 24, .55);
+}
+
+html.dark #modal-auth {
+  --auth-surface: #182a21;
+  --auth-field: #20352a;
+  --auth-line: #2c4336;
+  --auth-ink: #e8f2ec;
+  --auth-mute: #8fa89b;
+  --auth-accent: #3ecf94;
+  --auth-accent-strong: #2bb57d;
+  --auth-accent-soft: #1d3a2d;
+  --auth-warm: #f5bd55;
+  --auth-ring: rgba(62, 207, 148, .25);
+  --sc-sky-top:#0b2219; --sc-sky-bot:#16382a; --sc-sun:#f3d58a; --sc-cloud:rgba(255,255,255,.07);
+  --sc-far:#1b4433; --sc-mid:#215a40; --sc-front:#1c6a48; --sc-tree:#17573c; --sc-tree-hi:#2e8a5e; --sc-trunk:#5b4630;
+  --sc-path:#e6dcc4; --sc-path-line:#c9a049; --sc-wall:#e9efe9; --sc-wall-line:#9fb3a7; --sc-roof:#0d4a33;
+  --sc-window:#f5bd55; --sc-gold:#f5bd55; --sc-node-ring:#e6dcc4; --sc-node-next:#2c4336; --sc-shadow:rgba(0,0,0,.35);
+  --sc-flower:#cfe8d9; --sc-flower-2:#f5bd55;
+  background: rgba(4, 10, 7, .7);
+}
+
+#modal-auth .auth-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  /* Hàng co theo khung: cửa sổ thấp thì cột biểu mẫu tự cuộn, không bị cắt mất nút. */
+  grid-template-rows: minmax(0, 1fr);
+  width: 100%;
+  max-width: 880px;
+  min-height: min(560px, calc(100dvh - 32px));
+  max-height: calc(100dvh - 32px);
+  border-radius: 28px;
+  overflow: hidden;
+  background: var(--auth-surface);
+  color: var(--auth-ink);
+  box-shadow: 0 30px 80px -20px rgba(10, 40, 25, .45), 0 0 0 1px rgba(255, 255, 255, .06);
+}
+
+/* ---------- Phần tranh ---------- */
+#modal-auth .auth-art {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 28px 28px 24px;
+  color: #12382a;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--sc-sky-bot);
+}
+/* Cảnh nằm ở phần dưới; bầu trời của tranh để trong suốt cho liền với màu nền phía trên. */
+#modal-auth .auth-art { background: linear-gradient(180deg, var(--sc-sky-top), var(--sc-sky-bot) 60%); }
+#modal-auth .auth-art .tower-scene {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: -1;
+  width: 100%; height: 62%;
+}
+#modal-auth .auth-art .tower-scene > rect:first-of-type { fill: transparent; }
+#modal-auth .auth-art .tower-scene > circle:first-of-type { display: none; }
+html.dark #modal-auth .auth-art { color: #f0f7f2; }
+
+#modal-auth .auth-art-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 800;
+  font-size: 15px;
+  letter-spacing: .01em;
+}
+#modal-auth .auth-art-brand img {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  filter: none;
+}
+
+#modal-auth .auth-eyebrow {
+  margin: 0 0 8px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: #0e7d56;
+}
+html.dark #modal-auth .auth-eyebrow { color: #f5bd55; }
+#modal-auth .auth-art-copy h2 {
+  margin: 0;
+  font-size: 30px;
+  line-height: 1.15;
+  font-weight: 800;
+  letter-spacing: -.02em;
+}
+
+#modal-auth .auth-art-stage {
+  position: relative;
+  flex: 1;
+  min-height: 150px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+#modal-auth .auth-art-stage::after {
+  /* bệ mờ dưới chân linh vật */
+  content: '';
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  width: 70%;
+  height: 26px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, .28), transparent);
+  z-index: -1;
+}
+#modal-auth .auth-sparky {
+  width: 120px;
+  height: auto;
+  margin-left: 46%;
+  filter: drop-shadow(0 8px 12px rgba(15, 61, 43, .28));
+}
+
+#modal-auth .auth-art-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+#modal-auth .auth-art-chips li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px 6px 6px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #12382a;
+  background: rgba(255, 255, 255, .78);
+  border: 1px solid rgba(255, 255, 255, .9);
+  box-shadow: 0 4px 12px -6px rgba(15, 61, 43, .3);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+html.dark #modal-auth .auth-art-chips li { color: #e8f2ec; background: rgba(10, 30, 22, .6); border-color: rgba(255, 255, 255, .12); }
+#modal-auth .auth-art-chips img {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+}
+
+/* ---------- Phần biểu mẫu ---------- */
+#modal-auth .auth-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 28px 32px 20px;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+#modal-auth .auth-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+#modal-auth #auth-modal-title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -.02em;
+  color: var(--auth-ink);
+}
+#modal-auth .auth-sub {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--auth-mute);
+}
+#modal-auth #btn_dong_modal_auth {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  border: 1px solid var(--auth-line);
+  background: transparent;
+  color: var(--auth-mute);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background .15s, color .15s;
+}
+#modal-auth #btn_dong_modal_auth:hover {
+  background: var(--auth-field);
+  color: var(--auth-ink);
+}
+
+/* Thẻ đang chọn: authTab() ghi lại className nên nhận biết qua lớp màu nền. */
+#modal-auth .auth-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--auth-field);
+  border: 1px solid var(--auth-line);
+}
+#modal-auth .auth-tabs button {
+  flex: 1;
+  padding: 9px 10px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--auth-mute);
+  background: transparent;
+  transition: background .2s, color .2s, box-shadow .2s;
+}
+#modal-auth .auth-tabs button:hover { color: var(--auth-ink); }
+#modal-auth .auth-tabs button[class*="bg-[var(--foreground)]"] {
+  background: var(--auth-surface);
+  color: var(--auth-accent-strong);
+  font-weight: 700;
+  box-shadow: 0 1px 2px rgba(20, 40, 30, .08), 0 4px 12px -4px rgba(20, 60, 40, .18);
+}
+html.dark #modal-auth .auth-tabs button[class*="bg-[var(--foreground)]"] {
+  background: var(--auth-accent-soft);
+  color: var(--auth-accent);
+}
+
+#modal-auth #btn_auth_google_login {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 11px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--auth-line);
+  background: var(--auth-surface);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color .15s, box-shadow .15s, transform .15s;
+}
+#modal-auth #btn_auth_google_login:hover {
+  border-color: var(--auth-accent);
+  box-shadow: 0 0 0 4px var(--auth-ring);
+}
+#modal-auth #auth-google-btn-text { color: var(--auth-ink); }
+
+#modal-auth .auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--auth-mute);
+}
+#modal-auth .auth-divider::before,
+#modal-auth .auth-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--auth-line);
+}
+
+#modal-auth .auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  flex: 1;
+}
+#modal-auth .auth-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+#modal-auth .auth-fields label.auth-label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--auth-ink);
+}
+#modal-auth .auth-fields input[type="text"],
+#modal-auth .auth-fields input[type="password"] {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--auth-line);
+  background: var(--auth-field);
+  color: var(--auth-ink);
+  font-family: inherit;
+  font-size: 14px;
+  transition: border-color .15s, box-shadow .15s, background .15s;
+}
+#modal-auth .auth-fields input::placeholder { color: var(--auth-mute); opacity: .8; }
+#modal-auth .auth-fields input:focus {
+  outline: none;
+  border-color: var(--auth-accent);
+  background: var(--auth-surface);
+  box-shadow: 0 0 0 4px var(--auth-ring);
+}
+
+#modal-auth #auth-login-helper .auth-helper-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12.5px;
+  color: var(--auth-mute);
+}
+#modal-auth #btn_auth_forgot_pass { color: var(--auth-accent-strong); font-weight: 600; }
+html.dark #modal-auth #btn_auth_forgot_pass { color: var(--auth-accent); }
+#modal-auth #auth-login-helper .auth-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  font-size: 12px;
+  color: var(--auth-mute);
+  background: var(--auth-accent-soft);
+}
+
+#modal-auth #auth-submit-btn {
+  width: 100%;
+  margin-top: auto;
+  padding: 13px 16px;
+  border: 0;
+  border-radius: 14px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(180deg, var(--auth-accent) 0%, var(--auth-accent-strong) 100%);
+  box-shadow: 0 8px 20px -8px rgba(14, 125, 86, .65), inset 0 1px 0 rgba(255, 255, 255, .2);
+  cursor: pointer;
+  transition: transform .15s, box-shadow .15s, filter .15s;
+}
+html.dark #modal-auth #auth-submit-btn { color: #0b1f16; }
+#modal-auth #auth-submit-btn:hover {
+  filter: brightness(1.05);
+  box-shadow: 0 10px 24px -8px rgba(14, 125, 86, .75), inset 0 1px 0 rgba(255, 255, 255, .2);
+}
+#modal-auth #auth-submit-btn:active { transform: translateY(1px); }
+
+#modal-auth .auth-legal {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 14px;
+  font-size: 11.5px;
+  color: var(--auth-mute);
+}
+#modal-auth .auth-legal a:hover { color: var(--auth-ink); text-decoration: underline; }
+
+/* ---------- Màn hình nhỏ: phần tranh thành dải ngắn phía trên ---------- */
+@media (max-width: 760px) {
+  #modal-auth .auth-shell {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(0, 1fr);
+    max-width: 440px;
+    min-height: 0;
+    border-radius: 24px;
+  }
+  #modal-auth .auth-art {
+    flex-direction: row;
+    align-items: center;
+    padding: 16px 18px;
+    gap: 12px;
+  }
+  #modal-auth .auth-art-copy,
+  #modal-auth .auth-art-chips { display: none; }
+  #modal-auth .auth-art-stage {
+    flex: 0 0 auto;
+    min-height: 0;
+    margin-left: auto;
+  }
+  #modal-auth .auth-art-stage::after { display: none; }
+  #modal-auth .auth-art .tower-scene { height: 100%; }
+  #modal-auth .auth-art .tower-scene > rect:first-of-type { fill: url(#ts-sky); }
+  #modal-auth .auth-sparky { width: 56px; margin: -6px 0 -10px; }
+  #modal-auth .auth-art-brand { position: relative; padding: 6px 12px 6px 6px; border-radius: 999px; background: rgba(255, 255, 255, .82); }
+  html.dark #modal-auth .auth-art-brand { background: rgba(10, 30, 22, .7); }
+  #modal-auth .auth-panel { padding: 20px 20px 16px; gap: 14px; }
+  #modal-auth #auth-modal-title { font-size: 21px; }
+}
+
+/* ---------- Cửa sổ thấp (laptop phóng 125–150%): gọn lại để thấy trọn hộp ---------- */
+@media (min-width: 761px) and (max-height: 700px) {
+  #modal-auth { padding: 12px; }
+  #modal-auth .auth-shell { min-height: 0; max-height: calc(100dvh - 24px); }
+  #modal-auth .auth-art { padding: 20px 24px 18px; gap: 10px; }
+  #modal-auth .auth-art-copy h2 { font-size: 26px; }
+  #modal-auth .auth-art .tower-scene { height: 82%; }
+  #modal-auth .auth-art-stage { min-height: 110px; }
+  #modal-auth .auth-sparky { width: 100px; }
+  #modal-auth .auth-art-chips { gap: 6px; }
+  #modal-auth .auth-panel { padding: 16px 28px 12px; gap: 9px; }
+  #modal-auth #auth-modal-title { font-size: 21px; }
+  #modal-auth .auth-sub { margin-top: 1px; }
+  #modal-auth .auth-tabs button { padding: 6px 10px; }
+  #modal-auth #btn_auth_google_login { padding: 8px 14px; }
+  #modal-auth .auth-form { gap: 10px; }
+  #modal-auth .auth-fields { gap: 8px; }
+  #modal-auth .auth-fields label.auth-label { margin-bottom: 4px; }
+  #modal-auth .auth-fields input[type="text"],
+  #modal-auth .auth-fields input[type="password"] { padding: 8px 12px; }
+  #modal-auth #auth-login-helper .auth-note { margin-top: 6px; padding: 7px 12px; }
+  #modal-auth #auth-submit-btn { padding: 10px 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #modal-auth * { transition: none !important; }
+}
+
+/* Chế độ sáng: tông xanh da trời nhạt, nút xanh chữ trắng. */
+html:not(.dark) #modal-auth { background: rgba(16, 36, 58, .5); }
+html:not(.dark) #modal-auth :is(.auth-art, .auth-art-chips li) { color: #17304d; }
+html:not(.dark) #modal-auth .auth-eyebrow { color: #1a5f9c; }
+html:not(.dark) #modal-auth #auth-submit-btn { color: #fff; background: var(--auth-accent); box-shadow: 0 8px 18px -10px rgba(33, 115, 184, .7); }
+html:not(.dark) #modal-auth #auth-submit-btn:hover { background: #1a609c; }
+html:not(.dark) #modal-auth input[type="checkbox"] { accent-color: #2173b8; }

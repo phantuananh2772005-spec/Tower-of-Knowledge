@@ -1,0 +1,136 @@
+/* Đúng / sai khi chọn đáp án — một kiểu chung cho leo tháp, Đấu trường, Cực hạn, Thử thách ngày, Lật thẻ.
+   Màu cố định (xanh lá = đúng, đỏ = sai), không đổi theo giao diện chủ đề: ui-themes.css biến mọi lớp
+   emerald thành màu chủ đề (hồng, cam...), nên đáp án đúng từng không còn màu xanh. Các lớp ở đây được
+   gắn bằng window.AnswerFx (public/js/question-board.js). Tệp này nạp sau ui-themes.css và dark-soft.css. */
+:root {
+  --ans-ok: #16a34a;
+  --ans-ok-bg: #dcfce7;
+  --ans-ok-ink: #14532d;
+  --ans-bad: #dc2626;
+  --ans-bad-bg: #fee2e2;
+  --ans-bad-ink: #7f1d1d;
+  --ans-pick: #6366f1;
+}
+html.dark {
+  --ans-ok: #4ade80;
+  --ans-ok-bg: #123524;
+  --ans-ok-ink: #dcfce7;
+  --ans-bad: #f87171;
+  --ans-bad-bg: #3f1518;
+  --ans-bad-ink: #fee2e2;
+  --ans-pick: #a5b4fc;
+}
+
+html body .ans-mark { position: relative; }
+
+/* Vừa bấm, đang chờ chấm: viền rõ để biết mình đã chọn ô nào. */
+html body .ans-mark.ans-pick {
+  border-color: var(--ans-pick) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ans-pick) 30%, transparent) !important;
+  opacity: 1 !important;
+}
+
+html body .ans-mark.ans-ok {
+  border: 2px solid var(--ans-ok) !important;
+  background: var(--ans-ok-bg) !important;
+  color: var(--ans-ok-ink) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ans-ok) 25%, transparent) !important;
+  opacity: 1 !important;
+  filter: none !important;
+  animation: ans-ok-glow .5s ease-out;
+}
+
+/* Đáp án sai vừa bấm: đỏ, nổi nhẹ lên, lắc khẽ rồi về chỗ cũ. */
+html body .ans-mark.ans-bad {
+  border: 2px solid var(--ans-bad) !important;
+  background: var(--ans-bad-bg) !important;
+  color: var(--ans-bad-ink) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ans-bad) 22%, transparent) !important;
+  opacity: 1 !important;
+  filter: none !important;
+  animation: ans-bad-pop .55s cubic-bezier(.3, 1.3, .5, 1) !important;
+  z-index: 1;
+}
+
+/* Các ô còn lại mờ đi để ô đúng và ô sai nổi bật. */
+html body .ans-mark.ans-dim {
+  opacity: .42 !important;
+  filter: saturate(.5) !important;
+  box-shadow: none !important;
+}
+
+/* Chữ bên trong lấy màu của ô (nhiều ô có span tô màu riêng hoặc màu hover). */
+html body .ans-mark:is(.ans-ok, .ans-bad) :is(span, div, p, b, strong):not([data-badge], [data-ans-letter]) { color: inherit !important; }
+html body .ans-mark:is(.ans-ok, .ans-bad) [data-ans-letter] {
+  background: currentColor !important;
+  border-color: transparent !important;
+}
+html body .ans-mark.ans-ok [data-ans-letter] { background: var(--ans-ok) !important; color: #fff !important; }
+html body .ans-mark.ans-bad [data-ans-letter] { background: var(--ans-bad) !important; color: #fff !important; }
+html.dark body .ans-mark:is(.ans-ok, .ans-bad) [data-ans-letter] { color: #111 !important; }
+
+/* Nhãn chữ ("✓ Đúng", "✕ Bạn chọn") để không chỉ dựa vào màu. Float chỉ có tác dụng với ô dạng khối;
+   ở ô flex nó thành phần tử cuối hàng. */
+html body .ans-mark[data-ans-label]::after {
+  content: attr(data-ans-label);
+  float: right;
+  flex-shrink: 0;
+  margin-left: 8px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+  white-space: nowrap;
+  color: #fff;
+}
+html body .ans-mark.ans-ok[data-ans-label]::after { background: var(--ans-ok); }
+html body .ans-mark.ans-bad[data-ans-label]::after { background: var(--ans-bad); }
+html.dark body .ans-mark[data-ans-label]::after { color: #111; }
+
+/* Khung thông báo kết quả dưới câu hỏi. */
+html body .ans-box-ok {
+  border: 1px solid var(--ans-ok) !important;
+  background: var(--ans-ok-bg) !important;
+  color: var(--ans-ok-ink) !important;
+}
+html body .ans-box-bad {
+  border: 1px solid var(--ans-bad) !important;
+  background: var(--ans-bad-bg) !important;
+  color: var(--ans-bad-ink) !important;
+}
+html body :is(.ans-box-ok, .ans-box-bad) :is(p, span, h4, div) { color: inherit !important; }
+
+@keyframes ans-bad-pop {
+  0% { transform: none; }
+  25% { transform: translateY(-5px) scale(1.035); box-shadow: 0 12px 24px -10px var(--ans-bad), 0 0 0 4px color-mix(in srgb, var(--ans-bad) 30%, transparent); }
+  45% { transform: translateY(-4px) scale(1.03) translateX(-4px); }
+  60% { transform: translateY(-3px) scale(1.025) translateX(4px); }
+  75% { transform: translateY(-1px) scale(1.01) translateX(-2px); }
+  100% { transform: none; }
+}
+@keyframes ans-ok-glow {
+  0% { transform: none; }
+  40% { transform: scale(1.02); }
+  100% { transform: none; }
+}
+html body .ans-mark.ans-still { animation: none !important; box-shadow: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  html body .ans-mark:is(.ans-ok, .ans-bad) { animation: none !important; }
+}
+
+/* Lật thẻ: cặp sai cũng nổi nhẹ rồi lật lại, cặp đúng xanh rõ. */
+html body .memory-card.is-wrong .memory-card-front {
+  border-color: var(--ans-bad) !important;
+  background: var(--ans-bad-bg) !important;
+  color: var(--ans-bad-ink) !important;
+}
+html body .memory-card.is-wrong { animation: ans-bad-pop .55s cubic-bezier(.3, 1.3, .5, 1); z-index: 1; }
+html body .memory-card.is-matched .memory-card-front {
+  border-color: var(--ans-ok) !important;
+  background: var(--ans-ok-bg) !important;
+  color: var(--ans-ok-ink) !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  html body .memory-card.is-wrong { animation: none; }
+}

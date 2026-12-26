@@ -1,0 +1,158 @@
+[
+  {
+    "pet_id": "bot_gloop",
+    "name_vi": "Slime Tập Sự Gloop",
+    "icon": "💧",
+    "role": "bot",
+    "tier": "🌱 Khởi nguyên",
+    "cell_index": 1,
+    "facing": "left",
+    "frame_size": [
+      100,
+      100
+    ],
+    "frame_count": 24,
+    "duration_ms": 70,
+    "idle_loop": {
+      "start_frame": 61,
+      "length": 33
+    },
+    "states": {
+      "idle": {
+        "frame_count": 24,
+        "strip": "bot_gloop_idle_strip.webp",
+        "gif": "bot_gloop_idle.webp"
+      }
+    }
+  },
+  {
+    "pet_id": "bot_tickbot",
+    "name_vi": "Cú Cót Tickbot",
+    "icon": "⚙️",
+    "role": "bot",
+    "tier": "⚡ Tinh thông",
+    "cell_index": 2,
+    "facing": "left",
+    "frame_size": [
+      100,
+      100
+    ],
+    "frame_count": 24,
+    "duration_ms": 70,
+    "idle_loop": {
+      "start_frame": 59,
+      "length": 46
+    },
+    "states": {
+      "idle": {
+        "frame_count": 24,
+        "strip": "bot_tickbot_idle_strip.webp",
+        "gif": "bot_tickbot_idle.webp"
+      }
+    }
+  },
+  {
+    "pet_id": "bot_glitchy",
+    "name_vi": "Bóng Ma Lỗi Glitchy",
+    "icon": "👾",
+    "role": "bot",
+    "tier": "🌟 Xuất chúng",
+    "cell_index": 3,
+    "facing": "left",
+    "frame_size": [
+      100,
+      100
+    ],
+    "frame_count": 24,
+    "duration_ms": 70,
+    "idle_loop": {
+      "start_frame": 50,
+      "length": 31
+    },
+    "states": {
+      "idle": {
+        "frame_count": 24,
+        "strip": "bot_glitchy_idle_strip.webp",
+        "gif": "bot_glitchy_idle.webp"
+      }
+    }
+  },
+  {
+    "pet_id": "bot_dracobot",
+    "name_vi": "Long Giáp Dracobot",
+    "icon": "🐲",
+    "role": "bot",
+    "tier": "👑 Trùm cuối",
+    "cell_index": 4,
+    "facing": "left",
+    "frame_size": [
+      100,
+      100
+    ],
+    "frame_count": 24,
+    "duration_ms": 70,
+    "idle_loop": {
+      "start_frame": 57,
+      "length": 55
+    },
+    "states": {
+      "idle": {
+        "frame_count": 24,
+        "strip": "bot_dracobot_idle_strip.webp",
+        "gif": "bot_dracobot_idle.webp"
+      }
+    }
+  },
+  {
+    "pet_id": "admin_aurum",
+    "name_vi": "Kim Long Aurum",
+    "icon": "🐉",
+    "role": "admin",
+    "tier": "Quản trị viên",
+    "cell_index": 5,
+    "facing": "right",
+    "frame_size": [
+      100,
+      100
+    ],
+    "frame_count": 24,
+    "duration_ms": 70,
+    "idle_loop": {
+      "start_frame": 24,
+      "length": 44
+    },
+    "states": {
+      "idle": {
+        "frame_count": 24,
+        "strip": "admin_aurum_idle_strip.webp",
+        "gif": "admin_aurum_idle.webp"
+      }
+    }
+  },
+  {
+    "pet_id": "admin_nguyet",
+    "name_vi": "Thỏ Nguyệt Thẩm Phán",
+    "icon": "🐰",
+    "role": "admin",
+    "tier": "Quản trị viên",
+    "cell_index": 6,
+    "facing": "right",
+    "frame_size": [
+      100,
+      100
+    ],
+    "frame_count": 24,
+    "duration_ms": 70,
+    "idle_loop": {
+      "start_frame": 9,
+      "length": 32
+    },
+    "states": {
+      "idle": {
+        "frame_count": 24,
+        "strip": "admin_nguyet_idle_strip.webp",
+        "gif": "admin_nguyet_idle.webp"
+      }
+    }
+  }
+]

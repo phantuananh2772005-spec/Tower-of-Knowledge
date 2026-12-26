@@ -1,0 +1,114 @@
+/* Lề và khoảng cách chung của bảy trang chính. */
+#app-main-scroll {
+  --page-gutter: 16px;
+  --page-gap: 12px;
+  scrollbar-gutter: stable;
+}
+#app-main-scroll .app-page {
+  width: 100%;
+  max-width: none;
+  margin-inline: 0;
+  padding: var(--page-gutter);
+}
+#app-main-scroll .app-page > * {
+  margin-block: 0;
+  min-width: 0;
+}
+#app-main-scroll .app-page > :not(.hidden):not([hidden]) + :not(.hidden):not([hidden]) {
+  margin-block-start: var(--page-gap);
+}
+#app-main-scroll .app-page > .grid,
+#hub-enrolled-courses-grid,
+#enrolled-courses-grid,
+#catalog-courses-grid,
+#arena-modes-bar,
+#owned-pets-list,
+#shop-pets-grid,
+#shop-items-grid {
+  gap: var(--page-gap);
+}
+#app-topbar { padding-inline: 16px; }
+#app-sidebar nav { display: flex; flex-direction: column; gap: 4px; }
+#app-sidebar nav > button {
+  min-height: 46px;
+  margin-block: 0;
+  border-width: 1px;
+  border-style: solid;
+}
+#app-sidebar nav > button:not(.border) { border-color: transparent; }
+@media (min-width: 768px) {
+  #app-main-scroll { --page-gutter: 24px; --page-gap: 16px; }
+  #app-topbar { padding-inline: 24px; }
+}
+/* Logo và thanh trên thẳng một hàng. */
+#app-sidebar { width:256px; overflow:hidden; transition:width .22s ease,border-color .22s ease; }
+#app-sidebar.collapsed { width:0 !important; border-right-width:0; visibility:hidden; }
+#app-sidebar .sidebar-main,#app-sidebar > .sidebar-footer { min-width:256px; }
+#sidebar-brand { height:64px; padding:0 20px; display:flex; align-items:center; gap:12px; border-bottom:1px solid var(--border); box-sizing:border-box; }
+#sidebar-brand .sidebar-brand-logo { width:48px; height:48px; }
+#sidebar-brand .sidebar-text > span { font-size:16px; line-height:1.25; }
+#app-sidebar .sidebar-header { margin:16px 12px; }
+#app-sidebar nav { margin-inline:12px; }
+#app-topbar > div > img { width:40px; height:40px; }
+@media(prefers-reduced-motion:reduce){ #app-sidebar { transition:none; } }
+/* Đường dẫn trang giống nhau ở mọi trang. */
+#topbar-breadcrumb{display:flex;align-items:center;gap:6px;min-width:0;height:16px;margin-bottom:2px;color:var(--muted-foreground);font-size:11px;font-weight:500;white-space:nowrap;overflow:hidden}
+#topbar-breadcrumb>button{flex-shrink:0;cursor:pointer;font:inherit;color:inherit}
+#topbar-breadcrumb>button:hover{color:var(--foreground)}
+#topbar-breadcrumb>[aria-current]{min-width:0;overflow:hidden;text-overflow:ellipsis}
+/* Hình biểu tượng menu dùng chung cho máy tính và điện thoại. */
+.app-nav-art{display:block;width:30px;height:30px;object-fit:contain;flex-shrink:0;pointer-events:none;user-select:none}
+#mobile-bottom-bar .app-nav-art{width:28px;height:28px}
+#modal-mobile-more .app-nav-art{width:40px;height:40px}
+.function-art{display:inline-block;width:var(--art-size,24px);height:var(--art-size,24px);object-fit:contain;vertical-align:middle;flex-shrink:0;pointer-events:none;user-select:none}
+#arena-modes-bar .function-art{--art-size:44px!important}
+#mobile-bottom-bar .function-art{--art-size:28px!important}
+#modal-mobile-more .function-art{--art-size:40px!important}
+
+/* Giữ sẵn chỗ cho chữ để trang không xê dịch khi dữ liệu về. */
+#hub-welcome-title{line-height:1.35;height:2.7em;min-width:0}
+#hub-welcome-title .hub-greeting-line,#hub-welcome-title .hub-greeting-name{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#hub-focus-title{line-height:1.4;height:2.8em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+#hub-target-desc{min-width:0;line-height:1.5;height:1.5em;overflow:hidden}
+@media(max-width:639px){#hub-target-desc{height:3em}}
+
+/* Tiến độ tài khoản và nút nhiệm vụ cùng kích thước ở mọi trạng thái. */
+#hub-level-progress{padding:6px 0;background:transparent;border:0;border-radius:0}
+#hub-level-progress>div:first-child{font-size:11px;line-height:18px}
+#hub-level-progress>div:nth-child(2){height:4px;margin-top:5px}
+#hub-next-level{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#daily-quests-list button,#modal-daily-quests button[id^="btn_modal_quest_"]{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;width:116px;min-width:116px;max-width:116px;height:34px;min-height:34px;padding:0 6px;flex-shrink:0;font-size:11px;line-height:1.2;white-space:nowrap;overflow:hidden}
+#daily-quests-list button>span{overflow:hidden;text-overflow:ellipsis}
+#daily-quests-list [id$="-text"]{display:inline-block;width:24px;min-width:24px;text-align:right}
+#daily-quest-summary{display:inline-flex;justify-content:center;width:100px;min-width:100px}
+
+/* Hiệu ứng loang tròn khi đổi sáng/tối; lúc mới mở trang thì áp dụng ngay. */
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+/* Trong lúc loang vẫn bấm được vào trang. */
+::view-transition{pointer-events:none}
+::view-transition-old(root){z-index:1}::view-transition-new(root){z-index:2}
+@media(prefers-reduced-motion:reduce){::view-transition-group(root){animation:none}}
+
+/* Giữ sẵn chỗ cho thẻ học tiếp khi đang tải. */
+#hub-learning-slot { height:184px; flex-shrink:0; min-width:0; }
+#hub-learning-slot #hub-continue-learning-card { height:100%; box-sizing:border-box; justify-content:space-between; }
+#hub-focus-title { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
+@media(max-width:639px) { #hub-learning-slot { height:244px; } }
+
+.catalog-course-card,.course-loading-card { min-height:236px; box-sizing:border-box; }
+.course-loading-card { padding:20px; border:1px solid var(--border); border-radius:16px; display:flex; flex-direction:column; gap:12px; background:var(--card); }
+.course-loading-card>* { display:block; border-radius:7px; background:var(--border); opacity:.65; animation:course-placeholder 1.5s ease-in-out infinite alternate; }
+.course-loading-card i{width:36px;height:36px}.course-loading-card b{width:85%;height:16px}.course-loading-card b+b{width:60%}.course-loading-card p{height:42px;margin:0}.course-loading-card span{height:40px;margin-top:auto}
+.course-retry { min-height:44px; padding:10px 18px; border:1px solid var(--border); border-radius:12px; color:var(--foreground); background:var(--card); cursor:pointer; }
+@keyframes course-placeholder{to{opacity:.3}}
+@media(prefers-reduced-motion:reduce){.course-loading-card>*{animation:none}}
+
+#topbar-breadcrumb:empty { display:none; height:0; margin:0; }
+
+/* Phần đầu có nút quay lại: mũi tên và tiêu đề cùng một dòng. */
+:has(> #topbar-breadcrumb > button[aria-label]) { display:flex; align-items:center; gap:8px; }
+:has(> #topbar-breadcrumb > button[aria-label]) > #topbar-breadcrumb { height:auto; margin:0; overflow:visible; }
+#topbar-breadcrumb > button[aria-label] { min-width:32px; min-height:32px; font-size:18px; }
+
+/* Điện thoại: trang Minigame cao theo nội dung, để phần cuối không nằm dưới thanh điều hướng. */
+@media (max-width: 767px) { #view-minigame { flex: 1 0 auto; } }

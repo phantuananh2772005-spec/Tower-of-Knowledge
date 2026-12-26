@@ -1,0 +1,52 @@
+/* Trạng thái chờ khi tải trang (lớp do js/page-ready.js gắn). Dữ liệu chưa về thì ẩn ô đó, không hiện số tạm.
+   Chờ quá khoảng 0,8 giây mới hiện thanh xám nhấp nháy. */
+:root { --tt-skel-base: var(--border, #e5e7eb);
+  --tt-skel-shine: linear-gradient(90deg, var(--border) 0%, color-mix(in srgb, var(--border) 45%, var(--card)) 45%, var(--border) 90%); }
+
+/* Thông tin tài khoản: chờ người dùng đăng nhập. */
+html.tt-wait-account :is(.user-display-name, #sidebar-user-rank, #sidebar-streak-val, .user-coins-val, #hub-streak-badge,
+  #hub-level-label, #hub-exp-label, #hub-next-level, #settings-auth-summary, #auth-display-name-val,
+  .journey-identity h1, .journey-identity p, .journey-exp, .journey-streak strong),
+/* Linh thú đồng hành: chờ danh sách linh thú. */
+html.tt-wait-pets :is(#sidebar-pet-name, #sidebar-pet-buff, #hub-pet-name, #current-pet-name, #current-pet-buff, #pet-mood-txt,
+  #arena-lobby-pet-name, #owned-pets-count),
+/* Phần còn lại của trang đầu: chờ đủ dữ liệu. */
+html.tt-booting :is(#hub-target-desc, #daily-quest-summary, [id^="quest-progress-"][id$="-text"], [data-quest-reward],
+  #lobby-sub-tier, #lobby-all-tier, #lobby-sub-pts, #lobby-all-pts, #more-sheet-quest-badge, #wardrobe-count, #wardrobe-pet-name) {
+  color: transparent !important; border-color: transparent !important; text-shadow: none !important; user-select: none;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone; border-radius: 6px;
+}
+html.tt-wait-account .user-avatar-slot, html.tt-wait-pets :is(#sidebar-pet-avatar, #hub-pet-avatar, #current-pet-icon-large) {
+  color: transparent !important; border-color: transparent !important; box-shadow: none !important; border-radius: 12px;
+}
+html.tt-wait-account .user-avatar-slot > *, html.tt-wait-pets :is(#sidebar-pet-avatar, #hub-pet-avatar, #current-pet-icon-large) > * { visibility: hidden; }
+html.tt-wait-account #hub-exp-bar, html.tt-wait-pets #pet-mood-bar, html.tt-booting [id^="quest-progress-"][id$="-bar"] { opacity: 0; }
+html.tt-wait-pets :is(#btn_choan_pet, #btn_vuotve_pet), html.tt-booting #hub-daily-quests button { color: transparent !important; }
+html.tt-booting #pet-wardrobe-filters { visibility: hidden; }
+html.tt-booting :is(#pet-wardrobe-grid, #owned-pets-list) > :not(.tt-skel) { display: none; }
+
+/* Tải chậm: các ô đang ẩn chuyển thành thanh chờ. */
+html.tt-skel-on.tt-wait-account :is(.user-display-name, #sidebar-user-rank, #sidebar-streak-val, .user-coins-val, #hub-streak-badge,
+  #hub-level-label, #hub-exp-label, #hub-next-level, #settings-auth-summary, #auth-display-name-val,
+  .journey-identity h1, .journey-identity p, .journey-exp, .journey-streak strong, .user-avatar-slot),
+html.tt-skel-on.tt-wait-pets :is(#sidebar-pet-name, #sidebar-pet-buff, #hub-pet-name, #current-pet-name, #current-pet-buff, #pet-mood-txt,
+  #arena-lobby-pet-name, #owned-pets-count, #sidebar-pet-avatar, #hub-pet-avatar, #current-pet-icon-large),
+html.tt-skel-on.tt-booting :is(#hub-target-desc, #daily-quest-summary, [id^="quest-progress-"][id$="-text"], [data-quest-reward],
+  #lobby-sub-tier, #lobby-all-tier, #lobby-sub-pts, #lobby-all-pts, #more-sheet-quest-badge, #wardrobe-count, #wardrobe-pet-name),
+html.tt-skel-on.tt-booting :is(#pet-wardrobe-grid, #owned-pets-list):not(:has(.tt-skel))::before {
+  background: var(--tt-skel-base) !important; background-image: var(--tt-skel-shine) !important; background-size: 220% 100% !important;
+  animation: tt-skel 1.3s ease-in-out infinite;
+}
+html.tt-skel-on.tt-booting :is(#pet-wardrobe-grid, #owned-pets-list):not(:has(.tt-skel))::before {
+  content: ""; display: block; height: 92px; border-radius: 14px; grid-column: 1 / -1;
+}
+@keyframes tt-skel { from { background-position: 120% 0; } to { background-position: -120% 0; } }
+@media (prefers-reduced-motion: reduce) { html.tt-skel-on * { animation-duration: 0s !important; } }
+
+/* Khung chờ của bảng xếp hạng. */
+.tt-skel-list { display: flex; flex-direction: column; gap: 10px; padding: 14px; }
+.tt-skel-list .tt-skel { display: block; height: 38px; border-radius: 10px; }
+
+/* Các khung chờ có sẵn trong trang (thẻ môn, bản đồ, cửa hàng) theo cùng quy tắc ở lần tải đầu. */
+html.tt-booting:not(.tt-skel-on) :is(.tt-skel, .tt-skel-card, .course-loading-card, .tt-skel-list, .tt-skel-roadmap) { visibility: hidden; }
+html.tt-booting:not(.tt-skel-on) :is(#shop-pets-grid, #shop-items-grid):empty::before { visibility: hidden; }

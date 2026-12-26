@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <script src="/js/keep-login.js"></script>
+  <script>
+    try { document.documentElement.classList.toggle('dark', localStorage.getItem('app-theme') === 'dark'); } catch (_) {}
+  </script>
+  <title>Tháp Tri Thức — Học từng bước, chinh phục tri thức</title>
+  <meta name="description" content="Tháp Tri Thức là nền tảng học tập trực tuyến kết hợp lộ trình bài học, câu hỏi tương tác và trò chơi đối kháng kiến thức.">
+  <meta name="theme-color" content="#f2f9fe">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png">
+  <link rel="stylesheet" href="/css/landing.css">
+</head>
+<body>
+
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="/landing.html">
+        <img src="/assets/logo_transparent.webp" alt="" width="36" height="36">
+        <span>Tháp Tri Thức</span>
+      </a>
+      <nav class="nav-links" aria-label="Điều hướng trang">
+        <a href="#tinh-nang">Tính năng</a>
+        <a href="#cach-hoc">Cách học</a>
+        <a href="#pet">Pet</a>
+        <a href="#xep-hang">Xếp hạng</a>
+      </nav>
+      <div class="nav-cta">
+        <a class="btn btn-ghost" href="/?auth=login" data-guest-only>Đăng nhập</a>
+        <a class="btn btn-primary" href="/?auth=register" data-cta>Bắt đầu học</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">Tower of Knowledge</p>
+          <h1>Học từng bước,<br><span class="hl">chinh phục</span> tri thức.</h1>
+          <p class="lead">Tháp Tri Thức là nền tảng học tập trực tuyến kết hợp lộ trình bài học, câu hỏi tương tác và trò chơi đối kháng kiến thức.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary btn-lg" href="/?auth=register" data-cta>Bắt đầu leo tháp</a>
+            <a class="btn btn-soft btn-lg" href="#cach-hoc">Xem cách học</a>
+          </div>
+          <ul class="hero-chips">
+            <li><img src="/assets/navigation/saga.webp" alt="">Lộ trình theo chặng</li>
+            <li><img src="/assets/functions/arena.webp" alt="">Đấu trường 1v1</li>
+            <li><img src="/assets/navigation/pet.webp" alt="">Pet đồng hành</li>
+          </ul>
+        </div>
+
+        <div class="hero-art" aria-hidden="true">
+          <div class="scene">
+            <svg class="tower-scene" viewBox="0 0 520 520" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+              <defs>
+                <linearGradient id="ts-sky" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" style="stop-color:var(--sc-sky-top)"/>
+                  <stop offset="1" style="stop-color:var(--sc-sky-bot)"/>
+                </linearGradient>
+                <radialGradient id="ts-glow" cx=".5" cy=".5" r=".5">
+                  <stop offset="0" style="stop-color:var(--sc-sun);stop-opacity:.55"/>
+                  <stop offset="1" style="stop-color:var(--sc-sun);stop-opacity:0"/>
+                </radialGradient>
+                <g id="ts-tree">
+                  <rect x="-2.5" y="0" width="5" height="16" rx="2" style="fill:var(--sc-trunk)"/>
+                  <circle cx="0" cy="-6" r="16" style="fill:var(--sc-tree)"/>
+                  <circle cx="-5" cy="-11" r="7" style="fill:var(--sc-tree-hi)"/>
+                </g>
+                <path id="ts-star" d="M0 -7 C1 -2 2 -1 7 0 C2 1 1 2 0 7 C-1 2 -2 1 -7 0 C-2 -1 -1 -2 0 -7Z"/>
+              </defs>
+            
+              <rect width="520" height="520" fill="url(#ts-sky)"/>
+            
+              <!-- mặt trời và mây -->
+              <circle cx="404" cy="112" r="96" fill="url(#ts-glow)"/>
+              <circle cx="404" cy="112" r="40" style="fill:var(--sc-sun)"/>
+              <g style="fill:var(--sc-cloud)">
+                <ellipse cx="108" cy="104" rx="52" ry="15"/>
+                <circle cx="92" cy="96" r="18"/><circle cx="120" cy="88" r="23"/>
+                <ellipse cx="318" cy="176" rx="40" ry="11"/>
+                <circle cx="306" cy="170" r="13"/><circle cx="328" cy="164" r="17"/>
+              </g>
+            
+              <!-- đồi, từ xa đến gần -->
+              <path d="M0 300 C60 252 112 244 170 268 C228 292 270 222 340 230 C410 238 452 282 520 262 V520 H0Z" style="fill:var(--sc-far)"/>
+              <path d="M0 384 C80 344 150 332 210 312 C240 302 280 302 310 312 C380 336 450 346 520 340 V520 H0Z" style="fill:var(--sc-mid)"/>
+            
+              <!-- cây trên ngọn đồi giữa -->
+              <use href="#ts-tree" transform="translate(98 338)"/>
+              <use href="#ts-tree" transform="translate(128 352) scale(.8)"/>
+              <use href="#ts-tree" transform="translate(168 326) scale(.7)"/>
+              <use href="#ts-tree" transform="translate(368 336) scale(.75)"/>
+              <use href="#ts-tree" transform="translate(410 346)"/>
+              <use href="#ts-tree" transform="translate(448 340) scale(.8)"/>
+            
+              <path d="M0 446 C90 414 170 422 260 432 C350 442 430 412 520 422 V520 H0Z" style="fill:var(--sc-front)"/>
+            
+              <!-- con đường uốn lượn có các mốc -->
+              <path d="M210 520 C200 480 330 470 320 430 C310 395 200 400 215 365 C228 335 262 330 260 308" fill="none" style="stroke:var(--sc-path)" stroke-width="26" stroke-linecap="round"/>
+              <path d="M210 520 C200 480 330 470 320 430 C310 395 200 400 215 365 C228 335 262 330 260 308" fill="none" style="stroke:var(--sc-path-line)" stroke-width="2.5" stroke-dasharray="2 9" stroke-linecap="round"/>
+              <g stroke-width="3.5" style="stroke:var(--sc-node-ring)">
+                <circle cx="265" cy="475" r="11" style="fill:var(--sc-gold)"/>
+                <circle cx="320" cy="430" r="11" style="fill:var(--sc-gold)"/>
+                <circle cx="258" cy="397" r="10" style="fill:var(--sc-node-next)"/>
+                <circle cx="215" cy="365" r="9" style="fill:var(--sc-node-next)"/>
+              </g>
+            
+              <!-- tòa tháp -->
+              <ellipse cx="260" cy="309" rx="54" ry="9" style="fill:var(--sc-shadow)"/>
+              <g stroke-width="2" stroke-linejoin="round" style="stroke:var(--sc-wall-line)">
+                <path d="M226 307 L231 252 L289 252 L294 307Z" style="fill:var(--sc-wall)"/>
+                <path d="M237 234 L240 199 L280 199 L283 234Z" style="fill:var(--sc-wall)"/>
+                <path d="M247 182 L249 160 L271 160 L273 182Z" style="fill:var(--sc-wall)"/>
+              </g>
+              <path d="M250 307 V288 a10 10 0 0 1 20 0 V307Z" style="fill:var(--sc-roof)"/>
+              <circle cx="260" cy="216" r="7" style="fill:var(--sc-window)"/>
+              <rect x="256" y="166" width="8" height="10" rx="4" style="fill:var(--sc-window)"/>
+              <g style="fill:var(--sc-roof)">
+                <path d="M206 258 C230 254 240 240 260 233 C280 240 290 254 314 258 C300 262 220 262 206 258Z"/>
+                <path d="M220 203 C240 200 248 189 260 182 C272 189 280 200 300 203 C288 206 232 206 220 203Z"/>
+                <path d="M235 163 C248 160 254 149 260 142 C266 149 272 160 285 163 C275 166 245 166 235 163Z"/>
+              </g>
+              <line x1="260" y1="143" x2="260" y2="124" stroke-width="3" stroke-linecap="round" style="stroke:var(--sc-roof)"/>
+              <circle cx="260" cy="120" r="6" style="fill:var(--sc-gold)"/>
+            
+              <!-- tia lấp lánh -->
+              <g style="fill:var(--sc-gold)">
+                <use href="#ts-star" transform="translate(196 170)"/>
+                <use href="#ts-star" transform="translate(330 214) scale(.7)"/>
+                <use href="#ts-star" transform="translate(300 128) scale(.55)"/>
+              </g>
+            
+              <!-- hoa trên ngọn đồi trước -->
+              <g style="fill:var(--sc-flower)">
+                <circle cx="60" cy="470" r="3"/><circle cx="84" cy="486" r="2.5"/><circle cx="130" cy="462" r="3"/>
+                <circle cx="390" cy="468" r="3"/><circle cx="430" cy="490" r="2.5"/><circle cx="470" cy="458" r="3"/>
+              </g>
+              <g style="fill:var(--sc-flower-2)">
+                <circle cx="104" cy="476" r="2.5"/><circle cx="410" cy="452" r="2.5"/><circle cx="452" cy="476" r="3"/>
+              </g>
+            </svg>
+            <img class="scene-sparky" src="/assets/result-book/sparky-1.webp" alt="" width="234" height="250">
+          </div>
+          <div class="float float-a">
+            <img src="/assets/rank/tan-thu.webp" alt="">
+            <div><b>Tân thủ</b><small>Hạng khởi đầu</small></div>
+          </div>
+          <div class="float float-b">
+            <span class="flame">🔥</span>
+            <div><b>Chuỗi học tập</b><small>Học mỗi ngày</small></div>
+          </div>
+          <div class="float float-c">
+            <img src="/assets/functions/quests.webp" alt="">
+            <div><b>Nhiệm vụ ngày</b><small>Nhận EXP &amp; Xu</small></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section id="tinh-nang" class="section">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Tính năng</p>
+          <h2>Mọi thứ để việc học trở thành một chuyến phiêu lưu</h2>
+        </div>
+        <div class="features">
+          <article class="feature">
+            <img src="/assets/navigation/saga.webp" alt="">
+            <h3>Bản đồ leo tháp</h3>
+            <p>Mỗi môn học là một ngọn tháp. Đọc lý thuyết, luyện tập theo chặng và mở từng mốc kiến thức theo tiến độ của bạn.</p>
+          </article>
+          <article class="feature">
+            <img src="/assets/navigation/catalog.webp" alt="">
+            <h3>Kho môn học</h3>
+            <p>Chọn môn trong kho, đăng ký và theo dõi các môn đang theo học ở cùng một nơi.</p>
+          </article>
+          <article class="feature">
+            <img src="/assets/functions/arena.webp" alt="">
+            <h3>Đấu trường 1v1</h3>
+            <p>Luyện kiến thức qua đấu xếp hạng hoặc phòng giao hữu cùng bạn bè, theo thời gian thực.</p>
+          </article>
+          <article class="feature">
+            <img src="/assets/functions/extreme.webp" alt="">
+            <h3>Thi đấu Cực Hạn</h3>
+            <p>5 sinh mạng, dòng câu hỏi vô tận. Trụ càng lâu, thưởng Xu và EXP càng lớn.</p>
+          </article>
+          <article class="feature">
+            <img src="/assets/functions/quests.webp" alt="">
+            <h3>Nhiệm vụ ngày</h3>
+            <p>Học bài, đấu trí, chăm sóc Pet mỗi ngày để giữ chuỗi học tập và nhận phần thưởng.</p>
+          </article>
+          <article class="feature">
+            <img src="/assets/functions/leaderboard.webp" alt="">
+            <h3>Bảng xếp hạng</h3>
+            <p>Tích điểm qua từng trận, leo từ Tân thủ lên Đại sư và so tài cùng các học viên khác.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section id="cach-hoc" class="section section-tint">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Cách học</p>
+          <h2>Ba bước để bắt đầu leo tháp</h2>
+        </div>
+        <ol class="steps">
+          <li class="step">
+            <span class="step-num">1</span>
+            <img src="/assets/navigation/catalog.webp" alt="">
+            <h3>Chọn môn học</h3>
+            <p>Tạo tài khoản hoặc đăng nhập Google, rồi đăng ký môn trong Kho môn học.</p>
+          </li>
+          <li class="step">
+            <span class="step-num">2</span>
+            <img src="/assets/navigation/saga.webp" alt="">
+            <h3>Học theo chặng</h3>
+            <p>Đọc lý thuyết, làm câu hỏi luyện tập và mở khóa chặng tiếp theo trên bản đồ.</p>
+          </li>
+          <li class="step">
+            <span class="step-num">3</span>
+            <img src="/assets/functions/ranked.webp" alt="">
+            <h3>Thử sức và nhận thưởng</h3>
+            <p>Vào đấu trường, hoàn thành nhiệm vụ ngày, tích EXP và Xu để nâng cấp Pet.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- PET -->
+    <section id="pet" class="section">
+      <div class="wrap">
+        <div class="pet-band">
+          <div class="pet-copy">
+            <p class="eyebrow eyebrow-warm">Linh vật đồng hành</p>
+            <h2>Có Pet đồng hành trên mỗi chặng đường</h2>
+            <p>Tích lũy EXP và Xu, chăm sóc linh vật, mở khóa Pet mới trong Shop và trang trí bằng phụ kiện.</p>
+            <a class="btn btn-warm btn-lg" href="/?auth=register" data-cta>Gặp Sparky</a>
+          </div>
+          <div class="pet-parade" aria-hidden="true">
+            <img src="/assets/sparky_idle.webp" alt="">
+            <img src="/assets/pets/pyra_phoenix/03_spritesheet/pyra_phoenix_idle.webp" alt="">
+            <img src="/assets/pets/bambo_panda/03_spritesheet/bambo_panda_idle.webp" alt="">
+            <img src="/assets/pets/maneki_neko/03_spritesheet/maneki_neko_idle.webp" alt="">
+            <img src="/assets/pets/kylin_qilin/03_spritesheet/kylin_qilin_idle.webp" alt="">
+            <img src="/assets/pets/inky_octopus/03_spritesheet/inky_octopus_idle.webp" alt="">
+            <img src="/assets/pets/byte_robot/03_spritesheet/byte_robot_idle.webp" alt="">
+            <img src="/assets/pets/kim_quy_turtle/03_spritesheet/kim_quy_turtle_idle.webp" alt="">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RANKS -->
+    <section id="xep-hang" class="section section-tint">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Xếp hạng</p>
+          <h2>Từ Tân thủ đến Đại sư</h2>
+        </div>
+        <ol class="ranks">
+          <li><img src="/assets/rank/tan-thu.webp" alt=""><span>Tân thủ</span></li>
+          <li><img src="/assets/rank/tap-su.webp" alt=""><span>Tập sự</span></li>
+          <li><img src="/assets/rank/chuyen-can.webp" alt=""><span>Chuyên cần</span></li>
+          <li><img src="/assets/rank/thong-thai.webp" alt=""><span>Thông thái</span></li>
+          <li><img src="/assets/rank/uyen-bac.webp" alt=""><span>Uyên bác</span></li>
+          <li><img src="/assets/rank/dai-su.webp" alt=""><span>Đại sư</span></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="section">
+      <div class="wrap">
+        <div class="cta">
+          <img class="cta-sparky" src="/assets/result-book/sparky-1.webp" alt="" aria-hidden="true">
+          <div>
+            <h2>Sẵn sàng leo tầng đầu tiên?</h2>
+            <p>Đăng ký bằng tên đăng nhập hoặc tài khoản Google. Đã có tài khoản? <a class="link-light" href="/?auth=login" data-guest-only>Đăng nhập</a></p>
+          </div>
+          <a class="btn btn-light btn-lg" href="/?auth=register" data-cta>Bắt đầu học</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <a class="brand" href="/landing.html">
+        <img src="/assets/logo_transparent.webp" alt="" width="28" height="28">
+        <span>Tháp Tri Thức</span>
+      </a>
+      <nav aria-label="Thông tin">
+        <a href="/about.html">Giới thiệu</a>
+        <a href="/privacy.html">Quyền riêng tư</a>
+        <a href="/terms.html">Điều kiện sử dụng</a>
+      </nav>
+      <small>Dự án học tập</small>
+    </div>
+  </footer>
+
+  <script>
+    // Phần trang trí chạy sau cùng, khi mọi thứ khác trên trang đã tải xong.
+    const lpReady = () => requestAnimationFrame(() => document.documentElement.classList.add('lp-ready'));
+    if (document.readyState === 'complete') lpReady(); else addEventListener('load', lpReady, { once: true });
+  </script>
+  <script>
+    // Người đã đăng nhập mở trang giới thiệu thì các nút dẫn thẳng vào học tiếp.
+    try {
+      if (localStorage.getItem('tok_token')) {
+        document.querySelectorAll('[data-cta]').forEach(a => { a.href = '/'; a.textContent = 'Vào học tiếp'; });
+        document.querySelectorAll('[data-guest-only]').forEach(a => { a.hidden = true; });
+      }
+    } catch (_) {}
+  </script>
+
+</body>
+</html>

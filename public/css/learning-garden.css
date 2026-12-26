@@ -1,0 +1,82 @@
+/* Bản đồ học kiểu khu vườn: nền, đường đi và các mốc (js/learning-garden.js). */
+
+.garden-map{--garden-bg:#f0f6e9;--garden-ink:#234632;--garden-muted:#6a806d;--garden-line:#d5dfc7;--garden-path:#f8eed4;--garden-card:#ffffffeb;width:100%;border:1px solid #dce7d3;border-radius:28px;background:var(--garden-bg);color:var(--garden-ink);overflow:clip}
+.dark .garden-map{--garden-bg:#172b27;--garden-ink:#e4f1dd;--garden-muted:#a2b9a6;--garden-line:#344b3c;--garden-path:#56644a;--garden-card:#203b32ed;border-color:#344b3c}
+.garden-intro{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:28px 32px;background:var(--garden-card);border-bottom:1px solid var(--garden-line)}
+.garden-eyebrow{font-size:10px;letter-spacing:2px;font-weight:800;color:#6b925c}.garden-intro h2{font-size:22px;font-weight:800;line-height:1.35;margin:8px 0}.garden-intro p{font-size:13px;color:var(--garden-muted)}.garden-progress{font-size:12px;font-weight:700;white-space:nowrap;padding:9px 12px;border:1px solid var(--garden-line);border-radius:30px}
+.garden-chapter-heading{display:flex;align-items:center;gap:14px;padding:20px 28px;border-block:1px solid var(--garden-line);background:var(--garden-card)}.garden-chapter-number{font-size:28px;font-weight:800;color:#82a572;line-height:1}.garden-chapter-heading h3{font-size:15px;font-weight:800;line-height:1.5}.garden-chapter-heading p{font-size:11px;color:var(--garden-muted);margin-top:3px}.garden-chapter-state{margin-left:auto;font-size:22px}
+.garden-landscape{position:relative;background-image:url('/assets/garden-meadow.svg');background-size:720px 560px;background-position:center top}.dark .garden-landscape{background-blend-mode:soft-light;background-color:var(--garden-bg)}
+.garden-lane{position:relative;max-width:680px;margin:auto;width:100%}.garden-trail{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}.garden-trail path{fill:none;stroke-linecap:round;stroke-linejoin:round}.garden-trail-shadow{stroke:var(--garden-line);stroke-width:33}.garden-trail-line{stroke:var(--garden-path);stroke-width:25}
+.garden-stop{position:absolute;width:0;display:flex;flex-direction:column;align-items:center;z-index:1}.garden-node{position:relative;display:grid;place-items:center;flex-shrink:0;width:70px;height:64px;background:#66a94e;border:4px solid #82bc68;border-radius:50%;box-shadow:0 7px 0 #3d7939,0 10px 0 5px #dce8ca;color:white;font-size:28px;cursor:pointer;transition:transform .15s,filter .15s}.garden-node:hover{filter:brightness(1.08);transform:translateY(-2px)}.garden-node:focus-visible{outline:3px solid #ef9b37;outline-offset:10px}.garden-node[aria-current]{background:#159b6c;border-color:#56c99a;box-shadow:0 7px 0 #08714f,0 0 0 10px #45b78b22}.is-done .garden-node{background:#7ca858;border-color:#a4c776}.is-locked .garden-node{background:#c6cdb9;border-color:#d9dfce;box-shadow:0 7px 0 #a7b297,0 10px 0 5px #dce8ca;color:#73816a;cursor:not-allowed}.dark .garden-node{box-shadow:0 7px 0 #2d6638,0 10px 0 5px #263e31}.dark .is-locked .garden-node{background:#3c5144;border-color:#536757;box-shadow:0 7px 0 #293e32;color:#a3b4a2}.garden-node.is-boss{border-radius:24px;background:#d6a13e;border-color:#efca7d;box-shadow:0 7px 0 #a57a2c,0 10px 0 5px #decb9b33}.is-locked .garden-node.is-boss{background:#b3b89f;border-color:#d3d5c3;box-shadow:0 7px 0 #929c83}
+.garden-stop-label{width:196px;text-align:center;margin-top:14px;line-height:1.4;display:flex;flex-direction:column;align-items:center;gap:3px}.garden-stop-label strong{font-size:12px;font-weight:800}.garden-stop-label>span:not(.garden-stars){font-size:11px;max-width:190px;color:var(--garden-muted);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.garden-stars{font-size:16px;color:#c68b27;letter-spacing:2px}.garden-pet{position:absolute;bottom:calc(100% + 6px);left:30px;display:flex;align-items:center;gap:6px;pointer-events:none;width:180px}.garden-pet #roadmap-pet-avatar{width:44px;height:44px;flex-shrink:0;display:grid;place-items:center}.garden-pet #roadmap-pet-speech-text{font-size:10px;font-weight:700;padding:6px 9px;background:var(--garden-card);border:1px solid var(--garden-line);border-radius:14px;white-space:nowrap}
+.garden-finish{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:28px 16px 40px;border-top:1px dashed var(--garden-line)}.garden-finish>span:first-child{font-size:30px}.garden-finish strong{font-size:15px}.garden-finish>span:last-child{font-size:12px;color:var(--garden-muted)}
+#saga-roadmap-track{position:relative;display:block}.garden-jump-wrap{position:sticky;bottom:16px;display:flex;justify-content:flex-end;pointer-events:none;margin-top:-48px;padding:0 16px 12px;height:48px}#btn_garden_current{pointer-events:auto;border:1px solid var(--border);border-radius:24px;background:var(--card);color:var(--foreground);padding:11px 16px;font-size:12px;font-weight:700;box-shadow:0 3px 12px #0001;cursor:pointer}
+@media(max-width:767px){.garden-map{border-radius:20px}.garden-intro{padding:20px 16px}.garden-intro h2{font-size:17px}.garden-intro p{font-size:11px}.garden-progress{font-size:10px;padding:7px 9px}.garden-chapter-heading{padding:16px 14px;gap:10px}.garden-chapter-heading h3{font-size:13px}.garden-chapter-number{font-size:23px}.garden-landscape{background-size:540px 480px}.garden-stop-label{width:154px}.garden-stop-label>span:not(.garden-stars){max-width:150px;font-size:10px}.garden-node{width:62px;height:58px;font-size:24px}.garden-pet{left:-20px;width:120px;gap:0}.garden-pet #roadmap-pet-speech-text{font-size:9px;padding:5px}.garden-jump-wrap{bottom:12px;padding-inline:8px}#btn_garden_current{font-size:11px;padding:10px 12px}}
+@media(prefers-reduced-motion:reduce){.garden-node{transition:none}}
+.garden-intro>div:first-child{flex:1;min-width:0}.garden-summary{flex:0 0 220px;display:flex;flex-direction:column;align-items:stretch;gap:9px}.garden-summary .garden-progress{border:0;padding:0;background:none;text-align:right}.garden-course-progress{height:6px;border-radius:20px;background:var(--garden-line);overflow:hidden}.garden-course-progress>span{display:block;height:100%;border-radius:inherit;background:#159b6c}.garden-summary button{font-size:12px;font-weight:700;text-align:right;cursor:pointer;color:var(--garden-ink)}.garden-summary button:hover{text-decoration:underline}.garden-chapter-heading>div{flex:1;min-width:0}.garden-chapter-score{font-size:12px;font-weight:700;color:#a87924;white-space:nowrap;padding:6px 9px;border-radius:20px;background:#d6a13e15}
+@media(max-width:767px){.garden-intro{flex-direction:column;align-items:stretch}.garden-summary{flex:auto;width:100%}.garden-summary .garden-progress{text-align:left}.garden-summary button{align-self:flex-end}.garden-chapter-state{display:none}.garden-chapter-score{font-size:10px;padding:5px 7px}}
+/* Tên chương và đường học nằm trên lớp phong cảnh. */
+.garden-chapters{position:relative;background:#e4ead7;overflow:hidden}
+.garden-chapter{position:relative}
+.garden-landscape,.dark .garden-landscape{background:none;position:relative}
+.garden-chapter-heading{position:absolute;top:18px;left:20px;right:20px;z-index:2;padding:8px 12px;border:0;border-radius:14px;background:#fffdf0e6;color:#294531;gap:9px;box-shadow:0 2px 10px #32482d0a}
+.garden-chapter-heading h3{font-size:12px;line-height:1.35}.garden-chapter-heading p,.garden-chapter-number,.garden-chapter-state{display:none}.garden-chapter-score{font-size:10px;padding:3px 7px}
+.garden-stop-label{color:#243c2c;text-shadow:0 1px 3px #fff}
+.garden-stop-label>span:not(.garden-stars){color:#3c5142;background:#ffffffe0;border-radius:9px;padding:3px 7px;text-shadow:none}
+.dark .garden-chapters{background:#26382c}
+.dark .garden-stop-label{color:#fff;text-shadow:0 1px 4px #162b22}.dark .garden-stop-label>span:not(.garden-stars){background:#20392dec;color:#e3eddf}
+@media(max-width:767px){.garden-chapter-heading{left:10px;right:10px;top:14px;padding:7px 9px}.garden-chapter-heading h3{font-size:11px}}
+/* Bệ tròn đứng yên, chỉ các biểu tượng giấy lơ lửng nhẹ. */
+.garden-node{width:78px;height:56px;border-radius:50%;background:#719958;border-color:#bbcf9f;box-shadow:0 6px 0 #496d3b,0 9px 7px #29493120;overflow:visible}
+.garden-node.is-boss{width:94px;height:67px;border-radius:50%;background:#bd9c60;border-color:#e2d4ac;box-shadow:0 6px 0 #896f42,0 9px 7px #29493120}
+.garden-node-icon{position:absolute;width:82px;height:82px;object-fit:contain;image-rendering:pixelated;pointer-events:none;transform:translateY(-17px);filter:drop-shadow(1px 3px 0 #183a4020);animation:learning-icon-float 4.8s ease-in-out infinite}
+.is-boss .garden-node-icon{width:97px;height:97px;transform:translateY(-21px);animation-delay:-1.5s}
+.is-locked .garden-node-icon{filter:grayscale(.8) saturate(.45);opacity:.7;animation:none}
+.garden-node-badge{position:absolute;right:-8px;bottom:-7px;width:25px;height:25px;display:grid;place-items:center;border:2px solid #fffdef;border-radius:50%;z-index:2;font-size:14px;text-shadow:none;line-height:1;pointer-events:none}
+.garden-node-badge.lock{background:#edf0df;color:#657653;border-color:#b7c5a7}.garden-node-badge.complete{background:#477a4b;color:white}
+.garden-node-badge svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@keyframes learning-icon-float{0%,100%{translate:0 0}50%{translate:0 -4px}}
+@media(max-width:767px){.garden-node{width:70px;height:51px}.garden-node.is-boss{width:85px;height:61px}.garden-node-icon{width:73px;height:73px;transform:translateY(-15px)}.is-boss .garden-node-icon{width:88px;height:88px;transform:translateY(-19px)}}
+@media(prefers-reduced-motion:reduce){.garden-node-icon{animation:none;translate:0 0}}
+/* Sách và linh thú luôn nằm giữa bệ. */
+.garden-node:not(.is-boss) .garden-node-icon{width:64px;height:64px;transform:none}
+.garden-node .garden-pet{position:absolute;inset:0;width:100%;height:100%;display:grid;place-items:center;pointer-events:none}
+.garden-node .garden-pet #roadmap-pet-avatar{width:52px;height:52px;display:grid;place-items:center;animation:none!important}
+.garden-node .garden-pet #roadmap-pet-avatar img{width:48px;height:48px;object-fit:contain;pointer-events:none}
+.garden-current-speech{position:absolute;left:50%;bottom:calc(100% + 15px);transform:translateX(-50%);font-size:10px;line-height:1.4;font-weight:700;color:var(--garden-ink);background:var(--garden-card);border:1px solid var(--garden-line);border-radius:12px;padding:5px 9px;white-space:nowrap;pointer-events:none}
+@media(max-width:767px){.garden-node:not(.is-boss) .garden-node-icon{width:58px;height:58px;transform:none}.garden-node .garden-pet #roadmap-pet-avatar{width:48px;height:48px}.garden-node .garden-pet #roadmap-pet-avatar img{width:44px;height:44px}}
+.garden-node .garden-pet #roadmap-pet-avatar{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+
+.cp-stars{display:flex;justify-content:center;gap:12px;font-size:38px;line-height:1.2;color:var(--muted-foreground)}.cp-stars .earned{color:#d89b28}.cp-stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 8px}.cp-stat-grid>div{text-align:center;border:1px solid var(--border);border-radius:12px;padding:12px 6px}.cp-stat-grid strong{display:block;font-size:18px}.cp-stat-grid span{display:block;font-size:10px;color:var(--muted-foreground);margin-top:4px}.cp-record-note{font-size:10px;color:var(--muted-foreground);text-align:center}.cp-star-rules{font-size:10px;color:var(--muted-foreground);margin-top:10px}.cp-star-rules summary{cursor:pointer}.cp-star-rules p{margin-top:6px;line-height:1.6}
+/* Phong cảnh theo mùa; hình không bị kéo giãn khi chương dài. */
+.garden-map{--garden-bg:#e9eddc;--garden-ink:var(--scene-ink,#234632);--garden-muted:#5f7364;--garden-line:var(--scene-border,#cfdbc0);--garden-path:#fff4d6;--garden-card:#fffdf1f0;border-color:var(--scene-border,#d3dcc6);background:var(--garden-bg)}
+.garden-intro,.garden-finish{background:var(--scene-paper,#fffdf1)}
+.garden-intro h2{font-family:Georgia,'Times New Roman',serif;color:var(--garden-ink)}
+.garden-chapters{background:#e9eddc}
+.garden-chapter-heading{background:#fffdf0ed;border:1px solid #d7d7bd;box-shadow:0 3px 12px #364b2d0a}
+.garden-trail-shadow{stroke:#b6ac82;stroke-width:31;opacity:.65}.garden-trail-line{stroke:#fff4d6;stroke-width:24}
+.garden-node{background:#e7d8ac;border-color:#fff1c6;box-shadow:0 6px 0 #ac9157,0 9px 7px #29493120}
+.garden-node-icon{image-rendering:auto;filter:drop-shadow(0 3px 2px #183a4020)}
+.garden-node:not(.is-boss) .garden-node-icon{width:70px;height:70px}
+.is-boss .garden-node-icon{width:92px;height:92px;transform:translateY(-8px)}
+.garden-stop-label strong{background:#fffdf0eb;border:1px solid #dadbc7;border-radius:20px;padding:3px 10px;text-shadow:none}
+.dark .garden-map{--garden-bg:#20302b;--garden-ink:#eeeadd;--garden-muted:#b7c4b6;--garden-line:#4a5c47;--garden-path:#d4c69c;--garden-card:#21352ff0;border-color:#4a5c47}
+.dark .garden-intro,.dark .garden-finish{background:#202c2b}.dark .garden-chapters{background:#20302b}
+
+.dark .garden-chapter-heading{background:#20392df0;border-color:#56634b;color:#eeeadd}
+.dark .garden-trail-shadow{stroke:#182c21;opacity:.9}.dark .garden-trail-line{stroke:#9c9d79}
+.dark .garden-stop-label strong{background:#20392df0;border-color:#64715b}
+@media(max-width:767px){.garden-node:not(.is-boss) .garden-node-icon{width:62px;height:62px}.is-boss .garden-node-icon{width:83px;height:83px;transform:translateY(-7px)}}
+/* Mép trong suốt của các bức tranh gặp nhau trên cùng một nền, không cần làm mờ hay chồng ảnh. */
+
+.garden-chapters{background:var(--garden-ground,#edf0dc)}
+.garden-scenery{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.garden-scene{position:absolute;left:0;width:100%;background-image:var(--garden-scene-art);background-size:100% 100%;background-repeat:no-repeat}
+/* Lá có thể che đường đi nhưng không che các nút học. */
+.garden-scene.is-overhang{z-index:1}
+.garden-stop{z-index:3}
+.garden-chapter-heading{z-index:4}
+.garden-stars{background:#fffdf1ed;border-radius:20px;padding:2px 7px;text-shadow:none}
+.dark .garden-stars{background:#20392df2}
+.dark .garden-chapters{background:#20302b}
+.dark .garden-scene{filter:brightness(.61) saturate(.75)}

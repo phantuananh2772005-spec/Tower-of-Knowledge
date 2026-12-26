@@ -1,0 +1,27 @@
+/* Menu trái phẳng, liền khối với thanh trên: góc vuông, không đổ bóng, chỉ có đường kẻ mảnh bên phải.
+   Trên điện thoại menu này được ẩn. */
+
+/* Thu gọn: còn một cột biểu tượng rộng 80px gồm logo, ảnh đại diện và các mục; chữ và menu con được ẩn. */
+@media (min-width: 768px) {
+  #app-sidebar.collapsed { width: 80px !important; visibility: visible; border-right-width: 1px; }
+  #app-sidebar.collapsed #sidebar-brand { padding: 0 16px; }
+  #app-sidebar.collapsed .sidebar-header { margin-left: 24px; background: transparent; }
+  #app-sidebar.collapsed nav > button { width: 56px; }
+  #app-sidebar.collapsed nav > button svg,
+  #app-sidebar.collapsed .tt-sidebar-chevron { opacity: 0; }
+  #app-sidebar.collapsed .tt-sidebar-group { display: none; }
+  #app-sidebar.collapsed .sidebar-footer { padding-left: 24px; }
+  #app-sidebar.collapsed .sidebar-footer > :not(:first-child) { visibility: hidden; }
+  /* Tranh cây ở chân menu vẽ cho bề rộng đầy đủ, nên khi thu gọn thì ẩn. */
+  .scenic-skin #app-sidebar.collapsed { background-image: none; }
+}
+
+/* Đường kẻ dưới logo phải trùng với đường kẻ dưới thanh trên: cùng cao 64px, cửa sổ rất thấp thì 44px. */
+@media (min-width: 768px) {
+  #app-sidebar #sidebar-brand { height: 64px; }
+  #app-sidebar #sidebar-brand .sidebar-brand-logo { width: 44px; height: 44px; }
+}
+@media (min-width: 768px) and (max-height: 520px) {
+  #app-sidebar #sidebar-brand, #app-topbar { height: 44px; }
+  #app-sidebar #sidebar-brand .sidebar-brand-logo { width: 32px; height: 32px; }
+}
